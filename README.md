@@ -22,8 +22,9 @@ Não há instalação. Para remover o jogo, apaga a pasta.
 
 ## O que há para fazer
 
-- Mapa de 4 × 4 km com ruas, casas e relevo feitos a partir de dados reais
-- Onze carros, com melhorias e doze cores na garagem
+- Mapa de 7 × 7 km (Vila Maior, Sandim, Gião e Inha) com ruas, casas e relevo feitos a partir de dados reais
+- Semáforos, rotundas e ilhas
+- Doze carros, com jantes, melhorias e treze cores na garagem
 - Trabalhos das 07:00 às 20:00 e corridas noturnas das 21:00 às 05:00
 - Corridas de dia, contrarrelógios, radares, zonas de drift e estacionamento, com medalhas
 - Quatro espaços para gravar o jogo
@@ -32,7 +33,7 @@ Não há instalação. Para remover o jogo, apaga a pasta.
 
 - Windows de 64 bits
 - Placa gráfica dedicada recomendada. Os requisitos mínimos ainda não foram medidos: o jogo está a ser feito a pensar numa RTX 3050 ou RTX 4060 a 1080p
-- Cerca de 700 MB livres para sacar e extrair
+- Cerca de 1 GB livre para sacar e extrair
 - Teclado e rato ou comando
 
 Se correr lento, escolhe uma qualidade mais baixa em **Definições**. Num portátil, liga o carregador e escolhe a placa gráfica dedicada nas definições de gráficos do Windows.
@@ -59,7 +60,11 @@ Com comando, os gatilhos aceleram e travam e o analógico esquerdo vira. A lista
 
 ## Estado do jogo
 
-É um protótipo em desenvolvimento. Ainda não há peões, semáforos nem chuva, e nem todas as casas, muros e larguras de rua correspondem à realidade. Encontraste um erro? [Conta aqui](https://github.com/Loldarisu/Vila-Maior-CIty/issues) o que aconteceu e que placa gráfica tens.
+É um protótipo em desenvolvimento. Ainda não há peões, e nem todas as casas, muros e larguras de rua correspondem à realidade.
+
+**Problema conhecido:** o jogo pode ficar parado enquanto conduzes. A 0.11 traz uma tentativa de correção, ainda por confirmar. Se acontecer, espera uns 15 segundos: o jogo deve guardar e abrir outra vez. Grava com F5 de vez em quando.
+
+Encontraste um erro? [Conta aqui](https://github.com/Loldarisu/Vila-Maior-CIty/issues) o que aconteceu e que placa gráfica tens.
 
 ## Licenças e créditos
 

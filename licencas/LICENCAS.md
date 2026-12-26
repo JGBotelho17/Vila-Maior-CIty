@@ -17,6 +17,7 @@
 | Carro Nissan Skyline GT-R R34 (modelo 3D) | "Nissan Skyline R34 GTR" de Blue3D (Blueberry12), sketchfab.com/3d-models/nissan-skyline-r34-gtr-6835b16977154068a5adb5445cd74ce6 . Alterado: materiais, matrículas, grelhas; interior feito para o jogo | CC BY 4.0 (crédito obrigatório) |
 | Carro Lancia Delta HF Integrale de rali (modelo 3D) | "Free Lancia Delta HF Integrale Evo 2" de TARANTULA, sketchfab.com/3d-models/free-lancia-delta-hf-integrale-evo-2-85614131e0dc4613a948472aaa935fc7 . Alterado: malha reduzida, escala, materiais, decoração de patrocinadores trocada por uma do jogo, matrículas, suspensão e interior | CC BY 4.0 (crédito obrigatório) |
 | Carro Renault Clio II 1.2 16V (modelo 3D) | Feito de raiz para este projeto, a partir das medidas públicas. Fotografias da Wikimedia só foram vistas como referência, não estão incluídas | Do projeto |
+| Carro Fiat Punto II HGT 1.8 (modelo 3D) | Feito de raiz para este projeto, a partir das medidas públicas. Fotografias da Wikimedia só foram vistas como referência, não estão incluídas | Do projeto |
 | Carro BMW M2 (modelo 3D) | "BMW M2" de Manuel Contento, sketchfab.com/3d-models/bmw-m2-394feedd0a0742c595917c7b0f6edcad . Alterado: malha reduzida, escala, decoração original trocada por cor lisa, materiais, luzes, travões, matrículas; interior feito para o jogo | CC BY 4.0 (crédito obrigatório) |
 | Texturas `pavement_06` e `granite_tile_04` | Poly Haven | CC0 |
 | Azulejo e desenho dos sinais | Criados para este projeto | Do projeto |
@@ -28,13 +29,15 @@
 | Pneus a chiar e a arrastar, no alcatrão e na terra | SSE Library: VEHICLES (USC / Sunset Editorial), archive.org/details/SSE_Library_VEHICLES, pasta SKID. Alterado: cortado em laços, filtrado, nivelado | CC0 1.0 |
 | Suspensão e embates | Kenney Impact Sounds; 25-CC0-bang-sfx; 75-cc0-breaking-falling-hit-sfx; 100-CC0-wood-metal-SFX, pela mesma via | CC0 1.0 |
 | Pássaros, grilos, vento | felix.blume, freesound.org/s/414098, /476672 e /711106, via github.com/funcoder/omarchy-ambient | CC0 1.0 |
+| Jantes da garagem (9 modelos) | Desenhadas de raiz para este projeto; nomes genéricos, sem marcas | Do projeto |
+| Fotografia da placa "Mário das Casas" | Usada com autorização da pessoa fotografada, só para este jogo | Todos os direitos reservados |
 | Restantes texturas, sons, Vale 180, carros do trânsito e código | Criados para este projeto | Do projeto |
 
-O mapa do jogo é uma base de dados derivada do OpenStreetMap e está disponível sob a licença ODbL 1.0, com esta atribuição (também visível no menu). Os dados desta versão, sem restrições técnicas, são os mesmos da 0.7.1 e estão no ficheiro [VilaMaior-0.7.1-dados-do-mapa.zip](https://github.com/Loldarisu/Vila-Maior-CIty/raw/dados-do-mapa/VilaMaior-0.7.1-dados-do-mapa.zip), no ramo `dados-do-mapa` de github.com/Loldarisu/Vila-Maior-CIty. Edições feitas: recorte, alisamento, estimativa de dados em falta. openstreetmap.org/copyright · opendatacommons.org/licenses/odbl/1-0
+O mapa do jogo é uma base de dados derivada do OpenStreetMap e está disponível sob a licença ODbL 1.0, com esta atribuição (também visível no menu). Os dados desta versão, sem restrições técnicas, estão na pasta [0.11](https://github.com/Loldarisu/Vila-Maior-CIty/tree/dados-do-mapa/0.11), no ramo `dados-do-mapa` de github.com/Loldarisu/Vila-Maior-CIty. Edições feitas: recorte, alisamento, estimativa de dados em falta. openstreetmap.org/copyright · opendatacommons.org/licenses/odbl/1-0
 
 **Enquanto incluir o W176 ou o Leon, o jogo não pode ser vendido nem usado para ganhar dinheiro.** Mercedes-Benz, AMG e os seus símbolos são marcas do respetivo dono; ficaram a estrela da mala e dos cubos das rodas do modelo original. O projeto não tem ligação à marca.
 
-Não há conteúdos de outros jogos. Os nomes comerciais do mapa são dados reais; os letreiros mostram só o tipo de loja, exceto o da Moda Chique Lilistore.
+Não há conteúdos de outros jogos. Os nomes comerciais do mapa são dados reais; os letreiros mostram só o tipo de loja, exceto alguns, como a Moda Chique Lilistore, o Café Paris e a placa "Mário das Casas". O projeto não tem ligação a estes estabelecimentos.
 
 ## Textos das licenças
 - CC BY 4.0: https://creativecommons.org/licenses/by/4.0/
