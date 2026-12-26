@@ -2,7 +2,8 @@
 
 Base de dados derivada do OpenStreetMap, usada no jogo [Real World Drive: Vila Maior](https://github.com/Loldarisu/Vila-Maior-CIty). Não é precisa para jogar.
 
+- Versão 0.11: pasta [0.11](0.11), em três ZIP. Extrai os três para a mesma pasta.
 - Versões 0.7.1 e 0.8: [VilaMaior-0.7.1-dados-do-mapa.zip](VilaMaior-0.7.1-dados-do-mapa.zip)
 - Versão 0.7: na [página da versão](https://github.com/Loldarisu/Vila-Maior-CIty/releases/tag/v0.7)
 
-Licença: [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/). © colaboradores do [OpenStreetMap](https://www.openstreetmap.org/copyright), via Overture Maps. A atribuição completa e a descrição dos ficheiros estão em [LEIA-ME.txt](LEIA-ME.txt).
+Licença: [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/). © colaboradores do [OpenStreetMap](https://www.openstreetmap.org/copyright), via Overture Maps. A atribuição completa e a descrição dos ficheiros estão em [0.11/LEIA-ME.txt](0.11/LEIA-ME.txt) e, para as versões anteriores, em [LEIA-ME.txt](LEIA-ME.txt).
