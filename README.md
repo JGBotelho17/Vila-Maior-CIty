@@ -4,7 +4,7 @@ Jogo de condução em mundo aberto para Windows, passado nas ruas reais de Vila 
 
 ### [⬇ Sacar o jogo](https://github.com/Loldarisu/Vila-Maior-CIty/releases/latest)
 
-Na página que abre, saca o ficheiro `VilaMaior-…-Windows.zip`. O botão verde **Code** desta página não traz o jogo.
+Na página que abre, saca o ficheiro ZIP do jogo, o primeiro da lista. Se lá dentro vier outro ZIP, extrai também esse. O botão verde **Code** desta página não traz o jogo.
 
 ![Um carro azul numa rua com muros e casas](imagens/carro.jpg)
 
