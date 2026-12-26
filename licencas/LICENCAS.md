@@ -30,11 +30,11 @@
 | Pássaros, grilos, vento | felix.blume, freesound.org/s/414098, /476672 e /711106, via github.com/funcoder/omarchy-ambient | CC0 1.0 |
 | Restantes texturas, sons, Vale 180, carros do trânsito e código | Criados para este projeto | Do projeto |
 
-O mapa do jogo é uma base de dados derivada do OpenStreetMap e está disponível sob a licença ODbL 1.0, com esta atribuição (também visível no menu). Os dados desta versão, sem restrições técnicas, estão no ficheiro `VilaMaior-0.7-dados-do-mapa.zip` em github.com/Loldarisu/Vila-Maior-CIty/releases, ao lado do jogo. Edições feitas: recorte, alisamento, estimativa de dados em falta. openstreetmap.org/copyright · opendatacommons.org/licenses/odbl/1-0
+O mapa do jogo é uma base de dados derivada do OpenStreetMap e está disponível sob a licença ODbL 1.0, com esta atribuição (também visível no menu). Os dados desta versão, sem restrições técnicas, estão no ficheiro `VilaMaior-0.7.1-dados-do-mapa.zip` em github.com/Loldarisu/Vila-Maior-CIty/releases, ao lado do jogo. Edições feitas: recorte, alisamento, estimativa de dados em falta. openstreetmap.org/copyright · opendatacommons.org/licenses/odbl/1-0
 
 **Enquanto incluir o W176 ou o Leon, o jogo não pode ser vendido nem usado para ganhar dinheiro.** Mercedes-Benz, AMG e os seus símbolos são marcas do respetivo dono; ficaram a estrela da mala e dos cubos das rodas do modelo original. O projeto não tem ligação à marca.
 
-Não há conteúdos de outros jogos. Os nomes comerciais do mapa são dados reais; os letreiros mostram só o tipo de loja.
+Não há conteúdos de outros jogos. Os nomes comerciais do mapa são dados reais; os letreiros mostram só o tipo de loja, exceto o da Moda Chique Lilistore.
 
 ## Textos das licenças
 - CC BY 4.0: https://creativecommons.org/licenses/by/4.0/
