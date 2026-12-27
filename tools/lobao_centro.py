@@ -17,6 +17,8 @@ OLIV, AZUJ, CONDES, PEDRA = Polygon(C((500, 385), (668, 365), (699, 536), (518, 
 ESCOLA = Polygon(C((1210, 445), (1355, 420), (1392, 588), (1435, 575), (1533, 850), (1385, 905), (1335, 885), (1250, 645)))
 TORRE = C((572, 952), (622, 964), (609, 1015), (559, 1003)); IGREJA = Polygon(C((545, 1010), (558, 1003), (609, 1015), (622, 966), (886, 1020), (882, 1040), (966, 1056), (954, 1117), (1003, 1128), (977, 1248), (932, 1241), (918, 1298), (808, 1274), (817, 1235), (510, 1167)))
 PRACA = Polygon(C((1010, 548), (1060, 528), (1160, 494), (1204, 480), (1262, 640), (1335, 885), (1290, 868), (1190, 760), (1010, 590))); ESTATUA = C((1088, 592))[0]
+FRENTE_C = CONDES.buffer(4.5, join_style=2).intersection(Polygon(C((735, 395), (785, 418), (955, 418), (972, 520), (735, 520))))       # calcada dos Condes, da parede ao lancil
+LADO_O = OLIV.buffer(4.5, join_style=2).intersection(Polygon(C((668, 372), (740, 360), (775, 545), (699, 536))))       # passeio do Cafe Oliveira na Rua de Sao Joao
 RELV_P = Polygon(C((1192, 590), (1245, 640), (1300, 850), (1215, 770), (1160, 735)))
 LARGO = Polygon(C((0, 950), (0, 858), (120, 822), (335, 775), (400, 860), (560, 985), (510, 1167), (440, 1200), (330, 1150), (135, 1125), (60, 1060))); CANT = [Polygon(C(*q)) for q in (((130, 880), (188, 852), (196, 930), (130, 925)), ((172, 975), (238, 978), (232, 1030), (182, 1038)), ((-6, 950), (22, 955), (40, 1010), (10, 1010)))]
 ADRO = Polygon(C((440, 1200), (510, 1170), (815, 1240), (806, 1277), (920, 1300), (935, 1245), (980, 1250), (1005, 1128), (1090, 1010), (1180, 1010), (1150, 1280), (1075, 1385), (900, 1365), (640, 1300), (440, 1262)))
@@ -33,7 +35,7 @@ def estradas(m, roads): pass
 def pavimento(m):
     if not feito(m): return
     t = shapely.union_all(CANT); eixo = shapely.union_all([r.g.buffer(r.w / 2, cap_style=2) for r in m.roads if r.name == 'Rua de São Tiago']); g = shapely.union_all([LARGO, ADRO]).difference(shapely.union_all([t, eixo, *CASAS.values()])).buffer(0); m.RU[1] = m.RU[1].difference(g).difference(t).difference(PRACA.difference(eixo.buffer(.3))); m.RU[2] = shapely.union_all([m.RU[2].difference(t), g]).buffer(0)
-def passeios(m): return PRACA.difference(shapely.union_all([m.RALL, ESCOLA, Point(ESTATUA).buffer(2.7), RELV_P])) if feito(m) else Polygon()
+def passeios(m): return shapely.union_all([PRACA.difference(shapely.union_all([m.RALL, ESCOLA, Point(ESTATUA).buffer(2.7), RELV_P])), FRENTE_C, LADO_O]) if feito(m) else Polygon()
 def limpo(): return shapely.union_all([*[g.buffer(1) for g in CASAS.values()], PRACA, LARGO, ADRO, JARD, PARQ, RAMPA, LAT, SUL_W, CAMPO])
 def edificios(m, bld):
     if feito(m):
@@ -58,22 +60,58 @@ def _base(m, B, g, alto, cor, telha, beira=.4, incl=.45, camada='muro_reboco'):
     if telha is not None: m.hip(B, g, y + alto, beira, incl, np.array(telha), .3)
     return y
 def _piso(m, r): r.y = max(_y(m, r.p(u, 0, 1)[::2]) for u in (.5, r.L / 2, r.L - .5)) + .08; return r.y
-def _xadrez(D, r, u0, u1, v0, v1, a, b, lado_=.24, o=.012):
-    caixa(D, r, u0, u1, v0, v1, 0, o, a, .4, 'f'); [caixa(D, r, u, min(u + lado_, u1), v, min(v + lado_, v1), o, o + .003, b, .4, 'f') for i, v in enumerate(np.arange(v0, v1 - .02, lado_)) for u in np.arange(u0 + (i % 2) * lado_, u1 - .02, 2 * lado_)]
+def _chao(m, p):
+    """Altura do que se pisa num ponto: terreno, mais a espessura do passeio (.13, como em build_map) onde o ha."""
+    return _y(m, p) + (.13 if m.SW.contains(Point(p)) else 0)
+def _tinta(c): return [round(x ** 2.2 * .97, 4) for x in c]       # o material das placas le a cor sem a converter: assim fica igual ao resto do toldo ou da lona
+def _xadrez(D, r, u0, u1, v0, v1, a, b, lado_=.24, o=.012, vaos=()):
+    """Azulejo aos quadrados. Os que ficam todos por tras de um vao (u0, u1, v0, v1) nao se fazem."""
+    caixa(D, r, u0, u1, v0, v1, 0, o, a, .4, 'f')
+    for i, v in enumerate(np.arange(v0, v1 - .02, lado_)):
+        for u in np.arange(u0 + (i % 2) * lado_, u1 - .02, 2 * lado_):
+            u2, v2 = min(u + lado_, u1), min(v + lado_, v1)
+            if not any(q[0] <= u and u2 <= q[1] and q[2] <= v and v2 <= q[3] for q in vaos): caixa(D, r, u, u2, v, v2, o, o + .003, b, .4, 'f')
+def _vao_loja(D, r, u, w, v0, v1, aro, la=.1, fundo=.1, fosco=0., folhas=1, cx=(.80, .80, .78)):
+    """Vao de loja com ombreiras e verga salientes, caixilho e vidro; fosco = altura do vidro baco em baixo."""
+    for a, b, c, d in ((u - la, u, v0, v1 + la), (u + w, u + w + la, v0, v1 + la), (u, u + w, v1, v1 + la), (u, u + w, v0, v0 + .07)): caixa(D, r, a, b, c, d, 0, fundo, aro, .1, 'fcbed')
+    caixa(D, r, u, u + w, v0 + .07, v1, .035, .04, cx, .2, 'f')
+    for k in range(folhas):
+        a, b = u + w * k / folhas + .05, u + w * (k + 1) / folhas - .05; caixa(D, r, a, b, v0 + .12 + fosco, v1 - .05, .04, .045, VIDRO, .9, 'f')
+        if fosco: caixa(D, r, a, b, v0 + .12, v0 + .12 + fosco, .04, .045, (.34, .37, .38), .5, 'f')
 def _oliveira(m, B):
-    D = B['detalhe']; am, cs = (.72, .64, .48), (.22, .09, .06); y = _base(m, B, OLIV, 6.3, am, (.38, .30, .27), .9, .32); f, e = _perto(m, OLIV, C((608, 560))[0]), _perto(m, OLIV, C((684, 450))[0]); y = max(_piso(m, f), _piso(m, e)); f.y = e.y = y; L = f.L
-    U = (lambda u, w=0: u) if f.t[0] > 0 else (lambda u, w=0: L - u - w)       # u de poente para a esquina
-    for r in (f, e): _xadrez(D, r, 0, min(r.L, 9.), 0, 2.75, (.36, .16, .10), (.13, .055, .04)); caixa(D, r, 0, r.L, 2.75, 2.95, 0, .05, cs, .1, 'fcb')
-    for u, w in ((1., 2.6), (4.2, 1.2), (6.2, 2.6), (9.6, 2.4)):
-        if u + w < L - .4: caixa(D, f, U(u, w) - .08, U(u, w) + w + .08, .1 if w < 2 else .9, 2.5, .015, .05, (.30, .29, .28), .2, 'fced'); caixa(D, f, U(u, w), U(u, w) + w, .15 if w < 2 else 1., 2.42, .05, .055, VIDRO, .9, 'f')
-    caixa(D, e, e.L * .3, e.L * .3 + 2.6, .9, 2.4, .015, .05, VIDRO, .9, 'f'); _jan(D, e, e.L * .2, 3.9, 1.5, 1.5, (.80, .78, .70), 1, .95); _jan(D, e, e.L * .62, 3.9, 1.5, 1.5, (.80, .78, .70), 1, .95)
-    caixa(D, f, 1.2, L - 1.2, 3.3, 5.7, 0, .02, (.34, .20, .15), .4, 'f'); [_jan(D, f, u, 3.35, 1.5, 2.2, (.82, .82, .80), 1, .9) for u in np.linspace(1.6, L - 3.1, 4)]; _varanda(D, f, 1., L - 1., 3.25, (.62, .52, .30), 1.25, False, True)
-    # esplanada coberta: murete, lona com o nome, pilares brancos e cobertura
-    k = 3.0; livre = ruas.alarga(m, .5); k = next((x for x in (3.2, 2.8, 2.4, 2., 1.6) if not any(livre.contains(Point(f.p(u, 0, x)[::2])) for u in np.linspace(.3, L - .3, 9))), 1.5); lo = min(_y(m, f.p(u, 0, k)[::2]) for u in (0, L / 2, L)) - y - .5
-    caixa(D, f, 0, L, 2.72, 2.88, 0, k + .15, (.80, .80, .79), .1, 'fbced'); p0, p1 = U(0, L * .70), U(L * .70 + 1.5, L * .30 - 1.5)
-    for a, w in ((p0, L * .70), (p1, L * .30 - 1.5)): caixa(B['mobil'], f, a, a + w, lo, .55, k - .2, k, (.66, .62, .52), .1, 'ftced'); caixa(D, f, a + .05, a + w - .05, .5, 1.05, k, k + .03, (.84, .83, .79), .1, 'ftced')
-    caixa(D, f, 0, L, lo, .02, .05, k - .1, (.38, .17, .12), .1, 'cf'); [caixa(D, f, u - .06, u + .06, .5, 2.75, k - .16, k - .04, (.86, .86, .85), .1, 'fted') for u in np.linspace(.1, L - .1, 5)]; _placa(m, *f.p(U(L * .46, 0) if f.t[0] > 0 else L - L * .46, .78, k + .05), f.n, 3.4, .42, 'CAFÉ OLIVEIRA', (.84, .83, .79), (.10, .08, .08)); _placa(m, *f.p(U(L * .14, 0) if f.t[0] > 0 else L - L * .14, .78, k + .05), f.n, 2., .34, 'CHURRASQUEIRA', (.84, .83, .79), (.62, .06, .06))
-    s = U(L * .70, 1.5); caixa(D, f, s, s + 1.5, lo, -.16, k - .2, k + .3, (.42, .19, .13), .1, 'ftced')
+    """Cafe Oliveira: telhado de duas aguas com empena para a Rua de Sao Joao, varanda sobre azulejo e esplanada coberta, mais alta do que a rua, com degraus."""
+    D = B['detalhe']; am, cs, cx = (.72, .64, .48), (.22, .09, .06), (.20, .08, .05); az = ((.34, .13, .08), (.60, .46, .38)); y0 = _base(m, B, OLIV, 6.3, am, None); f, e = _perto(m, OLIV, C((608, 560))[0]), _perto(m, OLIV, C((684, 450))[0]); y = max(_piso(m, f), _piso(m, e)); f.y = e.y = y; L = f.L
+    if f.t[0] < 0: raise ValueError('sentido da frente do Cafe Oliveira')       # u cresce de poente para a esquina
+    p = [f.a, f.a + f.t * L]; q = Polygon([p[0], p[1], p[1] - f.n * (L - .1), p[0] - f.n * (L - .1)]); m.gable(B, q, q, y0 + 6.3, .32, .9, np.array((.38, .30, .27)), .3, (.42, .24, .17), y0, 'muro_reboco', .1)       # cumeeira paralela a rua
+    # res do chao: azulejo aos quadrados, montras, porta em frente aos degraus
+    vf = [(L * .06, 2.3, .5), (L * .28, 2.1, .5), (L * .48, 2.3, .5), (L * .71, 1.15, .02), (L * .83, 1.9, .9)]; ge = lambda u: _chao(m, e.p(u, 0, .3)[::2]) - y; ve = [(.6, 2.5, .9), (3.5, 1.1, ge(4.) + .02), (8.4, 1.1, 1.3)]
+    for r, vs, b in ((f, vf, 0.), (e, ve, -.72)):
+        _xadrez(D, r, 0, r.L, b, 2.64, *az, vaos=[(u - .1, u + w + .1, v - .05, 2.5) for u, w, v in vs]); caixa(D, r, 0, r.L, 2.64, 2.95, 0, .05, cs, .1, 'fcb')
+        for u, w, v in vs: _vao_loja(D, r, u, w, v, min(2.4, v + 2.2) if v < -.1 else 2.4, cx, .08, .07, folhas=2 if w > 1.5 else 1, cx=cx)
+    # primeiro andar: estores brancos sobre painel de azulejo, varanda e aparelhos de ar condicionado
+    _jan(D, e, e.L * .42, 3.9, 1.6, 1.4, (.80, .78, .70), 1, .97); caixa(D, e, e.L * .42 - .1, e.L * .42 + 1.7, 5.36, 5.6, 0, .06, cs, .1, 'fcbed'); _jan(D, f, L * .05, 3.9, L * .14, 1.6, (.80, .78, .70), 1, .97)
+    caixa(D, f, L * .21, L * .915, 3.25, 5.7, 0, .02, (.34, .15, .09), .4, 'f'); [_jan(D, f, L * a, 3.3, L * w, 2.3, (.82, .82, .80), 2, .93) for a, w in ((.265, .125), (.495, .115), (.715, .15))]
+    a, b = L * .17, L - .15; _varanda(D, f, a, b, 3.25, (.70, .62, .42), 1.25, False, True); caixa(D, f, a - .01, b + .01, 3.05, 3.28, 1.2, 1.27, (.36, .17, .12), .1, 'fcbed')
+    for u in (L * .10, L - .95): caixa(D, f, u, u + .8, 3.0 if u < a else 3.35, 3.55 if u < a else 3.9, .05, .38, (.74, .74, .71), .2, 'fcbed')
+    # esplanada coberta: chao, muretes, lona com o nome, pilares e cobertura
+    livre = ruas.alarga(m, .5); k = next((x for x in (3.2, 2.8, 2.4, 2., 1.6) if not any(livre.contains(Point(f.p(u, 0, x)[::2])) for u in np.linspace(.3, L - .3, 9))), 1.5); s0, s1 = L * .70, L * .70 + 1.6; lo = min(_y(m, f.p(u, 0, o)[::2]) for u in (0, L / 2, L) for o in (0, k)) - y - .5
+    cm, lona, bc, ch = (.66, .62, .52), (.84, .83, .79), (.86, .86, .85), (.38, .17, .12); caixa(D, f, 0, L, 2.72, 2.88, 0, k + .15, (.80, .80, .79), .1, 'fbced')
+    n = max(1, math.ceil((.02 - (_chao(m, f.p((s0 + s1) / 2, 0, k + .15)[::2]) - y)) / .17)); h = (.02 - (_chao(m, f.p((s0 + s1) / 2, 0, k + .15)[::2]) - y)) / n; fd = k - .3 * (n - 1)       # degraus para dentro da esplanada; o de cima e o proprio chao
+    for a, b, o in ((.05, s0, k - .1), (s0, s1, fd), (s1, L - .05, k - .1)): caixa(D, f, a, b, lo, .02, .05, o, ch, .1, 'cfed')
+    for i in range(n - 1): caixa(D, f, s0, s1, lo, .02 - h * (n - 1 - i), k - .3 * (i + 1), k - .3 * i, ch, .1, 'fc')
+    for a, b in ((0, s0), (s1, L)): caixa(B['mobil'], f, a, b, lo, .5, k - .2, k, cm, .1, 'ftced'); caixa(D, f, a + .04, b - .04, .46, 1.05, k, k + .03, lona, .1, 'ftced')
+    for u in (0, L - .2): caixa(B['mobil'], f, u, u + .2, lo, .5, 0, k - .2, cm, .1, 'ced')
+    for u in (.1, s0 * .5, s0 - .1, s1 + .1, L - .1): caixa(D, f, u - .07, u + .07, .5, 2.72, k - .17, k - .03, bc, .1, 'fted')       # assentam no murete, nunca na entrada
+    for u, w, hh, tx, ct in ((s0 * .27, 2.3, .34, 'CHURRASQUEIRA', (.62, .06, .06)), (s0 * .68, 3.6, .42, 'CAFÉ OLIVEIRA', (.10, .08, .08)), ((s1 + L) / 2, 2., .28, 'CAFÉ OLIVEIRA', (.10, .08, .08))): _placa(m, *f.p(u, .76, k - .03), f.n, w, hh, tx, _tinta(lona), ct)
+    for u in (s0 * .2, s0 * .5, s0 * .8): _mesa_baixa(D, f, u, k * .5, .02)
+def _pes(D, r, u, o, v0, v1, mu, mo, e, cor):
+    """Quatro pes, a mu e mo do centro."""
+    for a in (-1, 1):
+        for b in (-1, 1): caixa(D, r, u + a * mu - e, u + a * mu + e, v0, v1, o + b * mo - e, o + b * mo + e, cor, .2, 'fted')
+def _mesa_baixa(D, r, u, o, v, cor=(.42, .27, .13)):
+    """Mesa de cafe com duas cadeiras, sobre um chao a altura v."""
+    caixa(D, r, u - .35, u + .35, v + .70, v + .74, o - .35, o + .35, (.60, .60, .58), .4, 'fctedb'); caixa(D, r, u - .03, u + .03, v, v + .7, o - .03, o + .03, (.15, .15, .15), .2, 'fted')
+    for s in (-1, 1): c = u + s * .68; caixa(D, r, c - .2, c + .2, v + .42, v + .46, o - .2, o + .2, cor, .1, 'fctedb'); caixa(D, r, c + s * .18 - .02, c + s * .18 + .02, v + .46, v + .86, o - .2, o + .2, cor, .1, 'fctedb'); _pes(D, r, c, o, v, v + .42, .17, .17, .015, cor)
 def _arco(D, r, u, v, w, h, aro, vidro=VIDRO, moldura=GRAN):
     """Janela de verga em arco."""
     a = np.linspace(math.pi, 0, 7); s = w * .22; P = lambda g: [(u - g, v - g)] + [(u + w / 2 + (w / 2 + g) * math.cos(t), v + h - s + (s + g) * math.sin(t)) for t in a] + [(u + w + g, v - g)]
@@ -85,13 +123,25 @@ def _azulejo(m, B):
     for i, u in enumerate(np.linspace(1.3, r.L - 2.4, 8)): _arco(D, r, u, 3.9, 1.05, 1.9, (.46, .20, .08)); _arco(D, r, u, .95, 1.05, 1.8, (.46, .20, .08)) if i != 4 else caixa(D, r, u - .1, u + 1.2, .05, 2.6, 0, .05, (.36, .15, .07), .1, 'fced')
     _varanda(D, r, r.L * .55, r.L * .55 + 3.2, 3.75, (.42, .16, .10), .8, False, True)
 def _condes(m, B):
-    D = B['detalhe']; cs, bg = (.26, .15, .10), (.68, .60, .44); y = _base(m, B, CONDES, 6.2, (.74, .73, .70), (.38, .30, .27), .25, .5); f, e = _perto(m, CONDES, C((895, 445))[0]), _perto(m, CONDES, C((770, 385))[0]); q = _perto(m, CONDES, C((797, 441))[0]); y = max(_piso(m, r) for r in (f, e, q))
-    for r in (f, e, q): r.y = y; caixa(D, r, 0, r.L if r is not f else r.L, -.4, 2.85, 0, .03, cs, .1, 'fc')
-    L = f.L; U = (lambda u, w: u) if f.t[0] > 0 else (lambda u, w: L - u - w)
-    for u, w, h in ((.8, 1.1, 2.3), (2.6, 2.2, 2.3), (5.6, 1.1, 2.3), (7.6, 2.2, 2.3)): caixa(D, f, U(u, w), U(u, w) + w, .1 if w < 2 else .7, h, .03, .06, (.52, .50, .46), .1, 'fced'); caixa(D, f, U(u, w) + .08, U(u, w) + w - .08, .18 if w < 2 else .8, h - .08, .06, .065, VIDRO, .9, 'f')
-    m.bairros._toldo(D, f, U(.5, 4.9), U(.5, 4.9) + 4.9, 2.95, 1.3, bg, .55); m.bairros._toldo(D, f, U(5.5, 4.4), U(5.5, 4.4) + 4.4, 2.95, 1.3, bg, .55); [_jan(D, f, U(u, 1.), 3.7, 1., 1.6, (.50, .47, .42), 2, s) for u, s in ((1.4, .9), (5.6, .5), (9.4, .9)) if u + 1 < L]
-    caixa(D, e, e.L * .5, e.L * .5 + 1., 0, 2.2, .03, .06, (.50, .50, .49), .2, 'fced'); caixa(D, f, U(.35, .12), U(.35, .12) + .12, 3.5, 4.3, .05, .75, (.12, .05, .04), .2, 'fctbed'); tubo(D, *e.p(.4, 0, .18)[::2], y, y + 6., .09, (.50, .51, .52), .5, 6); _placa(m, *f.p(L / 2, 3.18, .06), f.n, 3.8, .34, 'PRAÇA DOS CONDES', (.26, .15, .10), (.84, .78, .62))
-    for u in (2.6, 5., 7.4): _cadeiras(D, f, U(u, .7), .75)
+    """Praca dos Condes: vaos com ombreiras de granito ate ao chao, tres toldos com o nome e mesas altas. A rua sobe para nascente, por isso cada vao, mesa e banco assenta no chao que tem por baixo."""
+    D = B['detalhe']; cs, bg = (.26, .15, .10), (.62, .52, .35); y = _base(m, B, CONDES, 6.2, (.74, .73, .70), (.38, .30, .27), .25, .5); f, e = _perto(m, CONDES, C((895, 445))[0]), _perto(m, CONDES, C((770, 385))[0]); q = _perto(m, CONDES, C((797, 441))[0]); y = max(_piso(m, r) for r in (f, e, q)); L = f.L
+    if f.t[0] < 0: raise ValueError('sentido da frente dos Condes')       # u cresce da esquina para nascente
+    for r in (f, e, q): r.y = y; caixa(D, r, 0 if r is e else -.03, r.L if r is f else r.L + .03, -1.6, 2.85, 0, .03, cs, .1, 'fced')       # pintura ate abaixo do chao e a dar a volta nas esquinas
+    g = lambda r, u, o=.3: _chao(m, r.p(u, 0, o)[::2]) - y
+    for u, w, n, fo in ((1.5, 1., 1, 0.), (3., 1.15, 1, .75), (4.8, 1.3, 1, .75), (6.55, 1.35, 1, .75), (9., 1.65, 2, 0.)): v = g(f, u + w / 2); _vao_loja(D, f, u, w, v + (.02 if not fo else .1), 2.3, GRAN, .17, .1, fo, n, (.80, .80, .78) if u < 8 else (.05, .05, .05))
+    for u, w, h, s in ((1.2, .9, 1.5, .12), (4.5, 1.15, 1.6, .97), (8.9, 1.15, 1.6, .97)): caixa(D, f, u - .17, u + w + .17, 3.68, 3.85 + h + .17, 0, .05, GRAN, .1, 'fcbed'); _jan(D, Ref(f.a + f.n * .03, f.a + f.t * L + f.n * .03, y), u, 3.85, w, h, (.50, .47, .42), 2, s)
+    # toldos com o nome na sanefa
+    for a, b, tx in ((1.15, 4.4, 'PRAÇA'), (4.5, 8.35, 'DOS CONDES'), (8.45, L - .15, 'PRAÇA DOS CONDES')): m.bairros._toldo(D, f, a, b, 2.98, 1.3, bg, .55); caixa(D, f, a, b, 2.36, 2.43, 1.3, 1.34, (.82, .82, .80), .1, 'fcbed'); w = .15 * len(tx) + .2; _placa(m, *f.p(b - .12 - w / 2, 2.29, 1.235), f.n, w, .22, tx, _tinta(bg), (.10, .08, .07))
+    v = g(e, e.L * .5 + .5); caixa(D, e, e.L * .5, e.L * .5 + 1., v + .02, v + 2.2, .03, .06, (.50, .50, .49), .2, 'fced')       # porta lateral
+    caixa(D, f, .3, .42, 3.4, 4.3, .05, .75, (.12, .05, .04), .2, 'fctbed'); c = e.p(.4, 0, .2)[::2]; tubo(D, *c, y + 2.9, y + 7., .1, (.50, .51, .52), .5, 6); caixa(D, e, .3, .5, 2.9, 3.1, 0, .3, (.50, .51, .52), .5, 'fcbed')       # reclamo e chamine da cozinha
+    # esplanada: mesas altas e bancos, encostados aos panos de parede para as portas ficarem livres
+    vm, md = (.52, .05, .05), (.46, .29, .14); o = 1.; v = g(f, 3.55, o); caixa(D, f, 3.25, 3.85, v + 1.04, v + 1.08, o - .3, o + .3, md, .1, 'fctedb'); caixa(D, f, 3.52, 3.58, v, v + 1.04, o - .03, o + .03, vm, .2, 'fted'); [caixa(D, f, 3.55 - a, 3.55 + a, v - .02, v + .04, o - b, o + b, vm, .2, 'fcted') for a, b in ((.27, .025), (.025, .27))]
+    v = g(f, 5.95, o); caixa(D, f, 5.45, 6.45, v + 1.04, v + 1.08, o - .3, o + .3, md, .1, 'fctedb'); _pes(D, f, 5.95, o, v - .04, v + 1.04, .46, .26, .02, vm)
+    for u, s in ((2.9, -1), (4.2, 1), (5., -1), (6.9, 1), (7.75, -1), (8.4, 1)): _banco(D, f, u, o, g(f, u, o), s, vm)
+def _banco(D, r, u, o, v, s, cor):
+    """Banco alto com encosto do lado s, apoio para os pes e pernas ate ao chao v (um pouco enterradas, por causa da inclinacao)."""
+    caixa(D, r, u - .19, u + .19, v + .74, v + .78, o - .19, o + .19, cor, .2, 'fctedb'); caixa(D, r, u + s * .18 - .015, u + s * .18 + .015, v + .78, v + 1.02, o - .19, o + .19, cor, .2, 'fctedb'); _pes(D, r, u, o, v - .03, v + .74, .17, .17, .016, cor)
+    for b in (-1, 1): caixa(D, r, u - .17, u + .17, v + .28, v + .31, o + b * .17 - .012, o + b * .17 + .012, cor, .2, 'ftc')
 def _cadeiras(D, f, u, o, cor=(.52, .05, .05)):
     caixa(D, f, u, u + .6, .68, .72, o - .3, o + .3, (.40, .22, .10), .1, 'fctedb'); caixa(D, f, u + .27, u + .33, 0, .68, o - .03, o + .03, (.15, .15, .15), .2, 'fted')
     for a in (-.5, .72): caixa(D, f, u + a, u + a + .38, .42, .46, o - .19, o + .19, cor, .1, 'fctedb'); b = u + a if a < 0 else u + a + .34; caixa(D, f, b, b + .04, 0, .86, o - .19, o + .19, cor, .1, 'fted')
