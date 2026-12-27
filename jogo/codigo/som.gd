@@ -10,6 +10,8 @@ const TIPOS := {
 	v8 = {alto = 1.9, turbo = .18, valvula = .42, caixa = .2, estouros = 5},
 	d4 = {alto = 1.6, turbo = .16, valvula = 0.0, caixa = .10, estouros = 0},      # gasoleo: nao tem valvula de descarga nem estouros
 	serie1 = {alto = 1.65, turbo = .13, valvula = 0.0, caixa = .14, estouros = 0, tom_t = 1.15},      # BMW 118d, gasoleo
+	mini = {alto = 1.6, turbo = .17, valvula = 0.0, caixa = .12, estouros = 0, tom_t = 1.3},      # Mini Cooper D, gasoleo
+	polo = {alto = 1.6, turbo = .11, valvula = 0.0, caixa = .13, estouros = 0, tom_t = 1.4},      # Polo 1.4 TDI, tres cilindros a gasoleo
 	i6 = {alto = 1.9, turbo = .28, valvula = .50, caixa = .2, estouros = 5, tom_v = 1.12},
 	clio = {alto = 1.45, turbo = 0.0, valvula = 0.0, caixa = .12, estouros = 0},      # sem turbo
 	corsaa = {alto = 1.5, turbo = 0.0, valvula = 0.0, caixa = .15, estouros = 0},      # Opel Corsa A; 'corsa' e o Estrela Corsa

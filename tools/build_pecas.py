@@ -30,6 +30,8 @@ CARROS = {
     "punto": dict(tipo="teto", z=1.16, fim=1.36, alt=.15, frente=[.18, .52], tras=[.20, .56]),
     "serie1": dict(tipo="teto", z=1.50, fim=1.74, alt=.13, frente=[.17, .54], tras=[.20, .62]),
     "golf": dict(tipo="teto", z=1.42, fim=1.66, alt=.14, frente=[.17, .54], tras=[.19, .60]),
+    "mini": dict(tipo="teto", z=1.06, fim=1.38, alt=.12, frente=[.19, .50], tras=[.28, .60]),
+    "polo": dict(tipo="teto", z=1.32, fim=1.56, alt=.13, frente=[.18, .50], tras=[.21, .58]),
     "s2000": dict(tipo="mala", z=1.70, fim=1.88, alt=.19, frente=[.17, .52], tras=[.24, .56]),
     "leon": dict(tipo="teto", z=1.36, fim=1.60, alt=.14, frente=[.18, .54], tras=[.28, .60], saia=(.064, .064)),
     "vale180": dict(tipo="teto", z=1.50, fim=1.76, alt=.13, frente=[.20, .56], tras=[.22, .62]),

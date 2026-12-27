@@ -26,6 +26,8 @@
 | Carro BMW M2 (modelo 3D) | "BMW M2" de Manuel Contento, sketchfab.com/3d-models/bmw-m2-394feedd0a0742c595917c7b0f6edcad . Alterado: malha reduzida, escala, decoração original trocada por cor lisa, materiais, luzes, travões, matrículas; interior feito para o jogo | CC BY 4.0 (crédito obrigatório) |
 | Carro Volkswagen Golf IV GTI 1.8 Turbo (modelo 3D) | Feito de raiz por `tools/build_golf.py`, a partir das medidas públicas. Fotografias da Wikimedia só foram vistas como referência, não estão incluídas | Do projeto |
 | Carro Honda S2000 (modelo 3D) | "1999 Honda S2000 AP1" de mc010699, sketchfab.com/3d-models/1999-honda-s2000-ap1-737fd0a261fd4f32b431c838dcc57c0f . Alterado: malha reduzida, escala, volante passado para a esquerda, materiais, luzes, travões, vidros laterais, matrículas e parte do interior; caixa de modelismo retirada | CC BY 4.0 (crédito obrigatório) |
+| Carro Mini Cooper D (modelo 3D) | "Mini Cooper S" de cenobyte, sketchfab.com/3d-models/mini-cooper-s-b262744901a04cda823f17289d1a4847 . Alterado: ferrugem trocada por pintura lisa branca com riscas pretas, entrada de ar e ponteiras do Cooper S retiradas, grelha, escala, materiais, luzes, travões, matrículas; interior feito para o jogo | CC BY 4.0 (crédito obrigatório) |
+| Carro Volkswagen Polo 1.4 TDI (modelo 3D) | Carroçaria refeita por `tools/build_polo.py` sobre as medidas de "VW Polo 9N3 Facelift" de Starchy, sketchfab.com/3d-models/vw-polo-9n3-facelift-ec5c198cb59445329783559d8bdb3ba1 ; interior feito para o jogo. Conta como obra derivada | **CC BY-NC 4.0 (crédito obrigatório, só uso não comercial)** |
 | Texturas `pavement_06` e `granite_tile_04` | Poly Haven | CC0 |
 | Azulejo e desenho dos sinais | Criados para este projeto | Do projeto |
 | Letras das placas | Liberation Sans | SIL OFL 1.1 |
@@ -42,7 +44,7 @@
 
 O mapa em `jogo/mapas/` é uma base de dados derivada do OpenStreetMap: se for distribuído publicamente, tem de continuar disponível sob ODbL, com esta atribuição (também visível no menu). Edições feitas: recorte, alisamento, estimativa de dados em falta. openstreetmap.org/copyright · opendatacommons.org/licenses/odbl/1-0
 
-**Enquanto incluir o W176 ou o Leon, o jogo não pode ser vendido nem usado para ganhar dinheiro.** Mercedes-Benz, AMG e os seus símbolos são marcas do respetivo dono; ficaram a estrela da mala e dos cubos das rodas do modelo original. O projeto não tem ligação à marca. A pasta `carros/w176` pode ser trocada pela do Vale 180.
+**Enquanto incluir o W176, o Leon ou o Polo, o jogo não pode ser vendido nem usado para ganhar dinheiro.** Mercedes-Benz, AMG e os seus símbolos são marcas do respetivo dono; ficaram a estrela da mala e dos cubos das rodas do modelo original. O projeto não tem ligação à marca. A pasta `carros/w176` pode ser trocada pela do Vale 180.
 
 Não há conteúdos de outros jogos. Os nomes comerciais do mapa são dados reais; os letreiros mostram só o tipo de loja.
 

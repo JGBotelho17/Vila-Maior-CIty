@@ -1,5 +1,5 @@
 # Carros
-17 carros. O índice é o de `--carro N` nos testes (variável `CARRO`), pela ordem de `CARROS` em `jogo/codigo/garagem.gd`:
+19 carros. O índice é o de `--carro N` nos testes (variável `CARRO`), pela ordem de `CARROS` em `jogo/codigo/garagem.gd`:
 
 | Índice | id | Carro | Preço | Nível |
 |---|---|---|---|---|
@@ -20,6 +20,10 @@
 | 14 | `lancia` | Lancia Delta Rali | 38000 € | 7 |
 | 15 | `corsa` | Estrela Corsa | 62000 € | 9 |
 | 16 | `canidio` | Honda Civic Canidio | 0 € | 1 |
+| 17 | `mini` | Mini Cooper D | 6200 € | 2 |
+| 18 | `polo` | Volkswagen Polo 1.4 TDI | 3200 € | 1 |
+
+O Mini sai de `tools/build_mini.py modelo.glb jogo/carros/mini/mini.glb` (o modelo do Sketchfab não está no repositório; as riscas são chapa preta e não mudam com a cor). O Polo sai de `tools/build_polo.py jogo/carros/polo/polo.glb`, sem precisar do modelo.
 
 ## Juntar um carro
 1. **Licença primeiro.** Confirma a licença, a descrição, a página do autor e os comentários do modelo, e vê se não foi tirado de outro jogo. Foram recusados modelos de Ddiaz Design, Merc_TV, szymonpasterczyk, niev, lsshikoku, DRIVER-FIRE e SidewalkNZ; Max-7215 pede autorização por escrito.
