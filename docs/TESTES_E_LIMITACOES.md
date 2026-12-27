@@ -14,6 +14,21 @@
 | Lancia Delta Rali | 5,0 s | 211 km/h | 39,3 m | 0,95 g |
 | Estrela Corsa | 4,3 s | 321 km/h | 31,9 m | 1,23 g |
 
+## Por lançar: tudo junto (caminho de terra, Praino e São João, cafés de Lobão, estádio de Lobão, Mini e Polo)
+- Mapa gerado de novo com todas as alterações e 61 de 61 testes sem falhas em Linux, sem placa gráfica e sem as missões. `tabuleiros` passou: a falha antiga no caminho de terra só aparece com os dados do mapa 0.25.
+- Os dados do mapa publicados são os da 0.25 e não têm estas alterações: com eles o teste `estadio` e os sítios novos não servem. É preciso gerar o mapa ou publicar dados novos.
+- Não experimentado em Windows nem numa placa gráfica a sério.
+
+## Por lançar: cafés Oliveira e Praça dos Condes, em Lobão
+- Condes: as mesas e cadeiras estavam no ar porque usavam a altura da parede numa rua a subir. Agora cada mesa, banco e porta assenta no chão que tem por baixo. Vãos com granito, três toldos com o nome, mesas altas e calçada até à parede.
+- Oliveira: havia um pilar pendurado a meio da entrada. Pilares no murete, degraus até à rua, esplanada fechada dos lados, telhado de duas águas, azulejo castanho e bege, passeio na Rua de São João.
+- Aspeto visto no Street View (só para ver) e nas capturas; medidas dos vãos estimadas. Testes rápidos e do mapa sem falhas novas, em Linux, sem placa gráfica. Precisa de gerar o mapa.
+
+## Por lançar: estádio de Lobão
+- Campo de São Tiago refeito em `tools/estadio_lobao.py`: muros com as faixas azuis e as letras do clube, bancada coberta com cadeiras, bancada do topo sul, bar, balneários, bilheteira, abrigos, quatro postes de luz e marcações de onze e de sete. O portão da Rua do Campo de Futebol está aberto e o carro entra até ao relvado. Está em "Sítios para visitar".
+- Medido nas ortofotos: posição e tamanho. Aproximado, por fotografias: alturas, cores e pormenores. Os postes de luz não acendem de noite.
+- Teste novo `estadio`: o carro entra pelo portão, vai ao meio do campo e sai. 61 testes em Linux sem placa gráfica, sem as missões: falha só `tabuleiros`, como antes; `montagem` falhou com quatro testes ao mesmo tempo (17 ms) e passou três vezes sozinho (1,6 ms). Junto ao estádio há 4 a 7 % mais triângulos. Não experimentado em Windows nem numa placa gráfica a sério.
+
 ## Novo na 0.25: Honda Civic Canidio
 - Carro novo, feito de raiz: Honda Civic de três portas, 90 cv, com motor próprio e uma pintura única que não se muda. É o carro com que começa um jogo novo; o A 180 passa a vender-se no stand de Canedo por 8000 €. Quem já tinha um jogo fica com tudo e recebe o Civic com mais um lugar. Índice CARRO=16. Teste novo: `canidio`.
 - 59 testes com tudo junto, sem as missões, mais pausa e som em tempo real. Falha só `tabuleiros`, num caminho de terra, como desde a 0.12. Não experimentada em Windows nem numa placa gráfica a sério.

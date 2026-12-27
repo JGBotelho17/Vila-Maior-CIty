@@ -348,6 +348,63 @@ def golf(ext, inn, _v):
     for P in ([(-.36, .74), (0, .10), (.36, .74)], [(-.76, .30), (-.38, -.70), (0, .0), (.38, -.70), (.76, .30)]): K.tubo([(a * .033, -.0385, b * .033) for a, b in P], .0024, 'cromado', 6)
     K.caixa((0, -.016, -.128), (.040, .008, .020), 'interior_aluminio', .003); K.texto(K.NOME, (0, -.0205, -.128), .010, 'interior_escuro', None, .0008, .25); K.grupo('volante_emblema', v); K.NOVOS.extend(guarda)
     retrovisor(Vector((0, .36, 1.270))); K.caixa((0, .13, 1.362), (.24, .10, .014), 'interior_teto', .005, K.rot(-10)); [K.caixa((s * .36, .10, 1.352), (.36, .13, .012), 'interior_teto', .006, K.rot(-8)) for s in (-1, 1)]
+# ------------------------------------------------------------------ Volkswagen Polo 9N3: quatro saidas de ar redondas, radio e climatizacao simples, interior de tecido
+def polo(ext, inn, _v):
+    K.COR.update(interior_escuro=((.026, .027, .029), 0, .68), interior_macio=((.045, .046, .049), 0, .75), interior_prata=((.42, .43, .44), .15, .38))
+    x = -.35; C = 'costura_clara'; forro(ext, -1.80, 1.02, .90, centros=(-1.4, -1.0, -.55, -.1, .15), beira=.028, furos=14, pretos=('preto', 'preto_brilhante', 'pintura', 'junta', 'junta_b', 'plastico'))
+    p = lambda a, dz=0: [(.90 - a, .960 + dz), (.82 - a * .5, .975 + dz), (.66 + a, .985 + dz), (.560 + a, .970 + dz), (.520 + a, .930), (.512 + a, .85), (.526 + a, .78), (.560, .70), (.62, .58), (.70, .42)]
+    tablier([(q, p(a, z)) for q, a, z in ((-.755, .08, -.03), (-.64, .03, -.01), (-.38, .01, 0), (-.13, .0, 0), (.12, .0, 0), (.32, .015, 0), (.62, .035, -.01), (.755, .09, -.03))], 'interior_macio', 'interior_escuro', 5)
+    K.loft([[(x + q * k, y, z0 + (h - z0) * math.sin(math.pi * (q + .200) / .40) ** .40) for q in [-.200 + i * .40 / 14 for i in range(15)]] for y, k, h, z0 in ((.80, 1, 1.015, .945), (.64, 1.0, 1.062, .945), (.495, .98, 1.066, .895), (.488, .95, 1.055, .89), (.60, .93, 1.044, .875))], 'interior_macio', 1)
+    K.caixa((x, .545, .960), (.345, .010, .150), 'interior_brilho', .004, K.rot(-14))
+    R = K.rot(4); K.loft([[(-.135, y + .05, z), (-.118, y + .004, z), (-.10, y, z), (.13, y, z), (.148, y + .004, z), (.165, y + .05, z)] for y, z in ((.70, .985), (.56, .988), (.512, .976), (.492, .948), (.488, .85), (.492, .80), (.54, .79))], 'interior_macio', 1)
+    for q in (-.045, .075): saida_redonda((q, .484, .905), .046, 'interior_prata', R)
+    botoes((.015, .484, .832), 5, .032, .022, .041, R, 'interior_escuro'); K.caixa((.015, .4785, .832), (.024, .004, .015), 'vermelho', .002, R)
+    K.loft([[(-.105, y + .03, z), (-.100, y, z), (-.088, y - .006, z), (.118, y - .006, z), (.130, y, z), (.135, y + .03, z)] for y, z in ((.53, .805), (.492, .801), (.484, .790), (.488, .69), (.502, .585), (.510, .572))], 'interior_escuro', 1)
+    K.caixa((.015, .476, .742), (.182, .012, .054), 'interior_brilho', .003, R); K.caixa((.015, .4695, .748), (.090, .002, .018), 'ecra_azul', 0, R); K.texto('98.4   21:38', (.015, .468, .748), .010, 'ecra_texto', R, .0004); botoes((.015, .470, .726), 6, .015, .007, .020, R)
+    for q in (-.060, .090): rodizio((q, .472, .742), .011, 'interior_macio', R)
+    for q in (-.052, .015, .082): rodizio((q, .486, .650), .023, 'interior_macio', R); K.torno((q, .487, .650), [(.0, .030), (-.003, .029), (-.003, .0235)], 'interior_prata', R, 28, frente=True)
+    K.loft([[(-.105, y, .34), (-.098, y, z - .02), (-.080, y, z), (.110, y, z), (.128, y, z - .02), (.135, y, .34)] for y, z in ((.54, .55), (.36, .500), (.10, .485), (-.12, .485), (-.20, .52), (-.38, .52), (-.42, .42))], 'interior_escuro', 1)
+    alavanca(.015, .27, .505, 'pele', 'interior_prata', .16, C); travao_mao(.015, .04, .520)
+    for s in (-1, 1): saida_redonda((s * .650, .528 if s < 0 else .545, .895), .043, 'interior_prata', K.rot(4, 0, -s * 8))
+    rodizio((-.650, .540, .810), .022, 'interior_escuro', R)
+    K.caixa((.41, .565, .725), (.44, .010, .150), 'interior_macio', .014, K.rot(20)); K.caixa((.41, .548, .780), (.10, .014, .022), 'interior_escuro', .006, K.rot(20)); K.caixa((.41, .522, .845), (.46, .003, .004), 'escape_dentro', 0, K.rot(6)); K.texto('AIRBAG', (.58, .534, .890), .009, 'interior_escuro', K.rot(14), .0006)
+    for s in (-1, 1):
+        porta(s, .800, .945, .752, -.23, .74, C, 'interior_tecido', 'interior_prata', None, 'interior_macio'); porta(s, .796, .955, .744, -1.06, -.29, C, 'interior_tecido', 'interior_prata', None, 'interior_macio'); K.caixa((s * .732, -.26, .63), (.05, .10, .58), 'interior_macio', .02); K.caixa((s * .700, -1.32, .68), (.05, .46, .50), 'interior_macio', .03)
+    for q in (x, .35): banco(q, -.24, .54, .50, 'interior_tecido', 'interior_tecido', C, False, .0, 16)
+    banco_tras(-.98, .50, 1.16, 'interior_tecido', 'interior_tecido', 22); K.caixa((0, .90, .945), (1.08, .12, .01), 'interior_escuro', 0); K.caixa((0, -.1, .28), (1.50, 2.3, .02), 'interior_escuro', .004); K.caixa((0, -1.56, .95), (1.14, .36, .02), 'interior_escuro', .008); pedais(x, .74, .40); cintos(.665, 1.06)
+    volante(inn, (x, .355, .865), -23, .184, False, ((12, 1), (168, 1), (270, 1)), 'pele', None, None, '', .070, .0165); hastes((x, .355, .865), -23); v = bpy.data.objects['volante']
+    guarda = list(K.NOVOS); K.NOVOS.clear(); K.torno((0, -.037, 0), [(.002, .031), (-.002, .031), (-.004, .029), (-.002, .026)], 'cromado', None, 36); K.torno((0, -.037, 0), [(-.001, .027), (-.0015, .0005)], 'emblema', None, 28)
+    for P in ([(-.36, .74), (0, .10), (.36, .74)], [(-.76, .30), (-.38, -.70), (0, .0), (.38, -.70), (.76, .30)]): K.tubo([(a * .031, -.0385, b * .031) for a, b in P], .0022, 'cromado', 6)
+    K.grupo('volante_emblema', v); K.NOVOS.extend(guarda)
+    retrovisor(Vector((0, .27, 1.285))); K.caixa((0, .17, 1.392), (.22, .10, .014), 'interior_teto', .005, K.rot(-10)); [K.caixa((s * .34, .14, 1.380), (.34, .13, .012), 'interior_teto', .006, K.rot(-8)) for s in (-1, 1)]
+# ------------------------------------------------------------------ Mini Cooper D (R56): mostrador redondo grande ao centro, interruptores de alavanca, consola estreita com dois tubos
+def mini(ext, inn, _v):
+    K.COR.update(interior_prata=((.40, .41, .42), .35, .36)); x = -.35; C = 'costura_clara'
+    forro(ext, -1.55, .90, .93, centros=(-1.1, -.55, -.1, .15), beira=.026, furos=14, pretos=('preto', 'pintura'))
+    p = lambda a, dz=0: [(.84 - a, .925 + dz), (.76 - a * .5, .940 + dz), (.64 + a, .948 + dz), (.545 + a, .935 + dz), (.505 + a, .900), (.497 + a, .83), (.512 + a, .765), (.545, .69), (.60, .57), (.68, .42)]
+    tablier([(q, p(a, z)) for q, a, z in ((-.725, .09, -.03), (-.62, .035, -.01), (-.38, .01, 0), (-.13, .0, 0), (.12, .0, 0), (.32, .012, 0), (.60, .040, -.01), (.725, .10, -.03))], 'interior_macio', 'interior_escuro', 5)
+    # mostradores redondos em frente ao volante
+    K.loft([[(x + q * k, y, z0 + (h - z0) * max(0, math.sin(math.pi * (q + .180) / .36)) ** .55) for q in [-.180 + i * .36 / 14 for i in range(15)]] for y, k, h, z0 in ((.74, 1, .985, .91), (.60, 1.0, 1.030, .91), (.480, .98, 1.034, .865), (.473, .95, 1.023, .86), (.57, .93, 1.012, .845))], 'interior_macio', 1)
+    K.caixa((x, .528, .928), (.315, .010, .140), 'interior_brilho', .004, K.rot(-14)); [K.torno((x + s * .080, .505, .934), [(.016, .060), (-.004, .060), (-.007, .057), (.010, .054)], 'cromado', K.rot(-14), 40, frente=False) for s in (-1, 1)]
+    # mostrador central: aro cromado grande com o ecra do radio la dentro
+    R = K.rot(-6); c = Vector((.0, .488, .868)); K.torno(c, [(.05, .118), (-.004, .118), (-.012, .112), (-.012, .104), (.004, .100)], 'interior_prata', R, 56, frente=True); K.torno(c, [(.0, .101), (.0, .0005)], 'interior_brilho', R, 48, frente=True); ecra(c + Vector((0, -.004, .006)), .128, .070, R, 'RÁDIO', ('VILA MAIOR FM', '98.4'), .008)
+    for i in range(24): a = math.radians(-40 + i * 260 / 23); K.caixa(c + R @ Vector((.092 * math.cos(a), -.003, .092 * math.sin(a))), (.0035 if i % 2 else .0055, .0012, .010), 'marcador', 0, R @ K.rot(0, 90 - math.degrees(a), 0))
+    R = K.rot(6); K.loft([[(-.092, y + .04, z), (-.086, y, z), (-.074, y - .006, z), (.074, y - .006, z), (.086, y, z), (.092, y + .04, z)] for y, z in ((.52, .752), (.490, .748), (.480, .738), (.486, .65), (.500, .560), (.512, .545))], 'interior_escuro', 1)
+    rodizio((0, .474, .708), .022, 'interior_prata', R); botoes((-.050, .478, .708), 1, .028, .034, .03, R); botoes((.050, .478, .708), 1, .028, .034, .03, R)
+    K.torno((0, .482, .645), [(.002, .034), (-.004, .034), (-.006, .031), (-.002, .028)], 'interior_prata', R, 36, frente=True); [rodizio((q, .482, .645), .017, 'interior_macio', R) for q in (-.054, 0, .054)]
+    for i in range(5):      # interruptores de alavanca, com arcos entre eles
+        q = -.056 + i * .028; K.caixa((q, .474, .588), (.009, .022, .026), 'interior_prata', .003, K.rot(24)); K.tubo([(q - .014, .490, .575), (q - .014, .466, .580), (q - .014, .466, .600), (q - .014, .488, .604)], .0022, 'cromado', 6)
+    for s in (-1, 1): K.tubo([(s * .098, .505, .775), (s * .100, .478, .70), (s * .104, .470, .58), (s * .108, .44, .48), (s * .110, .36, .42)], .013, 'interior_prata', 12)      # os dois tubos da consola
+    for q, y in ((-.625, .518), (.625, .523), (-.165, .492), (.165, .492)): saida_redonda((q, y, .862 if abs(q) > .3 else .845), .040, 'cromado', K.rot(2, 0, -8 if q > .3 else 8 if q < -.3 else 0))
+    K.loft([[(q, .490 + d, .812), (q, .482 + d, .806), (q, .484 + d, .772), (q, .494 + d, .766)] for q, d in ((.215, .008), (.32, .014), (.46, .026), (.60, .042), (.70, .070))], 'interior_prata', 1); K.caixa((.41, .545, .690), (.40, .010, .120), 'interior_macio', .014, K.rot(20)); K.caixa((.41, .528, .735), (.09, .014, .020), 'interior_escuro', .006, K.rot(20)); K.texto('AIRBAG', (.52, .512, .865), .009, 'interior_escuro', K.rot(14), .0006)
+    K.loft([[(-.095, y, .30), (-.088, y, z - .02), (-.070, y, z), (.070, y, z), (.088, y, z - .02), (.095, y, .30)] for y, z in ((.50, .47), (.34, .440), (.10, .430), (-.12, .430), (-.20, .47), (-.36, .47), (-.40, .38))], 'interior_escuro', 1); [K.torno((q, .335, .442), [(-.002, .036), (.003, .034), (.003, .031), (-.03, .029), (-.03, .0005)], 'interior_prata', K.rot(90), 28, frente=False) for q in (-.036, .040)]
+    alavanca(0, .20, .440, 'pele', 'cromado', .15, C); travao_mao(.0, -.01, .455)
+    for s in (-1, 1):
+        porta(s, .785, .925, .715, -.50, .62, C, 'interior_tecido', 'cromado', None, 'interior_macio'); K.torno((s * .688, .10, .665), [(.0, .115), (-.010, .113), (-.012, .100), (-.002, .096)], 'interior_prata', K.rot(0, 0, 90 * s) @ Matrix.Diagonal((1.9, 1, .75, 1)), 48); K.caixa((s * .690, -.92, .66), (.05, .82, .52), 'interior_macio', .03); K.caixa((s * .655, -.92, .84), (.05, .70, .05), 'interior_tecido', .015)
+    for q in (x, .35): banco(q, -.26, .46, .50, 'interior_tecido', 'pele', C, False, .02, 17)
+    banco_tras(-.86, .46, 1.02, 'interior_tecido', 'pele', 20); K.loft([[(q, .885 - .52 * q * q, .930), (q, .74, .944), (q, .60, .946)] for q in [-.62 + i * .124 for i in range(11)]], 'interior_escuro', 1); K.caixa((0, -.1, .25), (1.44, 2.0, .02), 'interior_escuro', .004); K.caixa((0, -1.32, .88), (1.04, .30, .02), 'interior_escuro', .008); pedais(x, .70, .36); cintos(.600, .98)
+    volante(inn, (x, .325, .820), -23, .180, False, ((8, 1), (172, 1), (270, 1)), 'pele', C, 'interior_prata', 'MINI', .064, .0170); hastes((x, .325, .820), -23)
+    retrovisor(Vector((0, .33, 1.235))); [K.caixa((s * .32, .18, 1.318), (.32, .13, .012), 'interior_teto', .006, K.rot(-6)) for s in (-1, 1)]
 # ------------------------------------------------------------------ Honda S2000: aproveita o interior do modelo e junta o que lhe faltava
 def s2000(ext, inn, velhas):
     x = -.356; B = _bvh(velhas); y_ = lambda q, z: (B.ray_cast(Vector((q, -.25, z)), Vector((0, 1, 0)))[0] or Vector((0, .13, 0))).y

@@ -46,7 +46,7 @@ func fotos(op: PackedStringArray) -> void:
 		RenderingServer.render_loop_enabled = true
 		for k in 4: await get_tree().process_frame
 		await RenderingServer.frame_post_draw; RenderingServer.render_loop_enabled = false; get_viewport().get_texture().get_image().save_jpg("/tmp/foto_%d.jpg" % i, .9); print("foto ", i, " ", Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME) / 1e6, " Mtri ", Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME), " chamadas ", int(Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED) / 1048576), " MB VRAM"); i += 1; p.set_process(true)
-const LIM := {canidio = [10.4, 13.4, 160, 186, .80, 1.02], serie1 = [8.0, 10.2, 192, 220, .85, 1.12], corsaa = [15.5, 19.5, 135, 152, .78, .98], golf = [7.0, 8.8, 212, 235, .88, 1.10], s2000 = [5.6, 7.0, 230, 255, .95, 1.20], punto = [7.8, 9.6, 195, 215, .85, 1.10], m2 = [4.3, 5.6, 245, 285, 1.0, 1.2], clio = [11.5, 14.5, 155, 180, .80, 1.02], lancia = [4.0, 6.0, 190, 225, .88, 1.10], leon = [6.8, 8.4, 215, 240, .90, 1.12], r34 = [4.7, 6.0, 240, 275, 1.0, 1.22], vale = [8.0, 11.0, 180, 215, .80, 1.05], turbo = [4.6, 6.4, 225, 275, .95, 1.18], deriva = [5.0, 7.0, 220, 275, .85, 1.15], a45 = [3.8, 5.2, 240, 300, 1.0, 1.25], estrela = [4.0, 5.5, 270, 312, 1.0, 1.25], corsa = [3.2, 4.8, 280, 340, 1.1, 1.45]}
+const LIM := {mini = [8.8, 11.2, 172, 200, .85, 1.10], polo = [11.3, 14.6, 152, 178, .78, 1.02], canidio = [10.4, 13.4, 160, 186, .80, 1.02], serie1 = [8.0, 10.2, 192, 220, .85, 1.12], corsaa = [15.5, 19.5, 135, 152, .78, .98], golf = [7.0, 8.8, 212, 235, .88, 1.10], s2000 = [5.6, 7.0, 230, 255, .95, 1.20], punto = [7.8, 9.6, 195, 215, .85, 1.10], m2 = [4.3, 5.6, 245, 285, 1.0, 1.2], clio = [11.5, 14.5, 155, 180, .80, 1.02], lancia = [4.0, 6.0, 190, 225, .88, 1.10], leon = [6.8, 8.4, 215, 240, .90, 1.12], r34 = [4.7, 6.0, 240, 275, 1.0, 1.22], vale = [8.0, 11.0, 180, 215, .80, 1.05], turbo = [4.6, 6.4, 225, 275, .95, 1.18], deriva = [5.0, 7.0, 220, 275, .85, 1.15], a45 = [3.8, 5.2, 240, 300, 1.0, 1.25], estrela = [4.0, 5.5, 270, 312, 1.0, 1.25], corsa = [3.2, 4.8, 280, 340, 1.1, 1.45]}
 func fisica(_op) -> void:
 	var c: Carro = principal.carro; var m: Mundo = principal.mundo; c.alvo_trav = .35; await passos(240); ok("repousa sobre as 4 rodas", c.rodas.all(func(r): return r.toca), "vel %.3f m/s" % c.linear_velocity.length()); ok("parado sem escorregar", c.linear_velocity.length() < .05, "%.3f m/s" % c.linear_velocity.length()); var pf: float = (c.rodas[0].fz + c.rodas[1].fz) / maxf(1, c.rodas.reduce(func(a, r): return a + r.fz, 0.0)); ok("peso dianteiro como nos dados", absf(pf - c.d.peso_frente) < .04, "%.1f%%" % (pf * 100))
 	# pista plana virtual para medir desempenho puro
@@ -441,6 +441,16 @@ func acessos(op) -> void:
 				s = _piloto(c, prc, s, .85); await passos(1); t += 1 / 120.0; par = par + 1 / 120.0 if c.vel < .5 else 0.0; 
 				if t > 1 and absf(c.acel_g.y) > salto: salto = absf(c.acel_g.y); onde = c.global_position.round()
 			ok("chega: " + nome, s >= prc.acum[-1] - 25, "%.0f de %.0f m em %.0f s, em %s, vertical max %.1f g em %s" % [s, prc.acum[-1], t, c.global_position.round(), salto, onde])
+
+## entra no estadio de Lobao pelo portao aberto, vai ao meio do campo e volta a sair
+func estadio(_op) -> void:
+	var p = principal; var c: Carro = p.carro; var m: Mundo = p.mundo; p.jogar(); var P := [Vector2(-1590, 1474.3), Vector2(-1606, 1479.6), Vector2(-1618.3, 1483.6), Vector2(-1626, 1500), Vector2(-1630.6, 1529.7)]; await _carregado(Vector3(P[0].x, m.altura(P[0].x, P[0].y), P[0].y))
+	for volta in 2:
+		var rt := PackedVector3Array(); for q in P: rt.append(Vector3(q.x, m.altura(q.x, q.y), q.y))
+		if volta: rt.reverse()
+		var prc := CarroIA.medir(rt, 3.0, PackedFloat32Array([8.0]), 1.0); var d: Vector3 = (prc.pts[1] - prc.pts[0]).normalized(); c.repor(prc.pts[0] + Vector3(0, .5, 0), atan2(-d.x, -d.z)); await _carregado(prc.pts[0]); await passos(120); var s := 1.0; var t := 0.0; var salto := 0.0
+		while s < prc.acum[-1] - 6 and t < 60: s = _piloto(c, prc, s, .5); await passos(1); t += 1 / 120.0; salto = maxf(salto, absf(c.acel_g.y))
+		ok("sai do estadio" if volta else "entra no estadio", s >= prc.acum[-1] - 6 and c.dano < .01, "%.0f de %.0f m em %.0f s, em %s, vertical max %.1f g" % [s, prc.acum[-1], t, c.global_position.round(), salto])
 
 func _carregado(o: Vector3) -> void:
 	var m: Mundo = principal.mundo; await passos(2)

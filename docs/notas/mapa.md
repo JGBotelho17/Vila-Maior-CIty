@@ -8,7 +8,7 @@ Coordenadas em metros, x para nascente e z para sul, no sistema EPSG:3763. Centr
 - Real: traçado, nomes, plantas, moradas, larguras. Estimado: alturas de muitos edifícios, fachadas, muros, tons.
 
 ## Código
-`tools/build_map.py` chama os outros módulos. `bairros.py` liga os sítios feitos à mão (lista `OUTROS`): `centro`, `bar75`, `quinta`, `capelas`, `retorta`, `desporto`, `moradas`, `canedo`, `inha`, `lobao_centro`, `escolas_canedo`, `giao`, `oficinas`, `eleito`, `santarita`, `mato`. Gerais: `ruas`, `fidelidade`, `natureza`, `equipamentos`, `agua`, `ilhas` (rotundas, ilhas e semáforos, tabela `SITIOS`), `jardins`, `passeios`, `folgas` (tira muros e casas da faixa de rodagem), `ordem` (mantém o aspeto das casas quando entram casas novas), `sitios` (lista do teletransporte).
+`tools/build_map.py` chama os outros módulos. `bairros.py` liga os sítios feitos à mão (lista `OUTROS`): `centro`, `bar75`, `quinta`, `capelas`, `retorta`, `desporto`, `moradas`, `canedo`, `inha`, `lobao_centro`, `escolas_canedo`, `giao`, `oficinas`, `eleito`, `santarita`, `estadio_lobao`, `mato`. Gerais: `ruas`, `fidelidade`, `natureza`, `equipamentos`, `agua`, `ilhas` (rotundas, ilhas e semáforos, tabela `SITIOS`), `jardins`, `passeios`, `folgas` (tira muros e casas da faixa de rodagem), `ordem` (mantém o aspeto das casas quando entram casas novas), `sitios` (lista do teletransporte).
 
 ## Mais uma rua com as casas como são
 `dados/medidas/vistas.json`, lido por `tools/vistas.py`. Basta juntar linhas e gerar o mapa:
@@ -19,9 +19,12 @@ Coordenadas em metros, x para nascente e z para sul, no sistema EPSG:3763. Centr
 
 Trabalha uma zona de cada vez e junta várias alterações antes de gerar.
 
-**Feito:** todas as ruas principais e travessas de Vila Maior, quase toda Sandim com casas, Gião, Avenida Eleito Local, Santa Rita, Toqueira, Emigrantes, Fagilde. **Por ver, sem pressa:** Praino, São João, centro de Canedo.
+**Feito:** todas as ruas principais e travessas de Vila Maior, quase toda Sandim com casas, Gião, Avenida Eleito Local, Santa Rita, Toqueira, Emigrantes, Fagilde, Praino e São João. **Por ver, sem pressa:** centro de Canedo.
+
+**Praino e São João:** Rua e Travessa do Praino, Rua e Travessa de São João. As vistas são de outubro de 2020 e, na Travessa do Praino a norte do largo, no início da Rua de São João e na Travessa de São João, de setembro de 2010. Estimado: alturas dos muros, tons, a cor da casa da Travessa do Praino que foi refeita depois de 2010, o que não se vê da rua e a planta da casa grande em U na Rua de São João, tirada da ortofoto. As redes de arame estão feitas como grade. Falta o espigueiro no fundo da Rua de São João, junto à Travessa do Barroco. Casas e muros que não se viam da rua ficaram com o aspeto sorteado.
 
 ## Cuidados
+- Estádio de Lobão (`estadio_lobao.py`): o relvado é plano e a rua à volta sobe 8 m. O terreno de dentro só desce em `exteriores`, já com passeios feitos; as quadrículas que tocam no alcatrão não mudam, por isso cada muro ou degrau junto à rua mede o terreno e fica por cima dele. Os painéis são inventados: não ponhas marcas nem telefones reais.
 - Não mudes de sítio a ponta de uma rua sem mover as que lá se ligam: o GPS perde a ligação. Teste: `sitios 1`.
 - Identificadores de ruas novas começam por carateres hexadecimais.
 - Edifícios novos entram no fim da lista `bld`: o aspeto de cada casa depende do índice.
@@ -30,8 +33,11 @@ Trabalha uma zona de cada vez e junta várias alterações antes de gerar.
 - `detalhe.gdshader`: alfa 0,3 é folhagem; metal claro usa 0,4.
 - Pátios e relvados são uma imagem lida pelo shader do terreno, não malhas: com malhas o jogo ficava 6 a 8 % mais pesado.
 - O trânsito só anda em ruas com largura de 4,8 m ou mais; estacionar precisa de 5,9 m.
+- Os trilhos a pé (`path`) não entram no mapa. Uma ponte que só se ligue a eles fica sem rua dos dois lados: `build_map.py` faz-lhe uma entrada de cerca de 5 m até ao terreno. Só há uma, em (301, -1912). Teste: `tabuleiros`.
 - As ilhas ficam fora das faixas, porque os carros do trânsito não chocam com lancis. Teste `ilhas`.
 - Semáforos só onde os dados abertos os têm: três sítios, 8 postes. A duração das fases é inventada.
 - A Avenida Eleito Local ficou 5 a 13 % mais pesada em triângulos: não lhe juntes muito mais.
 - Se as ruas mudarem corre `policia lista` (radares) e `locais lista` (oficinas, stands e bombas): dizem se algum lugar ficou tapado.
+- Mesas, cadeiras, portas e degraus numa rua inclinada assentam no chão que têm por baixo, um a um (`_chao` em `lobao_centro.py`, que já conta com os 13 cm do passeio), e nunca na altura da fachada: era por isso que as mesas dos cafés de Lobão estavam no ar.
+- A cor das placas com letras (`_placa`) não é convertida como a das outras peças. Para ficar igual ao toldo ou à lona onde assenta usa `_tinta`.
 - Casas de particulares: no código e no jogo só a morada, nunca nomes.

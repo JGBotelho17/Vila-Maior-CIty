@@ -65,11 +65,11 @@ A 0.25 trouxe o Honda Civic Canidio, que passou a ser o carro com que se começa
 
 **À espera da opinião do dono do projeto:** os ecrãs novos de garagem, mapa e menus, o som de cada carro, e as casas e ruas das versões 0.21 e 0.22.
 
-**Atenção:** há 17 carros para 17 lugares nas garagens. O próximo carro precisa de mais um lugar.
+**Atenção:** há 19 carros para 19 lugares nas garagens. O próximo carro precisa de mais um lugar.
 
 ### Erros conhecidos
 - **Imagem parada a conduzir, com o som a continuar.** Aconteceu algumas vezes entre a 0.10 e a 0.15, em placas NVIDIA com Vulkan. A causa não está provada. O jogo guarda e reabre sozinho ao fim de uns 15 segundos. Ver `notas/conducao.md` antes de mexer em malhas, materiais ou tarefas paralelas.
-- `tabuleiros` falha (o guião escreve JA ERA): 2 pontos sem piso no caminho de terra em (306, -1910), desde a 0.12.
+- `tabuleiros` falha com os dados do mapa 0.25 (o guião escreve JA ERA): 2 pontos sem piso na ponta de uma pontinha em (306, -1910), desde a 0.12. Já está corrigido em `tools/build_map.py`: passa num mapa gerado de novo e fica resolvido para todos quando se publicarem os próximos dados do mapa. Nessa altura tira-o de `CONHECIDAS` em `tools/testar.py`.
 - `choques`: a 220 km/h, 1 ou 2 carros batidos em 80 sobem demais. Visto num dos sítios: é uma encosta a descer.
 - Carros do trânsito tocam-se às vezes em cruzamentos apertados.
 - Melhorias que dependem de uma placa gráfica a sério (FPS, fluidez da pausa) estão por medir.
@@ -88,7 +88,7 @@ A 0.25 trouxe o Honda Civic Canidio, que passou a ser o carro com que se começa
 - Mudar o carro só nas oficinas e stands, gasolina só nas bombas ou por reboque.
 - Se ele pedir um sítio, ele existe no mapa: procura-o e só diz se não o encontrares.
 - Letreiros de oficinas e stands genéricos, sem marcas nem contactos.
-- O jogo não pode ser vendido: os modelos do Mercedes W176 e do Seat Leon são CC BY-NC.
+- O jogo não pode ser vendido: os modelos do Mercedes W176, do Seat Leon e do Volkswagen Polo são CC BY-NC.
 
 **Forma de trabalhar:** versões pequenas e frequentes, que se possam jogar, e respostas curtas.
 

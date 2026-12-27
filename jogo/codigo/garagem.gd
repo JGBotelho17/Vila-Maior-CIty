@@ -1,6 +1,6 @@
 class_name Garagem extends RefCounted
 ## Carros a venda, carros do jogador, melhorias, pintura e nivel de reputacao. Nao desenha nada: o menu e a fisica leem daqui.
-const VALE := "res://carros/vale180"; const W176 := "res://carros/w176"; const ESTRELA := "res://carros/estrela"; const LEON := "res://carros/leon"; const R34 := "res://carros/r34"; const M2 := "res://carros/m2"; const CLIO := "res://carros/clio"; const LANCIA := "res://carros/lancia"; const PUNTO := "res://carros/punto"; const GOLF := "res://carros/golf"; const S2000 := "res://carros/s2000"; const CORSAA := "res://carros/corsaa"; const SERIE1 := "res://carros/serie1"; const CANIDIO := "res://carros/canidio"
+const VALE := "res://carros/vale180"; const W176 := "res://carros/w176"; const ESTRELA := "res://carros/estrela"; const LEON := "res://carros/leon"; const R34 := "res://carros/r34"; const M2 := "res://carros/m2"; const CLIO := "res://carros/clio"; const LANCIA := "res://carros/lancia"; const PUNTO := "res://carros/punto"; const GOLF := "res://carros/golf"; const S2000 := "res://carros/s2000"; const CORSAA := "res://carros/corsaa"; const SERIE1 := "res://carros/serie1"; const CANIDIO := "res://carros/canidio"; const MINI := "res://carros/mini"; const POLO := "res://carros/polo"
 ## 'fixa' e a cor de base de um carro com pintura unica, que nao se pode mudar. 'muda' substitui valores de dados.json; 'fator' multiplica-os. Assim cada carro novo sao so alguns numeros.
 const CARROS := [
 	{id = "vale", n = "A 180 W176", pasta = W176, preco = 8000, nivel = 2, txt = "Tração dianteira, 122 cv. Dócil e económico: o carro de todos os dias."},
@@ -19,7 +19,9 @@ const CARROS := [
 	{id = "estrela", n = "Estrela GT", pasta = ESTRELA, preco = 34000, nivel = 7, txt = "Motor central, tração traseira, 407 cv. Rápido e muito preciso."},
 	{id = "lancia", n = "Lancia Delta Rali", pasta = LANCIA, preco = 38000, nivel = 7, cor = 1, txt = "Tração integral, cerca de 320 cv, suspensão alta e pneus de terra e diferenciais presos. O melhor de todos na terra e a subir caminhos de monte."},
 	{id = "corsa", n = "Estrela Corsa", pasta = ESTRELA, preco = 62000, nivel = 9, txt = "548 cv, mais baixo e mais leve. Exige mão firme no acelerador.", muda = {som = "corsa", massa = 1330, cg_altura = .39, binario = [[0, 130], [1000, 300], [2000, 520], [3000, 620], [5500, 620], [6500, 590], [7500, 510], [8000, 0]], rpm_max = 7700, embraiagem = 1000, final = 4.05, tempo_mudanca = .06, mola = [60000, 70000], amort_comp = [3300, 3900], amort_ext = [5900, 6900], barra = [32000, 25000], aderencia = 1.34, travao_max = 9600, sustent = -.45, cx = .36, rival = 1.26, vel_mostrador = 340, rpm_mostrador = 9000, asa = [1.22, 2.0, 1.62], jante = [.03, .03, .032]}},
-	{id = "canidio", n = "Honda Civic Canidio", pasta = CANIDIO, preco = 0, nivel = 1, fixa = Color(.80, .775, .69), txt = "Civic de três portas, 90 cv, com a pintura branca, laranja e verde só dele. É o teu primeiro carro: leve, simples e com um motor que gosta de rotações."}]
+	{id = "canidio", n = "Honda Civic Canidio", pasta = CANIDIO, preco = 0, nivel = 1, fixa = Color(.80, .775, .69), txt = "Civic de três portas, 90 cv, com a pintura branca, laranja e verde só dele. É o teu primeiro carro: leve, simples e com um motor que gosta de rotações."},
+	{id = "mini", n = "Mini Cooper D", pasta = MINI, preco = 6200, nivel = 2, cor = 1, txt = "Mini de 2009, 110 cv a gasóleo, com riscas pretas no capô. Pequeno, baixo e agarrado: gasta pouco e curva como um kart."},
+	{id = "polo", n = "Volkswagen Polo 1.4 TDI", pasta = POLO, preco = 3200, nivel = 1, cor = 0, txt = "Polo de 2006 com cinco portas, 80 cv a gasóleo e três cilindros. Calmo e poupado, com força logo em baixo."}]
 ## garagens: cada uma da lugar a mais carros. A primeira e de todos e ja conta em LUGARES; a segunda ganha-se nos servicos do Mario das Casas; as outras compram-se la.
 ## p = centro do lugar em frente ao portao e rotacao do carro ali parado (ver locais.gd)
 const LUGARES := 3
@@ -27,7 +29,7 @@ const GARAGENS := [
 	{id = "casa", n = "A tua garagem", lugares = 0, preco = 0, p = [-1730.5, 132.0, 2.017]},
 	{id = "vm", n = "Garagem em Vila Maior", lugares = 2, preco = 0, p = [-1993.5, -43.5, .577]},
 	{id = "fagilde", n = "Garagem em Fagilde", lugares = 2, preco = 9000, p = [-866.5, 575.0, -2.795]},
-	{id = "giao", n = "Armazém em Gião", lugares = 10, preco = 28000, p = [-490.5, 1486.5, 1.930]}]
+	{id = "giao", n = "Armazém em Gião", lugares = 12, preco = 28000, p = [-490.5, 1486.5, 1.930]}]
 const MELHORIAS := [["motor", "Motor", "Mais binário em toda a rotação"], ["travoes", "Travões", "Travam mais curto e aquecem menos"], ["suspensao", "Suspensão", "Menos rolamento, carro mais baixo"], ["pneus", "Pneus", "Mais aderência em curva e a travar"],
 	["centralina", "Centralina pirata", "Mais força em qualquer motor, mas gasta mais"], ["nitro", "Nitro", "Força extra na tecla N; a garrafa volta a encher"], ["detetor", "Detetor de radares", "Apita 600 m antes de cada radar"]]
 const SO_LA := {centralina = [[700, 1800, 3900], [1, 3, 5]], nitro = [[1200, 2800, 5200], [2, 4, 6]], detetor = [[650], [1]]}      # preco e nivel do que so se faz no Larvao; o resto usa PRECOS e NIVEIS
