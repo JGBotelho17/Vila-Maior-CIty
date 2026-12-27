@@ -465,7 +465,7 @@ def noutra_faixa(r, p, y, folga=.25):
             z_ = _RL[k].project(P_)
             if 0 < z_ < _RL[k].length and abs(float(np.interp(z_, q.t, q.h)) + .035 - y) < 1.5: return True
     return False
-sem_guarda = 0
+sem_guarda = 0; encontros = 0
 for r in roads:
     n = len(r.t); i = 0
     while i < n:
@@ -477,6 +477,13 @@ for r in roads:
         ta = max(r.t[a] - 1.5, 0); tb = min(r.t[b] + 1.5, r.L); s = np.linspace(ta, tb, max(2, int((tb - ta) / 3)))
         xz = np.c_[np.interp(s, r.t, r.xz[:, 0]), np.interp(s, r.t, r.xz[:, 1])]; y = np.interp(s, r.t, r.h) + .035
         if not AREA.contains(LineString(xz)): continue
+        # ponte sem rua do lado de la (o trilho a que se liga nao entra no mapa): o piso acabava no ar, por cima da terra que desceu. Leva uma entrada ate ao terreno, para la dessa cova
+        nu = np.zeros(len(s) - 1, bool); en = r.w / 2 + 3.6
+        for p_, q_ in ((0, 1), (-1, -2)):
+            if not r.deck[p_] or abs(s[p_] - r.t[p_]) > .01 or deg[r.v[p_]] != 1 or y[p_] - bil(H, *xz[p_]) < .3: continue
+            u_ = (xz[p_] - xz[q_]) / math.dist(xz[p_], xz[q_]); e_ = np.array([en / 2, en]); x_ = xz[p_] + u_ * e_[:, None]; y_ = y[p_] + (bil(H, *x_[1]) + .035 - y[p_]) * e_ / en; encontros += 1
+            if p_ == 0: s = np.r_[s[0] - e_[::-1], s]; xz = np.r_[x_[::-1], xz]; y = np.r_[y_[::-1], y]; nu = np.r_[True, True, nu]
+            else: s = np.r_[s, s[-1] + e_]; xz = np.r_[xz, x_]; y = np.r_[y, y_]; nu = np.r_[nu, True, True]
         _, nn = frame(xz); hwid = r.w / 2 + getattr(r, 'passeio', .45); Lp, Rp = xz + nn * hwid, xz - nn * hwid; DK.append(LineString(xz))
         for k_ in range(len(s) - 1):
             B = chunks[cid(*xz[k_])]       # cada pedaco no seu bloco: um viaduto comprido ficava sem piso solido longe do meio
@@ -484,7 +491,7 @@ for r in roads:
             uvw = ((Rp[q0][0], Rp[q0][1]), (Rp[q1][0], Rp[q1][1]), (Lp[q1][0], Lp[q1][1]), (Lp[q0][0], Lp[q0][1]))
             B['tabuleiro'].quad(v(Rp, q0, 0), v(Rp, q1, 0), v(Lp, q1, 0), v(Lp, q0, 0), (0, 1, 0), uv=uvw)
             for P_, sg in ((Lp, 1), (Rp, -1)):
-                tira = any(noutra_faixa(r, P_[q0] + (P_[q1] - P_[q0]) * z_, y[q0] + (y[q1] - y[q0]) * z_) or noutra_faixa(r, (P_ - nn * sg * .22)[q0] * (1 - z_) + (P_ - nn * sg * .22)[q1] * z_, y[q0]) for z_ in (0, .5, 1)); sem_guarda += tira; tira = tira or hasattr(r, 'passeio'); topo = 0 if tira else .85
+                tira = any(noutra_faixa(r, P_[q0] + (P_[q1] - P_[q0]) * z_, y[q0] + (y[q1] - y[q0]) * z_) or noutra_faixa(r, (P_ - nn * sg * .22)[q0] * (1 - z_) + (P_ - nn * sg * .22)[q1] * z_, y[q0]) for z_ in (0, .5, 1)); sem_guarda += tira; tira = tira or hasattr(r, 'passeio') or nu[k_]; topo = 0 if tira else .85
                 o = nn[k_] * sg; n3 = np.array([o[0], 0, o[1]]); du = ((s[q0], 0), (s[q1], 0), (s[q1], 1.7), (s[q0], 1.7))
                 f = [v(P_, q0, -.95), v(P_, q1, -.95), v(P_, q1, topo), v(P_, q0, topo)]; f = f if sg < 0 else [f[1], f[0], f[3], f[2]]
                 B['betao'].quad(*f, n3, uv=du)
@@ -500,7 +507,7 @@ for r in roads:
             for a_ in range(8):
                 p0, p1 = [(c[0] + rp * math.cos(z_), c[1] + rp * math.sin(z_)) for z_ in (a_ * math.pi / 4, (a_ + 1) * math.pi / 4)]
                 z_ = (a_ + .5) * math.pi / 4; chunks[cid(*c)]['betao'].quad((p1[0], yb, p1[1]), (p0[0], yb, p0[1]), (p0[0], yt, p0[1]), (p1[0], yt, p1[1]), (math.cos(z_), 0, math.sin(z_)), uv=((0, 0), (.6, 0), (.6, yt - yb), (0, yt - yb)))
-STATS['viadutos'] = len(DK); STATS['guardas_retiradas_m'] = int(sem_guarda * 3); log('viadutos', len(DK))
+STATS['viadutos'] = len(DK); STATS['guardas_retiradas_m'] = int(sem_guarda * 3); STATS['entradas_de_pontes_soltas'] = encontros; log('viadutos', len(DK), 'entradas de pontes soltas', encontros)
 degraus = []       # verificacao: subidas bruscas no piso por onde o carro passa
 for r in roads:
     if r.cls == 'track' or r.L < 4: continue
