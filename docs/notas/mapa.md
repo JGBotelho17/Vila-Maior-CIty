@@ -30,6 +30,7 @@ Trabalha uma zona de cada vez e junta várias alterações antes de gerar.
 - `detalhe.gdshader`: alfa 0,3 é folhagem; metal claro usa 0,4.
 - Pátios e relvados são uma imagem lida pelo shader do terreno, não malhas: com malhas o jogo ficava 6 a 8 % mais pesado.
 - O trânsito só anda em ruas com largura de 4,8 m ou mais; estacionar precisa de 5,9 m.
+- Os trilhos a pé (`path`) não entram no mapa. Uma ponte que só se ligue a eles fica sem rua dos dois lados: `build_map.py` faz-lhe uma entrada de cerca de 5 m até ao terreno. Só há uma, em (301, -1912). Teste: `tabuleiros`.
 - As ilhas ficam fora das faixas, porque os carros do trânsito não chocam com lancis. Teste `ilhas`.
 - Semáforos só onde os dados abertos os têm: três sítios, 8 postes. A duração das fases é inventada.
 - A Avenida Eleito Local ficou 5 a 13 % mais pesada em triângulos: não lhe juntes muito mais.
