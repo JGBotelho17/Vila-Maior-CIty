@@ -495,7 +495,7 @@ func reabrir(_op) -> void:
 	var p = principal; await p.novo(3); manda = false; Input.action_press("acel"); p.teste = null
 	for i in 500: await get_tree().process_frame
 	Input.action_release("acel"); print("Parado de proposito em %s" % p.carro.global_position.round()); OS.delay_msec(60000)
-func bloqueio(_op) -> void: principal.jogar(); await passos(300); CaixaNegra.fase = "bloqueio de teste"; OS.delay_msec(6000); await passos(120); ok("chegou ao fim", true); var f := "user://teste_dx12.cfg"; ok("troca para DirectX 12", CaixaNegra.usar_dx12(true, f) and CaixaNegra.tem_dx12(f) and FileAccess.get_file_as_string(f).contains("driver.windows=\"d3d12\"") and CaixaNegra.usar_dx12(false, f) and not CaixaNegra.tem_dx12(f))
+func bloqueio(_op) -> void: principal.jogar(); await passos(300); CaixaNegra.fase = "bloqueio de teste"; OS.delay_msec(6000); await passos(120); ok("chegou ao fim", true); var f := "user://teste_dx12.cfg"; ok("troca para DirectX 12", CaixaNegra.usar_dx12(true, f) and CaixaNegra.tem_dx12(f) and FileAccess.get_file_as_string(f).contains("driver.windows=\"d3d12\"") and CaixaNegra.usar_dx12(false, f) and not CaixaNegra.tem_dx12(f) and FileAccess.get_file_as_string(f).contains("driver.windows=\"vulkan\"") and CaixaNegra.tem_dx12("user://nao_ha.cfg"))
 
 ## passagem SEGUNDOS SEMENTE X Z KMH: em tempo real, passa vezes sem conta por um sitio a alta velocidade, com transito, e mede o pior quadro e o pior passo de fisica
 func passagem(op) -> void:

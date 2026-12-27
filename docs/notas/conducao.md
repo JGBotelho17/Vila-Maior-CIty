@@ -19,10 +19,10 @@ Se mexeres em `carro.gd`, corre estes testes antes e depois. `resposta` e `virag
 - Espera por `_carregado()` antes de medir seja o que for: sem o mapa carregado o carro cai e as paredes não têm colisão.
 
 ## Imagem parada (causa por provar)
-A imagem para dentro do desenho; as tarefas e o som continuam. Nunca foi repetida fora do PC onde aconteceu. Suspeita: espera sem fim do Vulkan em placas NVIDIA (godotengine/godot 110718). Regras que resultaram daí:
+A imagem para dentro do desenho; as tarefas e o som continuam. Nunca foi repetida fora do PC onde aconteceu. O relatório do Windows na 0.25 mostra o fio principal preso no `nvoglv64.dll`, da NVIDIA, em Vulkan (relato igual: godotengine/godot 110718). Desde a 0.26 abre em DirectX 12 (`project.godot`). Regras que resultaram daí:
 - As tarefas do `WorkerThreadPool` só fazem contas. Malhas, materiais e colisões só no fio principal (`Mundo._malhas`).
 - Não criar `Shader.new()` por objeto. Materiais novos entram em `aquecer.gd`.
-- Aos 12 s parado o jogo guarda e reabre (`--retoma`), agora em DirectX 12 (`override.cfg` ao lado do `.exe`; há opção em Definições). O processo parado faz `OS.crash` para deixar um `.dmp` em CrashDumps. DirectX 12 e o `.dmp` nunca foram vistos em Windows.
+- Aos 12 s parado o jogo guarda e reabre (`--retoma`), em DirectX 12. A opção nas Definições escreve o modo escolhido em `override.cfg`, ao lado do `.exe`. O processo parado faz `OS.crash` para deixar um `.dmp` em CrashDumps. Os dois já funcionaram em Windows, na 0.25.
 - `caixa_negra.gd` escreve no registo onde o jogo estava: procura BLOQUEIO e Sondagem.
 
 ## Outras armadilhas

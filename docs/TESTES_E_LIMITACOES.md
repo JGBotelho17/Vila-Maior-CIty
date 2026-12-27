@@ -1,4 +1,4 @@
-# Testes e limitações, versão 0.25 (27/12/2026)
+# Testes e limitações, versão 0.26 (27/12/2026)
 ## Executado, em Linux, sem placa gráfica
 | Carro | 0-100 km/h | Velocidade aos 45 s | 100-0 com ABS | Lateral |
 |---|---|---|---|---|
@@ -14,17 +14,22 @@
 | Lancia Delta Rali | 5,0 s | 211 km/h | 39,3 m | 0,95 g |
 | Estrela Corsa | 4,3 s | 321 km/h | 31,9 m | 1,23 g |
 
-## Por lançar: tudo junto (caminho de terra, Praino e São João, cafés de Lobão, estádio de Lobão, Mini e Polo)
+## Novo na 0.26: alterações do colega e DirectX 12
+- Alterações do colega: Mini Cooper D e Volkswagen Polo 1.4 TDI, câmara que regressa pelo caminho mais curto e com sensibilidade regulável, armazém de Gião com 12 lugares, casas em Praino e São João, cafés e estádio de Lobão, e mapa gerado de novo.
+- Paragens do jogo: o relatório do Windows de 27/12, 16:39 (0.25, em Vulkan) mostra o fio principal à espera dentro do `nvoglv64.dll`, o programa da placa NVIDIA. O jogo guardou, reabriu sozinho em DirectX 12 e correu assim 160 minutos, a 100 FPS de média, sem voltar a parar de vez. O DirectX 12 passa a ser o normal; o Vulkan fica como opção. Em DirectX 12 o jogo usa cerca de 1 GB a mais de memória da placa (2,4 GB, com picos de 3,3), e a primeira abertura demora cerca de um minuto.
+- Testes em Linux, sem placa gráfica e sem as missões: 94 acabados, 92 sem falhas. Falharam `choques` com o M2 (2 de 80 carros batidos subiram demais, falha já conhecida às vezes) e `montagem` com quatro testes ao mesmo tempo (8,8 ms para um limite de 8). Não foram repetidos nem acabados os restantes, a pedido do dono do projeto. O pacote final não foi aberto aqui nem em Windows antes da entrega.
+
+## Na 0.26, do colega: tudo junto (caminho de terra, Praino e São João, cafés de Lobão, estádio de Lobão, Mini e Polo)
 - Mapa gerado de novo com todas as alterações e 61 de 61 testes sem falhas em Linux, sem placa gráfica e sem as missões. `tabuleiros` passou: a falha antiga no caminho de terra só aparece com os dados do mapa 0.25.
-- Os dados do mapa publicados são os da 0.25 e não têm estas alterações: com eles o teste `estadio` e os sítios novos não servem. É preciso gerar o mapa ou publicar dados novos.
+- Precisa dos dados do mapa da 0.26 (ramo `dados-do-mapa`, pasta `0.26`): com os da 0.25 o teste `estadio` e os sítios novos não servem.
 - Não experimentado em Windows nem numa placa gráfica a sério.
 
-## Por lançar: cafés Oliveira e Praça dos Condes, em Lobão
+## Na 0.26, do colega: cafés Oliveira e Praça dos Condes, em Lobão
 - Condes: as mesas e cadeiras estavam no ar porque usavam a altura da parede numa rua a subir. Agora cada mesa, banco e porta assenta no chão que tem por baixo. Vãos com granito, três toldos com o nome, mesas altas e calçada até à parede.
 - Oliveira: havia um pilar pendurado a meio da entrada. Pilares no murete, degraus até à rua, esplanada fechada dos lados, telhado de duas águas, azulejo castanho e bege, passeio na Rua de São João.
 - Aspeto visto no Street View (só para ver) e nas capturas; medidas dos vãos estimadas. Testes rápidos e do mapa sem falhas novas, em Linux, sem placa gráfica. Precisa de gerar o mapa.
 
-## Por lançar: estádio de Lobão
+## Na 0.26, do colega: estádio de Lobão
 - Campo de São Tiago refeito em `tools/estadio_lobao.py`: muros com as faixas azuis e as letras do clube, bancada coberta com cadeiras, bancada do topo sul, bar, balneários, bilheteira, abrigos, quatro postes de luz e marcações de onze e de sete. O portão da Rua do Campo de Futebol está aberto e o carro entra até ao relvado. Está em "Sítios para visitar".
 - Medido nas ortofotos: posição e tamanho. Aproximado, por fotografias: alturas, cores e pormenores. Os postes de luz não acendem de noite.
 - Teste novo `estadio`: o carro entra pelo portão, vai ao meio do campo e sai. 61 testes em Linux sem placa gráfica, sem as missões: falha só `tabuleiros`, como antes; `montagem` falhou com quatro testes ao mesmo tempo (17 ms) e passou três vezes sozinho (1,6 ms). Junto ao estádio há 4 a 7 % mais triângulos. Não experimentado em Windows nem numa placa gráfica a sério.
@@ -250,7 +255,7 @@
 Registos em `testes/`.
 
 ## Não testado
-- **A 0.25 nunca foi aberta em Windows**, nem medida numa RTX 3050 ou 4060.
+- **A 0.26 nunca foi aberta em Windows**, nem medida numa RTX 3050 ou 4060.
 - Teclado, comando, rato e som, que só foram verificados no código.
 - **A sensação de condução e da câmara por uma pessoa**: os números estão certos, o gosto não se mede.
 - Dificuldade das provas para uma pessoa e ritmo da progressão ao longo de horas.
