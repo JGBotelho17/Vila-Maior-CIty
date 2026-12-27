@@ -8,7 +8,7 @@ const JOGO := "user://jogo_%d.json"; const JOGO_ANTIGO := "user://jogo.json"
 var mundo: Mundo; var carro: Carro; var som: Som; var cam: Camara; var amb: WorldEnvironment; var sol: DirectionalLight3D; var ceu_mat: ShaderMaterial; var espelho: SubViewport; var vidro_esp: MeshInstance3D; var cam_esp: Camera3D
 var gar := Garagem.new(); var transito := Transito.new(); var locais := Locais.new(); var semaforos := Semaforos.new(); var policia := Policia.new(); var efeitos := Efeitos.new(); var virado := 0.0; var hora := 16.4; var ritmo := 30.0; var jogando := false; var t_grava := 0.0; var fps_v := false
 var ui: CanvasLayer; var hud: Control; var carrega: Control; var barra: ProgressBar; var rua: Label; var aviso: Label; var fps_l: Label; var teste: Node; var trab: Trabalhos; var menus: Menus; var mapa: MapaGrande; var painel: Painel; var espaco := 1; var no_inicio := true; var cabine: Array[Node] = []; var carro_atual := ""; var cortina: ColorRect; var corta_t := 0.0
-var d := {qualidade = 2, abs = true, tc = true, ajuda = 1, transito = 2, abano = 1.0, auto = true, fov = 62.0, vol = .8, vol_carro = 1.0, vol_rua = 1.0, vsync = true, escala = 0, ajuste = true, multas = true, saltar = true, fantasma = true}; var t_med := 0.0; var n_med := 0; var alivio := 0; var pendente := false; var q_ativa := 2; var esc_ativa := 0
+var d := {qualidade = 2, abs = true, tc = true, ajuda = 1, transito = 2, abano = 1.0, rato = 1.0, auto = true, fov = 62.0, vol = .8, vol_carro = 1.0, vol_rua = 1.0, vsync = true, escala = 0, ajuste = true, multas = true, saltar = true, fantasma = true}; var t_med := 0.0; var n_med := 0; var alivio := 0; var pendente := false; var q_ativa := 2; var esc_ativa := 0
 
 func _ready() -> void:
 	_teclas(); var cf := ConfigFile.new()

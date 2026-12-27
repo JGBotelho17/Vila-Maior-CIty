@@ -728,6 +728,10 @@ func visitar(op) -> void:
 func ecras(_op) -> void:
 	var p = principal; var me = p.menus; p.jogar(); await passos(5); p.pausa(); p.gar.meus = {vale = p.gar._novo()}; p.gar.atual = "vale"; p.atualizar_carro(); me.antes = p.gar.atual; p.gar.xp = 0; p.trab.dinheiro = 0; print("   ecra ", me.get_viewport_rect().size)
 	for tela in ["raiz", "def", "controlos", "guardar", "carregar"]: me.mostrar(tela); await _cabe(tela)
+	for q in me.ABAS_D: me.aba_d = q[0]; me.mostrar("def"); await _cabe("def " + q[0])
+	me.aba_d = "graficos"; me.mostrar("def"); await passos(2); var rs: Array = me.coluna.find_children("*", "HSlider", true, false).filter(func(x): return x.min_value == .2 and x.max_value == 3.0); ok("sensibilidade da camara nas definicoes", rs.size() == 1 and p.d.rato == rs[0].value, p.d.rato); var de: float = p.d.rato; var rodou := []
+	for x in [1.0, .2, 3.0]: rs[0].value = x; p.cam.orb = Vector2.ZERO; p.cam.rato(Vector2(100, 50)); rodou.append(p.cam.orb)
+	ok("a sensibilidade muda a rotacao com o rato", rodou[0].is_equal_approx(Vector2(-.4, -.15)) and rodou[1].is_equal_approx(rodou[0] * .2) and rodou[2].is_equal_approx(rodou[0] * 3), rodou); var cf := ConfigFile.new(); cf.load(p.DEF); ok("a sensibilidade fica gravada", is_equal_approx(cf.get_value("d", "rato", 0.0), 3.0)); rs[0].value = de; p.cam.orb = Vector2.ZERO
 	for c in Garagem.CARROS:
 		for a in ["carros", "melhorias", "pintura", "jantes", "pecas"]:
 			me.aba = a; p.gar.atual = me.antes; me.mostrar("garagem")

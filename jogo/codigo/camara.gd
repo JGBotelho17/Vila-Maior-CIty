@@ -6,7 +6,7 @@ const DIST := [4.9, 7.3]
 
 func usar(m: int) -> void: modo = m; near = .06 if m == 2 else .12; orb = Vector2.ZERO; _seco = true
 func abalar(x: float) -> void: _abalo = maxf(_abalo, minf(x, 1))
-func rato(rel: Vector2) -> void: orb += rel * Vector2(-.004, -.003); orb.y = clampf(orb.y, -.5, .9); orb_t = 1.6
+func rato(rel: Vector2) -> void: orb += rel * Vector2(-.004, -.003) * float(p.d.rato); orb.y = clampf(orb.y, -.5, .9); orb_t = 1.6
 ## mola criticamente amortecida: devolve [posicao, velocidade]
 static func mola(x: float, v: float, alvo: float, w: float, dt: float) -> Vector2:
 	var e := x - alvo; var k := exp(-w * dt); var c := v + w * e; return Vector2(alvo + (e + c * dt) * k, (v - w * c * dt) * k)
