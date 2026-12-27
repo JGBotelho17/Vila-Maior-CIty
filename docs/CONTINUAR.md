@@ -1,5 +1,5 @@
 # Continuar o projeto
-Guia para quem pega no projeto, com ou sem Claude. Versão descrita: **0.25** (27/12/2026).
+Guia para quem pega no projeto, com ou sem Claude. Versão descrita: **0.26** (27/12/2026).
 
 ## 1. O que instalar
 | Programa | Versão | Para quê | Obrigatório |
@@ -42,7 +42,7 @@ Não são precisos conectores, chaves nem contas pagas.
 
        git clone --depth 1 -b dados-do-mapa https://github.com/Loldarisu/Vila-Maior-CIty.git dados-do-mapa
 
-   Extrai todos os ZIP da pasta `0.25` para `jogo/mapas/`. Tem de ficar `jogo/mapas/vila_maior/mapa.json`. Os `.png.import` que já lá estão ficam como estão. O mapa tem de ser o da mesma versão do código. Em vez de o sacar podes gerá-lo (ponto 6).
+   Extrai todos os ZIP da pasta `0.26` para `jogo/mapas/`. Tem de ficar `jogo/mapas/vila_maior/mapa.json`. Os `.png.import` que já lá estão ficam como estão. O mapa tem de ser o da mesma versão do código. Em vez de o sacar podes gerá-lo (ponto 6).
 3. `godot --headless --path jogo --import`. A primeira vez demora até alguns minutos.
 4. `python tools/testar.py`. Têm de passar todos.
 5. Para jogar: abre `jogo/project.godot` no Godot e carrega em F5, ou `godot --path jogo`.
@@ -59,17 +59,16 @@ Não são precisos conectores, chaves nem contas pagas.
 O código tem linhas compridas e poucos comentários, em português. Segue o estilo do ficheiro.
 
 ## 4. Ponto de situação
-A 0.25 trouxe o Honda Civic Canidio, que passou a ser o carro com que se começa. A 0.24 trouxe a garagem, os stands, o mapa com filtros, os menus e as definições no estilo novo, e menos perda de força com o carro batido. A 0.23 trouxe o ecrã de condução novo, a pausa suave e o nitro mais forte. O mapa é o da 0.22. Nada ficou a meio no código.
+A 0.26 trouxe o Mini Cooper D, o Volkswagen Polo 1.4 TDI, as casas do Praino e de São João, os cafés e o estádio de Lobão, a sensibilidade da câmara, e passou a abrir em DirectX 12. A 0.25 trouxe o Honda Civic Canidio, que passou a ser o carro com que se começa. A 0.24 trouxe a garagem, os stands, o mapa com filtros, os menus e as definições no estilo novo, e menos perda de força com o carro batido. A 0.23 trouxe o ecrã de condução novo, a pausa suave e o nitro mais forte. O mapa foi gerado de novo na 0.26. Nada ficou a meio no código.
 
-**Testado:** em Linux, sem placa gráfica. **Por ver:** a 0.23, a 0.24 e a 0.25 ainda não foram vistas a correr num PC com Windows. A 0.22 foi jogada cerca de 40 minutos numa RTX 3050, sem bloqueios, a 107 FPS de média. Os testes das missões não correm desde a 0.22; os valores esperados foram acertados para o carro inicial novo, mas por confirmar.
+**Testado:** em Linux, sem placa gráfica. **Por ver:** a 0.26 ainda não foi vista a correr num PC com Windows. A 0.25 parou uma vez em Vulkan, reabriu sozinha em DirectX 12 e correu assim 160 minutos, a 100 FPS de média. Os testes das missões não correm desde a 0.22; os valores esperados foram acertados para o carro inicial novo, mas por confirmar.
 
 **À espera da opinião do dono do projeto:** os ecrãs novos de garagem, mapa e menus, o som de cada carro, e as casas e ruas das versões 0.21 e 0.22.
 
 **Atenção:** há 19 carros para 19 lugares nas garagens. O próximo carro precisa de mais um lugar.
 
 ### Erros conhecidos
-- **Imagem parada a conduzir, com o som a continuar.** Aconteceu algumas vezes entre a 0.10 e a 0.15, em placas NVIDIA com Vulkan. A causa não está provada. O jogo guarda e reabre sozinho ao fim de uns 15 segundos. Ver `notas/conducao.md` antes de mexer em malhas, materiais ou tarefas paralelas.
-- `tabuleiros` falha com os dados do mapa 0.25 (o guião escreve JA ERA): 2 pontos sem piso na ponta de uma pontinha em (306, -1910), desde a 0.12. Já está corrigido em `tools/build_map.py`: passa num mapa gerado de novo e fica resolvido para todos quando se publicarem os próximos dados do mapa. Nessa altura tira-o de `CONHECIDAS` em `tools/testar.py`.
+- **Imagem parada a conduzir, com o som a continuar.** Aconteceu algumas vezes entre a 0.10 e a 0.15, em placas NVIDIA com Vulkan. Voltou a acontecer na 0.25: o relatório do Windows mostra o fio principal preso dentro do `nvoglv64.dll`, o programa da placa NVIDIA. Por isso, desde a 0.26 o jogo abre em DirectX 12 e o Vulkan fica como opção nas Definições. O jogo guarda e reabre sozinho ao fim de uns 15 segundos. Ver `notas/conducao.md` antes de mexer em malhas, materiais ou tarefas paralelas.
 - `choques`: a 220 km/h, 1 ou 2 carros batidos em 80 sobem demais. Visto num dos sítios: é uma encosta a descer.
 - Carros do trânsito tocam-se às vezes em cruzamentos apertados.
 - Melhorias que dependem de uma placa gráfica a sério (FPS, fluidez da pausa) estão por medir.

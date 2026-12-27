@@ -158,7 +158,7 @@ func _def() -> void:
 			_regua("Campo de visão", "Mais alto mostra mais estrada dos lados e dá mais sensação de velocidade.", "fov", 45.0, 90.0, 1.0, func(x): return "%d°" % int(x))
 			_regua("Movimento da câmara", "Quanto a câmara abana e se inclina com o carro. A zero fica quieta.", "abano", 0.0, 1.5, .1, pc)
 			_regua("Sensibilidade da câmara", "Quanto a câmara roda quando mexes o rato. Não muda nada no comando.", "rato", .2, 3.0, .1, pc)
-			if OS.has_feature("windows") or p.teste != null: _botoes("DirectX 12", "Outra forma de falar com a placa gráfica. Experimenta se a imagem parar. Muda quando reabrires o jogo.", ["Desligado", "Ligado"], int(CaixaNegra.tem_dx12()), func(i): p.dizer("Fecha e abre o jogo para mudar" if CaixaNegra.usar_dx12(i == 1) else "Não consegui gravar na pasta do jogo"))
+			if OS.has_feature("windows") or p.teste != null: _botoes("DirectX 12", "A forma mais segura de usar a placa gráfica. Desligado usa o Vulkan, que já fez a imagem parar. Muda quando reabrires o jogo.", ["Desligado", "Ligado"], int(CaixaNegra.tem_dx12()), func(i): p.dizer("Fecha e abre o jogo para mudar" if CaixaNegra.usar_dx12(i == 1) else "Não consegui gravar na pasta do jogo"))
 		"conducao":
 			_escolha("Ajudas à condução", "Completas seguram o carro. Desportivas deixam derrapar e amparam. Desligadas, é tudo contigo.", "ajuda", ["Completas", "Desportivas", "Desligadas"])
 			_liga("Caixa automática", "O carro muda sozinho. Desligada, usas E e Q. Também muda com a tecla G.", "auto")

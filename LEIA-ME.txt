@@ -1,4 +1,4 @@
-REAL WORLD DRIVE - VILA MAIOR (protótipo 0.25)
+REAL WORLD DRIVE - VILA MAIOR (protótipo 0.26)
 =============================================
 
 COMO JOGAR
@@ -12,10 +12,10 @@ COMO JOGAR
 Não precisa de instalação nem de internet. Para remover, apaga a pasta.
 
 SE O JOGO PARAR
-Espera cerca de 15 segundos: ele guarda e abre outra vez no mesmo sítio. A partir daí passa a
-usar o DirectX 12, porque estas paragens só apareceram com o Vulkan. Podes ligar e desligar
-isto em Definições ("DirectX 12"). Se o jogo deixar de abrir, usa "Abrir com Vulkan.bat" e
-desliga a opção.
+Espera cerca de 15 segundos: ele guarda e abre outra vez no mesmo sítio.
+O jogo usa o DirectX 12, porque as paragens só apareceram com o Vulkan. A primeira vez que abres
+uma versão nova pode demorar um ou dois minutos. Podes mudar em Definições ("DirectX 12"). Se o
+jogo não abrir, usa "Abrir com Vulkan.bat" e desliga a opção.
 
 MENU INICIAL
 Novo Jogo e Carregar Jogo têm quatro espaços. Os jogos gravados nas versões

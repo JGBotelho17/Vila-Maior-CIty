@@ -37,13 +37,13 @@ func _reabrir() -> void:
 	printerr("O jogo nao voltou: guardado e aberto de novo%s" % (", em DirectX 12" if troca else "")); OS.create_instance(PackedStringArray((["--rendering-driver", "d3d12"] if troca else []) + ["--", "--retoma"])); OS.delay_msec(300)
 	if OS.has_feature("windows"): var x := Thread.new(); x.start(func(): OS.crash("Paragem do jogo: relatorio para ver onde ficou preso")); OS.delay_msec(10000)      # o Windows guarda onde estava cada fio em CrashDumps; se demorar, fecha-se na mesma
 	OS.kill(OS.get_process_id())
-## A paragem foi sempre com o Vulkan numa placa NVIDIA, a espera da placa; com o DirectX 12 o caminho e outro. O motor le este ficheiro ao lado do .exe antes de abrir a janela
+## As paragens foram sempre com o Vulkan: o relatorio de 27/12 mostra o fio principal preso dentro do nvoglv64.dll, da NVIDIA. Por isso o jogo abre em DirectX 12 (project.godot).
+## Quem quiser o Vulkan muda nas Definicoes: o motor le este ficheiro ao lado do .exe antes de abrir a janela
 static func ficheiro_dx12() -> String: return OS.get_executable_path().get_base_dir().path_join("override.cfg")
-static func tem_dx12(f := ficheiro_dx12()) -> bool: return FileAccess.file_exists(f)
+static func tem_dx12(f := ficheiro_dx12()) -> bool: return not FileAccess.get_file_as_string(f).contains('"vulkan"')
 static func usar_dx12(sim: bool, f := ficheiro_dx12()) -> bool:
-	if not sim: return not FileAccess.file_exists(f) or DirAccess.remove_absolute(f) == OK
 	var a := FileAccess.open(f, FileAccess.WRITE); if a == null: return false
-	a.store_string("[rendering]\nrendering_device/driver.windows=\"d3d12\"\n"); a.close(); return true
+	a.store_string("[rendering]\nrendering_device/driver.windows=\"%s\"\n" % ("d3d12" if sim else "vulkan")); a.close(); return true
 static func retomar() -> int:
 	if not FileAccess.file_exists(RETOMA): return 0
 	var j = JSON.parse_string(FileAccess.get_file_as_string(RETOMA)); return int(j.get("espaco", 0)) if j is Dictionary else 0

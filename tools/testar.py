@@ -11,7 +11,7 @@ RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 RAPIDOS = ['fisica', 'jogo', 'fluxo', 'garagem', 'ficha', 'ecras', 'guia', 'gravacao_antiga', 'rota 60 1']
 COMPLETO = RAPIDOS + ['arranque', 'balanco', 'solta', 'viragem', 'resposta', 'tracao', 'nitro', 'terra', 'choques', 'visual', 'camara', 'canidio', 'jantes', 'pecas', 'locais', 'saltar', 'visitar 0 3 1', 'visitar 1 3 1', 'visitar 2 3 1', 'policia', 'semaforos', 'ilhas', 'transito 60',
     'pontes', 'tabuleiros', 'obstaculos', 'montagem', 'zonas', 'sitios 0', 'sitios 1', 'sitios 8', 'acessos 0', 'acessos 2', 'acessos 4', 'faixas 0 4', 'faixas 1 4', 'faixas 2 4', 'faixas 3 4', 'eventos', 'provas contra', 'provas circuito', 'provas elimina arranque', 'provas velocidade drift estaciona'] + ['rota 60 %d' % s for s in range(2, 9)]
-CONHECIDAS = {'tabuleiros': '1 estradas'}      # falha antiga, so com os dados do mapa 0.25: ver Erros conhecidos em docs/CONTINUAR.md
+CONHECIDAS = {}      # nome do teste: texto da falha antiga que se aceita. Ver Erros conhecidos em docs/CONTINUAR.md
 COMPLETO += ['estadio']
 TEMPO_REAL = {'pausa', 'som'}      # sem --fixed-fps e sozinhos
 sys.stdout.reconfigure(errors='replace')
