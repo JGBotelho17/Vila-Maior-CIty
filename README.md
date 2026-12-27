@@ -23,17 +23,19 @@ Não há instalação. Para remover o jogo, apaga a pasta.
 ## O que há para fazer
 
 - Mapa de 7 × 7 km (Vila Maior, Sandim, Gião e Inha) com ruas, casas e relevo feitos a partir de dados reais
-- Semáforos, rotundas e ilhas
-- Doze carros, com jantes, melhorias e treze cores na garagem
+- Semáforos, rotundas, radares e multas (as multas podem desligar-se)
+- Dezassete carros, cada um com o seu som, para comprar nos stands
+- Oficinas com pinturas, peças, jantes, melhorias e nitro
+- Sete missões, incluindo uma fuga à GNR
 - Trabalhos das 07:00 às 20:00 e corridas noturnas das 21:00 às 05:00
-- Corridas de dia, contrarrelógios, radares, zonas de drift e estacionamento, com medalhas
+- Corridas, circuitos, ralis, eliminações, arranques, taças, contrarrelógios, drift e estacionamento, com medalhas
 - Quatro espaços para gravar o jogo
 
 ## Requisitos
 
 - Windows de 64 bits
 - Placa gráfica dedicada recomendada. Os requisitos mínimos ainda não foram medidos: o jogo está a ser feito a pensar numa RTX 3050 ou RTX 4060 a 1080p
-- Cerca de 1 GB livre para sacar e extrair
+- Cerca de 1,5 GB livres para sacar e extrair
 - Teclado e rato ou comando
 
 Se correr lento, escolhe uma qualidade mais baixa em **Definições**. Num portátil, liga o carregador e escolhe a placa gráfica dedicada nas definições de gráficos do Windows.
@@ -53,6 +55,7 @@ Se correr lento, escolhe uma qualidade mais baixa em **Definições**. Num port�
 | M | Mapa |
 | R | Repor o carro na estrada |
 | K | Controlo de tração |
+| N | Nitro, se o carro tiver |
 | T / F5 | Avançar a hora / gravar |
 | F3 / Esc | Desempenho / menu |
 
@@ -62,7 +65,7 @@ Com comando, os gatilhos aceleram e travam e o analógico esquerdo vira. A lista
 
 É um protótipo em desenvolvimento. Ainda não há peões, e nem todas as casas, muros e larguras de rua correspondem à realidade.
 
-**Problema conhecido:** o jogo pode ficar parado enquanto conduzes. A 0.11 traz uma tentativa de correção, ainda por confirmar. Se acontecer, espera uns 15 segundos: o jogo deve guardar e abrir outra vez. Grava com F5 de vez em quando.
+**Problema conhecido:** em versões anteriores, o jogo ficou parado algumas vezes a conduzir, e a causa não está provada. Se acontecer, espera uns 15 segundos: o jogo deve guardar e abrir outra vez. Grava com F5 de vez em quando.
 
 Encontraste um erro? [Conta aqui](https://github.com/Loldarisu/Vila-Maior-CIty/issues) o que aconteceu e que placa gráfica tens.
 
@@ -81,7 +84,8 @@ Encontraste um erro? [Conta aqui](https://github.com/Loldarisu/Vila-Maior-CIty/i
 | [Nissan Skyline R34 GTR](https://sketchfab.com/3d-models/nissan-skyline-r34-gtr-6835b16977154068a5adb5445cd74ce6) | Blue3D (Blueberry12) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
 | [Free Lancia Delta HF Integrale Evo 2](https://sketchfab.com/3d-models/free-lancia-delta-hf-integrale-evo-2-85614131e0dc4613a948472aaa935fc7) | TARANTULA | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
 | [BMW M2](https://sketchfab.com/3d-models/bmw-m2-394feedd0a0742c595917c7b0f6edcad) | Manuel Contento | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| [1999 Honda S2000 AP1](https://sketchfab.com/3d-models/1999-honda-s2000-ap1-737fd0a261fd4f32b431c838dcc57c0f) | mc010699 | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
 | [Car Concept](https://github.com/KhronosGroup/glTF-Sample-Assets) | Khronos, a partir de Unity Fan | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
 | [Som do motor V8](https://archive.org/details/2008-bmw-m3-e92-s65-exhaust-sound-recordings) | Nate Lee | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
 
-Feito com o motor [Godot](https://godotengine.org) (MIT). O inventário completo está em [licencas/LICENCAS.md](licencas/LICENCAS.md).
+Letra dos ecrãs: Barlow, The Barlow Project Authors ([SIL OFL 1.1](https://openfontlicense.org/)). Feito com o motor [Godot](https://godotengine.org) (MIT). O inventário completo está em [licencas/LICENCAS.md](licencas/LICENCAS.md).
