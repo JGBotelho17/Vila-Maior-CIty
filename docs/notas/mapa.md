@@ -19,7 +19,9 @@ Coordenadas em metros, x para nascente e z para sul, no sistema EPSG:3763. Centr
 
 Trabalha uma zona de cada vez e junta várias alterações antes de gerar.
 
-**Feito:** todas as ruas principais e travessas de Vila Maior, quase toda Sandim com casas, Gião, Avenida Eleito Local, Santa Rita, Toqueira, Emigrantes, Fagilde. **Por ver, sem pressa:** Praino, São João, centro de Canedo.
+**Feito:** todas as ruas principais e travessas de Vila Maior, quase toda Sandim com casas, Gião, Avenida Eleito Local, Santa Rita, Toqueira, Emigrantes, Fagilde, Praino e São João. **Por ver, sem pressa:** centro de Canedo.
+
+**Praino e São João:** Rua e Travessa do Praino, Rua e Travessa de São João. As vistas são de outubro de 2020 e, na Travessa do Praino a norte do largo, no início da Rua de São João e na Travessa de São João, de setembro de 2010. Estimado: alturas dos muros, tons, a cor da casa da Travessa do Praino que foi refeita depois de 2010, o que não se vê da rua e a planta da casa grande em U na Rua de São João, tirada da ortofoto. As redes de arame estão feitas como grade. Falta o espigueiro no fundo da Rua de São João, junto à Travessa do Barroco. Casas e muros que não se viam da rua ficaram com o aspeto sorteado.
 
 ## Cuidados
 - Não mudes de sítio a ponta de uma rua sem mover as que lá se ligam: o GPS perde a ligação. Teste: `sitios 1`.
