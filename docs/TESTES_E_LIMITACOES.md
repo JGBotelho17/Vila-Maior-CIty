@@ -14,6 +14,11 @@
 | Lancia Delta Rali | 5,0 s | 211 km/h | 39,3 m | 0,95 g |
 | Estrela Corsa | 4,3 s | 321 km/h | 31,9 m | 1,23 g |
 
+## Por lançar: cafés Oliveira e Praça dos Condes, em Lobão
+- Condes: as mesas e cadeiras estavam no ar porque usavam a altura da parede numa rua a subir. Agora cada mesa, banco e porta assenta no chão que tem por baixo. Vãos com granito, três toldos com o nome, mesas altas e calçada até à parede.
+- Oliveira: havia um pilar pendurado a meio da entrada. Pilares no murete, degraus até à rua, esplanada fechada dos lados, telhado de duas águas, azulejo castanho e bege, passeio na Rua de São João.
+- Aspeto visto no Street View (só para ver) e nas capturas; medidas dos vãos estimadas. Testes rápidos e do mapa sem falhas novas, em Linux, sem placa gráfica. Precisa de gerar o mapa.
+
 ## Novo na 0.25: Honda Civic Canidio
 - Carro novo, feito de raiz: Honda Civic de três portas, 90 cv, com motor próprio e uma pintura única que não se muda. É o carro com que começa um jogo novo; o A 180 passa a vender-se no stand de Canedo por 8000 €. Quem já tinha um jogo fica com tudo e recebe o Civic com mais um lugar. Índice CARRO=16. Teste novo: `canidio`.
 - 59 testes com tudo junto, sem as missões, mais pausa e som em tempo real. Falha só `tabuleiros`, num caminho de terra, como desde a 0.12. Não experimentada em Windows nem numa placa gráfica a sério.

@@ -34,4 +34,6 @@ Trabalha uma zona de cada vez e junta várias alterações antes de gerar.
 - Semáforos só onde os dados abertos os têm: três sítios, 8 postes. A duração das fases é inventada.
 - A Avenida Eleito Local ficou 5 a 13 % mais pesada em triângulos: não lhe juntes muito mais.
 - Se as ruas mudarem corre `policia lista` (radares) e `locais lista` (oficinas, stands e bombas): dizem se algum lugar ficou tapado.
+- Mesas, cadeiras, portas e degraus numa rua inclinada assentam no chão que têm por baixo, um a um (`_chao` em `lobao_centro.py`, que já conta com os 13 cm do passeio), e nunca na altura da fachada: era por isso que as mesas dos cafés de Lobão estavam no ar.
+- A cor das placas com letras (`_placa`) não é convertida como a das outras peças. Para ficar igual ao toldo ou à lona onde assenta usa `_tinta`.
 - Casas de particulares: no código e no jogo só a morada, nunca nomes.
