@@ -14,6 +14,11 @@
 | Lancia Delta Rali | 5,0 s | 211 km/h | 39,3 m | 0,95 g |
 | Estrela Corsa | 4,3 s | 321 km/h | 31,9 m | 1,23 g |
 
+## Por lançar: tudo junto (caminho de terra, Praino e São João, cafés de Lobão, estádio de Lobão, Mini e Polo)
+- Mapa gerado de novo com todas as alterações e 61 de 61 testes sem falhas em Linux, sem placa gráfica e sem as missões. `tabuleiros` passou: a falha antiga no caminho de terra só aparece com os dados do mapa 0.25.
+- Os dados do mapa publicados são os da 0.25 e não têm estas alterações: com eles o teste `estadio` e os sítios novos não servem. É preciso gerar o mapa ou publicar dados novos.
+- Não experimentado em Windows nem numa placa gráfica a sério.
+
 ## Por lançar: cafés Oliveira e Praça dos Condes, em Lobão
 - Condes: as mesas e cadeiras estavam no ar porque usavam a altura da parede numa rua a subir. Agora cada mesa, banco e porta assenta no chão que tem por baixo. Vãos com granito, três toldos com o nome, mesas altas e calçada até à parede.
 - Oliveira: havia um pilar pendurado a meio da entrada. Pilares no murete, degraus até à rua, esplanada fechada dos lados, telhado de duas águas, azulejo castanho e bege, passeio na Rua de São João.
