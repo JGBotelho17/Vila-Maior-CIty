@@ -65,7 +65,7 @@ Com comando, os gatilhos aceleram e travam e o analógico esquerdo vira. A lista
 
 É um protótipo em desenvolvimento. Ainda não há peões, e nem todas as casas, muros e larguras de rua correspondem à realidade.
 
-**Problema conhecido:** em versões anteriores, o jogo ficou parado algumas vezes a conduzir, e a causa não está provada. Se acontecer, espera uns 15 segundos: o jogo deve guardar e abrir outra vez. Grava com F5 de vez em quando.
+**Problema conhecido:** em versões anteriores, o jogo ficou parado algumas vezes a conduzir, sempre com o Vulkan. A 0.26 passa a usar o DirectX 12, mas ainda não está provado que isso resolva tudo. Se acontecer, espera uns 15 segundos: o jogo deve guardar e abrir outra vez. Grava com F5 de vez em quando.
 
 Encontraste um erro? [Conta aqui](https://github.com/Loldarisu/Vila-Maior-CIty/issues) o que aconteceu e que placa gráfica tens.
 
