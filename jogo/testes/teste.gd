@@ -442,6 +442,16 @@ func acessos(op) -> void:
 				if t > 1 and absf(c.acel_g.y) > salto: salto = absf(c.acel_g.y); onde = c.global_position.round()
 			ok("chega: " + nome, s >= prc.acum[-1] - 25, "%.0f de %.0f m em %.0f s, em %s, vertical max %.1f g em %s" % [s, prc.acum[-1], t, c.global_position.round(), salto, onde])
 
+## entra no estadio de Lobao pelo portao aberto, vai ao meio do campo e volta a sair
+func estadio(_op) -> void:
+	var p = principal; var c: Carro = p.carro; var m: Mundo = p.mundo; p.jogar(); var P := [Vector2(-1590, 1474.3), Vector2(-1606, 1479.6), Vector2(-1618.3, 1483.6), Vector2(-1626, 1500), Vector2(-1630.6, 1529.7)]; await _carregado(Vector3(P[0].x, m.altura(P[0].x, P[0].y), P[0].y))
+	for volta in 2:
+		var rt := PackedVector3Array(); for q in P: rt.append(Vector3(q.x, m.altura(q.x, q.y), q.y))
+		if volta: rt.reverse()
+		var prc := CarroIA.medir(rt, 3.0, PackedFloat32Array([8.0]), 1.0); var d: Vector3 = (prc.pts[1] - prc.pts[0]).normalized(); c.repor(prc.pts[0] + Vector3(0, .5, 0), atan2(-d.x, -d.z)); await _carregado(prc.pts[0]); await passos(120); var s := 1.0; var t := 0.0; var salto := 0.0
+		while s < prc.acum[-1] - 6 and t < 60: s = _piloto(c, prc, s, .5); await passos(1); t += 1 / 120.0; salto = maxf(salto, absf(c.acel_g.y))
+		ok("sai do estadio" if volta else "entra no estadio", s >= prc.acum[-1] - 6 and c.dano < .01, "%.0f de %.0f m em %.0f s, em %s, vertical max %.1f g" % [s, prc.acum[-1], t, c.global_position.round(), salto])
+
 func _carregado(o: Vector3) -> void:
 	var m: Mundo = principal.mundo; await passos(2)
 	while m.pedidos.size(): await get_tree().process_frame; m.actualizar(o, true)

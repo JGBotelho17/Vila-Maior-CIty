@@ -14,6 +14,11 @@
 | Lancia Delta Rali | 5,0 s | 211 km/h | 39,3 m | 0,95 g |
 | Estrela Corsa | 4,3 s | 321 km/h | 31,9 m | 1,23 g |
 
+## Por juntar: estádio de Lobão
+- Campo de São Tiago refeito em `tools/estadio_lobao.py`: muros com as faixas azuis e as letras do clube, bancada coberta com cadeiras, bancada do topo sul, bar, balneários, bilheteira, abrigos, quatro postes de luz e marcações de onze e de sete. O portão da Rua do Campo de Futebol está aberto e o carro entra até ao relvado. Está em "Sítios para visitar".
+- Medido nas ortofotos: posição e tamanho. Aproximado, por fotografias: alturas, cores e pormenores. Os postes de luz não acendem de noite.
+- Teste novo `estadio`: o carro entra pelo portão, vai ao meio do campo e sai. 61 testes em Linux sem placa gráfica, sem as missões: falha só `tabuleiros`, como antes; `montagem` falhou com quatro testes ao mesmo tempo (17 ms) e passou três vezes sozinho (1,6 ms). Junto ao estádio há 4 a 7 % mais triângulos. Não experimentado em Windows nem numa placa gráfica a sério.
+
 ## Novo na 0.25: Honda Civic Canidio
 - Carro novo, feito de raiz: Honda Civic de três portas, 90 cv, com motor próprio e uma pintura única que não se muda. É o carro com que começa um jogo novo; o A 180 passa a vender-se no stand de Canedo por 8000 €. Quem já tinha um jogo fica com tudo e recebe o Civic com mais um lugar. Índice CARRO=16. Teste novo: `canidio`.
 - 59 testes com tudo junto, sem as missões, mais pausa e som em tempo real. Falha só `tabuleiros`, num caminho de terra, como desde a 0.12. Não experimentada em Windows nem numa placa gráfica a sério.

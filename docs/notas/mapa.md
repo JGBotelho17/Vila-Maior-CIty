@@ -8,7 +8,7 @@ Coordenadas em metros, x para nascente e z para sul, no sistema EPSG:3763. Centr
 - Real: traçado, nomes, plantas, moradas, larguras. Estimado: alturas de muitos edifícios, fachadas, muros, tons.
 
 ## Código
-`tools/build_map.py` chama os outros módulos. `bairros.py` liga os sítios feitos à mão (lista `OUTROS`): `centro`, `bar75`, `quinta`, `capelas`, `retorta`, `desporto`, `moradas`, `canedo`, `inha`, `lobao_centro`, `escolas_canedo`, `giao`, `oficinas`, `eleito`, `santarita`, `mato`. Gerais: `ruas`, `fidelidade`, `natureza`, `equipamentos`, `agua`, `ilhas` (rotundas, ilhas e semáforos, tabela `SITIOS`), `jardins`, `passeios`, `folgas` (tira muros e casas da faixa de rodagem), `ordem` (mantém o aspeto das casas quando entram casas novas), `sitios` (lista do teletransporte).
+`tools/build_map.py` chama os outros módulos. `bairros.py` liga os sítios feitos à mão (lista `OUTROS`): `centro`, `bar75`, `quinta`, `capelas`, `retorta`, `desporto`, `moradas`, `canedo`, `inha`, `lobao_centro`, `escolas_canedo`, `giao`, `oficinas`, `eleito`, `santarita`, `estadio_lobao`, `mato`. Gerais: `ruas`, `fidelidade`, `natureza`, `equipamentos`, `agua`, `ilhas` (rotundas, ilhas e semáforos, tabela `SITIOS`), `jardins`, `passeios`, `folgas` (tira muros e casas da faixa de rodagem), `ordem` (mantém o aspeto das casas quando entram casas novas), `sitios` (lista do teletransporte).
 
 ## Mais uma rua com as casas como são
 `dados/medidas/vistas.json`, lido por `tools/vistas.py`. Basta juntar linhas e gerar o mapa:
@@ -22,6 +22,7 @@ Trabalha uma zona de cada vez e junta várias alterações antes de gerar.
 **Feito:** todas as ruas principais e travessas de Vila Maior, quase toda Sandim com casas, Gião, Avenida Eleito Local, Santa Rita, Toqueira, Emigrantes, Fagilde. **Por ver, sem pressa:** Praino, São João, centro de Canedo.
 
 ## Cuidados
+- Estádio de Lobão (`estadio_lobao.py`): o relvado é plano e a rua à volta sobe 8 m. O terreno de dentro só desce em `exteriores`, já com passeios feitos; as quadrículas que tocam no alcatrão não mudam, por isso cada muro ou degrau junto à rua mede o terreno e fica por cima dele. Os painéis são inventados: não ponhas marcas nem telefones reais.
 - Não mudes de sítio a ponta de uma rua sem mover as que lá se ligam: o GPS perde a ligação. Teste: `sitios 1`.
 - Identificadores de ruas novas começam por carateres hexadecimais.
 - Edifícios novos entram no fim da lista `bld`: o aspeto de cada casa depende do índice.

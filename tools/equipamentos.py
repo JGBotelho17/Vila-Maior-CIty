@@ -130,6 +130,7 @@ def exteriores(m):
     perto = lambda g: m.detalhado(g.centroid.x, g.centroid.y); n = c_ = 0; cores = m.fidelidade.medidas(m, 'campos')
     for g in campos(m):
         r = shapely.geometry.polygon.orient(g.minimum_rotated_rectangle, -1); c = np.array(r.exterior.coords)[:-1]
+        if ativo(m) and g.intersects(m.locais.centro.bairros.estadio_lobao.RELVADO): n += 1; continue       # feito a mao
         if math.dist(c[0], c[1]) < math.dist(c[1], c[2]): c = np.roll(c, -1, 0)
         L, W = math.dist(c[0], c[1]), math.dist(c[1], c[2]); s = g.difference(_loc(m.BU, g).buffer(.3)).difference(_loc(m.RALL, g).buffer(.5)); m.OCUPADO.append(g)
         f = cores.get('%.0f|%.0f' % (g.centroid.x, g.centroid.y), (0, 9, 0))
