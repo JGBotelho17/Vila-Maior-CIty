@@ -142,7 +142,7 @@ func _escolha(t: String, ex: String, k: String, its: Array) -> void: _botoes(t, 
 func _liga(t: String, ex: String, k: String, f := Callable()) -> void: _botoes(t, ex, ["Desligado", "Ligado"], int(p.d[k]), func(i): p.d[k] = i == 1; f.call() if f.is_valid() else p.aplicar(); p.guardar_def())
 func _regua(t: String, ex: String, k: String, a: float, b: float, s: float, mostra: Callable, f := Callable()) -> void:
 	var h := HBoxContainer.new(); h.custom_minimum_size.x = 414; var q := HSlider.new(); q.min_value = a; q.max_value = b; q.step = s; q.value = p.d[k]; q.custom_minimum_size.y = 30; q.size_flags_horizontal = SIZE_EXPAND_FILL; q.size_flags_vertical = SIZE_SHRINK_CENTER; h.add_child(q); var l := Tema.rot(mostra.call(q.value), 18, true); l.custom_minimum_size.x = 84; l.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT; h.add_child(l)
-	q.value_changed.connect(func(x): p.d[k] = x; l.text = mostra.call(x); if f.is_valid(): f.call(); p.guardar_def()); _linha(t, ex, h)
+	q.value_changed.connect(func(x): p.d[k] = x; l.text = mostra.call(x); p.guardar_def(); if f.is_valid(): f.call()); _linha(t, ex, h)
 ## o ajuste automatico pode ter mudado: volta a escrever a pagina e deixa o foco onde estava
 func _repor_def() -> void: var i := coluna.find_children("*", "Button", true, false).find(get_viewport().gui_get_focus_owner()); mostrar("def"); if i >= 0: _focar(i)
 func _def() -> void:
@@ -157,6 +157,7 @@ func _def() -> void:
 			_liga("Sincronizar com o ecrã (VSync)", "Evita cortes na imagem quando a câmara roda depressa.", "vsync")
 			_regua("Campo de visão", "Mais alto mostra mais estrada dos lados e dá mais sensação de velocidade.", "fov", 45.0, 90.0, 1.0, func(x): return "%d°" % int(x))
 			_regua("Movimento da câmara", "Quanto a câmara abana e se inclina com o carro. A zero fica quieta.", "abano", 0.0, 1.5, .1, pc)
+			_regua("Sensibilidade da câmara", "Quanto a câmara roda quando mexes o rato. Não muda nada no comando.", "rato", .2, 3.0, .1, pc)
 			if OS.has_feature("windows") or p.teste != null: _botoes("DirectX 12", "Outra forma de falar com a placa gráfica. Experimenta se a imagem parar. Muda quando reabrires o jogo.", ["Desligado", "Ligado"], int(CaixaNegra.tem_dx12()), func(i): p.dizer("Fecha e abre o jogo para mudar" if CaixaNegra.usar_dx12(i == 1) else "Não consegui gravar na pasta do jogo"))
 		"conducao":
 			_escolha("Ajudas à condução", "Completas seguram o carro. Desportivas deixam derrapar e amparam. Desligadas, é tudo contigo.", "ajuda", ["Completas", "Desportivas", "Desligadas"])

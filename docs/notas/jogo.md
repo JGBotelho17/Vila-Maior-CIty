@@ -25,6 +25,7 @@ Cinco radares, 30 a 200 €; vermelho, 60 €. Sem multas em provas nem na fuga.
 - Pausa suave, pedida: Esc e mapa abrandam o tempo até parar. Suspenso quer dizer `time_scale` 0 e física desligada; o Godot continua a chamar `_physics_process` com dt 0, por isso não dividas por ele. Tempo real em `principal.dt_real`. `parado()` diz se o jogo está mesmo parado. Abre e fecha ecrãs com `_ecra()`.
 - O texto dos cartões fica em `.text`: é o que os testes procuram.
 - `ecras` confirma que os menus cabem.
+- Réguas das definições: `guardar_def()` fica antes do `if f.is_valid(): f.call()`. Depois dele só corria na régua do volume geral, e as outras não ficavam gravadas.
 
 ## Sons (`som.gd` do carro, `ambiente.gd` da rua)
 - `tools/build_sounds.py` gera quase tudo; `tools/extrair_motor.py` tira laços de motor de uma gravação. Os motores são sintetizados, menos o V8, que é uma gravação CC BY 4.0 com crédito obrigatório.
