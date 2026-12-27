@@ -1124,3 +1124,68 @@ func canidio(_op) -> void:
 	p.gar.xp = 99999; p.trab.dinheiro = 50000; p.pausa(); me.antes = p.gar.atual; me.aba = "pintura"; me.mostrar("garagem"); await passos(3); var bs: Array = me.coluna.find_children("*", "Button", true, false).filter(func(b): return b.text.contains("Azul") or b.text.contains("Pintar") or b.text.contains("Laranja"))
 	ok("na oficina de pintura nao ha cores para ele", bs.is_empty(), bs.map(func(b): return b.text)); me.aba = "jantes"; me.mostrar("garagem"); await passos(3); ok("mas as jantes montam-se", me.coluna.find_children("*", "Button", true, false).size() > 5)
 	p.gar.meus.vale = p.gar._novo(); p.gar.atual = "vale"; p.atualizar_carro(); me.antes = "vale"; me.aba = "pintura"; me.mostrar("garagem"); await passos(3); ok("nos outros carros as cores continuam la", me.coluna.find_children("*", "Button", true, false).size() >= Garagem.CORES.size()); p.voltar_ao_jogo() if p.has_method("voltar_ao_jogo") else p.jogar(); DirAccess.remove_absolute(p.JOGO % 3)
+
+## mede o piso das autoestradas e dos acessos, de metro a metro e em tres faixas, tal como o carro o le (terreno ou tabuleiro), a procura de lombas, degraus e buracos
+## autoestradas K N mede so a parte K de N. Falha acima de 0,5 g ou com degraus de mais de 8 cm; os melhores asfaltos do mapa andam por 0,05 g
+func autoestradas(op) -> void:
+	var p = principal; var m: Mundo = p.mundo; var c: Carro = p.carro; p.jogar(); c.freeze = true; var esp := p.get_world_3d().direct_space_state as PhysicsDirectSpaceState3D; var lim: float = m.tam * .5 - 60; var km := 0.0; var maus := []; var pior := 0.0; var soma := 0.0; var ns := 0; var deg := 0.0
+	var A := m.estradas.filter(func(e): return e.c == "motorway")
+	var kk := 0
+	for e: Dictionary in A:
+		kk += 1; if op.size() > 1 and kk % int(op[1]) != int(op[0]): continue
+		var q: Array = e.p.map(func(v): return Vector3(v[0], v[1], v[2]))
+		for volta in 2:      # junta 40 m do troco que segue em cada ponta, para medir tambem as ligacoes
+			var melhor := .8; var junta := []; var d0: Vector3 = (q[-1] - q[-2]).normalized()
+			for o: Dictionary in A:
+				if o == e: continue
+				var w: Array = o.p.map(func(v): return Vector3(v[0], v[1], v[2]))
+				for k in 2:
+					if k: w.reverse()
+					if w[0].distance_to(q[-1]) < .3 and (w[1] - w[0]).normalized().dot(d0) > melhor: melhor = (w[1] - w[0]).normalized().dot(d0); junta = w.duplicate()
+			var ac := 0.0
+			for k in range(1, junta.size()):
+				if ac > 40: break
+				ac += junta[k].distance_to(junta[k - 1]); q.append(junta[k])
+			q.reverse()
+		var cur := Curve3D.new(); cur.bake_interval = .5; for v in q: cur.add_point(v)
+		var L := cur.get_baked_length(); km += L / 1000
+		var ys := [[], [], []]; var ps := []
+		for s in int(L):
+			var a := cur.sample_baked(s); var b := cur.sample_baked(minf(s + 1.0, L)); var t := (b - a).normalized(); var la := t.cross(Vector3.UP).normalized(); ps.append(a)
+			if c.global_position.distance_to(a) > 130 and maxf(absf(a.x), absf(a.z)) < lim: c.global_position = a + Vector3(0, 1, 0); m.actualizar(a, true); await _carregado(a)
+			for f in 3:
+				var x: Vector3 = a + la * float(e.w) * float([-.3, 0.0, .3][f]); var y: float = m.altura(x.x, x.z); var r := PhysicsRayQueryParameters3D.create(Vector3(x.x, a.y + 1.2, x.z), Vector3(x.x, y - 1, x.z), 2); r.exclude = [c.get_rid()]; var h := esp.intersect_ray(r)
+				if h and h.position.y > y: y = h.position.y
+				ys[f].append(y)
+		var v: float = (120.0 if e.w > 8 else 80.0) / 3.6
+		for f in 3:
+			var Y: Array = ys[f]
+			for i in range(4, Y.size() - 5):
+				if maxf(absf(ps[i].x), absf(ps[i].z)) > lim: continue
+				var g: float = absf(Y[i - 4] - 2 * Y[i] + Y[i + 4]) / 16.0 * v * v / 9.81; var dg: float = absf(Y[i + 1] - Y[i] - (Y[i] - Y[i - 1] + Y[i + 2] - Y[i + 1]) * .5); soma += g * g; ns += 1; pior = maxf(pior, g); deg = maxf(deg, dg)
+				if g > .5 or dg > .08: maus.append([snappedf(g, .01), snappedf(dg, .01), ps[i].round(), e.w, f])
+	maus.sort_custom(func(a, b): return a[0] > b[0]); var sit := []
+	for x in maus: if not sit.any(func(o): return o[2].distance_to(x[2]) < 25): sit.append(x)
+	ok("piso das autoestradas liso", maus.is_empty(), "%.1f km, %d sitios; a 120 km/h (80 nos acessos) media %.3f g, pior %.2f g; pior degrau %.2f m" % [km, sit.size(), sqrt(soma / ns), pior, deg])
+	for x in sit.slice(0, 70): print("    %.2f g, degrau %.2f m, em %s, largura %.1f, faixa %d" % x)
+## conduz as faixas principais da A32 e da A41 a 120 km/h, de ponta a ponta, e mede as pancadas (autoestrada_a_fundo [so o percurso n])
+func autoestrada_a_fundo(op) -> void:
+	var p = principal; var c: Carro = p.carro; var m: Mundo = p.mundo; p.jogar(); var lim: float = m.tam * .5 - 120; var A := m.estradas.filter(func(e): return e.c == "motorway" and e.w > 8); var usados := {}; var rt := []
+	for i in A.size():      # junta os trocos pelos nos: comeca nos que nao tem outro antes
+		if A.any(func(o): return o.b == A[i].a): continue
+		var q: Array = []; var k := i
+		while k >= 0 and not usados.has(k):
+			usados[k] = 1; q.append_array(A[k].p); var b: int = A[k].b; k = -1
+			for j in A.size(): if A[j].a == b: k = j; break
+		q = q.map(func(v): return Vector3(v[0], v[1], v[2])).filter(func(v): return absf(v.x) < lim and absf(v.z) < lim); if q.size() > 100: rt.append(q)
+	for n in rt.size():
+		if op.size() and int(op[0]) != n: continue
+		var pts := PackedVector3Array(); for v in rt[n]: if pts.is_empty() or pts[-1].distance_to(v) > 1: pts.append(v)
+		var prc := CarroIA.medir(pts, 5.0, PackedFloat32Array([33.3]), 3.0); var d: Vector3 = (prc.pts[1] - prc.pts[0]).normalized(); c.repor(prc.pts[0] + Vector3(0, .4, 0), atan2(-d.x, -d.z)); await _carregado(prc.pts[0]); await passos(120)
+		var s := 2.0; var t := 0.0; var par := 0.0; var pior := 0.0; var onde := Vector3.ZERO; var sg := 0.0; var ng := 0; var ar := 0; var vm := 0.0; var panc := 0; var ult := -99.0
+		while s < prc.acum[-1] - 40 and par < 8 and t < 600:
+			s = _piloto(c, prc, s, 1.0); await passos(1); t += 1 / 120.0; par = par + 1 / 120.0 if c.vel < .5 else 0.0; vm = maxf(vm, c.vel)
+			if t < 3: continue
+			var g := absf(c.acel_g.y); sg += g * g; ng += 1; ar += int(c.rodas.all(func(r): return not r.toca)); if g > pior: pior = g; onde = c.global_position.round()
+			if g > .5 and s - ult > 20: panc += 1; ult = s
+		ok("percurso %d ate ao fim" % n, s >= prc.acum[-1] - 40, "%s a %s, %.0f de %.0f m, max %.0f km/h" % [prc.pts[0].round(), prc.pts[-1].round(), s, prc.acum[-1], vm * 3.6]); ok("percurso %d sem pancadas" % n, panc == 0, "%d acima de 0,5 g, pior %.2f g em %s, media %.3f g, sem rodas no chao %.2f s, dano %.2f" % [panc, pior, onde, sqrt(sg / maxi(ng, 1)), ar / 120.0, c.dano])

@@ -13,7 +13,7 @@ from scipy.spatial import cKDTree
 from pyproj import Transformer
 from PIL import Image, ImageDraw
 import mapbox_earcut as earcut
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import ruas, fidelidade, ordem, passeios, locais, natureza, equipamentos, agua, ilhas, jardins, vistas; M_ = sys.modules[__name__]
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import ruas, fidelidade, ordem, passeios, locais, natureza, equipamentos, agua, ilhas, jardins, vistas, autoestradas; M_ = sys.modules[__name__]
 
 T0 = time.time()
 def log(*a): print(f'[{time.time()-T0:6.1f}s]', *a, flush=True)
@@ -210,7 +210,7 @@ for r in roads:       # rua que sai encostada a outra: fica a altura dela ate se
     if getattr(r, 'cola', None):
         a, u0_, u1_ = r.cola
         for k in np.nonzero((r.t > u0_) & (r.t < u1_))[0]: u_ = a.g.project(Point(r.xz[k])); j = int(np.clip(np.searchsorted(a.t, u_) - 1, 0, len(a.v) - 2)); f_ = float(np.clip((u_ - a.t[j]) / max(a.t[j + 1] - a.t[j], .1), 0, 1)); eq([r.v[k], a.v[j], a.v[j + 1]], [1, f_ - 1, -f_], 0, 2.5)
-tree = STRtree([r.g for r in roads]); q = tree.query([r.g for r in roads], predicate='intersects'); nx = 0
+tree = STRtree([r.g for r in roads]); q = tree.query([r.g for r in roads], predicate='intersects'); nx = 0; _cruz = []
 for a, b in q.T:
     if a >= b: continue
     A, B = roads[a], roads[b]; I = A.g.intersection(B.g)
@@ -222,12 +222,12 @@ for a, b in q.T:
         U, iu, D, idn = (A, ia, B, ib) if la > lb else (B, ib, A, ia)
         gap = 6.2 if 'motorway' in (A.cls, B.cls) else 5.2
         if D.cls in ('track', 'service'): gap = 4.4
-        nx += 1
+        nx += 1; _cruz.append((U.v[iu], D.v[idn]))
         if getattr(U, 'alto', False): continue       # viaduto alto: passa muito acima do vale, a altura vem das encostas
         eq([U.v[iu], D.v[idn]], [1, -1], gap, 2.0)
         k_ = lambda r, i: (r.xz[min(i + 1, len(r.v) - 1)] - r.xz[max(i - 1, 0)]); a_, b_ = k_(U, iu), k_(D, idn); c_ = abs(float(a_ @ b_)) / (np.hypot(*a_) * np.hypot(*b_) + 1e-9); s_ = max(math.sqrt(max(1 - c_ * c_, 0)), .4)       # num cruzamento obliquo o vao e mais comprido
         for a_, j, _ in _segue(U, iu, max(9, (D.w / 2 + 9) / s_ + U.w / 2 * c_ / s_)): a_.br[j] = True
-A_ = sparse.csr_matrix((vals, (rows, cols)), (ne, nv)); hv = spsolve((A_.T @ A_).tocsc(), A_.T @ np.array(rhs))
+A_ = sparse.csr_matrix((vals, (rows, cols)), (ne, nv)); hv = spsolve((A_.T @ A_).tocsc(), A_.T @ np.array(rhs)); autoestradas.perfil(M_, roads, hv, _cruz)
 for r in roads:
     r.h = hv[r.v]
     # tabuleiro real so onde ha sinalizacao de ponte
@@ -320,6 +320,7 @@ if _cor:
 _H0 = H.copy(); agua.relevo(M_); equipamentos.relevo(M_)
 if locais.ativo(M_): locais.relevo(M_)
 if ilhas.ativo(M_): ilhas.relevo(M_)
+autoestradas.relevo(M_)
 _obra = np.abs(H - _H0) > .02; del _H0       # onde as obras feitas a mao ja mexeram no terreno
 for r in roads: r.h = np.where(r.deck, r.h, bil(H, r.xz[:, 0], r.xz[:, 1]))
 STATS['pavimento_alisado_max_m'] = round(float(np.abs(_dh[_m]).max()), 2); log('pavimento alisado: media %.3f m, p99 %.2f m, maximo %.2f m' % (np.abs(_dh[_m]).mean(), np.percentile(np.abs(_dh[_m]), 99), np.abs(_dh[_m]).max()))
