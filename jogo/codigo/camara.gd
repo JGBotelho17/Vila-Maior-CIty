@@ -22,6 +22,7 @@ func passo(dt: float) -> void:
 	dt = minf(dt, .05); _t += dt; var c: Carro = p.carro; var t := c.get_global_transform_interpolated(); var b := t.basis; var js := Vector2(Input.get_joy_axis(0, JOY_AXIS_RIGHT_X), Input.get_joy_axis(0, JOY_AXIS_RIGHT_Y)); var tras := PI if p.jogando and Input.is_action_pressed("tras") else 0.0
 	if js.length() > .15 and p.jogando: orb = Vector2(-js.x * 2.6, -js.y * .5); orb_t = .3
 	orb_t -= dt
+	orb.x = wrapf(orb.x, -PI, PI)      # guarda so a direcao, sem as voltas: assim regressa pelo caminho mais curto
 	if orb_t < 0 and absf(c.vel) > 2: orb = orb.lerp(Vector2.ZERO, 1 - exp(-dt * 3))
 	var ab: float = p.d.abano; var sp := absf(c.vel); var g := c.acel_g; _abalo = move_toward(_abalo, 0, dt * 2.4); _abre = lerpf(_abre, smoothstep(3.0, 50.0, sp) * 17.0, 1 - exp(-dt * 2.5))
 	var solta := 0.0

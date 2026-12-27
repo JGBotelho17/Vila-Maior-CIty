@@ -617,6 +617,21 @@ func menusfoto(op) -> void: await load("res://testes/teste_hud.gd").new().menusf
 func hud(op) -> void: await load("res://testes/teste_hud.gd").new().correr(self, op)
 func som(op) -> void: await load("res://testes/teste_som.gd").new().correr(self, op)
 
+## camara: depois de varias voltas com o rato, regressa pelo caminho mais curto
+func camara(_op) -> void:
+	var p = principal; var c: Carro = p.carro; var m: Mundo = p.mundo; p.jogar(); c.auto = true; await passos(60)
+	var alt := m.alt.duplicate(); m.alt.fill(500.0); var sup := m.sup.duplicate(); m.sup.fill(1); m.process_mode = Node.PROCESS_MODE_DISABLED      # pista plana, como em fisica
+	for b in m.blocos.values(): if b.perto: m._perto(b, false)
+	var angulo := func() -> float: var f: Vector3 = p.cam.global_basis.z; return wrapf(atan2(f.x, f.z) - c.global_rotation.y, -PI, PI)
+	for modo in 4:
+		for voltas in [3.0, -3.0, 2.25, -2.75]:
+			await _lancar(c, 16, 3); p._cam(modo, true); await passos(2)
+			for i in 60: p.cam.rato(Vector2(-voltas * TAU / 60 / .004, 0)); await get_tree().process_frame
+			var a: float = angulo.call(); var curto := absf(wrapf(voltas * TAU, -PI, PI)); var virou := absf(wrapf(a - voltas * TAU, -PI, PI)) < .2; var soma := 0.0
+			for i in 420: await get_tree().process_frame; var b: float = angulo.call(); soma += absf(wrapf(b - a, -PI, PI)); a = b
+			ok("camara %d, %.2f voltas" % [modo, voltas], virou and soma < curto + .3 and absf(a) < .1 and c.vel > 2, "rodou %.0f graus a voltar, ficou a %.0f, a %.0f km/h" % [rad_to_deg(soma), rad_to_deg(a), c.vel * 3.6])
+	m.alt = alt; m.sup = sup; m.process_mode = Node.PROCESS_MODE_INHERIT
+
 ## visual: as rodas estao no sitio, rodam e viram, e as luzes acendem
 func visual(_op) -> void:
 	var p = principal; var c: Carro = p.carro; ok("rodas no sitio no menu", _rodas_bem(c), str(c.rodas.map(func(r): return r.no.position.snapped(Vector3.ONE * .01)))); p.jogar(); await passos(60); c.repor(c.global_position, c.global_rotation.y); await passos(60); var a0: float = c.rodas[0].no.get_meta("gira").rotation.x; c.alvo_acel = .5

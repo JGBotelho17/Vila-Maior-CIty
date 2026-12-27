@@ -11,6 +11,7 @@ Se mexeres em `carro.gd`, corre estes testes antes e depois. `resposta` e `virag
 | Rali devia ser melhor na terra | chave `terra` em `dados.json` | `terra` |
 | Nitro fraco nos carros pequenos | parte igual mais cavalos fixos, em `garagem.gd` | `nitro` |
 | Carro batido perdia força demais | no máximo 15 %, só a partir de 40 % de danos à frente | `fisica` |
+| A câmara desfazia todas as voltas dadas com o rato ao regressar | `passo()` em `camara.gd` guarda só a direção, entre -180° e 180° | `camara` |
 
 - Com `custom_integrator = true` o Jolt não aplica `apply_central_force`, `apply_torque` nem a gravidade: em `_integrate_forces` somam-se as velocidades à mão.
 - `repor()` apaga os toques pendentes; sem isso um toque do sítio antigo contava como dano no novo.
