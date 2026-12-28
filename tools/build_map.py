@@ -5,7 +5,7 @@ Coordenadas locais: X=este, Y=altitude, Z=sul, metros, origem no centro do mapa 
 import json, math, os, sys, struct, gzip, collections as C, time, random
 import numpy as np, shapely, rasterio
 from shapely import STRtree
-from shapely.geometry import LineString, Polygon, Point, box
+from shapely.geometry import LineString, MultiPoint, Polygon, Point, box
 from shapely.ops import unary_union, substring, polygonize
 from scipy import ndimage, sparse
 from scipy.sparse.linalg import spsolve
@@ -13,7 +13,7 @@ from scipy.spatial import cKDTree
 from pyproj import Transformer
 from PIL import Image, ImageDraw
 import mapbox_earcut as earcut
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import ruas, fidelidade, ordem, passeios, locais, natureza, equipamentos, agua, ilhas, jardins, vistas; M_ = sys.modules[__name__]
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import ruas, fidelidade, ordem, passeios, locais, natureza, equipamentos, agua, ilhas, jardins, vistas, autoestradas; M_ = sys.modules[__name__]
 
 T0 = time.time()
 def log(*a): print(f'[{time.time()-T0:6.1f}s]', *a, flush=True)
@@ -210,7 +210,7 @@ for r in roads:       # rua que sai encostada a outra: fica a altura dela ate se
     if getattr(r, 'cola', None):
         a, u0_, u1_ = r.cola
         for k in np.nonzero((r.t > u0_) & (r.t < u1_))[0]: u_ = a.g.project(Point(r.xz[k])); j = int(np.clip(np.searchsorted(a.t, u_) - 1, 0, len(a.v) - 2)); f_ = float(np.clip((u_ - a.t[j]) / max(a.t[j + 1] - a.t[j], .1), 0, 1)); eq([r.v[k], a.v[j], a.v[j + 1]], [1, f_ - 1, -f_], 0, 2.5)
-tree = STRtree([r.g for r in roads]); q = tree.query([r.g for r in roads], predicate='intersects'); nx = 0
+tree = STRtree([r.g for r in roads]); q = tree.query([r.g for r in roads], predicate='intersects'); nx = 0; _cruz = []
 for a, b in q.T:
     if a >= b: continue
     A, B = roads[a], roads[b]; I = A.g.intersection(B.g)
@@ -222,12 +222,12 @@ for a, b in q.T:
         U, iu, D, idn = (A, ia, B, ib) if la > lb else (B, ib, A, ia)
         gap = 6.2 if 'motorway' in (A.cls, B.cls) else 5.2
         if D.cls in ('track', 'service'): gap = 4.4
-        nx += 1
+        nx += 1; _cruz.append((U.v[iu], D.v[idn]))
         if getattr(U, 'alto', False): continue       # viaduto alto: passa muito acima do vale, a altura vem das encostas
         eq([U.v[iu], D.v[idn]], [1, -1], gap, 2.0)
         k_ = lambda r, i: (r.xz[min(i + 1, len(r.v) - 1)] - r.xz[max(i - 1, 0)]); a_, b_ = k_(U, iu), k_(D, idn); c_ = abs(float(a_ @ b_)) / (np.hypot(*a_) * np.hypot(*b_) + 1e-9); s_ = max(math.sqrt(max(1 - c_ * c_, 0)), .4)       # num cruzamento obliquo o vao e mais comprido
         for a_, j, _ in _segue(U, iu, max(9, (D.w / 2 + 9) / s_ + U.w / 2 * c_ / s_)): a_.br[j] = True
-A_ = sparse.csr_matrix((vals, (rows, cols)), (ne, nv)); hv = spsolve((A_.T @ A_).tocsc(), A_.T @ np.array(rhs))
+A_ = sparse.csr_matrix((vals, (rows, cols)), (ne, nv)); hv = spsolve((A_.T @ A_).tocsc(), A_.T @ np.array(rhs)); autoestradas.perfil(M_, roads, hv, _cruz)
 for r in roads:
     r.h = hv[r.v]
     # tabuleiro real so onde ha sinalizacao de ponte
@@ -320,6 +320,7 @@ if _cor:
 _H0 = H.copy(); agua.relevo(M_); equipamentos.relevo(M_)
 if locais.ativo(M_): locais.relevo(M_)
 if ilhas.ativo(M_): ilhas.relevo(M_)
+autoestradas.relevo(M_)
 _obra = np.abs(H - _H0) > .02; del _H0       # onde as obras feitas a mao ja mexeram no terreno
 for r in roads: r.h = np.where(r.deck, r.h, bil(H, r.xz[:, 0], r.xz[:, 1]))
 STATS['pavimento_alisado_max_m'] = round(float(np.abs(_dh[_m]).max()), 2); log('pavimento alisado: media %.3f m, p99 %.2f m, maximo %.2f m' % (np.abs(_dh[_m]).mean(), np.percentile(np.abs(_dh[_m]), 99), np.abs(_dh[_m]).max()))
@@ -541,10 +542,19 @@ def spans(r, margin=2.5):
         while j + 1 < len(s) and ok_[j + 1]: j += 1
         out.append((s[i], min(s[j] + 1, r.L))); i = j + 1
     return out
+def at(r, s): return np.array([np.interp(s, r.t, r.xz[:, 0]), np.interp(s, r.t, r.xz[:, 1])])
+def tang(r, s): d_ = at(r, min(s + 1, r.L)) - at(r, max(s - 1, 0)); return d_ / (np.linalg.norm(d_) + 1e-9)
+PRACAS = MultiPoint([(-115, 2167), (-2866, -2348), (-724, -647)]) if locais.ativo(M_) else MultiPoint(); VIAS_PRACA = [r for r in roads if r.cls == 'motorway' and PRACAS.distance(r.g) < 130] if locais.ativo(M_) else []      # Giao, Sandim e Canedo, as mesmas de portagens.gd
 for r in roads:
     if r.surf != 1 or r.w < 5.4 and r.cls != 'motorway': continue
     if r.cls == 'motorway':
-        for o_ in (r.w / 2 - 2.2, -(r.w / 2 - .5)): strip_s = [(s_, min(s_ + 40, r.L)) for s_ in np.arange(0, r.L, 40)]; [strip(r, a, b, -o_, .2) for a, b in strip_s]
+        for o_ in (r.w / 2 - 2.2, -(r.w / 2 - .5)):
+            for a in np.arange(0, r.L, 40):
+                b = min(a + 40, r.L)
+                if not PRACAS.distance(Point(at(r, (a + b) / 2))) <= 120: strip(r, a, b, -o_, .2); continue
+                for c_ in np.arange(a, b, 2):      # praca de portagem: so ficam as linhas de fora; as de dentro sao pintadas pelo jogo (portagens.gd)
+                    q_ = Point(at(r, min(c_ + 1, b)) - np.array([-tang(r, c_)[1], tang(r, c_)[0]]) * o_)
+                    if not any(k is not r and k.g.distance(q_) < k.w / 2 - .25 for k in VIAS_PRACA): strip(r, c_, min(c_ + 2, b), -o_, .2)
         if not r.link: [strip(r, s_, min(s_ + 4, r.L), .65, .15) for s_ in np.arange(2, r.L - 4, 12)]
         continue
     if r.cls not in ('primary', 'secondary', 'tertiary') and not getattr(r, 'marca', False): continue
@@ -564,8 +574,6 @@ def snap(pt, maxd=12, car=True):
         r = roads[i]; d_ = r.g.distance(pt)
         if d_ <= maxd and (not car or r.cls != 'track') and (best is None or d_ < best[0]): best = (d_, r, r.g.project(pt) * r.L / r.g.length)
     return best
-def at(r, s): return np.array([np.interp(s, r.t, r.xz[:, 0]), np.interp(s, r.t, r.xz[:, 1])])
-def tang(r, s): d_ = at(r, min(s + 1, r.L)) - at(r, max(s - 1, 0)); return d_ / (np.linalg.norm(d_) + 1e-9)
 def prop(kind, x, z, ang, **k):
     if abs(x) < HALF - 2 and abs(z) < HALF - 2: props.append(dict(t=kind, x=round(float(x), 2), y=round(float(bil(H, x, z)), 2), z=round(float(z), 2), r=round(float(ang), 3), **k)); return True
 nreal = C.Counter(); PASSAGENS = []

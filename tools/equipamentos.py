@@ -109,22 +109,6 @@ def _igreja(m):
     a, b = max(lados, key=lambda s: h(s).n @ v * 10 + min(h(s).L, 9) - Point((s[0] + s[1]) / 2).distance(Point(ADRO_IGREJA)) * .3); f = Ref(a, b, 0); f.y = _y(m, (a + b) / 2 + f.n) + .05; D = m.chunks[m.cid(*a)]['detalhe']; M = f.L / 2
     caixa(D, f, M - 1.9, M + 1.9, 0, .16, 0, 1.5, GRANITO, 0); caixa(D, f, M - 1.35, M + 1.35, 0, 3.5, 0, .14, GRANITO, 0, 'fced'); caixa(D, f, M - 1.6, M + 1.6, 3.5, 3.75, 0, .3, GRANITO, 0); caixa(D, f, M - 1.05, M + 1.05, .16, 3.2, .14, .17, (.30, .17, .09), .15, 'f'); caixa(D, f, M - .02, M + .02, .16, 3.2, .17, .19, (.12, .07, .04), 0, 'fed')
     caixa(D, f, M - .85, M + .85, 4.5, 6.4, 0, .1, GRANITO, 0, 'fcbed'); caixa(D, f, M - .65, M + .65, 4.7, 6.2, .1, .12, (.16, .20, .26), .9, 'f'); [caixa(D, f, M + k - .025, M + k + .025, 4.7, 6.2, .12, .15, BRANCO, 0, 'fed') for k in (-.22, .22)]
-PORTAGENS = sitio((-1332., -2348.), (1423., 2165.))      # Sandim (A41) e Giao (A32): sitio e tamanho da cobertura vistos na ortofoto
-def _portagem(m, x, z):
-    """Cobertura da praca de portagem. Sem cancelas nem cabinas na faixa: no jogo passa-se sem parar."""
-    q = m.snap(Point(x, z), 60)
-    if not q: return 0
-    r, s = q[1], q[2]; t = m.tang(r, s); n = np.array([-t[1], t[0]]); c = np.array([x, z]); D = m.chunks[m.cid(x, z)]['detalhe']; larg = 34.; f = Ref(c - n * larg / 2, c + n * larg / 2, 0); estr = [k for k in m.roads if k.g.distance(Point(x, z)) < 25]; y = max(float(np.interp(k.g.project(Point(x, z)), k.t, k.h)) for k in estr)
-    f.y = y; caixa(D, f, 0, larg, 5.6, 6.5, -6.5, 6.5, (.86, .87, .88), .1, 'ftcbed'); caixa(D, f, -.03, larg + .03, 5.85, 6.2, -6.53, 6.53, (.10, .42, .28), .2, 'fted')
-    for u in np.arange(.8, larg, 3.4):
-        for o in (-5, 5):
-            p = c - n * larg / 2 + n * u + t * o * (1 if f.n @ t > 0 else -1)
-            if m.RALL.distance(Point(p)) < .5: continue
-            if m.DECKS.distance(Point(p)) < 1: continue
-            tubo(D, *p, _y(m, p) - .3, y + 5.6, .22, INOX, .5, 8)
-    for u in np.arange(larg / 2 - 11, larg / 2 + 11.1, 3.7):      # sinal luminoso por cima de cada via
-        for o, a in ((6.5, 6.75), (-6.75, -6.5)): caixa(D, f, u - .35, u + .35, 5.0, 5.6, o, a, (.06, .36, .14), .9, 'ftbed')
-    return 1
 def exteriores(m):
     """Depois dos muros automaticos: tudo o que se pousa no terreno."""
     perto = lambda g: m.detalhado(g.centroid.x, g.centroid.y); n = c_ = 0; cores = m.fidelidade.medidas(m, 'campos')
@@ -150,5 +134,4 @@ def exteriores(m):
         _muro_cemiterio(m, CEMITERIO); c_ += _cemiterio(m, CEMITERIO); m.OCUPADO.append(BORRACHA)
     for g, p in m.luse:
         if p.get('class') == 'cemetery' and g.geom_type == 'Polygon' and 300 < g.area < 9000 and m.AREA.buffer(-8).contains(g) and not (ativo(m) and g.intersects(CEMITERIO)) and perto(g) and _loc(m.RALL, g).intersection(g).area < 5: c_ += _cemiterio(m, g)
-    m.STATS['portagens'] = sum(_portagem(m, *q) for q in PORTAGENS if ativo(m) and m.AREA.contains(Point(q)))
     m.STATS['campos_de_jogos'] = n + ativo(m); m.STATS['campas_estimadas'] = c_

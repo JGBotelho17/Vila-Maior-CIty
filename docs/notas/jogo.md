@@ -32,3 +32,4 @@ Cinco radares, 30 a 200 €; vermelho, 60 €. Sem multas em provas nem na fuga.
 - Derrapar: o dono do projeto pediu "mais arrastar e menos agudo".
 - Fontes CC0 usadas em `docs/LICENCAS.md`. Não uses archive.org/details/car-engines: diz CC0, mas são clips sem autor nem origem.
 - Falta uma gravação livre de um motor de 4 cilindros. Serve uma gravação própria, de telemóvel.
+- Portagens (`portagens.gd`): `medir` corre antes de a rede de ruas ser feita (descobre as vias e baixa-lhes o limite para o GPS); `preparar` constrói; `passo` trata de barreiras, pagamento e multa. O trânsito para com `distancia`. Depois de começar a pagar, mexer um pouco o carro não recomeça a contagem. Teste: `portagens` (`lista`, `verde`, `paga`, `fura`, `isento`, `transito`).

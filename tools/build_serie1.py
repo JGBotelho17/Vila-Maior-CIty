@@ -13,7 +13,7 @@ EIXO, RP, PNEU, ZR = 1.330, .352, .3160, .312
 def curva(P): P = sorted(P); return PC([p[0] for p in P], [p[1] for p in P], extrapolate=True)
 TOPO = curva([(-2.30, 1.18), (-1.95, 1.285), (-1.758, 1.330), (-1.544, 1.367), (-1.341, 1.391), (-1.10, 1.410), (-.73, 1.426), (-.437, 1.428), (-.142, 1.416), (.079, 1.378), (.19, 1.330), (.3745, 1.225), (.559, 1.112), (.7435, 1.005), (.80, .982), (.89, .970), (1.11, .957), (1.297, .936), (1.48, .906), (1.666, .868), (1.85, .815), (1.96, .768), (2.03, .725), (2.10, .66), (2.25, .52)])
 FRENTE = curva([(.05, 1.94), (.17, 2.045), (.205, 2.078), (.25, 2.098), (.34, 2.108), (.42, 2.114), (.49, 2.117), (.530, 2.110), (.552, 2.086), (.580, 2.062), (.62, 2.048), (.68, 2.034), (.73, 2.010), (.78, 1.955), (.84, 1.84), (.92, 1.62), (1.5, .9)])
-TRAS = curva([(.05, 1.92), (.17, 2.030), (.22, 2.075), (.267, 2.100), (.34, 2.120), (.42, 2.131), (.524, 2.140), (.60, 2.135), (.645, 2.118), (.68, 2.088), (.72, 2.074), (.80, 2.066), (.90, 2.052), (.96, 2.036), (1.0, 2.012), (1.034, 1.985), (1.10, 1.932), (1.207, 1.845), (1.281, 1.775), (1.35, 1.69), (1.55, 1.42)])
+TRAS = curva([(.05, 1.80), (.17, 1.965), (.20, 2.022), (.25, 2.084), (.30, 2.116), (.335, 2.127), (.355, 2.126), (.372, 2.113), (.42, 2.114), (.54, 2.124), (.572, 2.126), (.590, 2.113), (.612, 2.088), (.65, 2.068), (.70, 2.057), (.80, 2.047), (.90, 2.032), (.96, 2.018), (1.0, 2.002), (1.034, 1.978), (1.10, 1.928), (1.207, 1.843), (1.281, 1.775), (1.35, 1.69), (1.55, 1.42)])      # labio, degrau do para-choques a .59, tampa da mala recuada
 LARGO = curva([(.05, .79), (.17, .843), (.24, .857), (.34, .861), (.42, .853), (.52, .855), (.62, .864), (.74, .872), (.84, .874), (.90, .868), (.945, .852), (1.00, .824), (1.10, .778), (1.20, .732), (1.32, .670), (1.41, .612), (1.55, .52)])
 def smax(L, k):
     r = L[0]
@@ -23,10 +23,10 @@ def F(x, y, z):
     a = np.abs(x); u = a / .874
     cava = sum(.018 * np.exp(-((np.hypot(y - s * EIXO, z - ZR) - RP - .025) / .060) ** 2) for s in (-1, 1)) * (z < .95)
     porta = .012 * np.exp(-((z - .43) / .075) ** 2) * np.exp(-(y / .80) ** 6)      # reentrancia no fundo das portas
-    aperto = .070 * np.clip((y - .95) / 1.15, 0, 1) ** 1.9 + (.026 + .036 * np.clip((z - .75) / .5, 0, 1)) * np.clip((-y - .9) / 1.2, 0, 1) ** 1.5
+    aperto = .070 * np.clip((y - .95) / 1.15, 0, 1) ** 1.9 + (.026 + .036 * np.clip((z - .75) / .5, 0, 1)) * np.clip((-y - .9) / 1.2, 0, 1) ** 1.5 + .050 * np.clip((z - .575) / .16, 0, 1) * np.clip((-y - 1.45) / .65, 0, 1) ** 1.3      # acima do para-choques o carro estreita
     lado = a - LARGO(z) - cava + porta + aperto
     frente = y - FRENTE(z) + .065 * u ** 2 + .34 * u ** 6
-    tras = -y - TRAS(z) + .040 * u ** 2 + .24 * u ** 7
+    tras = -y - TRAS(z) + .040 * u ** 2 + .24 * u ** 7 + .014 * np.exp(-((z - .648) / .030) ** 2) * np.exp(-(a / .47) ** 10)      # por baixo do vinco, a tampa recolhe
     vidro = np.clip((y - .08) / .6, 0, 1) * .14 * (a / .7) ** 2
     capo = np.clip((y - .84) / .3, 0, 1); topo = z - TOPO(y + vidro * (1 - capo * .5)) + (.022 + .026 * capo) * (a / .65) ** 2.4
     topo = topo - .010 * capo * np.exp(-((a - .30 - .25 * np.clip((2.0 - y) / 1.1, 0, 1)) / .035) ** 2)      # vincos do capo, dos rins aos pilares
@@ -98,12 +98,14 @@ def redondo(c, d, r=.35, n=8): return [(c[0] + d[0] * math.copysign(abs(math.cos
 # ---- vista de lado: quatro portas
 VID = lambda c: c.z > .92
 for e in (EIXO, -EIXO): recorte('lado', circulo(e, ZR, RP), 'cava')
-recorte('lado', L_([(197, 192), (203, 173), (217, 160), (243, 149), (290, 140), (380, 132), (462, 129), (560, 132), (600, 139), (632, 151), (700, 205), (752, 249), (640, 247), (492, 243), (300, 239), (224, 234), (205, 212)]), 'preto_brilhante', filtro=VID)
-for q in ([(484, 138), (558, 140), (598, 147), (624, 158), (690, 211), (728, 241), (640, 240), (500, 236)], [(296, 147), (445, 138), (457, 234), (304, 231)], [(286, 149), (243, 158), (222, 168), (211, 179), (207, 194), (213, 209), (229, 227), (294, 231)]): recorte('lado', L_(q), 'vidro', ('preto_brilhante',))
+def mole(P, liso):      # so os pontos da lista 'liso' (de i a j) sao arredondados; os outros ficam em canto
+    i, j = liso; return P[:i] + suave(P[i:j + 1], 5, False) + P[j + 1:]
+recorte('lado', L_(mole([(752, 249), (640, 247), (492, 243), (300, 239), (228, 235), (212, 222), (201, 203), (197, 188), (203, 172), (217, 159), (243, 149), (290, 140), (380, 132), (462, 129), (560, 132), (600, 139), (632, 151), (700, 205)], (3, 16))), 'preto_brilhante', filtro=VID)
+for q in (mole([(484, 138), (558, 140), (598, 147), (624, 158), (690, 211), (728, 241), (640, 240), (500, 236)], (0, 4)), [(296, 147), (370, 141), (445, 138), (457, 234), (304, 231)], mole([(294, 231), (236, 228), (221, 218), (210, 201), (207, 189), (212, 177), (223, 167), (245, 157), (286, 149)], (0, 8))): recorte('lado', L_(q), 'vidro', ('preto_brilhante',))
 linha('lado', L_([(752, 247), (790, 256), (800, 264), (805, 300), (807, 340), (804, 400), (799, 420), (788, 428), (650, 431), (507, 431), (360, 429), (344, 422), (318, 382), (288, 336), (255, 290), (232, 260), (221, 234)]), .0055)
 linha('lado', L_([(470, 128), (480, 180), (489, 240), (499, 300), (505, 370), (507, 431)]), .0055)
 recorte('lado', [(EIXO - RP - .006, .165), (EIXO - RP - .012, .300), (.45, .290), (-.45, .290), (-EIXO + RP + .012, .300), (-EIXO + RP + .006, .165)], 'saia', ('pintura',)); recorte('lado', redondo((.822, .818), (.052, .0125), .55, 5), 'repetidor')
-linha('lado', [(EIXO + RP - .012, .560), (1.76, .560), (1.90, .558)], .0055); linha('lado', [(-EIXO - RP + .015, .652), (-1.80, .656), (-2.00, .657)], .0055)
+linha('lado', [(EIXO + RP - .012, .560), (1.76, .560), (1.90, .558)], .0055); linha('lado', suave([(-1.500, .612), (-1.62, .630), (-1.74, .648), (-1.825, .672), (-1.865, .705), (-1.892, .752)], 4, False), .0055); linha('lado', [(-1.74, .578), (-2.10, .578)], .004)      # para-choques: da cava ao farolim; e o degrau
 # ---- frente
 FN = lambda c: c.y > 1.2; NOVA = ('pintura', 'junta')
 recorte('lado', suave([(1.655, .716), (1.725, .765), (1.80, .797), (1.95, .82), (2.3, .82), (2.3, .60), (1.90, .615), (1.80, .642), (1.715, .672)], 2), 'canto', ('pintura',), lambda c: c.x > .33, .02)
@@ -121,16 +123,30 @@ recorte('cima', [(-.01, .812), (.25, .796), (.45, .752), (.605, .684), (.712, .5
 linha('cima', suave([(.752, .70), (.764, .86), (.768, 1.05), (.768, 1.25), (.760, 1.45), (.745, 1.62), (.72, 1.74)], 4, False), .0055, filtro=CP)
 # ---- traseira
 TR = lambda c: c.y < -1.35
-recorte('lado', suave([(-1.780, 1.058), (-1.752, .985), (-1.745, .925), (-1.775, .860), (-1.835, .808), (-1.93, .776), (-2.4, .772), (-2.4, 1.09), (-1.90, 1.085)], 2), 'canto_t', ('pintura',), TR, 0.0)
-recorte('tras', suave([(.497, .776), (.503, .90), (.514, .985), (.549, 1.052), (.575, 1.075), (.80, 1.09), (.95, 1.09), (.95, .76), (.70, .764)], 2), 'luz_travao', ('canto_t',), TR, 0.0)
-MALA = [(-.01, .690), (.430, .690), (.468, .704), (.488, .740), (.500, .90), (.512, .985), (.548, 1.052), (.622, 1.062), (.600, 1.14), (.545, 1.292), (.515, 1.322), (.45, 1.332), (-.01, 1.340)]
-recorte('tras', MALA, 'mala', ('pintura', 'canto_t'), TR); recorte('tras', [(-.01, 1.026), (.40, 1.030), (.585, 1.040), (.615, 1.062), (.592, 1.14), (.538, 1.284), (.508, 1.312), (.45, 1.320), (-.01, 1.326)], 'preto_brilhante', ('mala', 'pintura'), TR)
-recorte('tras', [(-.01, 1.052), (.40, 1.056), (.560, 1.064), (.582, 1.080), (.562, 1.14), (.512, 1.268), (.486, 1.290), (.44, 1.298), (-.01, 1.304)], 'vidro', ('preto_brilhante',), TR)
-recorte('tras', [(.40, .872), (.690, .884), (.690, .940), (.40, .932)], 'luz_marcha_atras', ('luz_travao',), TR, 0.0); recorte('tras', [(.40, .932), (.690, .940), (.690, .884), (.95, .884), (.95, 1.0), (.40, 1.0)], 'luz_pisca_dir', ('luz_travao',), TR, 0.0); recorte('lado', [(-1.5, .884), (-1.96, .884), (-1.96, 1.0), (-1.5, 1.0)], 'luz_pisca_dir', ('luz_travao',), TR, 0.0); recorte('tras', [(.40, .76), (.95, .76), (.95, .818), (.40, .818)], 'luz_presenca', ('luz_travao',), TR, 0.0)
-LT = ('luz_travao', 'luz_presenca', 'luz_marcha_atras', 'luz_pisca_dir')
-linha('tras', MALA[1:7], .006, 'junta', ('pintura', 'mala') + LT, TR); linha('tras', [(-.01, .688), (.43, .688)], .008, 'junta', NOVA + ('mala',), TR); linha('tras', [(-.01, .657), (.55, .657), (.90, .657)], .0055, filtro=TR)
-recorte('tras', [(-.01, .458), (.285, .458), (.300, .468), (.310, .592), (.300, .606), (-.01, .606)], 'placa', ('pintura',), TR); linha('tras', [(.42, .455), (.488, .455), (.488, .520), (.42, .520), (.42, .455)], .0025, filtro=TR)
-recorte('tras', [(-.01, .10), (.95, .10), (.95, .195), (-.01, .195)], 'plastico', ('pintura',), TR); linha('tras', [(-.01, .290), (.60, .290), (.90, .300)], .005, filtro=TR)
+def cantos(P, r=.35, n=4):      # poligono com os cantos ligeiramente boleados
+    Q = [np.array(p, float) for p in P]; out = []
+    for i, q in enumerate(Q):
+        a, c = Q[i - 1], Q[(i + 1) % len(Q)]; d = min(r, .45 * np.linalg.norm(a - q), .45 * np.linalg.norm(c - q)); u = q + (a - q) / np.linalg.norm(a - q) * d; v = q + (c - q) / np.linalg.norm(c - q) * d
+        out += [tuple(u * (1 - k) ** 2 + 2 * q * k * (1 - k) + v * k * k) for k in np.linspace(0, 1, n + 1)]
+    return out
+CANTO = cantos([(-1.905, 1.052), (-1.800, 1.000), (-1.742, .918), (-1.800, .800), (-1.890, .738), (-2.4, .712), (-2.4, 1.075)], .022, 5)      # em bico para a frente
+recorte('lado', CANTO, 'canto_t', ('pintura',), TR, 0.0)
+MALA = [(-.01, .618), (.385, .620), (.425, .624), (.458, .637), (.482, .660), (.496, .690), (.504, .722), (.522, .800), (.545, .900), (.568, .995), (.606, 1.016), (.652, 1.044), (.604, 1.16), (.548, 1.292), (.518, 1.322), (.45, 1.332), (-.01, 1.340)]
+recorte('tras', [(.507, .60)] + [(x + .005, z) for x, z in MALA[6:10]] + [(.608, 1.010), (.656, 1.040), (.70, 1.10), (.95, 1.10), (.95, .60)], 'farolim', ('canto_t',), TR, 0.0)
+recorte('tras', MALA, 'mala', ('pintura', 'canto_t'), TR); recorte('tras', [(-.01, .996), (.40, .997), (.568, 1.001), (.604, 1.020), (.645, 1.046), (.596, 1.16), (.541, 1.284), (.511, 1.312), (.45, 1.320), (-.01, 1.326)], 'preto_brilhante', ('mala', 'pintura'), TR)
+recorte('tras', [(-.01, 1.040), (.36, 1.042)] + suave([(.36, 1.042), (.455, 1.062), (.515, 1.112), (.520, 1.175), (.492, 1.255), (.43, 1.290)], 4, False)[1:] + [(-.01, 1.300)], 'vidro', ('preto_brilhante',), TR)
+# farolim: vermelho, com pisca em cima, faixa clara, travao canelado com as linhas de presenca, e marcha-atras pequena em baixo
+def bloco(P, nome, so=('farolim',)): recorte('tras', P, nome, so, TR, 0.0)
+bloco(cantos([(.578, .972), (.800, .972), (.800, 1.012), (.655, 1.030), (.610, 1.006), (.586, .998)], .008), 'luz_pisca_dir')
+bloco([(.545, .928), (.812, .934), (.806, .960), (.553, .958)], 'faixa_clara')
+bloco([(.526, .803), (.800, .806), (.814, .918), (.546, .915)], 'luz_travao')
+for z in (.822, .848, .874, .900): x = .512 + (z - .722) * .235 + .012; bloco([(x, z - .0045), (.806, z - .0035), (.806, z + .0045), (x, z + .0045)], 'luz_presenca', ('luz_travao',))
+bloco(cantos([(.518, .752), (.612, .754), (.614, .786), (.525, .785)], .005), 'luz_marcha_atras')
+LT = ('luz_travao', 'luz_presenca', 'luz_marcha_atras', 'luz_pisca_dir', 'farolim', 'faixa_clara')
+linha('tras', MALA[:10], .0065, 'junta', ('pintura', 'mala', 'canto_t') + LT, lambda c: TR(c) and c.z < .998); linha('tras', [(-.01, .578), (.90, .578)], .004, filtro=lambda c: c.y < -1.90)
+recorte('tras', [(-.01, .300), (.270, .300), (.292, .310), (.318, .440), (.306, .456), (-.01, .456)], 'placa', ('pintura',), TR)
+linha('tras', [(.340, .366), (.92, .366)], .0035, filtro=lambda c: c.y < -1.90); linha('lado', [(-1.66, .366), (-2.10, .366)], .0035, filtro=lambda c: c.y > -1.96 and TR(c))
+recorte('tras', [(-.01, .10), (.95, .10), (.95, .186), (-.01, .186)], 'plastico', ('pintura',), TR); recorte('lado', [(-1.60, .10), (-1.60, .186), (-2.2, .186), (-2.2, .10)], 'plastico', ('pintura',), TR, 0.0)
 for f in b.faces:      # fundo do carro
     if f.normal.z < -.9 and f.calc_center_median().z < .2: f[CAMADA] = NOMES.index('cava')      # trocado por uma chapa lisa
 # ---- espelhar e separar por zona
@@ -165,13 +181,13 @@ def relevo(nome, h, mat, saia=None):      # zona saliente (h > 0) ou recuada (h 
     v, f, n = zona(nome, h); v0, _, _ = zona(nome); obj(nome, v, f, mat, n); B = bordo(f); k = len(v)
     if B: obj(nome + '_b', np.concatenate([v, v0]), [(d, a, a + k, d + k) if h > 0 else (d, a, a + k, d + k) for a, d in B if not (abs(v[a][0]) < 1e-3 and abs(v[d][0]) < 1e-3)], saia or mat)
 MAT = {}; ext0 = None; K.preparar(MAT, None)
-K.COR.update(pintura=((.36, .37, .385), .75, .30), vidro=((.012, .014, .016), 0, .03), junta=((.004, .004, .004), 0, .9), plastico=((.018, .018, .019), 0, .55), farol_vidro=((.6, .63, .66), 0, .03), luz_medios=((.85, .87, .9), .6, .12), luz_presenca=((.26, .004, .006), 0, .08), luz_travao=((.33, .005, .007), 0, .08), luz_pisca_esq=((.30, .012, .008), 0, .1), luz_pisca_dir=((.30, .012, .008), 0, .1), luz_marcha_atras=((.42, .34, .34), 0, .1), jante=((.60, .61, .63), .7, .28), jante_escura=((.05, .05, .053), .5, .4), pneu=((.014, .014, .014), 0, .85), pneu_sulco=((.004, .004, .004), 0, .9), farol_fundo=((.20, .205, .21), .6, .3), azul_e=((.010, .13, .48), .1, .3), branco_e=((.80, .81, .82), .1, .3), emblema=((.010, .010, .012), .2, .25), fundo_chapa=((.10, .10, .105), 0, .95))
+K.COR.update(pintura=((.36, .37, .385), .75, .30), vidro=((.012, .014, .016), 0, .03), junta=((.004, .004, .004), 0, .9), plastico=((.018, .018, .019), 0, .55), farol_vidro=((.6, .63, .66), 0, .03), luz_medios=((.85, .87, .9), .6, .12), luz_presenca=((.46, .010, .020), 0, .08), luz_travao=((.23, .002, .008), 0, .08), farolim=((.36, .004, .014), 0, .05), faixa_clara=((.70, .66, .66), .35, .10), luz_pisca_esq=((.44, .020, .016), 0, .1), luz_pisca_dir=((.44, .020, .016), 0, .1), luz_marcha_atras=((.62, .60, .60), .2, .1), jante=((.60, .61, .63), .7, .28), jante_escura=((.05, .05, .053), .5, .4), pneu=((.014, .014, .014), 0, .85), pneu_sulco=((.004, .004, .004), 0, .9), farol_fundo=((.20, .205, .21), .6, .3), azul_e=((.010, .13, .48), .1, .3), branco_e=((.80, .81, .82), .1, .3), emblema=((.010, .010, .012), .2, .25), fundo_chapa=((.10, .10, .105), 0, .95))
 def lente(m, a): x = K.mat(m); x.node_tree.nodes['Principled BSDF'].inputs['Alpha'].default_value = a; x.surface_render_method = 'BLENDED'
 lente('farol_vidro', .14)
 Z['pintura'] += Z.pop('mala') + Z.pop('canto', []) + Z.pop('canto_t', [])
 v, f, nn = zona('repetidor', .002); obj('repetidor', v, f, 'cromado', nn)
 for n in ('pintura', 'vidro', 'preto_brilhante', 'plastico'): v, f, nn = zona(n); obj(n, v, f, n, nn)
-for n in ('luz_presenca', 'luz_travao', 'luz_marcha_atras'): v, f, nn = zona(n, .003); obj(n, v, f, n, nn)
+for n in ('luz_presenca', 'luz_travao', 'luz_marcha_atras', 'farolim', 'faixa_clara'): v, f, nn = zona(n, .003); obj(n, v, f, n, nn)
 relevo('junta', -.005, 'junta'); relevo('saia', .012, 'pintura'); relevo('grelha', -.045, 'junta', 'junta'); relevo('grelha_baixa', -.055, 'junta', 'plastico'); relevo('placa', -.014, 'pintura')
 relevo('farol_', -.050, 'farol_fundo', 'farol_fundo'); v, f, nn = zona('farol_', .001); obj('farol_vidro', v, f, 'farol_vidro', nn)
 v, f, nn = zona('luz_pisca_dir', .003)
@@ -228,32 +244,47 @@ for s in (-1, 1):
         x1 = _lado(yh, zh); K.loft([[(s * (_lado(yh + .056 * math.cos(a) * k, zh + .034 * math.sin(a) * k) + d), yh + .056 * math.cos(a) * k, zh + .034 * math.sin(a) * k) for a in [i * math.pi / 12 for i in range(24)]] for k, d in ((1, .0015), (.85, .001), (.4, .0008), (.01, .0008))], 'junta', 0, False); virar_para(s, 'x')
         K.loft([[(s * (x1 + d + e), y, zh + .002 + h) for d, h in ((0, -.012), (.016, -.015), (.026, -.003), (.019, .012), (0, .013))] for y, e in ((yh - .100, -.014), (yh - .082, .004), (yh - .03, .009), (yh + .04, .008), (yh + .080, .003), (yh + .095, -.014))], 'pintura', 1, True)
     K.torno((s * .24, .905, _cima(.24, .905)), [(-.004, .011), (.006, .009), (.010, .0005)], 'junta', K.rot(90), 12, frente=False)
-    K.ponteira(-.545 + s * .032, -2.045, .205, .026, .28)
 for x0, y0, x1, y1 in ((-.60, .735, .04, .800), (.02, .790, .60, .640)):      # escovas
     P = [(x0 + (x1 - x0) * t, y0 + (y1 - y0) * t) for t in [i / 8 for i in range(9)]]; K.tubo([(x, y + .02 * math.sin(math.pi * i / 8), _cima(x, y + .02 * math.sin(math.pi * i / 8)) + .012) for i, (x, y) in enumerate(P)], .0065, 'plastico', 6)
 y = -1.36; K.tubo([(0, y, _cima(0, y)), (0, y - .02, _cima(0, y) + .035), (0, y - .15, _cima(0, y) + .30)], .003, 'junta', 6); K.torno((0, y, _cima(0, y) + .006), [(-.016, .024), (.010, .018), (.024, .0005)], 'plastico', K.rot(90), 16)
-pt = lambda x, z, d=.014: (x, _acha(x, z, -1) - d, z); K.tubo([pt(0, 1.045), pt(.12, 1.066), pt(.28, 1.080), pt(.43, 1.084)], .007, 'junta', 6); K.torno(pt(0, 1.036, .010), [(-.024, .0005), (-.022, .022), (.012, .028)], 'plastico', K.rot(-25), 20)
+pt = lambda x, z, d=.014: (x, _acha(x, z, -1) - d, z); K.tubo([pt(0, 1.008), pt(.10, 1.030), pt(.26, 1.046), pt(.44, 1.050)], .007, 'junta', 6); K.torno(pt(0, 1.000, .010), [(-.024, .0005), (-.022, .022), (.012, .028)], 'plastico', K.rot(-25), 20)
 sec = []      # aba no fim do tejadilho, com a terceira luz de travao por baixo
 for i in range(15):
     x = -.560 + i * 1.12 / 14; k = 1 - .30 * abs(x / .56) ** 4; h = _cima(x, -1.52); zt = _cima(x, -1.62); y = -1.755 - .050 * k; sec.append([(x, -1.54, h - .004), (x, -1.58, h + .001), (x, -1.67, zt - .002), (x, y, zt - .024), (x, y + .004, zt - .040), (x, -1.68, zt - .046), (x, -1.60, zt - .03)])
 K.loft(sec, 'pintura', 1, True); K.caixa((0, -1.755, _cima(0, -1.62) - .046), (.28, .022, .014), 'luz_travao', .003, K.rot(-10))
-K.caixa((0, _acha(0, .735, -1) - .004, .722), (.30, .020, .014), 'pintura', .005)      # pega da mala, por cima da aresta
-q = redondo((-1.455, .900), (.088, .082), .62, 10); K.tubo([(_lado(y, z) - .0005, y, z) for y, z in q], .0022, 'junta', 6, True)      # tampa do deposito, so do lado direito
+q = redondo((-1.480, .905), (.090, .088), .92, 10); K.tubo([(_lado(y, z) - .0005, y, z) for y, z in q], .0022, 'junta', 6, True)      # tampa do deposito, so do lado direito
 def emblema(c, T, r, d=.0):      # aro, anel preto e quatro quartos azuis e brancos
     c = Vector(c); K.torno(c, [(.010, r), (-.003, r), (-.006, r * .95), (-.004, r * .90)], 'cromado', T, 40, frente=True); K.torno(c, [(-.0035, r * .91), (-.0042, r * .60)], 'emblema', T, 40, frente=True); K.torno(c, [(-.0040, r * .62), (-.0062, r * .60), (-.0040, r * .57)], 'cromado', T, 40, frente=True)
     for k in range(4):
         a = [math.pi / 2 * (k + i / 6) for i in range(7)]; w = T.to_3x3() @ Vector((0, -1, 0)); K.malha('quarto', [c + T.to_3x3() @ Vector((0, -.0052, 0))] + [c + T.to_3x3() @ Vector((r * .58 * math.cos(t), -.0046, r * .58 * math.sin(t))) for t in a], [(0, i + 1, i + 2) for i in range(6)], 'azul_e' if k % 2 else 'branco_e'); o = K.NOVOS[-1]
         if sum(p.normal.dot(w) * p.area for p in o.data.polygons) < 0: K.virar(o)
-yc = 1.945; emblema((0, yc, _cima(0, yc) + .003), K.rot(0, 0, 180) @ K.rot(-58), .041); emblema((0, _acha(0, .880, -1) - .003, .880), K.rot(-8), .041)
-K.texto('118d', (.385, _acha(.385, .945, -1) - .010, .945), .036, 'cromado', K.rot(-14), .006, .25)
+yc = 1.945; emblema((0, yc, _cima(0, yc) + .003), K.rot(0, 0, 180) @ K.rot(-58), .041); emblema((0, _acha(0, .856, -1) - .003, .856), K.rot(-8), .048)
+K.texto('118d', (.440, _acha(.440, .912, -1) - .003, .912), .034, 'cromado', K.rot(-9), .005, .25)
 K.caixa((0, .02, .172), (1.36, 3.80, .012), 'junta', 0); K.torno((-.20, -1.72, .235), [(-.24, .0005), (-.23, .070), (.23, .070), (.24, .0005)], 'interior_aluminio', K.rot(0, 0, 90), 20, (1, .75), frente=False)
-for x in (-.14, .14): K.caixa((x, _acha(abs(x), .600, -1) + .004, .600), (.050, .020, .008), 'cromado', .002)
+for x in (-.14, .14): K.caixa((x, _acha(abs(x), .449, -1) + .004, .449), (.050, .020, .008), 'cromado', .002)
 for s in (-1, 1):
-    for x in (.23, .58): K.torno((s * x, _acha(x, .628, -1) - .001, .628), [(-.002, .0005), (-.002, .009), (.002, .010)], 'pintura', None, 16)      # sensores de estacionamento
-    for z in (.835, .852, .960, .980): cont([(s * x, z) for x in np.linspace(.512, .70, 7)], -1, .0035, .0014, 'luz_presenca', False)      # estrias dos farolins
+    for x in (.23, .58): K.torno((s * x, _acha(x, .530, -1) - .001, .530), [(-.002, .0005), (-.002, .009), (.002, .010)], 'pintura', None, 16)      # sensores de estacionamento
+y = _acha(.43, .225, -1); K.torno((-.43, y, .222), [(-.004, .0005), (-.004, .056), (.012, .060)], 'plastico', None, 28, (1.15, .85)); K.torno((-.43, y - .022, .216), [(.24, .030), (.006, .034), (0, .036), (-.003, .034), (.006, .031), (.24, .028)], 'jante_escura', None, 28, (1.18, .92), False); K.torno((-.43, y + .10, .216), [(0, .0005), (0, .031)], 'escape_dentro', None, 20, (1.18, .92), True)      # uma so ponteira oval, a esquerda
+def borracha(nomes, r):      # vedante preto a volta de uma luz, pelo bordo verdadeiro do recorte
+    for s in (1, -1):
+        c = {}
+        for n in nomes:
+            for q in Z.get(n, []):
+                k = [tuple(round(w, 4) for w in p) for p in q]
+                for a, d in zip(k, k[1:] + k[:1]): c[(a, d)] = 1
+        prox = {a: d for a, d in c if (d, a) not in c and a != d}
+        while prox:
+            a = next(iter(prox)); L = [a]
+            while a in prox: a = prox.pop(a); L.append(a)
+            P = [L[0]]
+            for p in L[1:]:
+                if math.dist(p, P[-1]) > .010: P.append(p)
+            if len(P) > 12: K.tubo([(s * x, y, z) for x, y, z in P], r, 'junta', 6, math.dist(P[0], P[-1]) < .03)
+borracha(LT, .0038)
+cont([(.445, .390), (.510, .390), (.510, .445), (.445, .445)], -1, .0002, .0012, 'junta')      # tampa do gancho de reboque, so do lado direito
 b.free(); g = list(K.NOVOS); K.NOVOS.clear()
 def junta_tudo(L, nome): bpy.ops.object.select_all(action='DESELECT'); [o.select_set(True) for o in L]; bpy.context.view_layer.objects.active = L[0]; bpy.ops.object.join(); o = bpy.context.view_layer.objects.active; o.name = nome; o.data.name = nome; return o
-ext = junta_tudo(g, 'exterior'); K.matriculas([[.478, 1, 0], [.532, -1, 0]], ext)
+ext = junta_tudo(g, 'exterior'); K.matriculas([[.478, 1, 0], [.380, -1, 0]], ext)
 for s in (-1, 1):      # cavas das rodas, abertas para fora
     for e in (EIXO, -EIXO):
         a = [math.radians(-21 + i * 222 / 24) for i in range(25)]; A = [(s * .82, e + (RP + .004) * math.cos(t), ZR + (RP + .004) * math.sin(t)) for t in a]; B = [(s * .52, y, z) for _, y, z in A]; me = bpy.data.meshes.new('cava')
@@ -274,6 +305,14 @@ for i in range(10):
 for i in range(5): a = i * 2 * math.pi / 5 + math.pi / 2; K.torno((.062, .052 * math.cos(a), .052 * math.sin(a)), [(.0, .009), (.012, .008), (.012, .0005)], 'jante_escura', R, 6, frente=False)
 g_ = list(K.NOVOS); emblema((.0790, 0, 0), K.rot(0, 0, 90), .030); K.grupo('roda_malha', w)
 ext.data.validate(); t = vazio('travao'); K.travao(t, .146, 'preto'); inn = vazio('interior'); interiores.fazer('serie1', K, ext, inn)
+for o in bpy.data.objects:      # forros do interior que furavam a chapa junto ao vidro de tras: recuam para dentro
+    if o.type != 'MESH' or not o.name.startswith('interior'): continue
+    W = o.matrix_world; I_ = W.inverted()
+    for v in o.data.vertices:
+        p = np.array(W @ v.co)
+        if p[1] > -1.60 or p[2] < .45: continue
+        a = np.array([[abs(p[0]), p[1], p[2]]]); d = F(*a.T)[0]
+        if d > -.030: g = grad(a)[0]; g *= np.array([1 if p[0] >= 0 else -1, 1, 1]) / max(1e-6, (g * g).sum()); v.co = I_ @ Vector(p - g * (d + .030))
 q = [ext.matrix_world @ Vector(k) for k in ext.bound_box]; print('exterior', [round(min(p[i] for p in q), 3) for i in range(3)], [round(max(p[i] for p in q), 3) for i in range(3)]); print('triangulos', {o.name: sum(len(p.vertices) - 2 for p in o.data.polygons) for o in bpy.data.objects if o.type == 'MESH'})
 for m in list(bpy.data.materials):
     m.use_backface_culling = True
