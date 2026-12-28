@@ -1137,27 +1137,29 @@ func autoestradas(op) -> void:
 	for e: Dictionary in A:
 		kk += 1; if op.size() > 1 and kk % int(op[1]) != int(op[0]): continue
 		var q: Array = e.p.map(func(v): return Vector3(v[0], v[1], v[2]))
+		var pontas := [[0.0, e.w], [0.0, e.w]]      # comprimento juntado em cada ponta e largura que la ha: onde a estrada estreita mede-se so a parte que continua
 		for volta in 2:      # junta 40 m do troco que segue em cada ponta, para medir tambem as ligacoes
-			var melhor := .8; var junta := []; var d0: Vector3 = (q[-1] - q[-2]).normalized()
+			var melhor := .8; var junta := []; var lj: float = e.w; var d0: Vector3 = (q[-1] - q[-2]).normalized()
 			for o: Dictionary in A:
 				if o == e: continue
 				var w: Array = o.p.map(func(v): return Vector3(v[0], v[1], v[2]))
 				for k in 2:
 					if k: w.reverse()
-					if w[0].distance_to(q[-1]) < .3 and (w[1] - w[0]).normalized().dot(d0) > melhor: melhor = (w[1] - w[0]).normalized().dot(d0); junta = w.duplicate()
+					if w[0].distance_to(q[-1]) < .3 and (w[1] - w[0]).normalized().dot(d0) > melhor: melhor = (w[1] - w[0]).normalized().dot(d0); junta = w.duplicate(); lj = minf(e.w, o.w)
 			var ac := 0.0
 			for k in range(1, junta.size()):
 				if ac > 40: break
 				ac += junta[k].distance_to(junta[k - 1]); q.append(junta[k])
-			q.reverse()
+			pontas[1 - volta] = [ac, lj]; q.reverse()
 		var cur := Curve3D.new(); cur.bake_interval = .5; for v in q: cur.add_point(v)
 		var L := cur.get_baked_length(); km += L / 1000
 		var ys := [[], [], []]; var ps := []
 		for s in int(L):
 			var a := cur.sample_baked(s); var b := cur.sample_baked(minf(s + 1.0, L)); var t := (b - a).normalized(); var la := t.cross(Vector3.UP).normalized(); ps.append(a)
 			if c.global_position.distance_to(a) > 130 and maxf(absf(a.x), absf(a.z)) < lim: c.global_position = a + Vector3(0, 1, 0); m.actualizar(a, true); await _carregado(a)
+			var larg: float = pontas[0][1] if s < pontas[0][0] + 3 else pontas[1][1] if s > L - pontas[1][0] - 3 else e.w
 			for f in 3:
-				var meia: float = minf(e.w * .3, 1.3) if p.portagens.centros.any(func(o): return o.distance_to(a) < 27) else e.w * .3; var x: Vector3 = a + la * meia * float([-1, 0, 1][f]);      # entre as ilhas da portagem a via e mais estreita
+				var meia: float = minf(larg * .3, 1.3) if p.portagens.centros.any(func(o): return o.distance_to(a) < 27) else larg * .3; var x: Vector3 = a + la * meia * float([-1, 0, 1][f]);      # entre as ilhas da portagem a via e mais estreita
 				var y: float = m.altura(x.x, x.z); var r := PhysicsRayQueryParameters3D.create(Vector3(x.x, a.y + 1.2, x.z), Vector3(x.x, y - 1, x.z), 2); r.exclude = bar; var h := esp.intersect_ray(r)
 				if h and h.position.y > y: y = h.position.y
 				ys[f].append(y)

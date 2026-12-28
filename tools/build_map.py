@@ -492,7 +492,7 @@ for r in roads:
             else: s = np.r_[s, s[-1] + e_]; xz = np.r_[xz, x_]; y = np.r_[y, y_]; nu = np.r_[nu, True, True]
         for p_, q_ in ((0, 1), (-1, -2)):       # onde saiu um ramo, os dois tabuleiros que ficam encontram-se em angulo e deixavam uma fenda: avancam um pouco um por cima do outro
             if not r.deck[p_] or abs(s[p_] - r.t[p_]) > .01 or deg[r.v[p_]] < 2 or not cortes.junta(xz[p_]): continue
-            u_ = (xz[p_] - xz[q_]) / math.dist(xz[p_], xz[q_]) * .8; k_ = 0 if p_ == 0 else len(s); s = np.insert(s, k_, s[p_] + (-.8 if p_ == 0 else .8)); y = np.insert(y, k_, y[p_] - .004); xz = np.insert(xz, k_, xz[p_] + u_, 0); nu = np.insert(nu, 0 if p_ == 0 else len(nu), True)
+            u_ = (xz[p_] - xz[q_]) / math.dist(xz[p_], xz[q_]) * .8; k_ = 0 if p_ == 0 else len(s); s = np.insert(s, k_, s[p_] + (-.8 if p_ == 0 else .8)); y = np.insert(y, k_, y[p_] + (y[p_] - y[q_]) / math.dist(xz[p_], xz[q_]) * .8 - .004); xz = np.insert(xz, k_, xz[p_] + u_, 0); nu = np.insert(nu, 0 if p_ == 0 else len(nu), True)
         _, nn = frame(xz); hwid = r.w / 2 + getattr(r, 'passeio', .45); Lp, Rp = xz + nn * hwid, xz - nn * hwid; DK.append(LineString(xz))
         for k_ in range(len(s) - 1):
             B = chunks[cid(*xz[k_])]       # cada pedaco no seu bloco: um viaduto comprido ficava sem piso solido longe do meio
