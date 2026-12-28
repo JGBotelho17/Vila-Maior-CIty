@@ -7,7 +7,7 @@ const DEF := "user://definicoes.cfg"
 const JOGO := "user://jogo_%d.json"; const JOGO_ANTIGO := "user://jogo.json"
 var mundo: Mundo; var carro: Carro; var som: Som; var cam: Camara; var amb: WorldEnvironment; var sol: DirectionalLight3D; var ceu_mat: ShaderMaterial; var espelho: SubViewport; var vidro_esp: MeshInstance3D; var cam_esp: Camera3D
 var gar := Garagem.new(); var transito := Transito.new(); var locais := Locais.new(); var semaforos := Semaforos.new(); var policia := Policia.new(); var portagens := Portagens.new(); var efeitos := Efeitos.new(); var virado := 0.0; var hora := 16.4; var ritmo := 30.0; var jogando := false; var t_grava := 0.0; var fps_v := false
-var ui: CanvasLayer; var hud: Control; var carrega: Control; var barra: ProgressBar; var rua: Label; var aviso: Label; var fps_l: Label; var teste: Node; var trab: Trabalhos; var menus: Menus; var mapa: MapaGrande; var painel: Painel; var espaco := 1; var no_inicio := true; var cabine: Array[Node] = []; var carro_atual := ""; var cortina: ColorRect; var corta_t := 0.0
+var ui: CanvasLayer; var hud: Control; var carrega: Control; var barra: ProgressBar; var rua: Label; var aviso: Label; var fps_l: Label; var teste: Node; var trab: Trabalhos; var menus: Menus; var mapa: MapaGrande; var painel: Painel; var esplanada: Esplanada; var espaco := 1; var no_inicio := true; var cabine: Array[Node] = []; var carro_atual := ""; var cortina: ColorRect; var corta_t := 0.0
 var d := {qualidade = 2, abs = true, tc = true, ajuda = 1, transito = 2, abano = 1.0, rato = 1.0, auto = true, fov = 62.0, vol = .8, vol_carro = 1.0, vol_rua = 1.0, vsync = true, escala = 0, ajuste = true, multas = true, saltar = true, fantasma = true}; var t_med := 0.0; var n_med := 0; var alivio := 0; var pendente := false; var q_ativa := 2; var esc_ativa := 0
 
 func _ready() -> void:
@@ -19,7 +19,7 @@ func _ready() -> void:
 	mundo = Mundo.new(); add_child(mundo); await get_tree().process_frame; await get_tree().process_frame
 	mundo.abrir(MAPA); add_child(efeitos); efeitos.preparar(self); _trocar_carro(); aplicar()
 	var p: Array = mundo.info.partida; carro.repor(Vector3(p[0], p[1], p[2]), p[3])
-	trab = Trabalhos.new(); add_child(trab); add_child(semaforos); semaforos.preparar(mundo); add_child(transito); portagens.medir(self); trab.preparar(self); add_child(locais); locais.preparar(self); add_child(policia); policia.preparar(self); add_child(portagens); portagens.preparar(); transito.preparar(self); aplicar(); trab.aviso.connect(dizer)
+	trab = Trabalhos.new(); add_child(trab); add_child(semaforos); semaforos.preparar(mundo); add_child(transito); portagens.medir(self); trab.preparar(self); add_child(locais); locais.preparar(self); add_child(policia); policia.preparar(self); add_child(portagens); portagens.preparar(); transito.preparar(self); aplicar(); trab.aviso.connect(dizer); esplanada = Esplanada.new(); add_child(esplanada); esplanada.preparar(self)
 	var mini: Minimapa = hud.get_node("mini"); mini.tex = load(MAPA + "/mapa_grande.png"); mini.guia.preparar(trab.rede, mundo.info.ilhas); mini.tam = float(mundo.tam); mini.trab = trab
 	painel = Painel.new(); hud.add_child(painel); painel.preparar(self); mapa = MapaGrande.new(); mapa.visible = false; mapa.theme = Tema.criar(); ui.add_child(mapa); mapa.preparar(self); menus = Menus.new(); menus.visible = false; ui.add_child(menus); menus.preparar(self); ui.move_child(carrega, -1)
 	var cn := CaixaNegra.new(); cn.name = "CaixaNegra"; add_child(cn); cn.preparar(self); _cam(0, true)
@@ -63,6 +63,7 @@ func _carregar_zona() -> void:
 
 func _estado(joga: bool) -> void:
 	_acordar()
+	if not joga and esplanada: esplanada.voltar()
 	if not joga and pendente: aplicar()
 	tr_v = 0.0 if joga else 1.0; jogando = joga; _efeito_pausa(); carro.freeze = not joga or trab.fase == "contagem"; hud.visible = joga; Input.mouse_mode = Input.MOUSE_MODE_CAPTURED if joga else Input.MOUSE_MODE_VISIBLE
 func jogar() -> void:
@@ -144,8 +145,10 @@ func _unhandled_input(e: InputEvent) -> void:
 		elif _quer.get(mapa, false): jogar()
 		elif menus.visible and not menus.voltar() and not no_inicio: jogar()
 		return
+	if e.is_action_pressed("mapa") and jogando and esplanada.ativa(): dizer("Volta ao carro para abrir o mapa"); return
 	if e.is_action_pressed("mapa") and (jogando or _quer.get(mapa, false)): abrir_mapa(jogando); return
 	if not jogando: return
+	if esplanada.ativa() and not ["hora", "fps", "gravar"].any(func(k): return e.is_action_pressed(k)): esplanada.tecla(e); return
 	if e is InputEventMouseMotion: cam.rato(e.relative)
 	if e.is_action_pressed("camara"): _cam((cam.modo + 1) % 4)
 	if e.is_action_pressed("luzes"): carro.luz = (carro.luz + 1) % 3
@@ -158,7 +161,9 @@ func _unhandled_input(e: InputEvent) -> void:
 	if e.is_action_pressed("hora"): avancar_hora(fmod(hora + 1.0, 24.0)); dizer("%02d:%02d" % [int(hora), int(fmod(hora, 1) * 60)])
 	if e.is_action_pressed("fps"): fps_v = not fps_v; fps_l.visible = fps_v
 	if e.is_action_pressed("gravar"): gravar(); dizer("Progresso gravado")
-	if e.is_action_pressed("aceitar"): trab.aceitar()
+	if e.is_action_pressed("aceitar"):
+		if esplanada.pode_sair(): esplanada.sai()
+		else: trab.aceitar()
 	if e.is_action_pressed("repor") and not trab.fase in ["contagem", "luzes"]: _repor_estrada()
 	if not carro.auto:
 		if e.is_action_pressed("sobe"): carro.mudar(carro.mudanca + 1)
@@ -212,7 +217,7 @@ func _sitio_livre(v: Provas, i: int) -> int:
 
 var _ni := false
 func _conduzir(dt: float) -> void:
-	if teste and teste.manda: return
+	if teste and teste.manda or esplanada.ativa(): return
 	var a := Input.get_action_strength("acel"); var t := Input.get_action_strength("trava"); var s := Input.get_action_strength("dir") - Input.get_action_strength("esq"); carro.mao = 1.0 if Input.is_action_pressed("mao") else 0.0; carro.buzina = Input.is_action_pressed("buzina")
 	var ni := Input.is_action_pressed("nitro") or (carro.auto and Input.is_action_pressed("sobe") and not Input.is_physical_key_pressed(KEY_E))      # na caixa automatica o botao de subir mudancas esta livre
 	if not ni: carro.pede_nitro = false
@@ -324,7 +329,8 @@ func _process(dt: float) -> void:
 		vis[0] = -vis[0]
 		if cam.tapada(vis): vis[0] = -vis[0]; cam.h_offset = 0
 	if no_inicio or menus.montra(): cam.orb = Vector2(vis[0] + sin(Time.get_ticks_msec() / 9000.0) * vis[1], vis[2]); cam.orb_t = 1
-	cam.passo(dt);
+	if esplanada.ativa(): esplanada.passo(dt)
+	else: cam.passo(dt)
 	if cam.modo == 2: cam_esp.global_transform = carro.get_global_transform_interpolated() * Transform3D(Basis(Vector3.UP, PI), Vector3(0, 1.22, 1.2))
 	corta_t = maxf(0, corta_t - dt * 2.2); cortina.color.a = minf(corta_t, 1); _ceu(); mundo.relogio += dt_real
 	if mundo.relogio > .1: mundo.relogio = 0; CaixaNegra.fase = "zonas do mapa"; mundo.actualizar(cam.global_position if teste else carro.global_position)

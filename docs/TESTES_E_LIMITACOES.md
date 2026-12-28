@@ -14,6 +14,11 @@
 | Lancia Delta Rali | 5,0 s | 211 km/h | 39,3 m | 0,95 g |
 | Estrela Corsa | 4,3 s | 321 km/h | 31,9 m | 1,23 g |
 
+## Depois da 0.26: pausa no Jardim Bar
+- Sair do carro, andar a pé até à esplanada, sentar em qualquer das 12 cadeiras, pedir um expresso e fumar um cigarro. Não precisa de gerar o mapa.
+- Visto com imagem em Windows, numa RTX 3060 Ti, em DirectX 12: 100 a 145 FPS sentado. O dono do projeto experimentou e aprovou. Teste novo: `esplanada`.
+- Por ver: o comando e o desempenho numa RTX 3050. O trânsito não choca com quem anda a pé.
+
 ## Depois da 0.26, do colega: autoestradas lisas, traseira do 118d e portagens
 - **Precisa de gerar o mapa.** Com os dados da 0.26 falham os testes `autoestradas` e a cobertura antiga das portagens fica por cima das novas.
 - Autoestradas: a terra subia acima do piso à entrada dos viadutos e alguns acessos encostavam às faixas a alturas diferentes. A 120 km/h, nos dois sentidos da A32 e da A41, passou de 11 pancadas fortes para nenhuma. Ficam três ressaltos de poucos centímetros junto aos nós da A41.

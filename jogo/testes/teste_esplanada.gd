@@ -1,0 +1,77 @@
+extends RefCounted
+## Pausa no Jardim Bar. --teste=esplanada   (com ecra: --teste=esplanada fotos PASTA)
+var t; var p; var e: Esplanada; var c: Carro
+func correr(teste, op) -> void:
+	t = teste; p = t.principal; e = p.esplanada; c = p.carro; p.jogar(); p.transito.ligar(false); p.trab.dinheiro = 50
+	t.ok("o mapa tem a placa do Jardim Bar", e.existe)
+	if not e.existe: return
+	await estacionar()
+	if op.size() and op[0] == "fotos": await fotos(op[1]); return
+	for k in ["carro_parado", "sair", "paredes", "sentar", "cafe", "cigarro", "levantar", "menus", "teclas", "trabalho"]: print("-- ", k); await call(k)
+func estacionar() -> void:
+	var r: Dictionary = p.mundo.estrada_proxima(e.g(18.7, 12, 0), 40); await t._carregado(r.p); c.repor(r.p + Vector3(0, .35, 0), atan2(-r.dir.x, -r.dir.z)); c.alvo_trav = 1; await t.passos(150)
+func anda(alvo: Vector3, seg := 12.0) -> bool:      # em linha reta, como quem segura o W
+	var x := 0.0
+	while x < seg:
+		var d := alvo - e.pos; d.y = 0
+		if d.length() < .12: e.quer = Vector3.ZERO; return true
+		e.quer = d.normalized(); await t.passos(1); x += 1 / 120.0
+	e.quer = Vector3.ZERO; return false
+## do sitio onde se sai do carro ate ao lado aberto da esplanada, a volta do carro; e o contrario
+func ida() -> bool: await anda(e.g(24.2, local_o(), 0)); await anda(e.g(24.2, 5.0, 0)); return await anda(e.g(23.4, 3.65, 0))
+func volta() -> bool: await anda(e.g(23.4, 3.65, 0)); await anda(e.g(24.2, 5.0, 0)); await anda(e.g(24.2, local_o(), 0)); return await anda(c.global_transform * Vector3(-1.6, 0, .2))
+func local_o() -> float: return e.local(c.global_transform * Vector3(-1.9, 0, 0)).y
+func espera(seg: float) -> void: await t.passos(int(seg * 120))
+func carro_parado() -> void:
+	c.linear_velocity = Vector3(0, 0, 6); t.ok("em andamento nao se sai", not e.pode_sair()); c.linear_velocity = Vector3.ZERO; await espera(.5); t.ok("parado ao pe da esplanada pode sair", e.pode_sair() and e.linha().size() > 0)
+	var q := c.global_position; c.global_position += Vector3(60, 0, 0); t.ok("longe nao aparece", not e.pode_sair()); c.global_position = q
+func sair() -> void:
+	var q := c.global_position; e.tecla_f(); await espera(.3); t.ok("a pe, ao lado do carro", e.estado == "pe" and e.pos.distance_to(q) < 3.5, e.pos.distance_to(q)); t.ok("motor desligado", not c.motor_ligado)
+	t.ok("a camara esta a altura dos olhos", absf(p.cam.global_position.y - e.pos.y - Esplanada.OLHOS) < .1, p.cam.global_position.y - e.pos.y)
+	t.ok("vai do carro ao lado aberto da esplanada", await ida(), e.local(e.pos)); t.ok("sobe para a esplanada", await anda(e.g(20.0, 3.2, 0)), e.local(e.pos)); t.ok("esta em cima do piso", absf(e.pos.y - e.chao) < .06, e.pos.y - e.chao)
+	await espera(1); t.ok("o carro nao se mexeu", c.global_position.distance_to(q) < .1, c.global_position.distance_to(q))
+func paredes() -> void:
+	await anda(e.g(20.1, 3.2, 0)); await anda(e.g(20.1, -3, 0), 3); t.ok("nao atravessa a parede do bar", e.local(e.pos).y > .1, e.local(e.pos)); await anda(e.g(20.1, 3.2, 0))
+	await anda(e.g(20.1, 9, 0), 5); t.ok("nao atravessa a guarda", e.local(e.pos).y < 6.1, e.local(e.pos)); t.ok("volta ao corredor", await anda(e.g(20.1, 3.2, 0)))
+	await anda(e.g(12, 3.2, 0), 7); t.ok("nao cai do lado da churrasqueira", e.local(e.pos).x > 14.6 and absf(e.pos.y - e.chao) < .06, e.local(e.pos)); await anda(e.g(18.9, 3.2, 0)); await anda(e.g(18.9, 1.0, 0), 3); t.ok("nao atravessa uma mesa", e.local(e.pos).y > 2.4, e.local(e.pos))
+func sentar() -> void:
+	var livres := 0
+	for i in e.cadeiras.size(): livres += int(e.livre(e._lado(i)))
+	t.ok("doze cadeiras, todas com sitio para sair", e.cadeiras.size() == 12 and livres == 12, livres)
+	await anda(e.g(20.1, 3.2, 0)); var viu := {}
+	for q in [[20.54, 2.0], [19.66, 2.0], [20.54, 4.4], [19.66, 4.4]]: e.olha(e.g(q[0], q[1], .5)); viu[e.perto_cadeira()] = true
+	t.ok("do corredor escolhe-se a cadeira para onde se olha", viu.size() == 4 and not viu.has(-1), viu.keys()); await anda(e.g(19.66, 3.2, 0)); t.ok("ha uma cadeira ao alcance", e.perto_cadeira() >= 0 and "sentar" in e.linha().tecla, e.linha()); e.tecla_f(); await espera(1.2); t.ok("sentado", e.estado == "sentado" and p.cam.global_position.y - e.chao < 1.3, p.cam.global_position.y - e.chao)
+func cafe() -> void:
+	e.gole(); await espera(.2); t.ok("sem cafe nao ha gole", e.acao == ""); p.trab.dinheiro = 0; e.tecla_f(); t.ok("sem dinheiro nao ha cafe", e.goles == 0 and p.trab.dinheiro == 0)
+	p.trab.dinheiro = 50; e.tecla_f(); t.ok("o expresso custa 1 euro", p.trab.dinheiro == 49 and e.goles == Esplanada.GOLES, p.trab.dinheiro); await espera(1)
+	for i in Esplanada.GOLES: e.gole(); e.gole(); await espera(Esplanada.T_GOLE + .2)
+	t.ok("seis goles esvaziam a chavena", e.goles == 0); e.gole(); t.ok("chavena vazia nao da mais", e.acao == "")
+func cigarro() -> void:
+	e.passa(); t.ok("a primeira passa acende", e.acao == "acende"); await espera(Esplanada.T_ACENDE + .2); t.ok("cigarro aceso", e.passas == Esplanada.PASSAS - 1, e.passas)
+	for i in Esplanada.PASSAS - 1: e.passa(); await espera(Esplanada.T_PASSA + .2)
+	t.ok("doze passas acabam o cigarro", e.passas == 0); e.passa(); t.ok("acende outro", e.acao == "acende"); await espera(Esplanada.T_ACENDE + .2)
+func levantar() -> void:
+	e.tecla_f(); await espera(.3); t.ok("levanta-se com o cafe ja pedido", e.estado == "pe" and e.livre(e.pos), e.estado); t.ok("sem pagar outra vez", p.trab.dinheiro == 49)
+	t.ok("sai da esplanada", await anda(e.g(19.66, 3.2, 0)) and await volta()); t.ok("junto ao carro pode entrar", "entrar" in e.linha().get("tecla", ""), e.linha()); e.tecla_f(); await espera(.3); t.ok("ao volante outra vez", e.estado == "" and c.motor_ligado)
+func menus() -> void:
+	e.tecla_f(); await ida(); await anda(e.g(19.66, 3.2, 0)); e.tecla_f(); await espera(1); t.ok("sentado de novo", e.estado == "sentado", [e.estado, e.local(e.pos), e.linha()]); p.pausa(); await t.get_tree().create_timer(.8, true, false, true).timeout; p.jogar(); await t.get_tree().create_timer(.8, true, false, true).timeout; t.ok("a pausa nao o levanta", e.estado == "sentado")
+	p.para_inicio(); await espera(.2); t.ok("menu inicial acaba a pausa", e.estado == "" and not e.visible); p.jogar(); await espera(.2); e.tecla_f(); e.voltar(); t.ok("R volta ao carro", e.estado == "")
+## as mesmas teclas e botoes que o jogador usa
+func _tecla(k: int) -> void: var x := InputEventKey.new(); x.physical_keycode = k; x.pressed = true; p._unhandled_input(x); await espera(.1)
+func _botao(b: int) -> void: var x := InputEventMouseButton.new(); x.button_index = b; x.pressed = true; p._unhandled_input(x); await espera(.1)
+func teclas() -> void:
+	await _tecla(KEY_F); t.ok("F sai do carro", e.estado == "pe"); await _tecla(KEY_M); t.ok("M a pe nao abre o mapa", p.jogando and e.estado == "pe")
+	await ida(); await anda(e.g(20.4, 3.2, 0)); e.olha(e.g(16, 3.2, 1.6)); var q := e.pos; t.manda = false; Input.action_press("acel"); await espera(1); Input.action_release("acel"); t.manda = true; var d := e.local(e.pos) - e.local(q); t.ok("W anda para onde se olha", d.x < -1.4 and absf(d.y) < .2, d); t.ok("W nao mexe o carro", c.linear_velocity.length() < .1)
+	await anda(e.g(19.66, 3.2, 0)); e.olha(e.g(19.66, 2, .5)); await _tecla(KEY_F); t.ok("F senta", e.estado == "sentado"); var ru := e.rumo; var mv := InputEventMouseMotion.new(); mv.relative = Vector2(100, 0); p._unhandled_input(mv); t.ok("o rato vira a cabeca para a direita", e.rumo < ru)
+	await _tecla(KEY_F); t.ok("F pede o cafe", e.pediu); await _botao(MOUSE_BUTTON_LEFT); t.ok("botao esquerdo bebe", e.acao == "gole"); await espera(3); await _botao(MOUSE_BUTTON_RIGHT); t.ok("botao direito fuma", e.acao == "acende"); await espera(4)
+	await _tecla(KEY_F); t.ok("F levanta", e.estado == "pe"); await _tecla(KEY_R); t.ok("R volta ao carro", e.estado == "" and p.hud.get_node("mini").visible)
+func trabalho() -> void:
+	p.trab.ativo = {t = "taxi", titulo = "x", paragens = [{p = Vector3.ZERO}, {p = Vector3.ZERO}]}; t.ok("a meio de um trabalho nao se sai", not e.pode_sair()); p.trab.ativo = {}
+func fotos(pasta: String) -> void:
+	RenderingServer.render_loop_enabled = true; p.hud.visible = true; p.painel.visible = true; p.hora = 18.4; p.d.fov = 62.0
+	var foto := func(nome: String): await RenderingServer.frame_post_draw; p.get_viewport().get_texture().get_image().save_jpg("%s/%s.jpg" % [pasta, nome], .9)
+	p.set_process_unhandled_input(false)      # senao apanha as teclas de quem esta ao computador
+	await espera(.5); await foto.call("0_carro"); e.tecla_f(); await espera(.2); await ida(); await anda(e.g(26.5, 6.0, 0)); e.olha(e.g(19, 2.5, 1.2)); await espera(.2); await foto.call("1_a_pe"); await anda(e.g(24.2, 5.0, 0)); await anda(e.g(19.66, 3.2, 0)); e.olha(e.g(19.66, 1.8, .4)); await espera(.2); await foto.call("2_cadeira")
+	e.tecla_f(); await espera(1.2); e.tecla_f(); await espera(1.5); await foto.call("3_cafe"); e.gole(); await espera(.45); await foto.call("4_pega"); await espera(.5); await foto.call("5_leva"); await espera(.45); await foto.call("6_bebe"); await espera(1.6)
+	e.passa(); await espera(1.0); await foto.call("7_acende"); await espera(3.4); await foto.call("8_na_mao"); e.passa(); await espera(1.1); await foto.call("9_passa"); await espera(1.6); await foto.call("a_fumo")
+	print("FPS sentado: ", Engine.get_frames_per_second()); p.hora = 21.5; await espera(1); await foto.call("b_noite")

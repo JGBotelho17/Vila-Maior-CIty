@@ -63,6 +63,12 @@ reboque; sem dinheiro, fica em dívida e desconta metade de cada pagamento.
 NITRO: depois de o comprares no Larvão, tecla N (ou Shift com a caixa automática; RB no
 comando). A garrafa enche-se sozinha.
 
+PAUSA NO JARDIM BAR (Canedo)
+Para o carro ao pé da esplanada e carrega em F para sair. Andas com W A S D (Shift anda mais
+depressa) e olhas com o rato. Junto a uma cadeira, F senta-te; F outra vez pede um expresso (1 €).
+Botão esquerdo ou Espaço: beber. Botão direito ou C: fumar. F ou R: levantar.
+Junto ao carro, F entra. R leva-te logo de volta ao carro. No mapa: "Sítios para visitar".
+
 MULTAS E RADARES
 Há cinco radares fixos, com placa antes e marcados no mapa. Acima de 55 km/h pagas de 30 a 200 €.
 Passar no vermelho custa 60 €. Em provas e na fuga à GNR não há multas. Desliga-se em Definições.
