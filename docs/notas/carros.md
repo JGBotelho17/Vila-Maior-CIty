@@ -40,3 +40,4 @@ O Mini sai de `tools/build_mini.py modelo.glb jogo/carros/mini/mini.glb` (o mode
 - O jogo só mostra a frente das faces. Frinchas no forro resolvem-se com o avesso da chapa (material `fundo_chapa`). Quadrante transparente quer dizer normais ao contrário.
 - Jantes: 9 modelos de `tools/build_jantes.py`, o tamanho mede-se sozinho. Índices de modelos, cores e acabamentos ficam gravados nos jogos: acrescenta só no fim.
 - Peças, películas e jantes são só aspeto.
+- BMW 118d (`build_serie1.py`): a traseira segue fotografias da Wikimedia do 116d, 118d e 120d, só vistas. Degrau do para-choques a z = .59, matrícula a .38, tampa até .62, uma só ponteira. As matérias `farolim` e `faixa_clara` não acendem; só as `luz_*`. Não chames `refletor` a uma matéria do para-choques: `build_pecas.py` deixa-a à vista e abre um buraco nos para-choques da garagem.
