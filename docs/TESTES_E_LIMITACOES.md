@@ -14,6 +14,13 @@
 | Lancia Delta Rali | 5,0 s | 211 km/h | 39,3 m | 0,95 g |
 | Estrela Corsa | 4,3 s | 321 km/h | 31,9 m | 1,23 g |
 
+## Depois da 0.26, do colega: autoestradas lisas, traseira do 118d e portagens
+- **Precisa de gerar o mapa.** Com os dados da 0.26 falham os testes `autoestradas` e a cobertura antiga das portagens fica por cima das novas.
+- Autoestradas: a terra subia acima do piso à entrada dos viadutos e alguns acessos encostavam às faixas a alturas diferentes. A 120 km/h, nos dois sentidos da A32 e da A41, passou de 11 pancadas fortes para nenhuma. Ficam três ressaltos de poucos centímetros junto aos nós da A41.
+- BMW 118d: traseira refeita (farolins, tampa, para-choques, matrícula e escape) a partir de fotografias da Wikimedia, só vistas. Medidas tiradas a olho.
+- Portagens de Gião e Canedo (A32) e de Sandim (A41): Via Verde sem parar e vias de pagamento com barreira. Real, pela fotografia aérea e pelos dados abertos: sítio, cinco vias, sentidos e tamanho da cobertura. Aproximado: alturas, cores, letreiros, cabinas e preço (1 €). Substitui a decisão antiga de não ter cancelas; em provas e fugas ficam abertas.
+- Testes novos: `autoestradas`, `autoestrada_a_fundo` e `portagens`. Bateria completa com tudo junto, em Linux, sem placa gráfica e sem as missões: 70 de 71 sem falhas. Falhou `choques`, por acaso como antes (2 de 80 carros batidos subiram demais), e passou nas duas repetições. FPS junto às praças por medir numa placa gráfica a sério.
+
 ## Novo na 0.26: alterações do colega e DirectX 12
 - Alterações do colega: Mini Cooper D e Volkswagen Polo 1.4 TDI, câmara que regressa pelo caminho mais curto e com sensibilidade regulável, armazém de Gião com 12 lugares, casas em Praino e São João, cafés e estádio de Lobão, e mapa gerado de novo.
 - Paragens do jogo: o relatório do Windows de 27/12, 16:39 (0.25, em Vulkan) mostra o fio principal à espera dentro do `nvoglv64.dll`, o programa da placa NVIDIA. O jogo guardou, reabriu sozinho em DirectX 12 e correu assim 160 minutos, a 100 FPS de média, sem voltar a parar de vez. O DirectX 12 passa a ser o normal; o Vulkan fica como opção. Em DirectX 12 o jogo usa cerca de 1 GB a mais de memória da placa (2,4 GB, com picos de 3,3), e a primeira abertura demora cerca de um minuto.
