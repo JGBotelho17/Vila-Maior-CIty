@@ -14,6 +14,13 @@
 | Lancia Delta Rali | 5,0 s | 211 km/h | 39,3 m | 0,95 g |
 | Estrela Corsa | 4,3 s | 321 km/h | 31,9 m | 1,23 g |
 
+## Depois da 0.26, do colega: autoestradas lisas, traseira do 118d e portagens
+- **Precisa de gerar o mapa.** Com os dados da 0.26 falham os testes `autoestradas` e a cobertura antiga das portagens fica por cima das novas.
+- Autoestradas: a terra subia acima do piso à entrada dos viadutos e alguns acessos encostavam às faixas a alturas diferentes. A 120 km/h, nos dois sentidos da A32 e da A41, passou de 11 pancadas fortes para nenhuma. Ficam três ressaltos de poucos centímetros junto aos nós da A41.
+- BMW 118d: traseira refeita (farolins, tampa, para-choques, matrícula e escape) a partir de fotografias da Wikimedia, só vistas. Medidas tiradas a olho.
+- Portagens de Gião e Canedo (A32) e de Sandim (A41): Via Verde sem parar e vias de pagamento com barreira. Real, pela fotografia aérea e pelos dados abertos: sítio, cinco vias, sentidos e tamanho da cobertura. Aproximado: alturas, cores, letreiros, cabinas e preço (1 €). Substitui a decisão antiga de não ter cancelas; em provas e fugas ficam abertas.
+- Testes novos: `autoestradas`, `autoestrada_a_fundo` e `portagens`. Bateria completa com tudo junto, em Linux, sem placa gráfica e sem as missões: 70 de 71 sem falhas. Falhou `choques`, por acaso como antes (2 de 80 carros batidos subiram demais), e passou nas duas repetições. FPS junto às praças por medir numa placa gráfica a sério.
+
 ## Novo na 0.27: autoestradas, sítios de Vila Maior e casa 37
 - **Precisa do mapa da 0.27.** O da 0.26 ainda tem as estradas retiradas.
 - Autoestradas A32 e A41: separador central, guardas dos dois lados e nos ramos, e 18 placas de pré-aviso e de saída. Saíram 22,3 km de estrada: os troços para lá dos nós de Sandim e de Gião/Louredo, as ruas sem ligação e as pontas que passavam do limite do mapa. Cada ponta acaba numa barreira. Os troços retirados não estão em `estradas.json`, que é o que o GPS, o trânsito, as corridas e as missões leem.
@@ -25,13 +32,6 @@
 - Carro raro: com menos estradas havia um dia em 30 sem esta missão. Passou a tentar mais sorteios.
 - Bateria completa e missões no mapa final, em Linux, sem placa gráfica: 71 de 73 sem falhas à primeira. Falharam `choques`, por acaso como antes (1 de 80 carros batidos subiu demais), e o dia sem carro raro, em `missoes`. Os dois passaram na repetição, `missoes` só na parte `lista`, que é a que falhou.
 - Antes e depois, nas mesmas oito vistas: entre -2% e +6% de triângulos, entre 0% e +8% de chamadas de desenho, 10 a 14 MB a mais de memória gráfica (cerca de 1%), a mesma memória do computador e o mesmo tempo de arranque. FPS por medir numa placa gráfica a sério.
-
-## Depois da 0.26, do colega: autoestradas lisas, traseira do 118d e portagens
-- **Precisa de gerar o mapa.** Com os dados da 0.26 falham os testes `autoestradas` e a cobertura antiga das portagens fica por cima das novas.
-- Autoestradas: a terra subia acima do piso à entrada dos viadutos e alguns acessos encostavam às faixas a alturas diferentes. A 120 km/h, nos dois sentidos da A32 e da A41, passou de 11 pancadas fortes para nenhuma. Ficam três ressaltos de poucos centímetros junto aos nós da A41.
-- BMW 118d: traseira refeita (farolins, tampa, para-choques, matrícula e escape) a partir de fotografias da Wikimedia, só vistas. Medidas tiradas a olho.
-- Portagens de Gião e Canedo (A32) e de Sandim (A41): Via Verde sem parar e vias de pagamento com barreira. Real, pela fotografia aérea e pelos dados abertos: sítio, cinco vias, sentidos e tamanho da cobertura. Aproximado: alturas, cores, letreiros, cabinas e preço (1 €). Substitui a decisão antiga de não ter cancelas; em provas e fugas ficam abertas.
-- Testes novos: `autoestradas`, `autoestrada_a_fundo` e `portagens`. Bateria completa com tudo junto, em Linux, sem placa gráfica e sem as missões: 70 de 71 sem falhas. Falhou `choques`, por acaso como antes (2 de 80 carros batidos subiram demais), e passou nas duas repetições. FPS junto às praças por medir numa placa gráfica a sério.
 
 ## Novo na 0.26: alterações do colega e DirectX 12
 - Alterações do colega: Mini Cooper D e Volkswagen Polo 1.4 TDI, câmara que regressa pelo caminho mais curto e com sensibilidade regulável, armazém de Gião com 12 lugares, casas em Praino e São João, cafés e estádio de Lobão, e mapa gerado de novo.
