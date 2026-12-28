@@ -1,6 +1,6 @@
 """Estradas que saem do mapa: trocos das autoestradas para la dos nos de Sandim e de Giao/Louredo, estradas soltas e pontas que passavam do limite. Chamado por build_map.py.
 Pedido e aprovado pelo dono do projeto sobre uma imagem do mapa. Os cortes seguem os riscos dele; os trocos sem uso dentro dos nos passam a terreno.
-aplica(): logo depois de todas as ruas estarem no sitio. Tira as ruas de FORA, corta o que passa do limite e larga os grupos sem ligacao ao resto da rede. As de FECHADAS ficam so ate certo ponto, com piso mas fora de estradas.json
+aplica(): depois de resolvidas as alturas da rede inteira, para as ruas que ficam nao mudarem de altura. Tira as ruas de FORA, corta o que passa do limite e larga os grupos sem ligacao ao resto da rede. As de FECHADAS ficam so ate certo ponto, com piso mas fora de estradas.json
 (GPS, transito, corridas e missoes leem so esse ficheiro). remates(): barreira em cada ponta. Teste: tools/confere_cortes.py."""
 import copy, math, collections as C
 import numpy as np, shapely
@@ -14,17 +14,23 @@ MARGEM = 7.                    # as ruas acabam a esta distancia do limite do ma
 SOLTAS_QUE_FICAM = [(419, -396), (302, -1913)]      # rua pedonal e ponte de um trilho: nunca levaram a lado nenhum de carro, mas veem-se bem e nao tem corte
 PONTAS = []                    # (ponto, sentido para fora, largura, tipo): 'fim' na borda, 'no' junto a uma autoestrada, 'obras' num troco fechado
 
+TIRADAS = []                   # as ruas inteiras que sairam ou foram cortadas, ver sombra()
+
+def sombra(folga):
+    """Chao das ruas tiradas. Nenhuma casa nova pode aparecer ai: alem de nao existir, mudava o lugar das outras na lista, e com ele o aspeto das casas e dos muros do mapa inteiro."""
+    return shapely.union_all([r.g.buffer(r.w / 2 + folga, quad_segs=5) for r in TIRADAS])
+def junta(p): return any(t == 'no' and math.dist(q, p) < .5 for q, _, _, t in PONTAS)
 def ativo(m): return bool(m.CFG.get('cortes'))
 def _pedaco(r, a, b):
     """Os vertices a..b de uma rua, como rua nova."""
     q = copy.copy(r); s = r.t[a]; q.t = r.t[a:b + 1] - s; q.xz = r.xz[a:b + 1].copy(); q.L = float(q.t[-1]); f = [x * r.L for x in r.fix]
     q.fix = {round((x - s) / q.L, 6) for x in f if s - .01 <= x <= r.t[b] + .01} | {0., 1.}
-    for k in ('br', 'tn', 'lv'): setattr(q, k, getattr(r, k)[a:b + 1].copy())
+    for k in ('br', 'tn', 'lv', 'v', 'h', 'deck'): setattr(q, k, getattr(r, k)[a:b + 1].copy())
     q.g = LineString(q.xz); return q
 def _para_fora(r, i): d = r.xz[i] - r.xz[1 if i == 0 else -2]; return d / max(float(np.hypot(*d)), 1e-6)
 
 def aplica(m, roads):
-    PONTAS.clear(); antes = sum(r.g.intersection(m.AREA).length for r in roads); fora = [r for r in roads if r.id[:8] in FORA]; falta = set(FORA) - {r.id[:8] for r in fora}
+    PONTAS.clear(); TIRADAS.clear(); inteiras = list(roads); antes = sum(r.g.intersection(m.AREA).length for r in roads); fora = [r for r in roads if r.id[:8] in FORA]; falta = set(FORA) - {r.id[:8] for r in fora}
     if falta and m.HALF >= 3584: raise ValueError('cortes: trocos que ja nao existem na fonte: %s' % sorted(falta))      # num mapa de ensaio mais pequeno e normal faltarem
     fica = [r for r in roads if not any(r is q for q in fora)]; via = next((r for r in fica if r.id[:8] == POR_CIMA), None)
     nos = cKDTree(np.concatenate([[r.xz[int(np.argmin(np.abs(r.t - f * r.L)))] for f in sorted(r.fix)] for r in fica]))
@@ -69,6 +75,18 @@ def aplica(m, roads):
         if any(r.g.distance(Point(p)) < 40 for r in g for p in SOLTAS_QUE_FICAM): continue
         sai |= {id(r) for r in g}
     roads[:] = [r for r in o if id(r) not in sai]
+    ficaram = {id(r) for r in roads}; TIRADAS.extend(r for r in inteiras if id(r) not in ficaram); G = shapely.STRtree([r.g for r in roads]); n = 0; SO = shapely.union_all([r.g for r in TIRADAS]).difference(shapely.union_all([r.g for r in roads]).buffer(.5))
+    for r in roads:       # viaduto que so passava por cima de uma rua que saiu: fica em aterro
+        k = 0
+        while k < len(r.deck):
+            if not r.deck[k]: k += 1; continue
+            j = k
+            while j + 1 < len(r.deck) and r.deck[j + 1]: j += 1
+            if j > k:
+                l = LineString(r.xz[k:j + 1])
+                if l.crosses(SO) and not any(roads[i] is not r and l.crosses(roads[i].g) for i in G.query(l)): r.deck[k:j + 1] = False; n += 1; m.log('viaduto que passa a aterro', r.name, r.xz[k].round(), round(float(r.t[j] - r.t[k])))
+            k = j + 1
+    m.STATS['viadutos_que_passam_a_aterro'] = n
     for q, i in bordas:
         if id(q) not in sai: PONTAS.append((q.xz[i].copy(), _para_fora(q, i), q.w, 'fim'))
     m.STATS['estradas_tiradas_km'] = round((antes - sum(r.g.length for r in roads)) / 1000, 1); m.STATS['pontas_rematadas'] = C.Counter(p[3] for p in PONTAS); m.STATS['grupos_soltos_tirados'] = sum(1 for g in grupos[1:] if id(g[0]) in sai)
@@ -80,7 +98,7 @@ def remates(m):
     from ruas import Ref, caixa
     CIM, VM, BR = (.62, .61, .58), (.72, .08, .07), (.92, .92, .90); n = 0
     for p, d, w, tipo in PONTAS:
-        t = np.array([-d[1], d[0]]); s = -1.5 if tipo == 'fim' else 0.      # na borda fica em cima do fim do piso; nos nos avanca ate sair do alcatrao que ficou
+        t = np.array([-d[1], d[0]]); s = 1. if tipo == 'fim' else 0.      # na borda fica logo a seguir ao fim da faixa; nos nos avanca ate sair do alcatrao que ficou
         if tipo == 'no':
             for s in np.arange(1., 60, 1.):
                 if LineString([p + d * s - t * w / 2, p + d * s + t * w / 2]).distance(m.RALL) > .7: break

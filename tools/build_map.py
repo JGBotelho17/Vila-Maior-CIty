@@ -137,8 +137,7 @@ for g, p in load('segment'):
         r.g = LineString(r.xz); roads.append(r)
 if CFG.get('larguras_estimadas', True): fidelidade.larguras(M_, roads); fidelidade.eixos(M_, roads)
 if locais.ativo(M_): locais.estradas(M_, roads)
-if cortes.ativo(M_): cortes.aplica(M_, roads)
-log(len(roads), 'trocos'); STATS['estradas_km'] = round(sum(r.g.intersection(AREA).length for r in roads) / 1000, 1)
+log(len(roads), 'trocos'); 
 key = {}; off = 0; allp = []
 for r in roads:
     r.v = np.empty(len(r.xz), int)
@@ -234,6 +233,11 @@ for r in roads:
     # tabuleiro real so onde ha sinalizacao de ponte
     r.deck = r.br.copy()
 log('perfis resolvidos; desnivelados:', nx, 'erro medio face ao DEM %.2f m' % np.abs(hv - g0).mean())
+if cortes.ativo(M_):       # so depois das alturas: as ruas que ficam nao sobem nem descem por causa das que saem
+    cortes.aplica(M_, roads); deg = C.Counter()
+    for r in roads:
+        for i in range(len(r.v)): deg[r.v[i]] += (i > 0) + (i < len(r.v) - 1)
+STATS['estradas_km'] = round(sum(r.g.intersection(AREA).length for r in roads) / 1000, 1)
 
 # pontos densos p/ modelar o terreno
 # nos cruzamentos manda a rua principal: a sua faixa mantem a inclinacao e e a rua secundaria que se ajusta (antes ficava um patamar a meio da ladeira)
@@ -334,7 +338,7 @@ for g, p in load('building'):
         _c = (q.centroid.x, q.centroid.y); q = shapely.affinity.translate(q, *_dv.get('%.0f|%.0f' % _c, (0, 0))).simplify(.25)
         if q.area < 9 or not AREA.contains(q.centroid): continue
         bld.append([Polygon(q.exterior), {**p, '_c': _c}])
-bt = STRtree([b[0] for b in bld]); clear = unary_union([RALL.buffer(.9), DECKS.buffer(1)])
+bt = STRtree([b[0] for b in bld]); clear = unary_union([RALL.buffer(.9), DECKS.buffer(1), cortes.sombra(.9)])
 shapely.prepare(clear); hit = shapely.intersects(clear, [b[0] for b in bld]); keep = []
 for (g, p), h in zip(bld, hit):
     if h:
@@ -344,7 +348,7 @@ for (g, p), h in zip(bld, hit):
         if g2.area < .45 * a or g2.geom_type != 'Polygon': continue
         g = Polygon(g2.exterior)
     keep.append([g, p])
-NF = len(bld) - len(keep); bld = keep; log('edificios da fonte sem lugar', NF); novas = fidelidade.casas(M_, bld, roads); STATS['edificios_da_fonte'] = len(bld); bld += novas; fidelidade.cores(M_, bld)
+NF = len(bld) - len(keep); bld = keep; log('edificios da fonte sem lugar', NF); novas = fidelidade.casas(M_, bld, roads, cortes.TIRADAS, cortes.sombra); STATS['edificios_da_fonte'] = len(bld); bld += novas; fidelidade.cores(M_, bld)
 if locais.ativo(M_): locais.edificios(M_, bld); jardins.anexos(M_, bld); vistas.recua(M_, bld)       # no fim, para nenhuma casa mudar de aspecto
 if locais.ativo(M_): locais.vilamaior.nivela(M_)
 log('casas em moradas sem edificio', STATS.get('casas_estimadas_em_moradas_reais')); BU = unary_union([b[0] for b in bld])
@@ -486,6 +490,9 @@ for r in roads:
             u_ = (xz[p_] - xz[q_]) / math.dist(xz[p_], xz[q_]); e_ = np.array([en / 2, en]); x_ = xz[p_] + u_ * e_[:, None]; y_ = y[p_] + (bil(H, *x_[1]) + .035 - y[p_]) * e_ / en; encontros += 1
             if p_ == 0: s = np.r_[s[0] - e_[::-1], s]; xz = np.r_[x_[::-1], xz]; y = np.r_[y_[::-1], y]; nu = np.r_[True, True, nu]
             else: s = np.r_[s, s[-1] + e_]; xz = np.r_[xz, x_]; y = np.r_[y, y_]; nu = np.r_[nu, True, True]
+        for p_, q_ in ((0, 1), (-1, -2)):       # onde saiu um ramo, os dois tabuleiros que ficam encontram-se em angulo e deixavam uma fenda: avancam um pouco um por cima do outro
+            if not r.deck[p_] or abs(s[p_] - r.t[p_]) > .01 or deg[r.v[p_]] < 2 or not cortes.junta(xz[p_]): continue
+            u_ = (xz[p_] - xz[q_]) / math.dist(xz[p_], xz[q_]) * .8; k_ = 0 if p_ == 0 else len(s); s = np.insert(s, k_, s[p_] + (-.8 if p_ == 0 else .8)); y = np.insert(y, k_, y[p_] - .004); xz = np.insert(xz, k_, xz[p_] + u_, 0); nu = np.insert(nu, 0 if p_ == 0 else len(nu), True)
         _, nn = frame(xz); hwid = r.w / 2 + getattr(r, 'passeio', .45); Lp, Rp = xz + nn * hwid, xz - nn * hwid; DK.append(LineString(xz))
         for k_ in range(len(s) - 1):
             B = chunks[cid(*xz[k_])]       # cada pedaco no seu bloco: um viaduto comprido ficava sem piso solido longe do meio

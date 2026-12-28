@@ -239,12 +239,12 @@ def _ext_papillon(m):
     for u, o in ((7.0, .4), (14.8, .5), (.35, .9), (7.0, 1.3)):
         p = lad(u, o); y = _y(m, p) + .05; E_ = m.chunks[m.cid(*p)]['detalhe']; tubo(E_, *p, y, y + .42, .19, (.46, .22, .14), .1, 9); m.locais.cica(E_, *p, y + .32, .42)
     p = lad(7.15, 2.3); y = _y(m, p) + .05; r = lado(p - f.t * .32, p + f.t * .32, y, f.n); caixa(m.chunks[m.cid(*p)]['mobil'], r, 0, .64, .05, 1.1, -.03, .03, (.10, .11, .12), .1); _placa(m, *r.p(.32, .85, -.02), r.n, .52, .13, 'Café Papillon', (.10, .11, .12), (.93, .92, .88))
-    # lugares ao longo da rua para nascente
+    # carros ao longo da rua para nascente, meio em cima do passeio para a faixa ficar livre
     av = next(r for r in m.roads if r.name == 'Avenida do Padrão' and r.g.distance(PAPI) < 25); s = av.g.project(Point(b)); sg = 1 if np.array(av.g.interpolate(min(s + 5, av.g.length)).coords[0]) @ t > np.array(av.g.interpolate(max(s - 5, 0)).coords[0]) @ t else -1
     for k in (8, 14, 26):
         u = (s + sg * k) * av.L / av.g.length
         if not 3 < u < av.L - 3: continue
-        T_ = np.array(m.tang(av, u)); c = np.array(m.at(av, u)); l = np.array([-T_[1], T_[0]]); l = l if l @ n > 0 else -l; c = c + l * (av.w / 2 - .95); m.props.append(dict(t='carro', x=round(float(c[0]), 2), y=round(_y(m, c) + .05, 2), z=round(float(c[1]), 2), r=round(math.atan2(*(T_ * (1 if T_[0] * l[1] - T_[1] * l[0] > 0 else -1))), 3), mod=int(rng.integers(4))))
+        T_ = np.array(m.tang(av, u)); c = np.array(m.at(av, u)); l = np.array([-T_[1], T_[0]]); l = l if l @ n > 0 else -l; c = c + l * (av.w / 2 + .05); m.props.append(dict(t='carro', x=round(float(c[0]), 2), y=round(_y(m, c) + .05, 2), z=round(float(c[1]), 2), r=round(math.atan2(*(T_ * (1 if T_[0] * l[1] - T_[1] * l[0] > 0 else -1))), 3), mod=int(rng.integers(4))))
 def _guarda_sol(m, p, cor):
     """Guarda-sol fechado, com o pe em cimento."""
     D = m.chunks[m.cid(*p)]['detalhe']; y = _y(m, p) + .05; tubo(D, *p, y, y + 2.75, .025, (.85, .85, .83), .1, 5); tubo(D, *p, y, y + .1, .24, (.45, .44, .42), 0, 8); k = np.arange(9) * math.pi / 4; g = lambda r, h, a: (p[0] + r * math.cos(a), y + h, p[1] + r * math.sin(a))

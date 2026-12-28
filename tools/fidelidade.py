@@ -152,12 +152,12 @@ def _ref(r_t, r_g, p):
     """Ponto da rua mais proximo de p, normal que aponta da rua para p e distancia."""
     i = int(r_t.nearest(Point(p))); g = r_g[i]; s = g.project(Point(p)); q = np.array(g.interpolate(s).coords[0]); a, b = (np.array(g.interpolate(k).coords[0]) for k in (max(s - 1.5, 0), min(s + 1.5, g.length)))
     t = (b - a) / (np.hypot(*(b - a)) + 1e-9); n = np.array([-t[1], t[0]]); d = float((np.asarray(p) - q) @ n); n = n if d >= 0 else -n; return i, q, n, float(np.hypot(*(np.asarray(p) - q)))
-def casas(m, bld, roads):
+def casas(m, bld, roads, tiradas=(), sombra=lambda k: Polygon()):
     """Uma casa em cada morada oficial (INE) sem edificio na fonte. O sitio e real; a forma e copiada de uma casa verdadeira da zona, a mesma distancia da rua."""
     P = moradas(m)
     if not len(P): return []
     B = [b[0] for b in bld]; T = STRtree(B); i, d = T.query_nearest(shapely.points(P), return_distance=True, all_matches=False); dono = np.full(len(P), -1); dono[i[0]] = i[1]; dist = np.full(len(P), 1e3); dist[i[0]] = d
-    R = [r for r in roads if r.cls not in ('motorway', 'track') and not r.link and not r.deck.any()]; rg = [r.g for r in R]; rt = STRtree(rg); vezes = C.Counter(dono[dist == 0])
+    R = [r for r in [*roads, *tiradas] if r.cls not in ('motorway', 'track') and not r.link and not r.deck.any()]; rg = [r.g for r in R]; rt = STRtree(rg); vezes = C.Counter(dono[dist == 0])
     mod = []       # casas-modelo: exatamente uma morada dentro e tamanho de moradia
     for k in np.nonzero(dist == 0)[0]:
         g = B[dono[k]]
@@ -167,12 +167,12 @@ def casas(m, bld, roads):
     falta = [k for k in np.nonzero(dist > 5)[0]]; vis = []; kv = cKDTree(P)
     for k in falta:       # duas portas a menos de 4 m sao a mesma casa
         if all(math.dist(P[k], P[o]) >= 4 for o in vis): vis.append(k)
-    livre = shapely.unary_union([ruas.alarga(m, 1.1), m.DECKS.buffer(2)] + [l.buffer(r.w / 2 + 1.8) for r in roads if r.cls in ('primary', 'secondary', 'tertiary') for l in r.gp]); shapely.prepare(livre)
+    livre = shapely.unary_union([ruas.alarga(m, 1.1), m.DECKS.buffer(2), sombra(1.1)] + [r.g.buffer(r.w / 2 + 1.8) for r in tiradas if r.cls in ('primary', 'secondary', 'tertiary')] + [l.buffer(r.w / 2 + 1.8) for r in roads if r.cls in ('primary', 'secondary', 'tertiary') for l in r.gp]); shapely.prepare(livre)
     novas, tn = [], []; conta = C.Counter(); todos = list(B)
     def cabe(g, folga):
         if livre.intersects(g) or not m.AREA.contains(g): return False
         z = g.buffer(folga, join_style=2); return not len(T.query(z, predicate='intersects')) and not any(z.intersects(o) for o in tn if abs(o.bounds[0] - g.bounds[0]) < 60 and abs(o.bounds[1] - g.bounds[1]) < 60)
-    foto = {tuple(q['p']): q for q in medidas(m, 'telhados')}; estreita = shapely.unary_union([ruas.alarga(m, .9), ruas.alarga(m, 6).buffer(-5.1), m.DECKS.buffer(2)]) if foto else None; est_p = Partido(m, estreita) if foto else None
+    foto = {tuple(q['p']): q for q in medidas(m, 'telhados')}; estreita = shapely.unary_union([ruas.alarga(m, .9), ruas.alarga(m, 6).buffer(-5.1), m.DECKS.buffer(2), sombra(.9)]) if foto else None; est_p = Partido(m, estreita) if foto else None
     for k in vis if not foto else sorted(falta, key=lambda k: -foto.get(tuple(P[k]), {'s': 0})['s']):
         fk = foto.get(tuple(P[k]))
         if fk:
@@ -212,6 +212,7 @@ def casas(m, bld, roads):
             c = np.array(g.exterior.coords) - p; f = (c @ n).max() + rr.uniform(3, 8); a, b = rr.uniform(3.2, 6.5), rr.uniform(3.2, 5.2); x = rr.uniform(-.6, .6) * max(min(lado) - a / 2, 0)
             z = Polygon([p + u * t + v * n for u, v in ((x - a / 2, f), (x + a / 2, f), (x + a / 2, f + b), (x - a / 2, f + b))])
             if cabe(z, .6) and not len(kv.query_ball_point(z.centroid.coords[0], 7)): tn.append(z); novas.append([z, {'estimada': True, 'anexo': True}]); conta['anexos'] += 1
+            elif tiradas and np.abs(p).max() > m.HALF - 8: novas.append(m.locais.centro.vazio([z, {'estimada': True, 'anexo': True}]))       # na borda, onde as ruas foram encurtadas, a casa copiada mudou e o anexo deixou de caber: guarda-lhe o lugar na lista
     for q in medidas(m, 'anexos') or []:
         g = Polygon(q['r'])
         if g.is_valid and m.AREA.contains(g) and not est_p.perto(g).intersects(g) and not len(T.query(g.buffer(-.3), predicate='intersects')) and not any(o.intersects(g) for o in tn): tn.append(g); novas.append([g, {'medida': True, 'telha': q['c'], **({'anexo': True} if g.area < 58 else {})}]); conta['anexos_medidos'] += 1

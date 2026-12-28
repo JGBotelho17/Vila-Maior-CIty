@@ -82,11 +82,15 @@ def _ar(D, r, u, v):
     face(D, q[:4], r.d3(0, 0, 1), (.16, .16, .17, .1))
     face(D, [q[0], q[3], q[4], q[7]], r.d3(0, 0, 1), (.16, .16, .17, .1)); face(D, [q[4], q[5], q[6], q[7]], r.d3(0, 0, 1), (.16, .16, .17, .1)); caixa(D, r, u + .29, u + .37, v + .26, v + .34, .447, .455, (.80, .80, .78), .1, 'f')
 
+def _caixilho(D, r, u, v, w, h):
+    """Aro branco de uma janela de duas folhas."""
+    for a, b, c, d in ((0, w, 0, .07), (0, w, h - .07, h), (0, .07, 0, h), (w - .07, w, 0, h), (w / 2 - .045, w / 2 + .045, 0, h)): caixa(D, r, u + a, u + b, v + c, v + d, .05, .085, BRANCO, .1, 'fcbed')
+
 # ---------------------------------------------------------------- a casa
 def casa(m, B, tel):
     from locais import janela, porta, arco
     import shapely.geometry.polygon as sp
-    D = B['detalhe']; base = PATIO - .9; c = lambda f0, f1, a0, a1: np.array(sp.orient(Polygon([P(f0, a0), P(f0, a1), P(f1, a1), P(f1, a0)]), -1).exterior.coords)[:-1]; tel = np.array([.35, .27, .23])
+    D = B['detalhe']; base = PATIO - .9; c = lambda f0, f1, a0, a1: np.array(sp.orient(Polygon([P(f0, a0), P(f0, a1), P(f1, a1), P(f1, a0)]), -1).exterior.coords)[:-1]; tel = np.array([.29, .265, .245])
     tudo = c(F0, F1, A0, A1); m.wall_ring(B, 'muro_reboco', tudo, base, CIMA, CAL, .1, base); m.wall_ring(B, 'muro_reboco', c(F0 + AL, F1, A0, A1 - FU), CIMA, BEIRAL, CAL, .1, CIMA)
     mr = sp.orient(Polygon(tudo), -1); m.gable(B, mr, mr, BEIRAL, .36, .75, tel, .3, CAL, CIMA, 'muro_reboco', .1)
     laje = lambda pts, y, cor, cima: face(D, [(p[0], y, p[1]) for p in pts], (0, 1 if cima else -1, 0), (*cor, 0))
@@ -110,9 +114,11 @@ def casa(m, B, tel):
     for v in (.18, .42, .66, .92): caixa(D, no, .25, L * .62 - .1, v, v + .035, -.10, -.06, (.80, .81, .82), .6, 'ftcb')
     for u in np.arange(.25, L * .62, 1.35): caixa(D, no, u, u + .05, 0, .95, -.11, -.05, (.80, .81, .82), .6, 'fted')
     # empena da rampa
-    janela(D, su, 1.8, .85, 1.7, 1.25, 'vidro', GRANITO); janela(D, su, 6.8, .95, .7, 1.1, 'vidro', GRANITO); janela(D, su, 9.6, .95, .95, 1.1, 'vidro', GRANITO); caixa(D, su, L - .9, L - .1, 0, 2.1, .0, .03, (.30, .30, .31), 0, 'f')
+    janela(D, su, 1.8, .85, 1.7, 1.25, 'vidro', GRANITO); janela(D, su, 6.8, .95, .7, 1.1, 'vidro', GRANITO); janela(D, su, 9.6, .95, .95, 1.1, 'vidro', GRANITO); [_caixilho(D, su, *q) for q in ((1.8, .85, 1.7, 1.25), (6.8, .95, .7, 1.1), (9.6, .95, .95, 1.1))]; caixa(D, su, L - .9, L - .1, 0, 2.1, .0, .03, (.30, .30, .31), 0, 'f')
     # traseiras, dois pisos: medidas a contar do canto da rampa
-    for u, v, w, h_, tp in ((4.7, 1.0, .95, 1.05, 'vidro'), (6.9, .85, 1.5, 1.25, 'vidro'), (9.6, .95, 1.2, 1.05, 'vidro'), (6.9, -2.1, 1.5, 1.25, 'persiana'), (9.8, -1.75, .8, .85, 'persiana')): janela(D, tr, T(u, w), v, w, h_, tp, GRANITO)
+    for u, v, w, h_, tp in ((4.7, 1.0, .95, 1.05, 'vidro'), (6.9, .85, 1.5, 1.25, 'vidro'), (9.6, .95, 1.2, 1.05, 'vidro'), (6.9, -2.1, 1.5, 1.25, 'persiana'), (9.8, -1.75, .8, .85, 'persiana')):
+        janela(D, tr, T(u, w), v, w, h_, tp, GRANITO)
+        if tp == 'vidro': _caixilho(D, tr, T(u, w), v, w, h_)
     for u, v in ((3.0, 1.55), (5.95, 1.35), (13.2, 1.35)): _ar(D, tr, T(u, .86), v)
     u = T(1.5, 2.7); z = PATIO - CIMA; caixa(D, tr, u - .17, u + 2.87, z, z + 2.42, 0, .05, GRANITO, 0, 'fced')
     for k in range(3): caixa(D, tr, u + .9 * k, u + .9 * (k + 1), z + .03, z + 2.25, .05, .08, BRANCO, .1, 'fced'); caixa(D, tr, u + .9 * k + .13, u + .9 * (k + 1) - .13, z + .28, z + 2.12, .08, .086, VIDRO, .9, 'f')
@@ -140,9 +146,9 @@ def exteriores(m):
     cor = lambda c: lambda v: (*c, 0); ramp = Polygon([P(-.05, .05), P(-.05, 4.85), P(F0 - .3, 4.85), P(F0 - .3, A0), P(18.7, A0), P(18.7, _oeste(18.7)), P(0, 0)]); fundo = 28.2
     pat = Polygon([P(18.7, _oeste(18.7)), P(18.7, 5), P(F1, 5), P(F1, 15.5), P(fundo, 14.), P(fundo, _oeste(fundo))]); m.drape(ramp, 'detalhe', .04, attr=cor((.27, .255, .235))); m.drape(pat, 'detalhe', .04, attr=cor((.29, .275, .25)))
     for k in range(44):       # manchas de cimento mais novo e mais gasto
-        f, a = (rng.uniform(1, 18), rng.uniform(.4, 3.4)) if k < 9 else (rng.uniform(18.6, 27.6), rng.uniform(.2, 13)); g = rng.uniform(.5, 1.5); t = np.arange(9) * 2 * math.pi / 9; q = Polygon([P(f + g * math.cos(i) * rng.uniform(.6, 1.2) * (1.8 if k < 9 else 1), a + g * math.sin(i) * rng.uniform(.4, 1.1)) for i in t]).buffer(0).intersection(ramp if k < 9 else pat); u = rng.uniform(-.07, .06)
+        f, a = (rng.uniform(1, 18), rng.uniform(.4, 3.4)) if k < 9 else (rng.uniform(18.6, 27.6), rng.uniform(.2, 13)); g = rng.uniform(.5, 1.5); t = np.arange(9) * 2 * math.pi / 9; q = Polygon([P(f + g * math.cos(i) * rng.uniform(.6, 1.2) * (1.8 if k < 9 else 1), a + g * math.sin(i) * rng.uniform(.4, 1.1)) for i in t]).buffer(0).intersection(ramp if k < 9 else pat); u = rng.uniform(-.035, .035)
         for h in m.polys(q): m.drape(h, 'detalhe', .046, attr=cor((.29 + u, .278 + u, .255 + u * .9)))
-    m.drape(Polygon([P(F1, 15.5), P(fundo, 14.), P(fundo, _leste(fundo) - .6), P(F1, _leste(F1) - .6)]), 'detalhe', .045, attr=cor((.15, .22, .09))); m.drape(Polygon([P(F1, 4.2), P(F1, 15.6), P(F1 + .85, 15.6), P(F1 + .85, 4.2)]), 'detalhe', .052, attr=cor((.55, .54, .51)))
+    m.drape(Polygon([P(F1, 15.5), P(fundo, 14.), P(fundo, _leste(fundo) - .6), P(F1, _leste(F1) - .6)]), 'detalhe', .045, attr=cor((.15, .18, .10))); m.drape(Polygon([P(F1, 4.2), P(F1, 15.6), P(F1 + .85, 15.6), P(F1 + .85, 4.2)]), 'detalhe', .052, attr=cor((.55, .54, .51)))
     m.OCUPADO.append(LOTE.buffer(.6))
     a0, a1 = P(18.95, _oeste(19) + .15), P(18.95, A0 + .3)       # grelha de escoamento ao fundo da rampa
     m.drape(LineString([a0, a1]).buffer(.30, cap_style=2), 'detalhe', .05, attr=cor((.60, .59, .56))); m.drape(LineString([a0, a1]).buffer(.13, cap_style=2), 'detalhe', .058, attr=cor((.05, .05, .05))); n = int(math.dist(a0, a1) / .09)
@@ -171,7 +177,7 @@ def exteriores(m):
         for i in range(k): a, b = p + (q - p) * i / k, p + (q - p) * (i + 1) / k; g0, g1 = h0 + (h1 - h0) * i / k, h0 + (h1 - h0) * (i + 1) / k; murete(m, a, b, min(_chao(m, a + fo), _chao(m, b + fo), _chao(m, a), _chao(m, b)) - 1., g0, g1, CIM, .22)
         for s in (1, -1): d = fo * .15; face(Dt(p), [((p + d * w)[0], h + .02, (p + d * w)[1]) for p, h, w in ((p, h0, 1), (q, h1, 1), (q, h1, -1), (p, h0, -1))], (0, s, 0), (.60, .60, .58, 0))
         f0, f1 = [float((x - O) @ F) for x in (p, q)]; al = lambda f: _leste(f) - .1
-        if f0 < F1: f1_ = min(f1, F1); z0, z1 = (max(h0 - .4, PATIO), max(h1 - .4, PATIO)); lo = 18.3 if f0 < F0 else A1; _laje(m, [(max(f0, .15), lo), (max(f0, .15), al(f0)), (f1_, al(f1_)), (f1_, A1 if f1_ > F0 else lo)], [z0, z0, z1, z1], (.15, .21, .09), 2.2 if f1 >= F1 else 0)
+        if f0 < F1: f1_ = min(f1, F1); z0, z1 = (max(h0 - .4, PATIO), max(h1 - .4, PATIO)); lo = 18.3 if f0 < F0 else A1; _laje(m, [(max(f0, .15), lo), (max(f0, .15), al(f0)), (f1_, al(f1_)), (f1_, A1 if f1_ > F0 else lo)], [z0, z0, z1, z1], (.13, .16, .09), 2.2 if f1 >= F1 else 0)
         if s0 < 20: _sebe(Dt(p), p + t * .35 - fo * .55, q - t * .1 - fo * .55, h0 - .3, h1 - .3, rng.uniform(.8, 1.0), .75, rng)
     for i, (s, w, h, v) in enumerate(((3.0, .5, .55, 1.45), (3.75, .42, .85, 1.5), (4.0, .28, .16, 1.15))): p = E_ + t * s + fo * .115; q = E_ + t * (s + w) + fo * .115; r = Ref(p, q, _chao(m, p + fo * .5)); r = r if r.n @ fo > 0 else Ref(q, p, r.y); caixa(Dt(p), r, 0, w, v, v + h, 0, .03, (.88, .88, .86), .1, 'fcbed')
     for s, d, h in ((6.6, 1.1, 2.5), (7.5, 1.5, 1.8), (8.4, 1.0, 2.9), (9.6, 1.4, 2.2), (10.3, .9, 2.6)): q = E_ + t * s - fo * d; _iuca(Dt(q), q, 139. if s < 7.6 else 138.5, h, rng)
