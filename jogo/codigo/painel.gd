@@ -4,7 +4,7 @@ const METAL := [Color(.55, .6, .65), Color(.80, .50, .28), Color(.78, .82, .86),
 const CAIXA := Color(.035, .042, .052, .74)
 var pops: Array = []; var mostrado := 0.0; var xp_m := 0.0; var pass_t := 0.0; var pass_txt := ""
 var p; var tr: Trabalhos; var multa := ["", ""]; var multa_t := 0.0; var clarao := 0.0
-func preparar(principal) -> void: p = principal; tr = p.trab; p.policia.multado.connect(func(a, b): multa = [a, b]; multa_t = 5.0; clarao = .35 if "Excesso" in a else 0.0); set_anchors_and_offsets_preset(PRESET_FULL_RECT); mouse_filter = MOUSE_FILTER_IGNORE; tr.premio.connect(func(e, x, _t): if e > 0: pops.append(["+" + Trabalhos.eur(e), 2.6, Color(.55, .95, .62)]); if x > 0: pops.append(["+%d reputação" % x, 2.6, Color(.55, .80, 1)]); p.som.toque("premio")); tr.passagem.connect(_passagem); tr.prova.deriva.connect(func(n): pops.append(["Drift %s" % Trabalhos.num(n), 1.8, Icones.COR.drift]))
+func preparar(principal) -> void: p = principal; tr = p.trab; p.portagens.cobrado.connect(func(a, b): multa = [a, b, true]; multa_t = 3.5); p.policia.multado.connect(func(a, b): multa = [a, b]; multa_t = 5.0; clarao = .35 if "Excesso" in a else 0.0); set_anchors_and_offsets_preset(PRESET_FULL_RECT); mouse_filter = MOUSE_FILTER_IGNORE; tr.premio.connect(func(e, x, _t): if e > 0: pops.append(["+" + Trabalhos.eur(e), 2.6, Color(.55, .95, .62)]); if x > 0: pops.append(["+%d reputação" % x, 2.6, Color(.55, .80, 1)]); p.som.toque("premio")); tr.passagem.connect(_passagem); tr.prova.deriva.connect(func(n): pops.append(["Drift %s" % Trabalhos.num(n), 1.8, Icones.COR.drift]))
 func _passagem(n: int, t: float) -> void:
 	var df := tr.prova.diferenca(n); pass_t = 1.8; pass_txt = "Passagem %d   %s" % [n, Trabalhos.tempo(t)]; pass_cor = Color.WHITE
 	if not is_nan(df): pass_txt += "   %+.1f s" % df; pass_cor = Color(.55, .95, .62) if df <= 0 else Color(1, .6, .5)
@@ -60,7 +60,9 @@ func _policia(W: float) -> void:
 	if clarao > 0: draw_rect(Rect2(Vector2.ZERO, size), Color(1, 1, 1, clarao))
 	if multa_t > 0:
 		var a := clampf(multa_t * 2, 0, 1); var ft := Tema.letra(2); var w := maxf(ft.get_string_size(multa[0], HORIZONTAL_ALIGNMENT_LEFT, -1, 22).x, Tema.letra(1).get_string_size(multa[1], HORIZONTAL_ALIGNMENT_LEFT, -1, 18).x) + 56
-		draw_style_box(Tema.caixa(Color(.04, .05, .065, .84 * a), 10, 0), Rect2(W / 2 - w / 2, 104, w, 72)); draw_rect(Rect2(W / 2 - w / 2, 114, 4, 52), Color(.9, .16, .18, a)); _tx(Vector2(W / 2, 134), multa[0], 22, Color(1, .62, .55, a), true, 1); _tx(Vector2(W / 2, 162), multa[1], 18, Color(Tema.SUAVE, a), false, 1)
+		draw_style_box(Tema.caixa(Color(.04, .05, .065, .84 * a), 10, 0), Rect2(W / 2 - w / 2, 104, w, 72)); draw_rect(Rect2(W / 2 - w / 2, 114, 4, 52), Color(.16, .75, .34, a) if multa.size() > 2 else Color(.9, .16, .18, a)); _tx(Vector2(W / 2, 134), multa[0], 22, Color(.62, 1, .72, a) if multa.size() > 2 else Color(1, .62, .55, a), true, 1); _tx(Vector2(W / 2, 162), multa[1], 18, Color(Tema.SUAVE, a), false, 1)
+	elif p.portagens.info != "":
+		var w := Tema.letra(2).get_string_size(p.portagens.info, HORIZONTAL_ALIGNMENT_LEFT, -1, 22).x + 56; draw_style_box(Tema.caixa(Color(.04, .05, .065, .84), 10, 0), Rect2(W / 2 - w / 2, 104, w, 46)); _tx(Vector2(W / 2, 134), p.portagens.info, 22, Color.WHITE, true, 1)
 	var q: Dictionary = p.policia.perto
 	if q.size():
 		var c := Vector2(366, size.y - 118); var r: bool = absf(p.carro.vel) * 3.6 > q.lim + Policia.TOLERA; draw_circle(c, 30, Color(.80, .08, .11), true, -1, true); draw_circle(c, 23, Color(.95, .95, .93), true, -1, true); var t := "%d" % int(q.lim); var f := Tema.letra(2); draw_string(f, c + Vector2(-f.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, 24).x / 2, 9), t, HORIZONTAL_ALIGNMENT_LEFT, -1, 24, Color(.05, .05, .06))

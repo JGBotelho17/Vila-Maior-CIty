@@ -618,6 +618,7 @@ func custo(op) -> void:
 func missoes(op) -> void: await load("res://testes/teste_missoes.gd").new().correr(self, op)
 func eventos(op) -> void: await load("res://testes/teste_eventos.gd").new().correr(self, op)
 func policia(op) -> void: await load("res://testes/teste_policia.gd").new().correr(self, op)
+func portagens(op) -> void: await load("res://testes/teste_portagens.gd").new().correr(self, op)
 func locais(op) -> void: await load("res://testes/teste_locais.gd").new().correr(self, op)
 func pausa(op) -> void: await load("res://testes/teste_pausa.gd").new().correr(self, op)
 func guia(_op) -> void: await load("res://testes/teste_hud.gd").new().guia(self)
@@ -1061,6 +1062,7 @@ func _leva(nome: String, prc: Dictionary, forca: float, fim := 12.0) -> void:
 func faixas(op) -> void:
 	var p = principal; var m: Mundo = p.mundo; p.transito.ligar(false); p.jogar(); p.carro.freeze = true; var esp: PhysicsDirectSpaceState3D = p.get_world_3d().direct_space_state; var qual := int(op[0]) if op.size() else 0; var de := int(op[1]) if op.size() > 1 else 1
 	var zonas_ := {}; var n := 0; var maus := []
+	var bar: Array = p.portagens.vias.filter(func(v): return not v.verde).map(func(v): return v.forma.get_parent().get_rid())
 	for i in m.estradas.size():
 		var e: Dictionary = m.estradas[i]
 		if int(e.s) == 3 or e.c in ["pedestrian", "footway", "steps", "path", "cycleway", "track"]: continue
@@ -1076,7 +1078,7 @@ func faixas(op) -> void:
 		for x in zonas_[z]:
 			var e: Dictionary = m.estradas[x[2]]; var d := float(e.w) * .25
 			for l in ([0.0] if e.o or float(e.w) < 4.0 else [-d, d]):
-				n += 1; var c: Vector3 = x[0] + x[1] * l + Vector3(0, .75, 0); var r := PhysicsRayQueryParameters3D.create(c - x[1] * .95, c + x[1] * .95, 2); r.hit_from_inside = true; r.hit_back_faces = true; var h := esp.intersect_ray(r)
+				n += 1; var c: Vector3 = x[0] + x[1] * l + Vector3(0, .75, 0); var r := PhysicsRayQueryParameters3D.create(c - x[1] * .95, c + x[1] * .95, 2); r.exclude = bar; r.hit_from_inside = true; r.hit_back_faces = true; var h := esp.intersect_ray(r)
 				if h and not h.collider is AnimatableBody3D and not maus.any(func(u): return u.distance_to(h.position) < 5): maus.append(h.position); print("  mau %.1f %.1f %.1f | %s | largura %.1f | a %.2f m do eixo | %s" % [h.position.x, h.position.y, h.position.z, e.n, e.w, absf((h.position - x[0]).dot(x[1])), str(h.collider.get_path()).right(70) + " " + str(h.collider.get_child(0).shape if h.collider.get_child_count() else null)])
 	ok("faixas livres", maus.is_empty(), "%d sitios em %d pontos" % [maus.size(), n])
 
@@ -1130,6 +1132,7 @@ func canidio(_op) -> void:
 func autoestradas(op) -> void:
 	var p = principal; var m: Mundo = p.mundo; var c: Carro = p.carro; p.jogar(); c.freeze = true; var esp := p.get_world_3d().direct_space_state as PhysicsDirectSpaceState3D; var lim: float = m.tam * .5 - 60; var km := 0.0; var maus := []; var pior := 0.0; var soma := 0.0; var ns := 0; var deg := 0.0
 	var A := m.estradas.filter(func(e): return e.c == "motorway")
+	var bar: Array = [c.get_rid()] + p.portagens.vias.filter(func(v): return not v.verde).map(func(v): return v.forma.get_parent().get_rid())      # as barreiras fechadas nao sao piso
 	var kk := 0
 	for e: Dictionary in A:
 		kk += 1; if op.size() > 1 and kk % int(op[1]) != int(op[0]): continue
@@ -1154,7 +1157,8 @@ func autoestradas(op) -> void:
 			var a := cur.sample_baked(s); var b := cur.sample_baked(minf(s + 1.0, L)); var t := (b - a).normalized(); var la := t.cross(Vector3.UP).normalized(); ps.append(a)
 			if c.global_position.distance_to(a) > 130 and maxf(absf(a.x), absf(a.z)) < lim: c.global_position = a + Vector3(0, 1, 0); m.actualizar(a, true); await _carregado(a)
 			for f in 3:
-				var x: Vector3 = a + la * float(e.w) * float([-.3, 0.0, .3][f]); var y: float = m.altura(x.x, x.z); var r := PhysicsRayQueryParameters3D.create(Vector3(x.x, a.y + 1.2, x.z), Vector3(x.x, y - 1, x.z), 2); r.exclude = [c.get_rid()]; var h := esp.intersect_ray(r)
+				var meia: float = minf(e.w * .3, 1.3) if p.portagens.centros.any(func(o): return o.distance_to(a) < 27) else e.w * .3; var x: Vector3 = a + la * meia * float([-1, 0, 1][f]);      # entre as ilhas da portagem a via e mais estreita
+				var y: float = m.altura(x.x, x.z); var r := PhysicsRayQueryParameters3D.create(Vector3(x.x, a.y + 1.2, x.z), Vector3(x.x, y - 1, x.z), 2); r.exclude = bar; var h := esp.intersect_ray(r)
 				if h and h.position.y > y: y = h.position.y
 				ys[f].append(y)
 		var v: float = (120.0 if e.w > 8 else 80.0) / 3.6

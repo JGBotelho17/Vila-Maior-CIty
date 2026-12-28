@@ -39,7 +39,7 @@ func _estender(pt: PackedVector3Array, vm: PackedFloat32Array, no_: int, de: int
 		voltas += 1
 		var ops: Array = saidas.get(no_, []).filter(func(x): return x != de and _conta(rede.est[rede.arcos[Vector2i(no_, x)][0]]))
 		if ops.is_empty(): break
-		var pesos := ops.map(func(x): return float(PRIOR[rede.est[rede.arcos[Vector2i(no_, x)][0]].c]) ** 1.6); var x: int = ops[rng.rand_weighted(PackedFloat32Array(pesos))]; var a: Array = rede.arcos[Vector2i(no_, x)]; var e: Dictionary = rede.est[a[0]]; var tr := _faixa(rede._troco(a[0], a[1], a[2]), e)
+		var pesos := ops.map(func(x): return float(PRIOR[rede.est[rede.arcos[Vector2i(no_, x)][0]].c]) ** 1.6); var x: int = ops[rng.rand_weighted(PackedFloat32Array(pesos))]; var a: Array = rede.qualquer(Vector2i(no_, x), rng); var e: Dictionary = rede.est[a[0]]; var tr := _faixa(rede._troco(a[0], a[1], a[2]), e)
 		if pt.size() and tr.size() and pt.size() > 1:      # nas curvas apertadas tira o excesso das duas faixas
 			var u := (pt[-1] - pt[-2]).normalized()
 			while tr.size() > 1 and (tr[0] - pt[-1]).dot(u) < -.4 and tr[0].distance_to(pt[-1]) < 5: tr.remove_at(0)
@@ -149,7 +149,7 @@ func _decidir(c: Civil, todos: Array, dt: float) -> void:
 						if g < livre: livre = g; vf = 0; obst = o
 					break
 	# semaforo: a linha de paragem conta como um carro parado; quem espera na fila nao se impacienta
-	var ds: float = p.semaforos.distancia(c) - 2.1; c.espera = ds < 1e8
+	var ds: float = minf(p.semaforos.distancia(c), p.portagens.distancia(c)) - 2.1; c.espera = ds < 1e8
 	if ds < livre: livre = ds; vf = 0; obst = null
 	elif livre < 14 and (obst is Civil and obst.espera or obst == jog and jog.linear_velocity.length() < 1.5 and _jogador_espera(todos)): c.espera = true
 	if c.espera: c.cede = 0; c.fila = 0
@@ -208,7 +208,7 @@ func _primeiro(o: CarroIA, c: Civil, vd: Vector3) -> bool:
 	if vd.dot(c.dir) > 0: return c.eixo(o.global_position).y > 0
 	var va := absf(c._dir(c.s + 14).dot(c.dir)); var vb := absf(o._dir(o.s + 14).dot(o.dir)); return vb > va if absf(va - vb) > .05 else o.get_instance_id() < c.get_instance_id()      # de frente: cede quem vai virar
 func _jogador_espera(todos: Array) -> bool:
-	var j: Carro = p.carro; var f := -j.global_transform.basis.z; if p.semaforos.espera(j.global_position, f): return true
+	var j: Carro = p.carro; var f := -j.global_transform.basis.z; if p.semaforos.espera(j.global_position, f) or p.portagens.espera(j.global_position): return true
 	return todos.any(func(o): var r: Vector3 = o.global_position - j.global_position; return o.espera and o.dir.dot(f) > .7 and r.dot(f) > 0 and r.length() < 10)
 func _outra_livre(c: Civil, todos: Array) -> bool:
 	var ate := 45.0 if c.fila < 12 else 28.0      # quem ja espera ha muito aceita um espaco mais curto
