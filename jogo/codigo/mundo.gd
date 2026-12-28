@@ -244,8 +244,32 @@ static func material_placa() -> ShaderMaterial:
 		_mat_placa = ShaderMaterial.new(); _mat_placa.shader = Shader.new(); _mat_placa.shader.code = "shader_type spatial; global uniform float noite; uniform sampler2D t : source_color, filter_linear_mipmap_anisotropic; void fragment(){ ALBEDO=texture(t,UV).rgb; ROUGHNESS=0.5; EMISSION=ALBEDO*noite*.5; }"
 		_mat_placa.set_shader_parameter("t", load("res://texturas/placa_casas.png"))
 	return _mat_placa
+## chapa das placas de autoestrada: um so material, um pouco acesa a noite como se apanhasse os farois
+var _mat_p: ShaderMaterial
+## placa de autoestrada a portuguesa (tools/guardas.py): fundo, moldura, linhas de texto, quadrado com o numero da saida e seta. a.alto e a altura da base; com seta de portico nao leva postes
+const COR_PAINEL := {azul = [Color(.01, .10, .55), Color(.95, .96, .97)], branca = [Color(.90, .91, .90), Color(.03, .03, .04)], obras = [Color(.93, .62, .02), Color(.03, .03, .03)]}
+func _painel(a: Dictionary, no: Node3D, st: SurfaceTool, mi: MeshInstance3D) -> void:
+	var f: Color = COR_PAINEL[a.cor][0]; var t: Color = COR_PAINEL[a.cor][1]; var w: float = a.w; var h: float = a.h; var y0: float = a.alto; var lt: float = a.letra; mi.visibility_range_end = 900; mi.material_override = _mat_p
+	_prim(st, _cx(Vector3(w, h, .06)), Transform3D(Basis(), Vector3(0, y0 + h / 2, 0)), Color(.42, .43, .44)); _prim(st, _cx(Vector3(w - .03, h - .03, .01)), Transform3D(Basis(), Vector3(0, y0 + h / 2, .032)), t); _prim(st, _cx(Vector3(w - .13, h - .13, .012)), Transform3D(Basis(), Vector3(0, y0 + h / 2, .036)), f)
+	if y0 < 4:      # na berma, com postes
+		for x in [-w * .32, w * .32]: _prim(st, _cx(Vector3(.12, y0 + h + .4, .08)), Transform3D(Basis(), Vector3(x, (y0 + h) / 2 - .35, -.08)), Color(.42, .43, .44))
+	var tem: bool = a.n != ""; var pe := .5 if a.seta == "frente" or a.seta == "saida" else 0.0; var passo: float = (h - .35 - pe * .55) / a.l.size(); var topo := y0 + h - .2
+	for i in a.l.size():
+		var l := Label3D.new(); var tx: String = a.l[i]; l.text = tx; l.font_size = 72; l.outline_size = 0; l.modulate = t; l.shaded = false; l.double_sided = false; l.pixel_size = lt * 1.38 / 72.0; l.visibility_range_end = 420
+		var cabe := w - .35 - (1.0 if tem and i == 0 else 0.0) - (.9 if a.seta == "direita" else 0.0); var larg := ThemeDB.fallback_font.get_string_size(tx, HORIZONTAL_ALIGNMENT_LEFT, -1, 72).x
+		l.pixel_size = minf(l.pixel_size, cabe / maxf(larg, 1.0)); l.position = Vector3((-.5 if tem and i == 0 else 0.0) - (.45 if a.seta == "direita" else 0.0), topo - passo * (i + .5), .05); no.add_child(l)
+	if tem:
+		var q := Vector3(w / 2 - .5, y0 + h - .48, .044); _prim(st, _cx(Vector3(.66, .62, .012)), Transform3D(Basis(), q), Color(.95, .50, .03)); var n := Label3D.new(); n.text = a.n; n.font_size = 72; n.outline_size = 0; n.modulate = Color(.03, .03, .03); n.double_sided = false; n.pixel_size = (.52 if a.n.length() < 2 else .44) * 1.3 / 72.0; n.position = q + Vector3(0, 0, .012); n.visibility_range_end = 420; no.add_child(n)
+	var setas := []      # posicao e rotacao; a seta de base aponta para a direita
+	if a.seta == "frente": for x in ([-w * .3, w * .3] if w < 6 else [-w * .36, 0.0, w * .36]): setas.append([Vector3(x, y0 + .30, .046), -PI / 2])
+	if a.seta == "saida": setas.append([Vector3(w / 2 - .42, y0 + .36, .046), -PI / 4])
+	if a.seta == "direita": setas.append([Vector3(w / 2 - .55, y0 + h * .36, .046), 0.0])
+	for s in setas:
+		var b := Basis(Vector3(0, 0, 1), s[1]); _prim(st, _cx(Vector3(.36, .10, .01)), Transform3D(b, s[0] + b * Vector3(-.06, 0, 0)), t); st.set_color(t); st.set_normal(Vector3(0, 0, 1))
+		for v in [Vector3(.26, 0, .005), Vector3(.02, -.19, .005), Vector3(.02, .19, .005)]: st.add_vertex(s[0] + b * v)
 func _no_adereço(a: Dictionary, orig: Vector3) -> Node3D:
 	if _mat_l == null: _mat_l = ShaderMaterial.new(); _mat_l.shader = Shader.new(); _mat_l.shader.code = "shader_type spatial; global uniform float noite; void fragment(){ ALBEDO=COLOR.rgb; ROUGHNESS=0.4; EMISSION=COLOR.rgb*noite*2.5; }"
+	if _mat_p == null: _mat_p = ShaderMaterial.new(); _mat_p.shader = Shader.new(); _mat_p.shader.code = "shader_type spatial; global uniform float noite; void fragment(){ ALBEDO=COLOR.rgb; ROUGHNESS=0.5; EMISSION=COLOR.rgb*noite*.35; }"
 	if _mat_v == null: _mat_v = StandardMaterial3D.new(); _mat_v.vertex_color_use_as_albedo = true; _mat_v.roughness = .6
 	var no := Node3D.new(); no.position = Vector3(a.x, a.y, a.z) - orig; no.rotation.y = a.r
 	var st := SurfaceTool.new(); st.begin(Mesh.PRIMITIVE_TRIANGLES); var mi := MeshInstance3D.new(); mi.visibility_range_end = 260
@@ -265,6 +289,14 @@ func _no_adereço(a: Dictionary, orig: Vector3) -> Node3D:
 			var tr = get_parent().get("transito") if get_parent() else null
 			if tr:
 				var b := StaticBody3D.new(); b.collision_layer = 2; var cs := CollisionShape3D.new(); var bx := BoxShape3D.new(); bx.size = Vector3(1.76, 1.4, 4.25); cs.shape = bx; cs.position.y = .75; b.add_child(cs); no.add_child(b); tr.vestir(b, int(a.mod))
+		"portico":      # portico por cima da autoestrada (tools/guardas.py): dois postes e duas travessas
+			var c := Color(.40, .42, .43); var h: float = a.alto; var b := StaticBody3D.new(); no.add_child(b); mi.visibility_range_end = 900
+			for x in [-a.w / 2, a.w / 2]:
+				_prim(st, _cx(Vector3(.30, h + 1.0, .30)), Transform3D(Basis(), Vector3(x, h / 2 - .5, 0)), c); _prim(st, _cx(Vector3(.75, .5, .75)), Transform3D(Basis(), Vector3(x, .05, 0)), Color(.55, .54, .51))
+				var cs := CollisionShape3D.new(); var bx := BoxShape3D.new(); bx.size = Vector3(.4, h, .4); cs.shape = bx; cs.position = Vector3(x, h / 2, 0); b.add_child(cs)
+			for y in [h, h - 1.0]: _prim(st, _cx(Vector3(a.w, .18, .18)), Transform3D(Basis(), Vector3(0, y, 0)), c)
+			for k in int(a.w / 1.5): _prim(st, _cx(Vector3(.07, .9, .07)), Transform3D(Basis(), Vector3(-a.w / 2 + 1.5 * k + .9, h - .5, 0)), c)
+		"painel": _painel(a, no, st, mi)
 		"posto":
 			_prim(st, _cx(Vector3(9, .55, 12)), Transform3D(Basis(), Vector3(0, 5.1, 0)), Color(.86, .87, .88)); _prim(st, _cx(Vector3(9.05, .18, 12.05)), Transform3D(Basis(), Vector3(0, 5.0, 0)), Color(.1, .35, .55))
 			for z in [-3.8, 3.8]: _prim(st, _cx(Vector3(.4, 4.9, .4)), Transform3D(Basis(), Vector3(0, 2.4, z)), Color(.75, .76, .78)); _prim(st, _cx(Vector3(1.3, .2, 3.0)), Transform3D(Basis(), Vector3(0, .08, z * .45)), Color(.6, .6, .58)); _prim(st, _cx(Vector3(.6, 1.6, .9)), Transform3D(Basis(), Vector3(0, .95, z * .45)), Color(.12, .3, .45))

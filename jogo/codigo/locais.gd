@@ -14,7 +14,7 @@ const STANDS := [
 	{id = "st_giao", n = "Stand de Gião", txt = "Desportivos", carros = ["deriva", "s2000", "a45", "m2", "r34", "estrela", "lancia", "corsa"], p = [-880.5, 562.0, 1.381]}]
 ## desenho: 1 = uma bomba simples ao lado do carro, 2 = ilha com cobertura; as outras ja estao desenhadas no mapa
 const BOMBAS := [
-	{id = "po_vm", n = "Bombas de Vila Maior", desenho = 1, p = [-1777.0, 329.5, -2.826]}, {id = "po_giao", n = "Bombas de Gião", p = [-1229.0, 1277.0, 2.398]}, {id = "po_canedo", n = "Bombas de Canedo", p = [188.0, -153.5, 3.029]},
+	{id = "po_giao", n = "Bombas de Gião", p = [-1229.0, 1277.0, 2.398]}, {id = "po_canedo", n = "Bombas de Canedo", p = [188.0, -153.5, 3.029]},
 	{id = "po_super", n = "Bombas do supermercado", p = [-90.5, 401.5, -1.232]}, {id = "po_fornos", n = "Bombas de Fornos", desenho = 2, p = [-1384.5, 3435.5, .303]}, {id = "po_vicente", n = "Bombas de São Vicente", desenho = 1, p = [586.0, 3191.5, .422]}]
 const RAIO := 6.0      # a que distancia do centro do lugar ja se e atendido
 const CASA := 6.0; const FUNDO := 5.6      # a garagem fica a esta distancia a frente do carro

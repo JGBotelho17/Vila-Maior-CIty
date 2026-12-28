@@ -13,7 +13,7 @@ from scipy.spatial import cKDTree
 from pyproj import Transformer
 from PIL import Image, ImageDraw
 import mapbox_earcut as earcut
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import ruas, fidelidade, ordem, passeios, locais, natureza, equipamentos, agua, ilhas, jardins, vistas, autoestradas; M_ = sys.modules[__name__]
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import ruas, fidelidade, ordem, passeios, locais, natureza, equipamentos, agua, ilhas, jardins, vistas, autoestradas, cortes, guardas; M_ = sys.modules[__name__]
 
 T0 = time.time()
 def log(*a): print(f'[{time.time()-T0:6.1f}s]', *a, flush=True)
@@ -137,6 +137,7 @@ for g, p in load('segment'):
         r.g = LineString(r.xz); roads.append(r)
 if CFG.get('larguras_estimadas', True): fidelidade.larguras(M_, roads); fidelidade.eixos(M_, roads)
 if locais.ativo(M_): locais.estradas(M_, roads)
+if cortes.ativo(M_): cortes.aplica(M_, roads)
 log(len(roads), 'trocos'); STATS['estradas_km'] = round(sum(r.g.intersection(AREA).length for r in roads) / 1000, 1)
 key = {}; off = 0; allp = []
 for r in roads:
@@ -847,6 +848,7 @@ for g, p in luse:
         for q in lines(_r3.tira(g.boundary.intersection(AREA.buffer(-4)))): wall_line(np.array(q.coords), 2.1, 'muro_reboco', (.96, .95, .93)); WR.append(q); ruas.muro(M_, q, 2.1, 'muro_reboco', random.Random(3))
 STATS['muros_km_reais'] = round((mlen - m0) / 1000, 1); log('muros', round(mlen))
 if locais.ativo(M_): locais.exteriores(M_)
+if cortes.ativo(M_): cortes.remates(M_)
 
 # ---------------------------------------------------------------- sinais, placas, abrigos, rails e contentores (ruas.py)
 MUROS = WV + WR; MUROS_T = fidelidade.Perto(MUROS); equipamentos.exteriores(M_); jardins.exteriores(M_)
@@ -856,7 +858,7 @@ ln_ = sorted({p['n'] for p in props if p['t'] == 'localidade'}); _cabe = (ruas.A
 _dn = set(sorted(_dn, key=_dn.get)[:_cabe]); nr_ = [q for q in nr_ if q[0] in _dn]       # a textura das placas tem lugar para algumas centenas de nomes: ficam os mais perto da zona de detalhe
 rn_ = sorted({q[0] for q in nr_})
 y0_ = ruas.atlas(ln_, rn_, OUT + '/placas.png'); ruas.placas_rua(M_, nr_, rn_, y0_); ruas.localidades(M_, {n: k for k, n in enumerate(ln_)}); STATS['placas_de_rua'] = len(nr_); STATS['ruas_com_placa'] = len(rn_)
-natureza.ativo(M_) and natureza.piscinas(M_); STATS['rails_km'] = ruas.rails(M_); STATS.update(ruas.mobiliario(M_)); log('sinais e mobiliario', STATS['sinais'], len(nr_), 'placas', STATS['rails_km'], 'km de rails')
+natureza.ativo(M_) and natureza.piscinas(M_); STATS['rails_km'] = ruas.rails(M_); STATS.update(guardas.faz(M_)); STATS.update(ruas.mobiliario(M_)); log('sinais e mobiliario', STATS['sinais'], len(nr_), 'placas', STATS['rails_km'], 'km de rails')
 if os.environ.get('RUAS_ONDE'): json.dump(ruas.ONDE, open(os.environ['RUAS_ONDE'], 'w'))
 
 # ---------------------------------------------------------------- mapas de superficie e coberto
@@ -940,7 +942,7 @@ for cx in range(NC):
         hj = json.dumps(hdr).encode(); hj += b' ' * (-len(hj) % 4); raw = struct.pack('<i', len(hj)) + hj + body; z_ = gzip.compress(raw, 6, mtime=0); size += len(z_)
         open(f'{OUT}/blocos/{cx}_{cz}.bin', 'wb').write(struct.pack('<i', len(raw)) + z_)
 STATS['triangulos'] = dict(tot); log('blocos', round(size / 1e6, 1), 'MB', dict(tot))
-rj = [dict(c=r.cls, n=r.name, w=r.w, v=r.speed, o=int(r.oneway), s=r.surf, l=int(r.link), a=int(r.v[0]), b=int(r.v[-1]), k=[int(r.v[int(np.argmin(abs(r.t - q * r.L)))]) for q in sorted(r.fix)], p=[[round(float(a), 1), round(float(h), 1), round(float(b), 1)] for (a, b), h in zip(r.xz[::1], r.h)]) for r in roads if r.g.intersects(AREA)]
+rj = [dict(c=r.cls, n=r.name, w=r.w, v=r.speed, o=int(r.oneway), s=r.surf, l=int(r.link), a=int(r.v[0]), b=int(r.v[-1]), k=[int(r.v[int(np.argmin(abs(r.t - q * r.L)))]) for q in sorted(r.fix)], p=[[round(float(a), 1), round(float(h), 1), round(float(b), 1)] for (a, b), h in zip(r.xz[::1], r.h)]) for r in roads if r.g.intersects(AREA) and not hasattr(r, 'fechada')]
 if locais.ativo(M_): locais.centro.contorna_cruzeiro(rj)
 json.dump(rj, open(OUT + '/estradas.json', 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
 # ponto de partida: na via da direita da estrada indicada
@@ -954,7 +956,7 @@ im.paste((40, 62, 44), mask=Image.fromarray(f_r * 255).resize((M, M))); im.paste
 agua.pinta(dr, q, (38, 62, 84))
 for g, _ in bld: dr.polygon(q(g.exterior.coords), fill=(104, 104, 108))
 RC = dict(motorway=(92, 142, 220), primary=(240, 190, 90), secondary=(232, 210, 130), tertiary=(226, 226, 214), track=(120, 104, 80))
-for r in sorted(roads, key=lambda r: r.w): dr.line(q(r.xz), fill=RC.get(r.cls, (176, 178, 180)), width=max(2, int(r.w * f * 1.35)), joint='curve')
+for r in sorted((r for r in roads if not hasattr(r, 'fechada')), key=lambda r: r.w): dr.line(q(r.xz), fill=RC.get(r.cls, (176, 178, 180)), width=max(2, int(r.w * f * 1.35)), joint='curve')
 im.save(OUT + '/minimapa.png')
 # mapa grande (menu): fundo com relevo sombreado, floresta, campos e edificios; as ruas sao desenhadas pelo jogo
 M = 4096; f = M / SIZE; gy, gx = np.gradient(ndimage.gaussian_filter(H, 1.5), 2.0); luz = np.clip((1 + (gx * .55 + gy * .55) * 2.2) / np.sqrt(1 + gx ** 2 + gy ** 2), .55, 1.45); luz = np.asarray(Image.fromarray(luz.astype(np.float32)).resize((M, M), Image.BICUBIC))

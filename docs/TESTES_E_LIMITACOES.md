@@ -1,4 +1,4 @@
-# Testes e limitações, versão 0.26 (27/12/2026)
+# Testes e limitações, versão 0.27 (28/12/2026)
 ## Executado, em Linux, sem placa gráfica
 | Carro | 0-100 km/h | Velocidade aos 45 s | 100-0 com ABS | Lateral |
 |---|---|---|---|---|

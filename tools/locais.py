@@ -6,7 +6,7 @@ import ruas
 import numpy as np, shapely
 from shapely.geometry import Polygon, LineString, Point
 from ruas import Ref, caixa, face, tubo, GRANITO, BRANCO, INOX, DESVIO
-import gassamar, serrao, referencias, vilamaior, lobao, centro
+import gassamar, serrao, referencias, vilamaior, lobao, centro, marzido
 
 I = lambda *p: np.array([(-185 + x * .13, -40 + z * .13) for x, z in p]) + DESVIO       # pontos lidos na ortofoto da igreja
 R = lambda *p: np.array([(-300 + x * .08, -750 + z * .08) for x, z in p]) + DESVIO      # pontos lidos na ortofoto da Rua do Marzido
@@ -22,7 +22,7 @@ PREDIO = Polygon(I((303, 828), (430, 771), (467, 860), (337, 917))); PREDIO2 = P
 OESTE = Polygon(I((104, 906), (212, 868), (256, 936), (150, 992)))
 LARGO = Polygon(I((180, 870), (215, 700), (275, 280), (325, 205), (780, 345), (1080, 340), (1080, 600), (840, 600), (640, 830), (470, 1060), (300, 1060)))
 # ---- casa da Rua do Marzido
-LOTE = Polygon(R((688, 402), (545, 612), (238, 420), (425, 190))); CASA = Polygon(R((495, 278), (640, 385), (525, 548), (378, 445)))
+LOTE, CASA = marzido.LOTE, marzido.CASA
 VIZINHA = Polygon(R((345, 567), (463, 640), (350, 800), (240, 715)))
 P_M = Polygon(R((694, 402), (547, 622), (562, 634), (709, 414)))
 
@@ -49,13 +49,13 @@ def pavimento(m):
     serrao.pavimento(m); vilamaior.pavimento(m); referencias.pavimento(m); v = PAV.difference(VERDE); m.RU[1] = shapely.union_all([m.RU[1].difference(PAV), ENTRADA]); m.RU[2] = m.RU[2].difference(ENTRADA); m.RU[3] = m.RU[3].difference(PAV); m.RU[2] = shapely.union_all([m.RU[2].difference(VERDE), v]).difference(m.RU[1]); m.SEPAR = shapely.union_all([m.SEPAR, VERDE, serrao.ILHA]); centro.pavimento(m)
 def relevo(m):
     """Lomba: a rua em paralelos fica 13 cm acima do asfalto, com uma rampa de 2 m a entrada."""
-    gassamar.relevo(m); serrao.relevo(m); lobao.relevo(m); centro.relevo(m); z = shapely.union_all([PAV, PASS_N, PASS_S, ADRO]).buffer(.6); d = shapely.contains_xy(z, m.X, m.Z); e = m.ndimage.distance_transform_edt(d) * m.G; m.H[d] += .13 * np.clip(e[d] / 2.4, .35, 1)
+    gassamar.relevo(m); serrao.relevo(m); lobao.relevo(m); centro.relevo(m); marzido.relevo(m); z = shapely.union_all([PAV, PASS_N, PASS_S, ADRO]).buffer(.6); d = shapely.contains_xy(z, m.X, m.Z); e = m.ndimage.distance_transform_edt(d) * m.G; m.H[d] += .13 * np.clip(e[d] / 2.4, .35, 1)
 def edificios(m, bld):
     novos = [(PREDIO, 'predio', (128, 104, 97)), (PREDIO2, 'predio2', (130, 105, 97)), (ALA, None, (126, 102, 95)), (OESTE, None, (172, 124, 100)), (CASA, 'casa', (198, 184, 164)), (VIZINHA, None, (202, 134, 104)), (gassamar.CASA, 'gassamar', (196, 104, 72)), (gassamar.GARAGEM, 'feito', (220, 220, 216)), *[(e, 'serrao', t_) for e, t_ in serrao.EDIFICIOS], (serrao.ANEXO, 'feito', (190, 200, 205))]; t = shapely.union_all([n[0] for n in novos])
     bld[:] = [b for b in bld if b[0].intersection(t).area < .2 * min(b[0].area, 400)]
     vilamaior.edificios(bld); referencias.edificios(m, bld); lobao.edificios(m, bld); centro.edificios(m, bld)
     for g, k, c in novos: bld.append([shapely.geometry.polygon.orient(g, -1), {'medida': True, 'telha': c, **({'local': k} if k else {})}])
-def passeios(m): return shapely.union_all([vilamaior.passeios(m), PASS_N, PASS_S, P_M, gassamar.PASSEIO, centro.passeios(m)])
+def passeios(m): return shapely.union_all([vilamaior.passeios(m), PASS_N, PASS_S, P_M, gassamar.PASSEIO, centro.passeios(m)]).difference(marzido.passeio().buffer(.3))
 def limpo(tudo=True): return shapely.union_all([*([centro.limpo()] if tudo else []), lobao.limpo(), vilamaior.limpo(), referencias.limpo(), LARGO, LOTE.buffer(4), P_M.buffer(1), gassamar.LOTE.buffer(.4), serrao.ENVOLVENTE])
 
 # ---------------------------------------------------------------- pecas
@@ -103,7 +103,7 @@ def casa(m, g, p):
     if p['local'] == 'serrao': return serrao.casa(m, g)
     if p['local'] == 'lobao': return lobao.casa(m, g)
     if p['local'] in ('talho', 'social', 'pre', 'vazio', 'palheira', 'papillon', 'escola', *centro.bairros.bar75.NOMES, *centro.bairros.quinta.NOMES, *centro.bairros.capelas.NOMES, *[n for q in centro.bairros.OUTROS for n in q.NOMES]): return centro.casa(m, g, p['local'])
-    return moradia(m, B, g, tel) if p['local'] == 'casa' else predio(m, B, g, tel, p['local'] == 'predio')
+    return marzido.casa(m, B, tel) if p['local'] == 'casa' else predio(m, B, g, tel, p['local'] == 'predio')
 def predio(m, B, g, tel, lojas):
     """Dois pisos em creme: em baixo cafe e loja, em cima habitacao com varandas; escada exterior na empena do lado da entrada."""
     D = B['detalhe']; g = g.buffer(-.4, join_style=2); c = _lados(g, (-.4, -.9)); f = Ref(c[0], c[1], 0); base = max(_chao(m, f.a + f.t * u + f.n * .5) for u in (1, f.L / 2, f.L - 1)) + .08; y0 = min(_chao(m, q) for q in c) - .8; eave = base + 6.1; L = f.L
@@ -136,32 +136,6 @@ def predio(m, B, g, tel, lojas):
         porta(D, o, 6.6, 1.1, 2.2, (.30, .17, .10), True, 3.02); janela(D, o, 8.2, 3.9, 1.1, 1.2, 'persiana')
         DEPOIS.append((f, L))
     else: porta(D, f, 1.2, 1.1, 2.3); janela(D, f, 3.2, .9, 1.6, 1.4); caixa(D, f, 6.2, 9.2, 0, 2.4, 0, .05, (.80, .79, .74), .1); [caixa(D, f, 6.2, 9.2, k * .3, k * .3 + .02, .05, .06, (.6, .59, .55), 0, 'f') for k in range(1, 8)]; janela(D, f, 10.2, .9, 1.6, 1.4)
-def moradia(m, B, g, tel):
-    """Casa terrea branca e cinzenta com alpendre de arcos virado para a rua e para a travessa."""
-    D = B['detalhe']; c = _lados(g.buffer(-.5, join_style=2), (.83, .56)); f = Ref(c[0], c[1], 0); L = f.L; P = math.dist(c[1], c[2]); fora = f.n
-    ne = f.t @ np.array([.55, -.83]) > 0       # de que lado da frente fica a travessa
-    ch = [_chao(m, q) for q in c]; base = (max(ch) + float(np.mean(ch))) / 2 + .2; y0 = min(_chao(m, q) for q in c) - .8; eave = base + 3.0; A, T = 2.5, 2.1; X = lambda u, o: f.a + f.t * u - fora * o; s0, s1 = (0, L - T) if ne else (T, L)
-    full = shapely.geometry.polygon.orient(Polygon(c), -1); _anel(m, B, c, y0, base, (.62, .62, .62)); _poli(m, D, c, base + .005, LAJE)
-    corpo = np.array(shapely.geometry.polygon.orient(Polygon([X(s0, A), X(s1, A), X(s1, P), X(s0, P)]), -1).exterior.coords)[:-1]; _anel(m, B, corpo, base, eave, CAL); m.gable(B, full, full, eave, .40, .5, tel, .4, CAL, base, 'muro_reboco', .1)
-    _poli(m, D, c, eave - .02, CAL); v = np.array(c); D.add(np.c_[v[:, 0], np.full(4, eave - .03), v[:, 1]], (0, -1, 0), v, 0, (*CAL, 0), m.up(v, np.array([0, 1, 2, 0, 2, 3]))[::-1])       # teto do alpendre
-    F = Ref(c[0], c[1], base); lado = Ref(c[1], c[2], base) if ne else Ref(c[3], c[0], base)
-    def arcada(r, u0, u1, n):
-        b = (u1 - u0) / n
-        for k in range(n + 1): u = u0 + k * b; u = min(max(u, u0 + .14), u1 - .14); caixa(D, r, u - .14, u + .14, 0, 2.2, -.28, 0, BRANCO, 0, 'fted')
-        for k in range(n): arco(D, r, u0 + k * b, u0 + (k + 1) * b, 2.15, 3., CINZA)
-    arcada(F, 0, L, 3); arcada(lado, *((0, P * .72) if ne else (P * .28, P)), 3)
-    # empena cinzenta do lado da travessa
-    w = lado.L; h = (w + 1.) / 2 * .4 - .28; D.add(np.array([lado.p(0, 3., .03), lado.p(w, 3., .03), lado.p(w / 2, 3. + h, .03)]), (lado.n[0], 0, lado.n[1]), ((0, 0), (1, 0), (.5, 1)), 0, (*CINZA, 0), (lambda q: [0, 1, 2] if np.cross(q[2] - q[0], q[1] - q[0]) @ np.array([lado.n[0], 0, lado.n[1]]) > 0 else [0, 2, 1])(np.array([lado.p(0, 3., 0), lado.p(w, 3., 0), lado.p(w / 2, 3. + h, 0)])))
-    pf = Ref(X(s0, A), X(s1, A), base); W = pf.L
-    for u in (1.2, W / 2 - .8, W - 2.8): janela(D, pf, u, .15 if u > 1.3 and u < W - 3 else .9, 1.6, 2.1 if u > 1.3 and u < W - 3 else 1.35, 'persiana', GRANITO)
-    pl = Ref(X(s1, A), X(s1, P), base) if ne else Ref(X(s0, P), X(s0, A), base); caixa(D, pl, 0, pl.L, 0, 2.98, 0, .02, GRENA, 0, 'f'); a0 = .8 if ne else pl.L - 7.4
-    for k, tp in enumerate(('persiana', 'porta', 'persiana')): u = a0 + k * 2.4; porta(D, pl, u, 1.1, 2.2, BRANCO, True) if tp == 'porta' else janela(D, pl, u, .3, 1.2, 1.9, 'persiana', BRANCO)
-    tr = Ref(X(s1, P), X(s0, P), base); sw = Ref(c[3], c[0], base) if ne else Ref(c[1], c[2], base)
-    for u in np.arange(1.5, tr.L - 2, 3.3): janela(D, tr, u, 1., 1.2, 1.2, 'vidro')
-    for u in np.arange(1.8, sw.L - 4, 3.): janela(D, sw, u + (0 if ne else 2.6), 1., .8, 1.2, 'vidro', GRANITO)
-    # chamine larga, na agua da frente
-    u = L - 4.2 if ne else 4.2; yt = eave + 2.5; q = Ref(X(u - .6, 4.4), X(u + .6, 4.4), eave); caixa(D, q, 0, 1.2, .2, 2.75, -.85, 0, CINZA, 0, 'fted'); caixa(D, q, -.14, 1.34, 2.75, 2.84, -.99, .14, CAL, 0); caixa(D, q, .02, 1.18, 2.84, 3.05, -.83, -.02, (.12, .12, .12), 0); caixa(D, q, -.12, 1.32, 3.05, 3.16, -.97, .12, tuple(tel * .9), 0)
-
 # ---------------------------------------------------------------- tudo o que nao e edificio
 def _cor(c): return lambda v: (*c, 0)
 def _tira(a, b, w): return LineString([a, b]).buffer(w / 2, cap_style=2)
@@ -194,18 +168,7 @@ def exteriores(m):
             for s in (1, -1): p = np.array(q[:3]); v = np.cross(p[2] - p[0], p[1] - p[0]) @ (n * s) > 0; D.add(p, n * s / np.linalg.norm(n), ((0, 0), (1, 0), (.5, 1)), 0, (*(cor if s > 0 else tuple(c * .7 for c in cor)), 0), [0, 1, 2] if v else [0, 2, 1])
         r = Ref((x - .4, z + .4), (x + .4, z + .4), y); caixa(D, r, 0, .8, .7, .74, -.8, 0, (.85, .85, .84), .2)
         for dx, dz in ((-.95, 0), (.95, 0)): q = Ref((x + dx - .21, z + .21), (x + dx + .21, z + .21), y); caixa(D, q, 0, .42, .42, .46, -.42, 0, (.30, .20, .13), .1); caixa(D, q, *((0, .04) if dx < 0 else (.38, .42)), .46, .88, -.42, 0, (.30, .20, .13), .1); [caixa(D, q, u, u + .04, 0, .42, w - .04, w, (.2, .2, .2), .3, 'fted') for u in (0, .38) for w in (0, -.38)]
-    # casa da Rua do Marzido: muros, portao, patio e palmeiras
-    E, S, W, N = R((688, 402), (545, 612), (238, 420), (425, 190)); t = (S - E) / math.dist(S, E); L = math.dist(S, E); g0, g1 = E + t * (L - 4.9), E + t * (L - .5); m.wall_line(np.array([E, g0]), 1.05, 'muro_reboco', CAL, .22)
-    y = _chao(m, (g0 + g1) / 2); D = Dt(g0); r = Ref(g0, g1, y); r = r if r.n @ np.array([.83, .56]) > 0 else Ref(g1, g0, y)
-    for u in (0, r.L): caixa(D, r, u - .22, u + .22, -.5, 1.75, -.22, .22, GRANITO, 0, 'fted'); caixa(D, r, u - .28, u + .28, 1.75, 1.83, -.28, .28, LAJE, 0)
-    for u0, u1 in ((.26, r.L / 2 - .03), (r.L / 2 + .03, r.L - .26)):
-        for v in (.12, .75, 1.32): caixa(D, r, u0, u1, v, v + .06, -.03, .0, BRANCO, .1)
-        for u in np.arange(u0 + .04, u1 - .02, .115): caixa(D, r, u, u + .07, .06, 1.5, 0, .025, BRANCO, .1, 'fted')
-    c = E + t * (L - 4.9) / 2; q = Ref(E, g0, 0); n = q.n if q.n @ np.array([.83, .56]) > 0 else -q.n
-    m.wall_line(np.array([E, E + (N - E) * .45]), 1.45, 'muro_reboco', (.46, .45, .43), .22); m.wall_line(np.array([E + (N - E) * .45, N]), 1.1, 'muro_reboco', (.55, .54, .51), .2); m.wall_line(np.array([S, W]), 1.25, 'muro_reboco', (.62, .61, .58), .2); m.wall_line(np.array([W, N]), 1.2, 'muro_reboco', (.62, .61, .58), .2)
-    fora = CASA.buffer(-.45, join_style=2); m.drape(Polygon(R((640, 385), (525, 548), (520, 595), (545, 606), (683, 404))).difference(fora), 'detalhe', .05, attr=_cor((.24, .25, .27))); m.drape(Polygon(R((378, 445), (495, 278), (425, 200), (250, 418), (510, 590), (525, 548))).difference(fora), 'detalhe', .04, attr=_cor((.76, .72, .64)))
-    for k in (.25, .5, .75): a = R((640, 385))[0] * (1 - k) + R((525, 548))[0] * k; m.drape(_tira(a + n * .2, a + n * 3.1, .12), 'detalhe', .065, attr=_cor(CAL))
-    for px, pz, s in ((580, 520, 1.15), (655, 412, 1.05)): x, z = R((px, pz))[0]; cica(Dt((x, z)), x, z, _chao(m, (x, z)), s)
+    marzido.exteriores(m)
 def arvores(m):
     """(x, z, tipo, escala). Tipo 12: arvore de folha roxa. Posicoes vistas na ortofoto; a especie e estimada."""
     sep = [(262, 768), (300, 750), (368, 716), (478, 662), (535, 632), (598, 601), (660, 571), (722, 543)]; norte = [(290, 688), (370, 652), (425, 626), (490, 597), (540, 573), (620, 536), (690, 503)]; sul = [(520, 716), (700, 636), (780, 600)]; av = [(330, 92), (326, 145), (243, 520), (270, 545), (232, 577), (224, 626)]; largo = [(330, 268), (365, 285), (330, 340), (300, 345), (390, 345), (473, 450), (752, 352), (780, 358)]; o = []; oliveiras = largo[:5]; largo = largo[5:]

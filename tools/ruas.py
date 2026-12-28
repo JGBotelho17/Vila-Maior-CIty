@@ -353,14 +353,14 @@ def placas_rua(m, onde, nomes, y0):
         B = m.chunks[m.cid(*q)]; cel = cel_rua(nomes.index(nome), y0); f = np.array([math.sin(a), math.cos(a)]); quadro(B['placas'], (q[0], y, q[1]), a, .60, .31, cel)
         if poste: quadro(B['placas'], (q[0] - f[0] * .03, y, q[1] - f[1] * .03), a + math.pi, .60, .31, cel); p = q - f * .015; l = np.array([f[1], -f[0]]) * .26; [tubo(B['detalhe'], *(p + l * s), y - 2.4, y + .16, .02, INOX, .6, 4) for s in (1, -1)]
 def rails(m):
-    """Guardas metalicas onde o terreno cai junto a estrada: mais de 1,3 m a 4,5 m da berma, fora das zonas com casas."""
+    """Guardas metalicas onde o terreno cai junto a estrada: mais de 1,3 m a 4,5 m da berma, fora das zonas com casas. As das autoestradas estao em guardas.py."""
     km = 0; juntas = m.cKDTree(m.junc)
     for r in m.roads:
-        if r.cls not in ('primary', 'secondary', 'tertiary', 'motorway') or r.L < 30: continue
+        if r.cls not in ('primary', 'secondary', 'tertiary') or r.L < 30: continue
         s = np.arange(0, r.L, 2.); p = np.array([m.at(r, q) for q in s]); _, nn = m.frame(p) if len(p) > 1 else (0, 0); dk = np.interp(s, r.t, r.deck.astype(float)) > 0; jd = juntas.query(p)[0]
         for sg in (1, -1):
             e = p + nn * sg * (r.w / 2 + .95); lo = p + nn * sg * (r.w / 2 + 4.5); pt = shapely.points(e); cai = m.bil(m.H, p[:, 0], p[:, 1]) - m.bil(m.H, lo[:, 0], lo[:, 1]) > 1.3
-            ok = (cai | ((r.cls == 'motorway') & (sg > 0))) & (np.abs(e).max(1) < m.HALF - 4) & ~dk & (jd > r.w / 2 + 9) & (m.RALL_D.distancias(pt) > .45) & (shapely.distance(m.DECKS, pt) > 2) & ~shapely.contains(m.BB, pt) & (True if r.cls == 'motorway' else ~shapely.contains(m.urban, pt))
+            ok = cai & (np.abs(e).max(1) < m.HALF - 4) & ~dk & (jd > r.w / 2 + 9) & (m.RALL_D.distancias(pt) > .45) & (shapely.distance(m.DECKS, pt) > 2) & ~shapely.contains(m.BB, pt) & ~shapely.contains(m.urban, pt)
             i = 0
             while i < len(s):
                 if not ok[i]: i += 1; continue
@@ -369,8 +369,8 @@ def rails(m):
                 if j - i >= 7: ONDE['rail'].append((*map(float, e[(i + j) // 2]), float(math.atan2(*(nn[(i + j) // 2] * -sg))))); rail(m, e[i:j + 1], nn[i:j + 1] * -sg); km += (j - i) * 2
                 i = j + (0 if j - i >= 60 else 1)
     return round(km / 1000, 1)
-def rail(m, e, n):
-    y = m.bil(m.H, e[:, 0], e[:, 1]); B = m.chunks[m.cid(*e[len(e) // 2])]; R = B['rail']; P = ((.42, .0), (.50, .05), (.58, .0), (.66, .05), (.74, .0)); k = len(e); y = y.copy(); y[0] -= .35; y[-1] -= .35      # extremidades enterradas
+def rail(m, e, n, ini=True, fim=True):
+    y = m.bil(m.H, e[:, 0], e[:, 1]); B = m.chunks[m.cid(*e[len(e) // 2])]; R = B['rail']; P = ((.42, .0), (.50, .05), (.58, .0), (.66, .05), (.74, .0)); k = len(e); y = y.copy(); y[0] -= .35 * ini; y[-1] -= .35 * fim      # extremidades enterradas; ini e fim a falso quando a guarda continua noutro pedaco
     for a in range(k - 1):
         for (h0, o0), (h1, o1) in zip(P, P[1:]):
             q = lambda i, h, o: (e[i][0] + n[i][0] * o, y[i] + h, e[i][1] + n[i][1] * o); face(R, (q(a, h0, o0), q(a + 1, h0, o0), q(a + 1, h1, o1), q(a, h1, o1)), (n[a][0], (o0 - o1) * 8, n[a][1]), (.50, .51, .52, .8))

@@ -121,7 +121,7 @@ def _pre(m, B):
     f = lado(c[0] + v * 2, c[3] + v * 2, y, -v); z = lado(c[0], c[3], y, -v)
     for k in np.linspace(.2, L - .2, 8): caixa(D, z, k - .12, k + .12, 0, 2.95, -.26, -.02, (.55, .60, .68), .1, 'fted')
     for k, a in enumerate(np.arange(.9, L - 2, 2.55)): _montra(D, f, a, *((.05, 1.1, 2.2) if k in (2, 6) else (.95, 1.7, 1.25)), (.90, .90, .88), 1 if k in (2, 6) else 2)
-    for k, cor in enumerate(((.80, .30, .22), (.95, .72, .2), (.35, .60, .32), (.25, .45, .75), (.85, .45, .60))): a = 1.4 + k * 3.9; caixa(D, f, a, a + .5, 1.5, 2., .09, .1, cor, 0, 'f')
+    import preescolar; preescolar.edificio(D, f, z, L)
     r = lado(c[1], c[2], y, v); [_montra(D, r, a, 1.1, 1.5, 1.1, (.90, .90, .88), 2) for a in np.arange(1.5, L - 2, 3.4)]; q = c[0] + v * (W * .5) + u * (L * .78); caixa(D, Ref(q, q + u * .9, e), 0, .9, 1, 3., -.35, .35, (.80, .72, .60), 0)
 
 # ---------------------------------------------------------------- pecas
@@ -209,12 +209,13 @@ def _recreio(m):
                 if u + .9 > r.L: continue
                 g = rng.uniform(.8, 1.2); caixa(D, r, u + .3, u + .45, .1, .8, .12, .13, (.42, .28, .17), 0, 'f'); caixa(D, r, u, u + .8, .7, 1.25, .12, .135, (.22 * g, .50 * g, .22 * g), 0, 'f'); caixa(D, r, u + .15, u + .62, 1.2, 1.5, .12, .135, (.28 * g, .58 * g, .25 * g), 0, 'f')
     fora = PRE.buffer(.1); m.drape(LOTE_P.buffer(-.3).difference(fora).intersection(box(*X((-1375, -99), (-1345, -69)).ravel())).difference(BORR_P), 'detalhe', .05, attr=_cor((.44, .56, .30))); m.drape(BORR_P, 'detalhe', .055, attr=_cor((.24, .25, .27))); m.drape(COURT, 'detalhe', .05, attr=_cor((.24, .55, .42)))
-    faixa = Polygon(P((742, 520), (790, 525), (712, 880), (662, 885))); m.drape(faixa.difference(fora), 'detalhe', .05, attr=_cor((.24, .55, .42))); q = np.array(COURT.exterior.coords)[:-1]; md = (q[0] + q[3]) / 2 * .5 + (q[1] + q[2]) / 2 * .5; o = shapely.union_all([COURT.exterior, LineString([(q[0] + q[1]) / 2, (q[2] + q[3]) / 2]), Point(md).buffer(1.2).exterior]).buffer(.04).intersection(COURT); m.drape(o, 'detalhe', .065, attr=_cor((.92, .93, .92)))
+    faixa = Polygon(P((725, 512), (797, 512), (717, 884), (630, 884))).intersection(LOTE_P.buffer(-.12)); m.drape(faixa.difference(fora), 'detalhe', .05, attr=_cor((.24, .55, .42))); q = np.array(COURT.exterior.coords)[:-1]; md = (q[0] + q[3]) / 2 * .5 + (q[1] + q[2]) / 2 * .5; o = shapely.union_all([COURT.exterior, LineString([(q[0] + q[1]) / 2, (q[2] + q[3]) / 2]), Point(md).buffer(1.2).exterior]).buffer(.04).intersection(COURT); m.drape(o, 'detalhe', .065, attr=_cor((.92, .93, .92)))
     # brinquedos: escorrega com torre, casinha, mesa e contentor branco
     VM, AM, AZL, LJ = (.78, .16, .12), (.93, .74, .12), (.12, .36, .68), (.90, .42, .12); p = P((935, 285))[0]; y = z_(p) + .05; D = m.chunks[m.cid(*p)]['detalhe']; r = Ref(p, p + t * 1.5, y); [caixa(D, r, u, u + .1, 0, 2.5, w, w + .1, AZL, .1, 'fted') for u in (0, 1.4) for w in (0, 1.2)]; caixa(D, r, 0, 1.5, 1.15, 1.25, 0, 1.3, AM, .1); caixa(D, r, -.15, 1.65, 2.5, 2.62, -.15, 1.45, VM, .1); [face(D, [r.p(.45, 1.2, 1.3), r.p(1.05, 1.2, 1.3), r.p(1.05, .15, 3.4), r.p(.45, .15, 3.4)], (r.n[0] * .4 * w, .9 * w, r.n[1] * .4 * w), (*LJ, .1)) for w in (1, -1)]
     p = P((850, 130))[0]; y = z_(p) + .05; r = Ref(p, p + i * 1.8, y); caixa(D, r, 0, 1.8, 0, 1.15, -.8, .8, AM, .1); caixa(D, r, .6, 1.2, .1, .95, .8, .82, AZL, .1, 'f'); [face(D, [r.p(-.15, 1.1, .95 * w), r.p(1.95, 1.1, .95 * w), r.p(1.95, 1.75, 0), r.p(-.15, 1.75, 0)], (r.n[0] * w, 1.2, r.n[1] * w), (*VM, .1)) for w in (1, -1)]
     for (px, pz), cc in (((880, 440), LJ), ((840, 260), AZL), ((960, 170), VM)): p = P((px, pz))[0]; r = Ref(p, p + i * .9, z_(p) + .05); caixa(D, r, 0, .9, 0, .45, -.45, .45, cc, .1)
     p = P((1000, 250))[0]; r = Ref(p - i * 1.1, p + i * 1.1, z_(p) + .1); caixa(m.chunks[m.cid(*p)]['muro_reboco'], r, 0, 2.2, 0, 2.5, -2.6, 2.6, (.93, .94, .94), .1, 'ftced')
+    import preescolar; preescolar.recreio(m, P, NIVEL, MURO_P, COURT, FUNDO_P, _y, P((738, 480))[0])
 def exteriores(m):
     if not feito(m): CHAO.clear(); bairros.exteriores(m, CHAO); return
     _cruzeiro(m); _stop(m); _aparelhos(m); _alameda(m); _praca_social(m); _recreio(m); fora = shapely.union_all([m.RALL.intersection(ZONA.union(PRACA_S).buffer(20)).buffer(.1), m.BU.intersection(ZONA.union(PRACA_S).buffer(20)), Polygon(np.r_[ESC_E[0], ESC_E[1][::-1]]), TERRACO, *RELVA, m.equipamentos.CEMITERIO])
@@ -226,7 +227,7 @@ def arvores(m):
     o = [(*p, 2, .52 + .06 * math.sin(p[0] * 3 + p[1])) for p in ARV[0]] + [(*p, 2, s) for p, s in zip(ARV[1], (.36, .4, .5, .75, .85, .4, .45, .35))]; R = np.random.default_rng(12); x0, z0, x1, z1 = MONTE.bounds; perto = ruas.alarga(m, 2.2).union(LOTE_P.buffer(1.5)).union(m.BU.intersection(MONTE.buffer(9)).buffer(2.5)); pts = []
     for x, z in R.uniform((x0, z0), (x1, z1), (900, 2)):
         if len(pts) < 85 and MONTE.contains(Point(x, z)) and not perto.contains(Point(x, z)) and all(math.dist(q, (x, z)) > 2. for q in pts): pts.append((x, z)); o.append((x, z, 4, R.uniform(.8, 1.7)))
-    return np.array(o + bairros.arvores(m))
+    import preescolar; return np.array(o + preescolar.arvores(P) + bairros.arvores(m))
 def contorna_cruzeiro(rj):
     """So nas linhas que o GPS, o transito e a GNR seguem: quem entra no Largo do Padrao passa a norte do cruzeiro, quem sai passa mais a sul, e ninguem por cima dele."""
     de, para = X((-1724.9, 79.1), (-1730.1, 81.1), (-1734.6, 83.7), (-1734.2, 87.5), (-1730.4, 86.9), (-1726.9, 84.9)), X((-1725.3, 78.3), (-1730.2, 79.5), (-1734.7, 81.7), (-1734.4, 89.8), (-1730.3, 89.2), (-1726.6, 86.4)); n = 0
