@@ -5,7 +5,7 @@ Coordenadas locais: X=este, Y=altitude, Z=sul, metros, origem no centro do mapa 
 import json, math, os, sys, struct, gzip, collections as C, time, random
 import numpy as np, shapely, rasterio
 from shapely import STRtree
-from shapely.geometry import LineString, Polygon, Point, box
+from shapely.geometry import LineString, MultiPoint, Polygon, Point, box
 from shapely.ops import unary_union, substring, polygonize
 from scipy import ndimage, sparse
 from scipy.sparse.linalg import spsolve
@@ -542,10 +542,19 @@ def spans(r, margin=2.5):
         while j + 1 < len(s) and ok_[j + 1]: j += 1
         out.append((s[i], min(s[j] + 1, r.L))); i = j + 1
     return out
+def at(r, s): return np.array([np.interp(s, r.t, r.xz[:, 0]), np.interp(s, r.t, r.xz[:, 1])])
+def tang(r, s): d_ = at(r, min(s + 1, r.L)) - at(r, max(s - 1, 0)); return d_ / (np.linalg.norm(d_) + 1e-9)
+PRACAS = MultiPoint([(-115, 2167), (-2866, -2348), (-724, -647)]) if locais.ativo(M_) else MultiPoint(); VIAS_PRACA = [r for r in roads if r.cls == 'motorway' and PRACAS.distance(r.g) < 130] if locais.ativo(M_) else []      # Giao, Sandim e Canedo, as mesmas de portagens.gd
 for r in roads:
     if r.surf != 1 or r.w < 5.4 and r.cls != 'motorway': continue
     if r.cls == 'motorway':
-        for o_ in (r.w / 2 - 2.2, -(r.w / 2 - .5)): strip_s = [(s_, min(s_ + 40, r.L)) for s_ in np.arange(0, r.L, 40)]; [strip(r, a, b, -o_, .2) for a, b in strip_s]
+        for o_ in (r.w / 2 - 2.2, -(r.w / 2 - .5)):
+            for a in np.arange(0, r.L, 40):
+                b = min(a + 40, r.L)
+                if not PRACAS.distance(Point(at(r, (a + b) / 2))) <= 120: strip(r, a, b, -o_, .2); continue
+                for c_ in np.arange(a, b, 2):      # praca de portagem: so ficam as linhas de fora; as de dentro sao pintadas pelo jogo (portagens.gd)
+                    q_ = Point(at(r, min(c_ + 1, b)) - np.array([-tang(r, c_)[1], tang(r, c_)[0]]) * o_)
+                    if not any(k is not r and k.g.distance(q_) < k.w / 2 - .25 for k in VIAS_PRACA): strip(r, c_, min(c_ + 2, b), -o_, .2)
         if not r.link: [strip(r, s_, min(s_ + 4, r.L), .65, .15) for s_ in np.arange(2, r.L - 4, 12)]
         continue
     if r.cls not in ('primary', 'secondary', 'tertiary') and not getattr(r, 'marca', False): continue
@@ -565,8 +574,6 @@ def snap(pt, maxd=12, car=True):
         r = roads[i]; d_ = r.g.distance(pt)
         if d_ <= maxd and (not car or r.cls != 'track') and (best is None or d_ < best[0]): best = (d_, r, r.g.project(pt) * r.L / r.g.length)
     return best
-def at(r, s): return np.array([np.interp(s, r.t, r.xz[:, 0]), np.interp(s, r.t, r.xz[:, 1])])
-def tang(r, s): d_ = at(r, min(s + 1, r.L)) - at(r, max(s - 1, 0)); return d_ / (np.linalg.norm(d_) + 1e-9)
 def prop(kind, x, z, ang, **k):
     if abs(x) < HALF - 2 and abs(z) < HALF - 2: props.append(dict(t=kind, x=round(float(x), 2), y=round(float(bil(H, x, z)), 2), z=round(float(z), 2), r=round(float(ang), 3), **k)); return True
 nreal = C.Counter(); PASSAGENS = []

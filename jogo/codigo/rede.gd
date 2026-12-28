@@ -1,6 +1,6 @@
 class_name Rede extends AStar3D
 ## Rede de ruas para o GPS e para as corridas: nos = cruzamentos reais, custo = tempo de viagem.
-var est: Array; var arcos := {}; var nos := {}; var grelha := {}      # arcos[Vector2i(a,b)] = [estrada, ponto inicial, ponto final, segundos]
+var est: Array; var arcos := {}; var nos := {}; var grelha := {}; var paralelos := {}      # arcos[Vector2i(a,b)] = [estrada, ponto inicial, ponto final, segundos]
 
 ## com uma zona, fica so com as ruas dessa zona mas junta-lhes os caminhos de terra (rali)
 func preparar(estradas: Array, indice: Dictionary, zona := Rect2()) -> void:
@@ -34,7 +34,10 @@ func preparar(estradas: Array, indice: Dictionary, zona := Rect2()) -> void:
 			if not e.o: _arco(b[1], a[1], [i, b[0], a[0], t])
 func _arco(a: int, b: int, v: Array) -> void:
 	var k := Vector2i(a, b)
+	paralelos.get_or_add(k, []).append(v)
 	if not arcos.has(k) or arcos[k][3] > v[3]: arcos[k] = v; connect_points(a, b, false)
+## entre os mesmos cruzamentos pode haver vias lado a lado (portagens): o GPS usa a mais rapida, o transito reparte-se por todas
+func qualquer(k: Vector2i, rng: RandomNumberGenerator) -> Array: var l: Array = paralelos[k]; return l[rng.randi() % l.size()] if l.size() > 1 and est[l[0][0]].c == "motorway" else arcos[k]
 func _v(p: Array) -> Vector3: return Vector3(p[0], p[1], p[2])
 func _compute_cost(a: int, b: int) -> float: return arcos[Vector2i(a, b)][3]
 func _estimate_cost(a: int, b: int) -> float: return get_point_position(a).distance_to(get_point_position(b)) / 36.0
