@@ -246,7 +246,7 @@ func _cockpit() -> void:
 func _ambiente() -> void:
 	amb = WorldEnvironment.new(); var e := Environment.new(); amb.environment = e; e.background_mode = Environment.BG_SKY; e.sky = Sky.new(); ceu_mat = ShaderMaterial.new(); ceu_mat.shader = load("res://shaders/ceu.gdshader"); ceu_mat.set_shader_parameter("ruido", load("res://texturas/ruido.png")); e.sky.sky_material = ceu_mat; e.sky.process_mode = Sky.PROCESS_MODE_INCREMENTAL; e.sky.radiance_size = Sky.RADIANCE_SIZE_256
 	e.ambient_light_source = Environment.AMBIENT_SOURCE_SKY; e.tonemap_mode = Environment.TONE_MAPPER_AGX; e.tonemap_white = 6; e.glow_enabled = true; e.glow_intensity = .55; e.glow_bloom = .02; e.glow_hdr_threshold = 1.3; e.fog_enabled = true; e.fog_aerial_perspective = .55; e.fog_sky_affect = 0; e.adjustment_enabled = true; e.adjustment_contrast = 1.06; e.adjustment_saturation = 1.08; add_child(amb)
-	sol = DirectionalLight3D.new(); sol.shadow_enabled = true; sol.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS; sol.directional_shadow_max_distance = 260; sol.directional_shadow_split_1 = .05; sol.directional_shadow_split_2 = .15; sol.directional_shadow_split_3 = .42; sol.directional_shadow_blend_splits = true; sol.light_angular_distance = .5; sol.shadow_blur = 1.0; sol.shadow_bias = .07; sol.shadow_normal_bias = 2.2; sol.shadow_opacity = .96; sol.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF; add_child(sol)
+	sol = DirectionalLight3D.new(); sol.shadow_enabled = true; sol.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS; sol.directional_shadow_max_distance = 260; sol.directional_shadow_split_1 = .05; sol.directional_shadow_split_2 = .15; sol.directional_shadow_split_3 = .42; sol.directional_shadow_blend_splits = true; sol.light_angular_distance = 0; sol.shadow_blur = 1.0; sol.shadow_bias = .07; sol.shadow_normal_bias = 2.2; sol.shadow_opacity = .96; sol.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF; add_child(sol)
 	cam = Camara.new(); cam.p = self; cam.far = 14000; cam.current = true; cam.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF; add_child(cam)
 
 func _ceu() -> void:
@@ -257,6 +257,12 @@ func _ceu() -> void:
 	var hz := Color(.60, .71, .84).lerp(Color(.95, .60, .38), por * .75) * dia + Color(.010, .013, .022) * nt; var ze := Color(.13, .29, .62).lerp(Color(.14, .18, .38), por * .6) * dia + Color(.003, .0045, .011) * nt; var e := amb.environment
 	for k in {zenite = ze, horizonte = hz, sol_cor = c_sol * maxf(dia, .02), escuro = nt, sol_dir = ds, nuvens = .46}.keys(): ceu_mat.set_shader_parameter(k, {zenite = ze, horizonte = hz, sol_cor = c_sol * maxf(dia, .02), escuro = nt, sol_dir = ds, nuvens = .46}[k])
 	e.ambient_light_energy = lerpf(1.45, 2.4, nt); e.fog_light_color = hz; e.fog_light_energy = 1.0; e.fog_density = lerpf(.00022, .0006, nt) + por * .00025; e.fog_sun_scatter = .15 * dia; e.volumetric_fog_density = lerpf(.0010, .0065, nt); e.volumetric_fog_albedo = Color(.9, .93, 1); e.tonemap_exposure = lerpf(1.0, 1.35, nt); mundo.luzes_publicas(carro.global_position, smoothstep(.35, .9, nt))
+
+## o sol anda devagar: refazer o ceu, a neblina e a luz umas dez vezes por segundo chega, em vez de em todas as imagens. Os candeeiros acompanham o carro, por isso de noite sao vistos sempre
+var _hora_ceu := -1.0
+func _ceu_se_mudou() -> void:
+	if absf(hora - _hora_ceu) > .0008: _hora_ceu = hora; _ceu()
+	elif mundo.noite > .02: mundo.luzes_publicas(carro.global_position, mundo.noite)
 
 func aplicar() -> void:
 	if vidro_esp: _cam(cam.modo, true)
@@ -328,7 +334,7 @@ func _process(dt: float) -> void:
 	if no_inicio or menus.montra(): cam.orb = Vector2(vis[0] + sin(Time.get_ticks_msec() / 9000.0) * vis[1], vis[2]); cam.orb_t = 1
 	cam.passo(dt);
 	if cam.modo == 2: cam_esp.global_transform = carro.get_global_transform_interpolated() * Transform3D(Basis(Vector3.UP, PI), Vector3(0, 1.22, 1.2))
-	corta_t = maxf(0, corta_t - dt * 2.2); cortina.color.a = minf(corta_t, 1); _ceu(); mundo.relogio += dt_real
+	corta_t = maxf(0, corta_t - dt * 2.2); cortina.color.a = minf(corta_t, 1); _ceu_se_mudou(); mundo.relogio += dt_real
 	if mundo.relogio > .1: mundo.relogio = 0; CaixaNegra.fase = "zonas do mapa"; mundo.actualizar(cam.global_position if teste else carro.global_position)
 	else: CaixaNegra.fase = "malhas do mapa"; mundo.adiantar()
 	CaixaNegra.fase = "som"; som.actualizar(cam.modo == 2, mundo.noite); CaixaNegra.fase = "rua e gravacao"
