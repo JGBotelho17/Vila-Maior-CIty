@@ -41,7 +41,9 @@ def passeios(m):
     if not feito(m): return Polygon()
     A, B = _contorno(m); via = shapely.union_all([r.g.buffer(r.w / 2 + 8.5) for r in _M['r']]); g = shapely.union_all([shapely.union_all([A.buffer(5), FRENTE]).difference(A.buffer(-.05)).difference(LineString(PORTAO).buffer(2.4)), B.buffer(3).difference(B.buffer(-.05))]).intersection(via)
     return shapely.union_all([q for q in m.polys(g.difference(m.RALL)) if q.area > 2])
-def limpo(): return ZONA.buffer(3)
+def limpo():
+    """O estadio e a entrada desde a rua: sem isto saia ali um muro sorteado, conforme o mapa, a tapar o portao."""
+    a, b = PORTAO; c = (a + b) / 2; return shapely.union_all([ZONA.buffer(3), LineString([(1770., -85.3), (1778.6, -91.9), (1784.8, -95.9), c]).buffer(4.2)])
 def edificios(m, bld):
     if feito(m): b = _bar(m); m.centro.troca(m, bld, shapely.union_all([FORA, FORAQ, TREINOS, ENTRADA_, TELHEIRO]), ((b, 'cv_bar', (206, 206, 202)), (BANC, 'cv_bancada', (52, 88, 150)), (TREINOS, 'cv_treinos', (196, 192, 184)), (ENTRADA, 'cv_entrada', (176, 104, 80)), (TELHEIRO, 'cv_telheiro', (160, 162, 160))))
 

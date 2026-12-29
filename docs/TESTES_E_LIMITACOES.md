@@ -32,6 +32,8 @@
 - Canedo: o Estádio das Valadas foi refeito, com a bancada coberta azul e amarela, bar e balneários, muros, redes, abrigos e iluminação. O portão está aberto e entra-se de carro até ao relvado. O campo de treinos ao lado tem agora muro de betão, rede alta e a sua entrada.
 - Lombas da Rua de São Tiago: 12 a 15 cm, maiores do que as reais, a pedido do dono do projeto. A 50 km/h sentem-se cerca de 70 % mais.
 
+- Placa da Rua de Gassamar, 651: a imagem não está no repositório, por mostrar uma pessoa, e as versões 0.30 a 0.35 feitas a partir dele saíram com a placa só com letras. Para a versão ficar igual à oficial, põe `placa_casas.png` em `jogo/texturas/` antes de exportar.
+
 ## Novo na 0.36: soluços ao conduzir
 O dono do projeto sentiu soluços constantes no PC dele, com 174 FPS de média. Medido em Linux, sem placa gráfica, a conduzir 60 s com trânsito:
 - A imagem ficava à espera da mistura do som, cerca de 5 ms de cada vez e várias vezes por segundo (até 10 ms). Todos os sons do carro eram misturados, mesmo os calados. Agora esses param.
