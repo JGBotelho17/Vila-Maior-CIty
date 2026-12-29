@@ -52,6 +52,8 @@ Tab (B no comando) abre e fecha o telemóvel, com o jogo sempre a andar. Setas o
 Enter ou A abre, Backspace, Esc ou B volta atrás. Com ele aberto conduzes com W A S D. Também dá com o rato.
 Tem trabalhos, missões, corridas, locais com GPS, mensagens, contactos, banco, mapa e câmara. As
 fotografias ficam na pasta Imagens\VilaMaior.
+MATRÍCULA (aplicação Matrícula): escreve até 8 letras ou números e carrega em Enter. Cada carro tem a
+sua e muda-se de graça. Enquanto escreves, o teclado não conduz.
 ENTREGAS DO DEALER (aplicação Dealer)
 Aceita uma entrega, segue o GPS até à carrinha, para no círculo verde e leva a encomenda a cada
 cliente antes do tempo. Há quatro tipos; os que pagam mais só abrem quando ganhas confiança, e têm

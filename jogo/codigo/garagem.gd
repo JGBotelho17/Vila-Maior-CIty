@@ -69,7 +69,18 @@ static func dados(id: String, m := {}) -> Dictionary:
 	for k in [["mola", .10], ["amort_comp", .09], ["amort_ext", .09], ["barra", .14]]: d[k[0]] = [d[k[0]][0] * (1 + k[1] * su), d[k[0]][1] * (1 + k[1] * su)]
 	d.nitro = [0.0, .24, .35, .46][ni] + [0.0, 14.0, 22.0, 32.0][ni] / float(resumo(d).cv)      # uma parte igual para todos e outra em cavalos: conta mais nos carros fracos
 	d.rival = float(d.get("rival", 1.0)) * (1 + .018 * mo + .012 * pn + .006 * (tr + su) + .01 * (ce + ni)); return d
-func dados_atuais() -> Dictionary: return dados(atual, meu())
+func dados_atuais() -> Dictionary: var d := dados(atual, meu()); d.matricula = matricula(); return d
+## matricula de cada carro, escolhida no telemovel: 1 a 8 letras ou numeros; com 6 pode levar tracos (AB-12-CD)
+const MATRICULA := "VM-26-VM"; const TAM_MATRICULA := 8
+static func matricula_boa(t: String) -> bool:
+	var s := t.replace("-", "") if t.length() == 8 and t[2] == "-" and t[5] == "-" else t
+	if s.is_empty() or s.length() > TAM_MATRICULA or s.length() != 6 and s != t: return false
+	for i in s.length(): if not (s[i] >= "A" and s[i] <= "Z" or s[i] >= "0" and s[i] <= "9"): return false
+	return true
+func matricula() -> String: return meu().get("matricula", MATRICULA)
+func por_matricula(t: String) -> bool:
+	if emprestado.size() or not matricula_boa(t): return false
+	meus[atual].matricula = t; return true
 static func _forca(c: Array, r: float) -> float:
 	for i in c.size() - 1: if r <= c[i + 1][0]: return remap(r, c[i][0], c[i + 1][0], c[i][1], c[i + 1][1])
 	return 0.0
@@ -172,6 +183,7 @@ func ler(j: Dictionary) -> void:
 		meus[id] = _novo()
 		for k in ["motor", "travoes", "suspensao", "pneus", "centralina", "nitro", "detetor", "cor"]: meus[id][k] = clampi(int(g[id].get(k, 0)), 0, maximo(k) if k != "cor" else CORES.size() - 1)
 		var cs: Variant = g[id].get("cores"); if cs is Array: for x in cs: if int(x) >= 0 and int(x) < CORES.size() and not int(x) in meus[id].cores: meus[id].cores.append(int(x))
+		var mt: Variant = g[id].get("matricula"); if mt is String and matricula_boa(mt): meus[id].matricula = mt      # ate a 0.34 nao havia: fica a de origem
 		var us: Variant = g[id].get("uso"); if us is Array and us.size() == 6: meus[id].uso = us.map(func(x): return clampf(float(x), 0, 1))
 		var js: Variant = g[id].get("jantes", {})      # as gravacoes ate a 0.8 nao tem jantes: ficam as de origem
 		if js is Dictionary: for m in js: if int(m) >= 0 and int(m) < Jantes.MODELOS.size(): meus[id].jantes[str(int(m))] = clampi(int(js[m]), 0, Jantes.CORES.size() - 1)

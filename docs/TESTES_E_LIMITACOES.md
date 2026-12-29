@@ -22,6 +22,11 @@
 - Portagens de Gião e Canedo (A32) e de Sandim (A41): Via Verde sem parar e vias de pagamento com barreira. Real, pela fotografia aérea e pelos dados abertos: sítio, cinco vias, sentidos e tamanho da cobertura. Aproximado: alturas, cores, letreiros, cabinas e preço (1 €). Substitui a decisão antiga de não ter cancelas; em provas e fugas ficam abertas.
 - Testes novos: `autoestradas`, `autoestrada_a_fundo` e `portagens`. Bateria completa com tudo junto, em Linux, sem placa gráfica e sem as missões: 70 de 71 sem falhas. Falhou `choques`, por acaso como antes (2 de 80 carros batidos subiram demais), e passou nas duas repetições. FPS junto às praças por medir numa placa gráfica a sério.
 
+## Novo na 0.35: matrículas no telemóvel
+- Aplicação Matrícula: 1 a 8 letras ou números, com ou sem traços quando são 6. Grátis, uma por carro, à frente e atrás, e fica gravada. Não precisa de gerar o mapa.
+- Não dá na mota, no Estrela GT nem no Estrela Corsa, que não têm chapa no modelo, nem num carro emprestado. A aplicação diz porquê.
+- Testado, em Linux, sem placa gráfica: teclado, comando e rato simulados, gravar e carregar, jogos antigos, todos os carros (`missoes matricula`). Visto com imagem no A 180, à frente e atrás, e no telemóvel em 1920x1080 e em 1280x720.
+
 ## Novo na 0.34: Guisande
 - **O mapa mudou:** precisa dos ZIP da 0.34 ou de ser gerado. O quadrado de 7168 m e o centro ficam onde estavam; Guisande entra por uma faixa colada a sul, de 768 x 256 m.
 - Ruas novas: Rua do Viso, Rua do Guisande Futebol Clube e Rua Américo Pinto Santos, esta em terra, à volta do campo. A Rua do Reguengo e a Rua do Senhor do Bomfim ligam à Rua do Viso, que acaba numa barreira no limite do mapa.

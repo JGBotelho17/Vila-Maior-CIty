@@ -1,13 +1,15 @@
 class_name Telemovel extends Control
-## Telemovel do jogador: Tab, ou B no comando. Ecra inicial, mensagens, dealer, trabalhos, locais, contactos, VilaGram, fotografias e banco.
+## Telemovel do jogador: Tab, ou B no comando. Ecra inicial, mensagens, dealer, trabalhos, locais, contactos, VilaGram, fotografias, banco e matricula.
 ## O jogo continua enquanto esta aberto: W A S D conduzem, as setas (ou a cruz do comando) e o rato mexem no telemovel.
 ## Tudo e desenhado aqui, com linhas suavizadas e sem escalar letras, para ficar nitido em qualquer resolucao. Pessoas, contas e mensagens sao inventadas.
 const L := 384.0; const A := 780.0; const ECRA := Rect2(11, 11, L - 22, A - 22); const JANELA := Rect2(11, 118, L - 22, A - 200)
 const FUNDO := Color(.045, .053, .066); const CARTAO := Color(.105, .117, .140); const CLARO := Color(.95, .97, .98); const SUAVE := Color(.68, .74, .79); const VERDE := Color(.50, .92, .62); const VERM := Color(1, .42, .36)
-## id, nome, cor de cima, cor de baixo; os quatro ultimos ficam na barra de baixo
+## id, nome, cor de cima, cor de baixo; os de BARRA em diante ficam na barra de baixo
+const BARRA := 9
 const APPS := [
 	["dealer", "Dealer", Color(.23, .55, .42), Color(.05, .22, .18)], ["trabalhos", "Trabalhos", Color(1, .66, .26), Color(.92, .36, .10)], ["missoes", "Missões", Color(.98, .80, .32), Color(.80, .50, .04)], ["corridas", "Corridas", Color(.66, .42, 1), Color(.32, .14, .72)],
 	["locais", "Locais", Color(.32, .76, .92), Color(.06, .40, .66)], ["rede", "VilaGram", Color(.98, .44, .40), Color(.72, .12, .20)], ["fotos", "Fotografias", Color(.50, .56, .66), Color(.22, .26, .34)], ["banco", "Banco", Color(.30, .62, 1), Color(.08, .26, .70)],
+	["matricula", "Matrícula", Color(.36, .80, .78), Color(.05, .36, .46)],
 	["contactos", "Contactos", Color(.42, .86, .52), Color(.08, .52, .28)], ["mensagens", "Mensagens", Color(.36, .74, 1), Color(.06, .38, .82)], ["mapa", "Mapa", Color(.28, .82, .72), Color(.03, .44, .44)], ["camara", "Câmara", Color(.46, .49, .56), Color(.16, .18, .23)]]
 const REMETENTE := {encomenda = "Central de Encomendas", refeicao = "Entregas ao Domicílio", taxi = "Central de Táxis", peca = "Oficina do Bairro", corrida = "Pessoal da Noite", corrida_dia = "Clube da Estrada", circuito = "Clube da Estrada", elimina = "Pessoal da Noite", arranque = "Pessoal da Noite", contra = "Clube da Estrada", velocidade = "Pessoal da Noite", drift = "Pessoal da Noite", estaciona = "Clube da Estrada", rali = "Clube da Estrada", mario = "Mário das Casas", encontro = "Pessoal da Noite", reboque = "Central de Reboques", teste = "Vendedor do Stand", raro = "Número privado"}
 const POSTS := [["noite_vm", "Hoje há motores a trabalhar depois das nove. Quem aparece?"], ["terra_e_lama", "Os caminhos de Gião estão no ponto."], ["vila_maior.hoje", "Trânsito calmo na Avenida do Padrão. Aproveitem."], ["mecanico_de_bairro", "Carro a puxar para o lado depois de um toque? Passa por cá."], ["estrada_fora", "Pôr do sol visto do monte. Sem filtro."], ["clube_da_estrada", "Contrarrelógio aberto todo o dia. Tragam pneus."]]
@@ -19,12 +21,13 @@ var pagina := "casa"; var sel := 0; var oferta := {}; var chamada := {}; var con
 var mensagens: Array = []; var movimentos: Array = []; var aviso := []      # aviso: [quem, texto, segundos]
 var corpo := Control.new(); var papel := Control.new(); var janela := Control.new(); var pag := Control.new(); var topo := Control.new()
 var _abre := 0.0; var _ent := 1.0; var _rolo := 0.0; var _linhas: Array = []; var _t_linhas := 0.0; var _zonas: Array = []; var _saldo := -1; var _motivo := ""; var _prox := 45.0; var _ja := {}; var _mini := {}; var _foto := false; var _tirados: Array = []; var _dica := true; var _comando := false; var _fotos_l: Array = []
+var escrita := ""; var tracos := true; var _letras: Array = []      # matricula a ser escrita (sem tracos), se leva tracos, e as teclas do jogo postas de lado enquanto se escreve
 
 func preparar(principal, trab: Trabalhos) -> void:
 	p = principal; tr = trab; set_anchors_and_offsets_preset(PRESET_FULL_RECT); mouse_filter = MOUSE_FILTER_IGNORE; add_child(corpo); corpo.size = Vector2(L, A); corpo.visible = false; corpo.mouse_filter = MOUSE_FILTER_STOP; corpo.gui_input.connect(_rato)
 	for c in [papel, janela, topo]: corpo.add_child(c); c.mouse_filter = MOUSE_FILTER_IGNORE; c.size = corpo.size
 	janela.add_child(pag); pag.mouse_filter = MOUSE_FILTER_IGNORE; janela.clip_contents = true; papel.draw.connect(_papel); pag.draw.connect(_pagina); topo.draw.connect(_topo); tr.premio.connect(func(_e, _x, t): _motivo = t)
-func _exit_tree() -> void: _teclas_de_conduzir(true)
+func _exit_tree() -> void: _teclas_de_escrever(false); _teclas_de_conduzir(true)
 func _hora() -> String: return "%02d:%02d" % [int(p.hora), int(fmod(p.hora, 1) * 60)]
 func por_ler() -> int: return mensagens.filter(func(m): return not m.lida).size()
 
@@ -56,7 +59,8 @@ func guardar() -> Dictionary:
 		if q.has("p"): q.p = [q.p.x, q.p.y, q.p.z]
 	return {msg = l, mov = movimentos.duplicate(), dica = _dica}
 func ler(j: Dictionary) -> void:
-	fechar_ja(); aviso = []; _saldo = -1; _prox = 45.0; _ja = {}; _dica = j.get("dica", true); movimentos = j.get("mov", []); mensagens = []
+	fechar_ja(); if p and p.carro: p.carro.por_matricula(p.gar.matricula())      # outro jogo gravado com o mesmo carro
+	aviso = []; _saldo = -1; _prox = 45.0; _ja = {}; _dica = j.get("dica", true); movimentos = j.get("mov", []); mensagens = []
 	for m in j.get("msg", []):
 		var q: Dictionary = m.duplicate(); mensagens.append(q)
 		if q.has("p"): q.p = Vector3(q.p[0], q.p[1], q.p[2])
@@ -68,7 +72,7 @@ func pode_abrir() -> bool:
 	var a_pe = p.get("esplanada"); return not (a_pe and a_pe.ativa())
 func abrir(v: bool) -> void:
 	if aberto == v or v and not pode_abrir(): return
-	aberto = v; confirma = false; chamada = {}; _teclas_de_conduzir(not v)
+	aberto = v; confirma = false; chamada = {}; _teclas_de_escrever(false); _teclas_de_conduzir(not v)
 	if v: aviso = []; corpo.visible = true; get_parent().move_child(self, -1); ir("casa"); tr.entregas.pedir_ofertas(); p.som.toque("passagem", 1.6)
 	if p.jogando: Input.mouse_mode = Input.MOUSE_MODE_VISIBLE if v else Input.MOUSE_MODE_CAPTURED
 	queue_redraw()
@@ -82,13 +86,22 @@ func _teclas_de_conduzir(v: bool) -> void:
 	for k in SETAS.keys() + ["mao"]:
 		for e in InputMap.action_get_events(k):
 			if e is InputEventKey and e.physical_keycode == SETAS.get(k, -1) or e is InputEventJoypadButton and k == "mao": InputMap.action_erase_event(k, e); _tirados.append([k, e])
+## a escrever a matricula, todas as teclas sao letras: o carro segue sozinho ate se sair da pagina. O comando continua a conduzir
+func _teclas_de_escrever(v: bool) -> void:
+	for x in _letras: if InputMap.has_action(x[0]): InputMap.action_add_event(x[0], x[1])
+	_letras = []; if not v: return
+	for k in InputMap.get_actions():
+		if String(k).begins_with("ui_"): continue
+		for e in InputMap.action_get_events(k): if e is InputEventKey: InputMap.action_erase_event(k, e); _letras.append([k, e])
 ## o telemovel ocupa o lugar do velocimetro (a velocidade passa para ele). O dinheiro e os objetivos tambem saem, menos com a GNR atras
 func _ecra_de_conducao() -> void:
 	var livre := not corpo.visible
 	if p.painel: p.painel.visible = livre or tr.missoes.perseguicao.ativa()
 	for c in p.hud.get_children(): if c is Velocimetro: c.visible = livre and p.cam.modo != 2
 func ir(q: String, s := 0) -> void:
-	pagina = q; sel = s; _rolo = 0; _ent = 0; confirma = false; _refazer(); papel.queue_redraw()
+	pagina = q; sel = s; _rolo = 0; _ent = 0; confirma = false
+	if q == "matricula": var m: String = p.gar.matricula(); escrita = m.replace("-", ""); tracos = "-" in m or escrita.length() != 6; sel = TECLAS.length() + 2
+	_teclas_de_escrever(aberto and _a_escrever()); _refazer(); papel.queue_redraw()
 	if q == "mensagens": for m in mensagens: m.lida = true
 func voltar() -> void:
 	if chamada.size(): chamada = {}; ir("contactos"); return
@@ -108,7 +121,7 @@ func _abrir_app(id: String) -> void:
 ## k: c cartao, b botao, t texto, n numeros grandes, r barra, p publicacao, f fotografia; f = o que faz ao carregar
 func _refazer() -> void: _t_linhas = .25; _linhas = [] if pagina == "casa" or chamada.size() else _da_pagina(); sel = clampi(sel, 0, maxi(_quantos() - 1, 0)); pag.queue_redraw(); topo.queue_redraw()
 func _escolhas() -> Array: return _linhas.filter(func(l): return l.has("f"))
-func _quantos() -> int: return APPS.size() if pagina == "casa" else _escolhas().size()
+func _quantos() -> int: return TECLAS.length() + 3 if _a_escrever() else APPS.size() if pagina == "casa" else _escolhas().size()
 func _km(m: Dictionary) -> String: return "a " + Guia.metros(m.paragens[0].p.distance_to(p.carro.global_position))
 static func _quilometros(d: float) -> String: return ("%.1f km" % (d / 1000)).replace(".", ",")
 func _de_marcas(l: Array, vazio: String) -> Array:
@@ -129,6 +142,7 @@ func _da_pagina() -> Array:
 		"banco": return [{k = "n", t = "Saldo", v = Trabalhos.eur(tr.dinheiro), s = "Dívida do reboque: " + Trabalhos.eur(tr.divida) if tr.divida > 0 else "Sem dívidas"}] + (movimentos.map(func(m): return {k = "c", t = m[0], s = m[2], d = ("+" if m[1] > 0 else "") + Trabalhos.eur(m[1]), cor_d = VERDE if m[1] > 0 else VERM}) if movimentos.size() else [{k = "t", t = "Ainda não há movimentos."}])
 		"fotos": return [{k = "b", t = "Tirar fotografia", f = _fotografar}] + (_fotos_l.map(func(n): return {k = "f", foto = n, f = func(): OS.shell_open(ProjectSettings.globalize_path(pasta_fotos()))}) if _fotos_l.size() else [{k = "t", t = "As fotografias que tirares ficam em Imagens, na pasta VilaMaior."}])
 		"rede": return _publicacoes()
+		"matricula": return [] if _a_escrever() else [{k = "t", t = "Este carro é emprestado. Só podes mudar a matrícula dos teus." if p.gar.emprestado.size() else "A mota não tem chapa de matrícula." if p.carro.mota else "Este carro não tem chapa de matrícula. Os outros têm."}]
 	return []
 func _dealer() -> Array:
 	var e := tr.entregas; var cab := {k = "r", t = "Confiança do " + Entregas.DEALER, v = e.confianca, m = Entregas.MAX_CONF}
@@ -165,6 +179,43 @@ func _da_mensagem(m: Dictionary) -> void:
 func _gps(q: Vector3, nome: String) -> void:
 	if tr.ativo.size() and not (tr.entregas.em_curso() and q == tr.ativo.paragens[tr.etapa].p): p.dizer("Acaba primeiro o que estás a fazer"); return
 	tr.ir_para(q, nome); p.dizer("GPS: " + nome); abrir(false)
+
+# ------------------------------------------------------------------ matricula
+const TECLAS := "1234567890QWERTYUIOPASDFGHJKLZXCVBNM"; const FILAS := [10, 10, 9, 7, 2, 1]      # depois das letras: tracos, apagar e guardar
+func _a_escrever() -> bool: return pagina == "matricula" and p.gar.emprestado.is_empty() and p.carro.chapas.size() > 0
+func _escrita() -> String: return "%s-%s-%s" % [escrita.left(2), escrita.substr(2, 2), escrita.right(2)] if tracos and escrita.length() == 6 else escrita
+func _tecla_mat(i: int) -> void:
+	var n := TECLAS.length()
+	if i < n: if escrita.length() < Garagem.TAM_MATRICULA: escrita += TECLAS[i]
+	if i == n: tracos = not tracos
+	if i == n + 1: escrita = escrita.left(-1)
+	if i == n + 2:
+		if not p.gar.por_matricula(_escrita()): p.dizer("Escreve pelo menos uma letra ou um número"); return
+		p.carro.por_matricula(p.gar.matricula()); p.gravar(); p.som.toque("premio"); p.dizer("Matrícula nova: " + p.gar.matricula()); voltar()
+	pag.queue_redraw()
+static func _fila(i: int) -> Vector2i:      # x: fila, y: lugar na fila
+	for f in FILAS.size():
+		if i < FILAS[f]: return Vector2i(f, i)
+		i -= FILAS[f]
+	return Vector2i.ZERO
+static func _rect_tecla(i: int) -> Rect2:
+	var q := _fila(i); var n: int = FILAS[q.x]; var w := JANELA.size.x - 28; var g := 4.0 if q.x < 4 else 10.0; var lt := (w - 9 * g) / 10 if q.x < 4 else (w - (n - 1) * g) / n
+	return Rect2(14 + (w - n * lt - (n - 1) * g) / 2 + q.y * (lt + g), 176 + q.x * 60 + (8 if q.x > 3 else 0), lt, 52)
+func _mexer_teclas(d: Vector2i) -> void:
+	var q := _fila(sel); var ini := func(f: int) -> int: return FILAS.slice(0, f).reduce(func(a, b): return a + b, 0)
+	if d.x != 0: sel = ini.call(q.x) + posmod(q.y + d.x, FILAS[q.x]); return
+	var x := _rect_tecla(sel).get_center().x; var f := posmod(q.x + d.y, FILAS.size()); var a: int = ini.call(f); sel = a
+	for i in range(a, a + FILAS[f]): if absf(_rect_tecla(i).get_center().x - x) < absf(_rect_tecla(sel).get_center().x - x): sel = i
+func _desenhar_matricula(c: CanvasItem) -> void:
+	var w := JANELA.size.x - 28; var ch := Rect2(14, 8, w, 84); _caixa(c, ch, Color(.86, .86, .84), 12, Color(.10, .11, .13), 3); var t := _escrita(); var s := 58
+	while s > 20 and Tema.letra(2).get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, s).x > w - 36: s -= 2
+	_tx(c, Vector2(ch.get_center().x, ch.get_center().y + s * .35), t, s, Color(.04, .04, .05), 2, 1); _tx(c, Vector2(L / 2 - JANELA.position.x, 122), p.carro.d.nome, 20, CLARO, 2, 1, w)
+	_tx(c, Vector2(L / 2 - JANELA.position.x, 150), "Até 8 letras ou números. Com 6 há traços.", 17, SUAVE, 1, 1, w)
+	for i in _quantos():
+		var r := _rect_tecla(i); var e := i == sel; var n := TECLAS.length(); _zonas.append([Rect2(r.position + JANELA.position, r.size), i]); var apag := i == n and escrita.length() != 6
+		if i == n + 2: _caixa(c, r, Tema.REALCE.darkened(0.0 if e else .28), 16, CLARO, 2 if e else 0)
+		else: _caixa(c, r, CARTAO.lerp(Tema.REALCE, .3) if e else CARTAO, 10 if i < n else 16, Tema.REALCE, 2 if e else 0)
+		_tx(c, Vector2(r.get_center().x, r.get_center().y + 8), TECLAS[i] if i < n else ["Traços: " + ("sim" if tracos else "não"), "Apagar", "Guardar"][i - n], 22 if i < n else 20, Color(CLARO, .4) if apag else CLARO, 2, 1)
 
 # ------------------------------------------------------------------ chamadas
 func _ligar(nome: String, o: String) -> void:
@@ -225,6 +276,14 @@ func tecla(e: InputEvent) -> bool:
 	if k == KEY_TAB:
 		if not eco: abrir(false)
 		return true
+	if _a_escrever() and k > 0 and not k in [KEY_ESCAPE, KEY_ENTER, KEY_KP_ENTER, KEY_UP, KEY_DOWN, KEY_LEFT, KEY_RIGHT]:
+		var n := TECLAS.length()
+		if k == KEY_BACKSPACE:
+			if escrita == "" and not eco: voltar()
+			else: _tecla_mat(n + 1)
+			return true
+		var u: String = String.chr(e.unicode).to_upper() if e.unicode > 0 else ""; if u != "" and not eco and u in TECLAS: _tecla_mat(TECLAS.find(u)); sel = n + 2      # depois de escrever, Enter guarda
+		return u != ""
 	if k == KEY_M: fechar_ja(); return false      # o mapa abre como sempre
 	if k in [KEY_ESCAPE, KEY_BACKSPACE] or b == JOY_BUTTON_B:
 		if not eco: voltar()
@@ -239,7 +298,9 @@ func tecla(e: InputEvent) -> bool:
 	return true
 func _mexer(d: Vector2i) -> void:
 	var n := _quantos(); if n == 0: _rolo = maxf(_rolo + d.y * 80, 0); pag.queue_redraw(); return
-	if pagina == "casa": sel = posmod(sel / 4 + d.y, 3) * 4 + posmod(sel % 4 + d.x, 4)
+	if pagina == "casa":
+		var y := posmod((sel / 4 if sel < BARRA else 3) + d.y, 4); var x := (sel % 4 if sel < BARRA else sel - BARRA); var fila: int = [4, 4, BARRA - 8, 4][y]; sel = [0, 4, 8, BARRA][y] + (posmod(x + d.x, fila) if d.x != 0 else mini(x, fila - 1))
+	elif _a_escrever(): _mexer_teclas(d)
 	elif d.x < 0: voltar(); return
 	else: sel = posmod(sel + d.y + d.x, n)
 	pag.queue_redraw()
@@ -247,6 +308,7 @@ func _usar(i: int) -> void:
 	if chamada.size(): voltar(); return
 	if i < 0 or i >= _quantos(): return
 	if pagina == "casa": _abrir_app(APPS[i][0]); return
+	if _a_escrever(): _tecla_mat(i); return
 	(_escolhas()[i].f as Callable).call(); if aberto: _refazer()
 func _rato(e: InputEvent) -> void:
 	corpo.accept_event(); if not aberto or not (e is InputEventMouse): return
@@ -341,14 +403,15 @@ func _topo() -> void:
 	_caixa(c, Rect2(L - 66, 33, 27, 14), Color.TRANSPARENT, 5, Color(1, 1, 1, .7), 2); _caixa(c, Rect2(L - 62, 37, 15, 6), VERDE, 2); _caixa(c, Rect2(L - 37, 37, 3, 6), Color(1, 1, 1, .7), 1); _caixa(c, Rect2(L / 2 - 62, A - 27, 124, 5), Color(1, 1, 1, .75), 3)
 	if pagina == "casa" or chamada.size(): return
 	var nome: String = "Entrega" if pagina == "oferta" else APPS.filter(func(a): return a[0] == pagina)[0][1]; c.draw_polyline(PackedVector2Array([Vector2(40, 82), Vector2(31, 91), Vector2(40, 100)]), Tema.REALCE, 3.5, true); _tx(c, Vector2(54, 102), nome, 31, CLARO, 2)
-	_tx(c, Vector2(L / 2, A - 46), "Cruz e A escolhem · B volta" if _comando else "Setas e Enter escolhem · Tab fecha", 15, Color(SUAVE, .8), 1, 1)
+	_tx(c, Vector2(L / 2, A - 46), "Cruz e A escolhem · B volta" if _comando else "Escreve no teclado · Enter guarda" if _a_escrever() else "Setas e Enter escolhem · Tab fecha", 15, Color(SUAVE, .8), 1, 1)
 
 # ------------------------------------------------------------------ desenho: paginas
 func _pagina() -> void:
 	_zonas = []
 	if chamada.size(): janela.position = Vector2.ZERO; janela.size = Vector2(L, A); _em_chamada(); return
 	if pagina == "casa": janela.position = Vector2.ZERO; janela.size = Vector2(L, A); _casa(); return
-	janela.position = JANELA.position; janela.size = JANELA.size; var c := pag; var w := JANELA.size.x - 28; var hs := _linhas.map(func(l): return _altura(l, w - 32)); var total: float = hs.reduce(func(a, b): return a + b + 8, 0.0); var n := 0; var y := 0.0
+	janela.position = JANELA.position; janela.size = JANELA.size; if _a_escrever(): _desenhar_matricula(pag); return
+	var c := pag; var w := JANELA.size.x - 28; var hs := _linhas.map(func(l): return _altura(l, w - 32)); var total: float = hs.reduce(func(a, b): return a + b + 8, 0.0); var n := 0; var y := 0.0
 	if _livre <= 0:      # a escolha fica sempre a vista
 		for i in _linhas.size():
 			if _linhas[i].has("f"):
@@ -410,7 +473,7 @@ func _imagem(c: CanvasItem, n: String, r: Rect2) -> void:
 	var t := _miniatura(n); if t: c.draw_texture_rect(t, r, false)
 	else: _caixa(c, r, Color(1, 1, 1, .06), 8)
 
-func _centro(i: int) -> Vector2: return Vector2(L / 2 + (i % 4 - 1.5) * 84, [322, 428, A - 88][i / 4])
+func _centro(i: int) -> Vector2: return Vector2(L / 2 + (i % 4 - 1.5) * 84, [322, 428, 534][i / 4]) if i < BARRA else Vector2(L / 2 + (i - BARRA - 1.5) * 84, A - 88)
 func _casa() -> void:
 	var c := pag; _tx(c, Vector2(L / 2, 88), "Dia %d · Vila Maior" % tr.dia, 18, Color(1, 1, 1, .85), 1, 1); _tx(c, Vector2(L / 2, 156), _hora(), 76, Color.WHITE, 2, 1); var B := Rect2(28, 178, L - 56, 86); _caixa(c, B, Color(.03, .04, .07, .46), 22); var x := B.position.x + 20; var y := B.position.y
 	if tr.ativo.size(): _tx(c, Vector2(x, y + 34), tr.ativo.titulo, 20, CLARO, 2, 0, B.size.x - 40); _tx(c, Vector2(x, y + 63), "Despista a GNR" if tr.missoes.perseguicao.ativa() else "%s · %s" % [Guia.metros(tr.dist_rota()), tr.destino_nome] if tr.destino != Vector3.INF else "Em curso", 18, Color(1, .74, .54), 1, 0, B.size.x - 40)
@@ -420,8 +483,8 @@ func _casa() -> void:
 		var a: Array = APPS[i]; var o := _centro(i); var r := Rect2(o - Vector2(32, 32), Vector2(64, 64)); _zonas.append([r.grow(8), i]); if i == sel: _caixa(c, r.grow(6), Color(1, 1, 1, .14), 24, Color.WHITE, 3)
 		_degrade(c, r, a[2], a[3], 18); glifo(c, a[0], o, 16, Color.WHITE, a[3].lerp(a[2], .4)); var n := por_ler() if a[0] == "mensagens" else tr.entregas.livres().size() if a[0] == "dealer" and tr.ativo.is_empty() else 0
 		if n > 0: _bola(c, o + Vector2(28, -28), 13, FUNDO); _bola(c, o + Vector2(28, -28), 11.5, VERM.darkened(.12)); _tx(c, o + Vector2(28, -22.5), str(n), 16, Color.WHITE, 2, 1)
-		if i < 8: _tx(c, o + Vector2(0, 54), a[1], 16, Color.WHITE, 1, 1)
-	_tx(c, Vector2(L / 2, A - 146), APPS[sel][1] if sel >= 8 else "", 17, Color.WHITE, 2, 1)
+		if i < BARRA: _tx(c, o + Vector2(0, 54), a[1], 16, Color.WHITE, 1, 1)
+	_tx(c, Vector2(L / 2, A - 146), APPS[sel][1] if sel >= BARRA else "", 17, Color.WHITE, 2, 1)
 func _em_chamada() -> void:
 	var c := pag; var o := Vector2(L / 2, 262); var f := fmod(chamada.t, 1.0); c.draw_arc(o, 66 + 26 * f, 0, TAU, 72, Color(Tema.REALCE, .5 * (1 - f)), 3, true); _degrade(c, Rect2(o - Vector2(62, 62), Vector2(124, 124)), Color(1, .55, .28), Color(.76, .22, .08), 62); _tx(c, o + Vector2(0, 21), String(chamada.nome).left(1), 60, Color.WHITE, 2, 1)
 	_tx(c, Vector2(L / 2, 384), chamada.nome, 30, CLARO, 2, 1, L - 60); _tx(c, Vector2(L / 2, 416), "A ligar" + ".".repeat(1 + int(chamada.t * 3) % 3), 20, SUAVE, 1, 1); var d := Vector2(L / 2, A - 150); _bola(c, d, 36, Color(.90, .22, .24)); for s in [-1, 1]: c.draw_line(d + Vector2(-11, -11 * s), d + Vector2(11, 11 * s), Color.WHITE, 5, true)
@@ -464,6 +527,7 @@ static func glifo(c: CanvasItem, t: String, o: Vector2, u: float, b: Color, f: C
 			for i in 13: v.append(o + Vector2(.62, -.62) * u + Vector2.from_angle(PI * .5 + i * PI * .5 / 12) * u * 1.42)
 			c.draw_polyline(v, b, u * .40, true); for q in [v[0], v[12]]: _bola(c, q, u * .36, b)
 		"mensagens": cx.call(-1.05, -.92, 2.1, 1.55, b, .5); _pol(c, [e.call(-.62, .4), e.call(-.72, 1.08), e.call(.1, .55)], b); for x in [-.48, 0.0, .48]: _bola(c, e.call(x, -.15), u * .13, f)
+		"matricula": cx.call(-1.2, -.62, 2.4, 1.24, b, .22); _tx(c, e.call(0, .34), "A-1", int(u * 1.0), f, 2, 1)
 		"mapa": _pol(c, [e.call(0, 1.15), e.call(-.62, .12), e.call(.62, .12)], b); _bola(c, e.call(0, -.32), u * .78, b); _bola(c, e.call(0, -.32), u * .32, f)
 		"camara": cx.call(-.42, -.95, .84, .5, b, .14); cx.call(-1.08, -.68, 2.16, 1.55, b, .28); _bola(c, e.call(0, .1), u * .54, f); _bola(c, e.call(0, .1), u * .32, b)
 		"refeicao":
