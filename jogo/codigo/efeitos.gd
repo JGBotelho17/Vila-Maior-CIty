@@ -20,12 +20,13 @@ func ligar(c: Carro) -> void:
 func passo(dt: float) -> void:
 	var c: Carro = p.carro; var q: int = p.d.qualidade
 	for i in 4:
+		if c.mota and i % 2: fumo[i].emitting = false; ant[i] = null; continue      # so tem duas rodas
 		var r := c.rodas[i]; var mole: bool = r.sup in [0, 3, 4, 5]; var rasto := (clampf((r.desliza - .12) * .9, 0, .75) if not mole else clampf(absf(c.vel) / 12, 0, .32)) if r.toca else 0.0
 		if rasto > .04:
 			var a = ant[i]; var h := r.contacto + r.nrm * .022
 			if a == null or a.distance_to(h) > 3: ant[i] = h
 			elif a.distance_to(h) > .38:
-				var z: Vector3 = h - a; var x := z.cross(r.nrm).normalized(); mm.set_instance_transform(ix, Transform3D(Basis(x * .2, r.nrm, z * 1.04), (a + h) * .5)); mm.set_instance_color(ix, Color(.012, .012, .014, rasto) if not mole else Color(.09, .065, .04, rasto)); ix = (ix + 1) % MAX; ant[i] = h
+				var z: Vector3 = h - a; var x := z.cross(r.nrm).normalized(); mm.set_instance_transform(ix, Transform3D(Basis(x * (.11 if c.mota else .2), r.nrm, z * 1.04), (a + h) * .5)); mm.set_instance_color(ix, Color(.012, .012, .014, rasto) if not mole else Color(.09, .065, .04, rasto)); ix = (ix + 1) % MAX; ant[i] = h
 		else: ant[i] = null
 		var f := fumo[i]; var k := (clampf((r.desliza - .35) * 1.1, 0, 1) if not mole else clampf(absf(c.vel) / 16 - .1 + r.desliza, 0, 1) * .8) if r.toca and q > 0 else 0.0; f.emitting = k > .03
 		if f.emitting: f.amount_ratio = k; f.global_position = r.contacto + Vector3(0, .12, 0); f.process_material.scale_max = 1.9 if c.queima or c.t_arr > 0 else 1.0; f.process_material.color = Color(.86, .87, .89, .7) if not mole else Color(.46, .37, .26, .9)

@@ -30,7 +30,7 @@ const GASTA := 4.0      # o deposito esvazia quatro vezes mais depressa do que n
 var vel := 0.0; var comb := 0.0; var gasto := 0.0; var dist := 0.0; var dano := 0.0; var consumo_inst := 0.0
 var luz := 0; var pisca := 0; var fase := 0.0; var buzina := false; var motor_ligado := true; var acel_g := Vector3.ZERO; var v_ant := Vector3.ZERO
 var mats := {}; var interior: Node3D; var volante: Node3D; var farois: Array[SpotLight3D] = []
-var ult_impacto := 0.0; var sonda: ReflectionProbe
+var ult_impacto := 0.0; var sonda: ReflectionProbe; var mota: Mota      # so existe na mota, que tem fisica e desenho proprios (mota.gd e mota_fisica.gd)
 var _re := false
 
 func v3(k: String, pad: Vector3) -> Vector3: return Vector3(d[k][0], d[k][1], d[k][2]) if d.has(k) else pad
@@ -54,6 +54,7 @@ func preparar(dados: Dictionary, m: Mundo) -> void:
 	for x in [-fa.x, fa.x]:
 		var l := SpotLight3D.new(); l.position = Vector3(x, fa.y, fa.z); l.rotation = Vector3(-.045, -.02 * signf(x), 0); l.spot_range = 75; l.spot_angle = 34; l.spot_angle_attenuation = .55; l.spot_attenuation = .55; l.light_color = Color(.95, .96, 1); l.light_energy = 0; l.shadow_enabled = true; l.light_volumetric_fog_energy = .7; add_child(l); farois.append(l)
 	for x in [-ft.x, ft.x]: var l := OmniLight3D.new(); l.position = Vector3(x, ft.y, ft.z); l.omni_range = 5; l.light_color = Color(1, .08, .04); l.light_energy = 0; add_child(l); l.name = "tr%d" % int(x > 0)
+	if d.get("mota", false): mota = Mota.new(); add_child(mota); mota.preparar(self, cena)
 	# reflexos na pintura: a sonda capta o que rodeia o carro, uma face por fotograma, e so afeta a camada 2 (o proprio carro)
 	for g in find_children("*", "GeometryInstance3D", true, false): g.layers = 2
 	sonda = ReflectionProbe.new(); sonda.size = Vector3(6, 4, 7); sonda.position.y = 1.1; sonda.update_mode = ReflectionProbe.UPDATE_ONCE; sonda.max_distance = 90; sonda.cull_mask = 1; sonda.reflection_mask = 2; sonda.enable_shadows = false; sonda.box_projection = false; sonda.blend_distance = .2; add_child(sonda)
@@ -101,12 +102,13 @@ const ASSENTA := [.068, .056]
 func agarra(s: int) -> float: return lerpf(SUP[s][0] * pow(d.aderencia, -.7), 1.0, float(d.get("terra", 0.0))) if s in [0, 3, 4, 5] else float(SUP[s][0])
 func _rola(s: int) -> float: return SUP[s][1] * (1 - .5 * float(d.get("terra", 0.0)) * float(s in [0, 3, 4, 5]))
 func pintar(c: Color) -> void:
-	mats.pintura.albedo_color = c; if mats.has("peca_cor"): mats.peca_cor.albedo_color = c
-func por_jantes(m: int, c: int) -> void: if jantes != Vector2i(m, c): jantes = Vector2i(m, c); Jantes.montar(self, m, c)
+	if mats.has("pintura"): mats.pintura.albedo_color = c      # a mota traz as cores do modelo
+	if mats.has("peca_cor"): mats.peca_cor.albedo_color = c
+func por_jantes(m: int, c: int) -> void: if mota == null and jantes != Vector2i(m, c): jantes = Vector2i(m, c); Jantes.montar(self, m, c)
 var jantes := Vector2i.ZERO      # modelo e cor montados
 ## pecas da garagem (ver pecas.gd): devolve se mudou alguma coisa
 func por_pecas(v: Array) -> bool:
-	if v == pecas: return false
+	if v == pecas or mota: return false
 	pecas = v.duplicate(); Pecas.montar(self, pecas); return true
 func vestir_exterior() -> void:      # depois de trocar a malha, os materiais do carro voltam a cada superficie
 	for i in malha.mesh.get_surface_count(): var o := malha.mesh.surface_get_material(i); if o: malha.set_surface_override_material(i, mats[o.resource_name])
@@ -141,6 +143,7 @@ func repor(p: Vector3, ry: float) -> void:
 	turbo = 0; dirc = 0; guiado = false; guia_r = 0; beta = 0; calor = 0; ped = 0; tc_k = 1; esc_k = 1; er_f = 0; t_muda = 0; falta = 0; queima = false; t_arr = 0
 	for r in rodas: r.w = 0; r.u = Vector2.ZERO; r.comp_ant = 0
 	emb_p = Vector3.ZERO; emb_n = Vector3.ZERO; emb_w = 0; emb_t = 0; emb_f = 0; v_ant = Vector3.ZERO; mudou = 3      # um toque do sitio de onde se saiu nao pode contar como dano no novo
+	if mota: mota.repor()
 	reset_physics_interpolation()
 
 var _us := 0; var _np := 0
@@ -150,6 +153,7 @@ func _integrate_forces(s: PhysicsDirectBodyState3D) -> void:
 	var t0 := Time.get_ticks_usec(); _fisica(s); _us += Time.get_ticks_usec() - t0; _np += 1
 
 func _fisica(s: PhysicsDirectBodyState3D) -> void:
+	if mota: var va := s.linear_velocity; mota.passo(s); _contas(s, s.step, va); return
 	var dt := s.step; var b := s.transform.basis; var pos := s.transform.origin; var cg := pos + b * center_of_mass; var v := s.linear_velocity; var av := s.angular_velocity; _nitro(dt)
 	vel = v.dot(-b.z); var kmh := absf(vel) * 3.6
 	# comandos com inercia humana
@@ -290,7 +294,11 @@ func _fisica(s: PhysicsDirectBodyState3D) -> void:
 	for r in rodas: r.ang_ant = r.ang; r.ang = wrapf(r.ang + r.w * dt, -PI, PI); r.dir_ant = r.vis_dir; r.vis_dir = r.dir; r.vis_ant = r.vis; r.vis = r.comp if r.toca else lerpf(r.vis, 0.0, 1 - exp(-dt * 12))
 	if b.y.y < .8: _raspar(s.transform, v, av, cg)
 	forca += f_chao; bin += b_chao; f_chao = Vector3.ZERO; b_chao = Vector3.ZERO
-	var sp := v.length(); forca += -v * sp * .5 * 1.2 * d.cx * d.area; forca += -b.y * sp * sp * d.sustent; s.apply_central_force(forca); s.apply_torque(bin)
+	var sp := v.length(); forca += -v * sp * .5 * 1.2 * d.cx * d.area; forca += -b.y * sp * sp * d.sustent; s.apply_central_force(forca); s.apply_torque(bin); _contas(s, dt, v)
+
+## consumo, distancia e embates: iguais para o carro e para a mota
+func _contas(s: PhysicsDirectBodyState3D, dt: float, v: Vector3) -> void:
+	var b := s.transform.basis; var sp := v.length()
 	# consumo (consumo especifico ~ 260 g/kWh) e contas
 	var kw := maxf(0, carga * binario(rpm) * we / 1000.0); var ls := (kw * 260 / 3600.0 + .13 * float(motor_ligado)) / 745.0; comb = maxf(0, comb - ls * GASTA * float(d.get("gasta", 1.0)) * dt); gasto += ls * dt; dist += sp * dt; consumo_inst = lerpf(consumo_inst, ls / maxf(sp, 1) * 1e5, dt * 2)
 	var ai := (v - v_ant) / dt; v_ant = v; acel_g = acel_g.lerp(b.inverse() * ai / G, .12); var imp := 0.0
@@ -352,6 +360,7 @@ func reparar() -> void: dano = 0; zonas = [0.0, 0.0, 0.0, 0.0]; embateu.emit(Vec
 ## direcao: a tecla pede uma forca lateral e o carro procura a rotacao que lhe corresponde, como faz um condutor. As rodas nunca passam do angulo
 ## em que os pneus agarram mais, e em derrapagem apontam para onde o carro vai (com tração traseira e acelerador, menos, para aguentar o drift). Assim a curva fica firme enquanto a tecla esta carregada.
 func guiar(s: float, dt: float, analogico: bool) -> void:
+	if mota: mota.fis.guiar(s, dt, analogico); return
 	var v := maxf(absf(vel), 1.0); var depressa := smoothstep(4.5, 9.0, v) if vel > 0 else 0.0
 	if analogico: s = signf(s) * pow(absf(s), 1.4)
 	var volta := absf(s) < absf(dirc) or signf(s) != signf(dirc)      # largar ou trocar de lado e mais rapido do que virar

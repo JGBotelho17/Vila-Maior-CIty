@@ -176,7 +176,7 @@ func corrida() -> void:
 func gravar() -> void:
 	ms.etapa_mario = 2; ms.vencidos = {ze = 2}; ms.fugas = 3; ms.feitas = ["raro"]; p.gar.garagens = ["vm"]; var a = JSON.parse_string(JSON.stringify(tr.guardar())); var b = JSON.parse_string(JSON.stringify(p.gar.guardar())); ms.etapa_mario = 0; ms.vencidos = {}; p.gar.garagens = []; tr.ler(a); p.gar.ler(b); t.ok("gravar e ler missoes", ms.etapa_mario == 2 and int(ms.vencidos.ze) == 2 and ms.fugas == 3 and p.gar.garagens == ["vm"] and not ms.lista.any(func(m): return m.t == "raro"))
 	tr.ler({dia = 4, dinheiro = 777}); var g := Garagem.new(); var ms_ := {}; for f in Garagem.CARROS.slice(0, 7): ms_[f.id] = {}
-	g.ler({meus = ms_, atual = "leon", xp = 100}); t.ok("jogo antigo: abre sem missoes e fica com os carros", ms.etapa_mario == 0 and tr.dinheiro == 777 and g.meus.size() == 8 and g.lugares() == 9 and ms.lista.size() == 6, [g.meus.size(), g.lugares(), ms.lista.size()])
+	g.ler({meus = ms_, atual = "leon", xp = 100}); t.ok("jogo antigo: abre sem missoes e fica com os carros", ms.etapa_mario == 0 and tr.dinheiro == 777 and g.meus.size() == 9 and g.lugares() == 10 and ms.lista.size() == 6, [g.meus.size(), g.lugares(), ms.lista.size()])
 	p.hora = 23.0; ms.novo_dia(); var m := _m("raro"); await _ir(m.paragens[0].p); tr.aceitar(); await t.passos(10); p.gar.ler({}); p.atualizar_carro(); tr.ler({}); await t.passos(10); t.ok("carregar um jogo a meio de uma missao", tr.ativo.is_empty() and p.gar.atual == Garagem.INICIAL and p.gar.emprestado.is_empty() and ms.guardado.is_empty()); p.hora = 10.0
 ## com ecra: imagens de cada missao em /tmp/missao_*.jpg
 ## tudo o que se ve a volta, antes de fotografar ou contar

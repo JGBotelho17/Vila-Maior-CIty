@@ -13,6 +13,7 @@ Se mexeres em `carro.gd`, corre estes testes antes e depois. `resposta` e `virag
 | Carro batido perdia força demais | no máximo 15 %, só a partir de 40 % de danos à frente | `fisica` |
 | A câmara desfazia todas as voltas dadas com o rato ao regressar | `passo()` em `camara.gd` guarda só a direção, entre -180° e 180° | `camara` |
 
+- **Moto** (`mota_fisica.gd`): não usa nada da física do carro. São duas rodas com mola própria; quem conduz pede uma curva, a moto deita-se até ao ângulo que a equilibra e é a inclinação que a faz virar. O equilíbrio (`_equilibrio`) é uma mola que nunca passa do alvo: não mexas nos ganhos sem correr `mota pista`. Testes: `mota modelo pista mundo jogo`.
 - Com `custom_integrator = true` o Jolt não aplica `apply_central_force`, `apply_torque` nem a gravidade: em `_integrate_forces` somam-se as velocidades à mão.
 - `repor()` apaga os toques pendentes; sem isso um toque do sítio antigo contava como dano no novo.
 - Pisos em `superficie.u8`: 3 é terra; 0, 4 e 5 também são soltos.

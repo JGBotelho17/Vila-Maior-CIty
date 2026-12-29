@@ -1,4 +1,4 @@
-# Testes e limitações, versão 0.29 (29/12/2026)
+# Testes e limitações, versão 0.30 (29/12/2026)
 ## Executado, em Linux, sem placa gráfica
 | Carro | 0-100 km/h | Velocidade aos 45 s | 100-0 com ABS | Lateral |
 |---|---|---|---|---|
@@ -13,6 +13,7 @@
 | Estrela GT | 4,8 s | 295 km/h | 35,0 m | 1,14 g |
 | Lancia Delta Rali | 5,0 s | 211 km/h | 39,3 m | 0,95 g |
 | Estrela Corsa | 4,3 s | 321 km/h | 31,9 m | 1,23 g |
+| KTM 450 EXC (moto) | 4,2 s | 152 km/h | 33,2 m | deita-se até 46° |
 
 ## Depois da 0.26, do colega: autoestradas lisas, traseira do 118d e portagens
 - **Precisa de gerar o mapa.** Com os dados da 0.26 falham os testes `autoestradas` e a cobertura antiga das portagens fica por cima das novas.
@@ -20,6 +21,18 @@
 - BMW 118d: traseira refeita (farolins, tampa, para-choques, matrícula e escape) a partir de fotografias da Wikimedia, só vistas. Medidas tiradas a olho.
 - Portagens de Gião e Canedo (A32) e de Sandim (A41): Via Verde sem parar e vias de pagamento com barreira. Real, pela fotografia aérea e pelos dados abertos: sítio, cinco vias, sentidos e tamanho da cobertura. Aproximado: alturas, cores, letreiros, cabinas e preço (1 €). Substitui a decisão antiga de não ter cancelas; em provas e fugas ficam abertas.
 - Testes novos: `autoestradas`, `autoestrada_a_fundo` e `portagens`. Bateria completa com tudo junto, em Linux, sem placa gráfica e sem as missões: 70 de 71 sem falhas. Falhou `choques`, por acaso como antes (2 de 80 carros batidos subiram demais), e passou nas duas repetições. FPS junto às praças por medir numa placa gráfica a sério.
+
+## Novo na 0.30: moto
+- O mapa não mudou: serve o da 0.28. Os jogos gravados antes abrem na mesma e ganham a moto, com o lugar dela na garagem. Não se compra.
+- **Causa da roda a abanar:** o modelo original vinha encostado ao descanso, 3,5° deitado e com o guiador torto; as rodas rodavam em volta de um eixo errado e o piso fugia 4 cm para os lados em cada volta. Agora: menos de 1 mm.
+- **Causa da má condução:** a moto usava a suspensão de quatro apoios do carro e a inclinação era só desenhada. Tem agora física própria, com duas rodas, em `mota_fisica.gd`. A dos carros não mudou: os mesmos testes, antes e depois, dão os mesmos números em três carros (as diferenças de centésimos aparecem também entre duas corridas da versão antiga).
+- Testado, em Linux, sem placa gráfica, com condutor automático: parada, a 7, 28 e 136 km/h sem tremer; curvas de 14 a 118 km/h, com a inclinação que a física pede; ziguezague, travagem a fundo a direito e em curva, lombas, terra, subida de 30 %, queda de 12 m, cavalinho; três percursos nas ruas; rampa da casa 37 a descer, dar a volta e subir; 164 lançamentos contra muros e casas, de 29 a 101 km/h: ficou sempre de pé e nunca atravessou o chão. Ficou presa num deles, e a tecla R resolveu.
+- Com todas as melhorias da oficina montadas também passa a pista e os muros.
+- Teclado e comando testados com teclas simuladas, não com um comando verdadeiro. Luzes, painel e câmaras vistos em imagens.
+- Testes novos: `mota modelo pista mundo jogo`; `mota filme` guarda imagens de uma volta.
+- Bateria completa: 75 testes. Falhou `choques` (1 carro batido em 80, com o A 180, como antes) e `montagem`, por o computador estar ocupado; esse passou na repetição. Outros seis contavam só carros e foram adaptados à moto; num deles havia um erro a sério, ver jantes na garagem com a moto, já corrigido. Repetidos, passaram; de `locais`, só as partes ligadas à lista de carros.
+- Custo de desenhar, no mesmo sítio e sem placa gráfica: 1,14 s por imagem com a moto, 1,09 a 1,16 com o Civic e 1,18 com o Leon; 3,30 milhões de triângulos contra 3,07 e 3,25; mais 2 MB de memória de vídeo. Arranque (5 s) e memória (cerca de 660 MB) iguais aos da 0.29.
+- Por ver: FPS numa placa gráfica a sério, o som ouvido por uma pessoa e um comando verdadeiro. O desenho dos danos no painel ainda é o de um carro, e o crédito do modelo ainda não está no ecrã Créditos: os dois ficheiros estão a ser mexidos no pedido 7.
 
 ## Novo na 0.29: telemóvel e entregas do dealer
 - O mapa não mudou: serve o da 0.28. Os jogos gravados antes continuam a abrir.

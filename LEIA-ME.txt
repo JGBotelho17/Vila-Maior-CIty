@@ -1,4 +1,4 @@
-REAL WORLD DRIVE - VILA MAIOR (protótipo 0.29)
+REAL WORLD DRIVE - VILA MAIOR (protótipo 0.30)
 =============================================
 
 COMO JOGAR
@@ -71,6 +71,10 @@ lugar e carrega em F.
   Bombas        seis no mapa. As outras oficinas só reparam danos
 O depósito esvazia mais depressa do que na realidade. Se acabares a gasolina, podes chamar o
 reboque; sem dinheiro, fica em dívida e desconta metade de cada pagamento.
+MOTO: uma KTM 450 EXC, em qualquer jogo, novo ou já gravado, com lugar só dela na garagem.
+Equilibra-se sozinha e deita-se nas curvas. Tecla X com o acelerador (ou o analógico esquerdo
+puxado para trás): empina. Espaço bloqueia só a roda de trás. S com ela parada anda para trás,
+devagar. Não leva jantes nem peças de carro. Modelo de Motocross 3D (CC BY 4.0), alterado.
 NITRO: depois de o comprares no Larvão, tecla N (ou Shift com a caixa automática; RB no
 comando). A garrafa enche-se sozinha.
 
@@ -104,6 +108,7 @@ F                 aceitar trabalho, prova ou serviço, fechar resultados
 R                 repor o carro na estrada    M  mapa
 K                 controlo de tração ligado / desligado
 N                 nitro, se o carro tiver
+X                 empinar, na moto
 T                 avançar a hora              F5 gravar
 F3                desempenho (FPS, GPU, CPU)  Esc menu
 COMANDO: gatilhos aceleram e travam, analógico esquerdo vira, A travão de mão,

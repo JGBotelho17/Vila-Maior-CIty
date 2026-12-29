@@ -6,6 +6,7 @@ func comecar(args: PackedStringArray) -> void:
 	var t := args[0].get_slice("=", 1); var op := args.slice(1); manda = true; await call(t, op); get_tree().quit(int(falhas > 0))
 var falhas := 0
 func _ready() -> void:
+	if OS.has_environment("SEM_3D"): get_viewport().disable_3d = true      # so com Vulkan sem placa grafica: ai o render_loop_enabled nao poupa nada
 	if OS.has_environment("SEM_AQUECER"): Aquecer.feito = true      # imagens dos ecras: salta a preparacao dos materiais
 	RenderingServer.render_loop_enabled = OS.has_environment("AQUECE"); principal.d.qualidade = int(OS.get_environment("QUAL")) if OS.has_environment("QUAL") else 2; for c in Garagem.CARROS: principal.gar.meus[c.id] = principal.gar._novo(); principal.gar.meus[c.id].cor = c.get("cor", 0)
 	principal.gar.atual = Garagem.CARROS[int(OS.get_environment("CARRO"))].id
@@ -46,7 +47,7 @@ func fotos(op: PackedStringArray) -> void:
 		RenderingServer.render_loop_enabled = true
 		for k in 4: await get_tree().process_frame
 		await RenderingServer.frame_post_draw; RenderingServer.render_loop_enabled = false; get_viewport().get_texture().get_image().save_jpg("/tmp/foto_%d.jpg" % i, .9); print("foto ", i, " ", Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME) / 1e6, " Mtri ", Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME), " chamadas ", int(Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED) / 1048576), " MB VRAM"); i += 1; p.set_process(true)
-const LIM := {mini = [8.8, 11.2, 172, 200, .85, 1.10], polo = [11.3, 14.6, 152, 178, .78, 1.02], canidio = [10.4, 13.4, 160, 186, .80, 1.02], serie1 = [8.0, 10.2, 192, 220, .85, 1.12], corsaa = [15.5, 19.5, 135, 152, .78, .98], golf = [7.0, 8.8, 212, 235, .88, 1.10], s2000 = [5.6, 7.0, 230, 255, .95, 1.20], punto = [7.8, 9.6, 195, 215, .85, 1.10], m2 = [4.3, 5.6, 245, 285, 1.0, 1.2], clio = [11.5, 14.5, 155, 180, .80, 1.02], lancia = [4.0, 6.0, 190, 225, .88, 1.10], leon = [6.8, 8.4, 215, 240, .90, 1.12], r34 = [4.7, 6.0, 240, 275, 1.0, 1.22], vale = [8.0, 11.0, 180, 215, .80, 1.05], turbo = [4.6, 6.4, 225, 275, .95, 1.18], deriva = [5.0, 7.0, 220, 275, .85, 1.15], a45 = [3.8, 5.2, 240, 300, 1.0, 1.25], estrela = [4.0, 5.5, 270, 312, 1.0, 1.25], corsa = [3.2, 4.8, 280, 340, 1.1, 1.45]}
+const LIM := {ktm = [4.0, 6.5, 135, 160, .85, 1.10], mini = [8.8, 11.2, 172, 200, .85, 1.10], polo = [11.3, 14.6, 152, 178, .78, 1.02], canidio = [10.4, 13.4, 160, 186, .80, 1.02], serie1 = [8.0, 10.2, 192, 220, .85, 1.12], corsaa = [15.5, 19.5, 135, 152, .78, .98], golf = [7.0, 8.8, 212, 235, .88, 1.10], s2000 = [5.6, 7.0, 230, 255, .95, 1.20], punto = [7.8, 9.6, 195, 215, .85, 1.10], m2 = [4.3, 5.6, 245, 285, 1.0, 1.2], clio = [11.5, 14.5, 155, 180, .80, 1.02], lancia = [4.0, 6.0, 190, 225, .88, 1.10], leon = [6.8, 8.4, 215, 240, .90, 1.12], r34 = [4.7, 6.0, 240, 275, 1.0, 1.22], vale = [8.0, 11.0, 180, 215, .80, 1.05], turbo = [4.6, 6.4, 225, 275, .95, 1.18], deriva = [5.0, 7.0, 220, 275, .85, 1.15], a45 = [3.8, 5.2, 240, 300, 1.0, 1.25], estrela = [4.0, 5.5, 270, 312, 1.0, 1.25], corsa = [3.2, 4.8, 280, 340, 1.1, 1.45]}
 func fisica(_op) -> void:
 	var c: Carro = principal.carro; var m: Mundo = principal.mundo; c.alvo_trav = .35; await passos(240); ok("repousa sobre as 4 rodas", c.rodas.all(func(r): return r.toca), "vel %.3f m/s" % c.linear_velocity.length()); ok("parado sem escorregar", c.linear_velocity.length() < .05, "%.3f m/s" % c.linear_velocity.length()); var pf: float = (c.rodas[0].fz + c.rodas[1].fz) / maxf(1, c.rodas.reduce(func(a, r): return a + r.fz, 0.0)); ok("peso dianteiro como nos dados", absf(pf - c.d.peso_frente) < .04, "%.1f%%" % (pf * 100))
 	# pista plana virtual para medir desempenho puro
@@ -205,7 +206,7 @@ func jogo(_op) -> void:
 		for q in m.paragens.slice(1): c.repor(q.p + Vector3(0, .3, 0), 0); await passos(90)
 		ok("trabalho " + tipo, com and t.ativo.is_empty() and t.dinheiro > d0 and p.gar.xp > x0, "+%d €, +%d reputacao" % [t.dinheiro - d0, p.gar.xp - x0]); t.resultado = {}
 	ok("4 trabalhos retirados da lista", t.lista.size() == 6); ok("partidas em sitios diferentes", t.provas.all(func(a): return t.provas.all(func(b): return a == b or a.paragens[0].p.distance_to(b.paragens[0].p) > 18)))
-	var po: Dictionary = t.servicos.filter(func(x): return x.t == "posto")[0]; c.comb = 10; c.repor(po.paragens[0].p + Vector3(0, .3, 0), 0); await passos(60); var pp := t.perto(); var d1 := t.dinheiro; if pp.has("preco"): t.aceitar()
+	var po: Dictionary = t.servicos.filter(func(x): return x.t == "posto")[0]; c.comb = c.d.deposito * .2; c.repor(po.paragens[0].p + Vector3(0, .3, 0), 0); await passos(60); var pp := t.perto(); var d1 := t.dinheiro; if pp.has("preco"): t.aceitar()
 	ok("abastecer no posto", c.comb > c.d.deposito - 1 and t.dinheiro < d1, "%d €" % (d1 - t.dinheiro)); c.dano = .2; c.zonas[0] = .4; var of: Dictionary = t.servicos.filter(func(x): return x.t == "oficina" and not x.f.has("faz") and not t.marcas().any(func(q): return q.paragens[0].p.distance_to(x.paragens[0].p) < 15))[0]; c.repor(of.paragens[0].p + Vector3(0, .3, 0), 0); await passos(60); d1 = t.dinheiro; pp = t.perto(); t.dinheiro += 2000; if pp.has("preco"): t.aceitar()
 	ok("reparar na oficina", c.dano == 0 and c.zonas[0] == 0, "%d €" % (d1 + 2000 - t.dinheiro)); c.comb = 0; c.repor(Vector3(p.mundo.info.partida[0], p.mundo.info.partida[1] + .3, p.mundo.info.partida[2]), 0); await passos(60); d1 = t.dinheiro; await t.aceitar(); while p.a_saltar: await get_tree().process_frame
 	await passos(60); t.aceitar(); ok("reboque sem combustivel", c.comb > c.d.deposito - 1 and t.dinheiro < d1 - 40, "%d €" % (d1 - t.dinheiro))
@@ -274,7 +275,7 @@ func provas(op) -> void:
 	ok("nao sobram adversarios nem carros parados", t.prova.rivais.is_empty() and t.prova.parados.is_empty())
 
 func garagem(_op) -> void:
-	var g := Garagem.new(); ok("comeca com um carro no nivel 1", g.meus.size() == 1 and g.nivel() == 1); ok("nao compra sem nivel nem dinheiro", g.comprar_carro("turbo", 99999) == -1 and g.razao != ""); g.xp = Garagem.xp_do_nivel(3); ok("nivel 3", g.nivel() == 3); ok("nao compra sem dinheiro", g.comprar_carro("turbo", 100) == -1); ok("compra", g.comprar_carro("turbo", 9500) == 9500 and g.meus.has("turbo")); ok("nao compra duas vezes", g.comprar_carro("turbo", 99999) == -1)
+	var g := Garagem.new(); ok("comeca com um carro e a mota, no nivel 1", g.meus.size() == 2 and g.meus.has(Garagem.MOTA) and g.nivel() == 1); ok("nao compra sem nivel nem dinheiro", g.comprar_carro("turbo", 99999) == -1 and g.razao != ""); g.xp = Garagem.xp_do_nivel(3); ok("nivel 3", g.nivel() == 3); ok("nao compra sem dinheiro", g.comprar_carro("turbo", 100) == -1); ok("compra", g.comprar_carro("turbo", 9500) == 9500 and g.meus.has("turbo")); ok("nao compra duas vezes", g.comprar_carro("turbo", 99999) == -1)
 	g.xp = 5000; g.atual = "turbo"
 	for k in Garagem.MELHORIAS: for i in Garagem.maximo(k[0]): ok("melhoria %s %d" % [k[1], i + 1], g.melhorar(k[0], 999999) > 0)
 	ok("melhorias param no 3", g.melhorar("motor", 999999) == -1); g.pintar(7, 9999); var h := Garagem.new(); h.ler(JSON.parse_string(JSON.stringify(g.guardar()))); ok("gravar e ler a garagem", h.guardar() == g.guardar() or (h.xp == g.xp and h.meus.turbo.motor == 3 and h.meus.turbo.cor == 7 and h.atual == "turbo"))
@@ -644,6 +645,7 @@ func camara(_op) -> void:
 	m.alt = alt; m.sup = sup; m.process_mode = Node.PROCESS_MODE_INHERIT
 
 ## visual: as rodas estao no sitio, rodam e viram, e as luzes acendem
+func mota(op) -> void: await load("res://testes/teste_mota.gd").new().correr(self, op)
 func visual(_op) -> void:
 	var p = principal; var c: Carro = p.carro; ok("rodas no sitio no menu", _rodas_bem(c), str(c.rodas.map(func(r): return r.no.position.snapped(Vector3.ONE * .01)))); p.jogar(); await passos(60); c.repor(c.global_position, c.global_rotation.y); await passos(60); var a0: float = c.rodas[0].no.get_meta("gira").rotation.x; c.alvo_acel = .5
 	var pior := 0.0; var gira := 0.0; c.alvo_trav = 0
@@ -773,7 +775,7 @@ func ecras(_op) -> void:
 	p.gar.garagens = []; p.gar.xp = 999999; p.trab.dinheiro = 9999999; me.aba = "carros"
 	for g in Garagem.GARAGENS: p.gar.garagens.append(g.id)      # com as garagens todas ha lugar para os carros todos
 	for c in Garagem.CARROS:
-		if p.gar.meus.has(c.id): continue
+		if p.gar.meus.has(c.id) or c.id == Garagem.MOTA: continue
 		me._ver_carro(c.id); await _cabe("comprar " + c.id); var bs: Array = me.coluna.get_children().filter(func(q): return q is Button and q.text.begins_with("Comprar")); ok("botao de comprar " + c.id, bs.size() == 1 and not bs[0].disabled and bs[0].get_global_rect().end.y < 1060); bs[0].pressed.emit(); await passos(3); ok("comprou " + c.id, p.gar.meus.has(c.id))
 func _cabe(n: String) -> void:
 	for i in 4: await get_tree().process_frame
@@ -825,6 +827,7 @@ func jantes(_op) -> void:
 	h.ler({meus = {vale = {motor = 2, cor = 3}}, atual = "vale", xp = 100}); ok("gravacao da 0.8 abre", h.jante() == 0 and int(h.meu().motor) == 2 and int(h.meu().cor) == 3); h.ler({meus = {vale = {jante = 77, jantes = {"77": 3, "2": 99}}}}); ok("gravacao estragada nao rebenta", h.jante() == 0 and h.tem_jante(2) and int(h.meu().jantes["2"]) < Jantes.CORES.size()); h.ler({meus = {vale = {jante = 3, jantes = "x"}}}); ok("jantes sem formato", h.jante() == 0)
 	var p = principal
 	for c in Garagem.CARROS:
+		if c.id == Garagem.MOTA: continue      # a mota nao leva pecas de carro
 		p.gar.atual = c.id; p.atualizar_carro(); var car: Carro = p.carro; var n0: int = _nos_rodas(car); var rr: float = car.d.raio; var bem := true; var orig := Jantes._orig(car.rodas[0].no.get_meta("gira").get_child(0)); var k := Jantes.medir(orig, car)
 		ok("%s: medidas" % c.n, k.raio > .17 and k.raio < rr - .03 and k.face > .07 and k.pneu.get_surface_count() > 0, "aro %.3f de %.3f, borda %.3f, folga ate a pinca %.3f, fundo %.3f" % [k.raio, rr, k.face, k.folga, k.fundo])
 		for m in range(1, Jantes.MODELOS.size()):
@@ -923,6 +926,7 @@ func pecas(_op) -> void:
 	for mau in ["x", {aileron = 3}, {aileron = {m = 77, t = {"77": 1, "2": 99}}}, {frente = {m = 2}}, {vidros = {m = 1, t = {"1": 2}}}]: h.ler({meus = {vale = {pecas = mau}}}); var v := h.pecas(); ok("gravacao estragada nao rebenta: " + str(mau), v.size() == 10 and v[0] == 0 and v[2] == 0 and v[9] == 0)
 	var p = principal
 	for c in Garagem.CARROS:
+		if c.id == Garagem.MOTA: continue      # a mota nao leva pecas de carro
 		p.gar.atual = c.id; p.atualizar_carro(); var car: Carro = p.carro; var orig := car.malha.mesh; var cx := orig.get_aabb(); var bem := true; var pior := 0; var maus := []
 		for t in 4:
 			for m in range(1, Pecas.TIPOS[t].itens.size()):
@@ -1127,11 +1131,11 @@ func arrasto(op) -> void:
 ## o carro com que se comeca: pintura que nao se muda, jogo novo, jogos antigos e venda do A 180
 func canidio(_op) -> void:
 	var p = principal; var g := Garagem.new(); var me = p.menus
-	ok("jogo novo: so o Civic Canidio, de graca e pronto a andar", g.atual == "canidio" and g.meus.keys() == ["canidio"] and g.lugares() == 3 and Garagem.ficha("canidio").preco == 0, g.meus.keys())
+	ok("jogo novo: so o Civic Canidio e a mota, de graca e prontos a andar", g.atual == "canidio" and g.meus.keys() == ["canidio", "ktm"] and g.lugares() == 3 + 1 and Garagem.ficha("canidio").preco == 0, g.meus.keys())
 	ok("a cor nao se compra nem se muda", g.pintar(7, 99999) == -1 and g.razao.contains("única") and g.cor() == Garagem.ficha("canidio").fixa and int(g.meu().cor) == 0, g.razao)
 	var v := Garagem.new(); v.ler(JSON.parse_string(JSON.stringify({meus = {vale = {motor = 2, cor = 7}, clio = {cor = 3}, golf = {}}, atual = "vale", xp = 500, base = 3, garagens = ["vm"]})))
-	ok("jogo antigo: ficam os carros, as cores e o carro em uso", v.atual == "vale" and v.meus.size() == 4 and int(v.meus.vale.motor) == 2 and int(v.meus.vale.cor) == 7 and int(v.meus.clio.cor) == 3, v.meus.keys())
-	ok("jogo antigo: o Civic traz o lugar dele", v.meus.has("canidio") and v.lugares() == 3 + 1 + 2, v.lugares()); var w := Garagem.new(); w.ler(JSON.parse_string(JSON.stringify(v.guardar()))); ok("e so uma vez", w.lugares() == v.lugares() and w.meus.size() == 4)
+	ok("jogo antigo: ficam os carros, as cores e o carro em uso", v.atual == "vale" and v.meus.size() == 5 and int(v.meus.vale.motor) == 2 and int(v.meus.vale.cor) == 7 and int(v.meus.clio.cor) == 3, v.meus.keys())
+	ok("jogo antigo: o Civic e a mota trazem os lugares deles", v.meus.has("canidio") and v.lugares() == 3 + 1 + 1 + 2, v.lugares()); var w := Garagem.new(); w.ler(JSON.parse_string(JSON.stringify(v.guardar()))); ok("e so uma vez", w.lugares() == v.lugares() and w.meus.size() == 5)
 	g.xp = 99999; ok("jogo novo: o A 180 compra-se", g.comprar_carro("vale", 99999) == Garagem.ficha("vale").preco and g.meus.has("vale")); g.garagens = ["vm", "fagilde", "giao"]
 	for c in Garagem.CARROS: g.comprar_carro(c.id, 999999)
 	ok("ha lugar para todos os carros", g.meus.size() == Garagem.CARROS.size(), "%d em %d lugares" % [g.meus.size(), g.lugares()])
