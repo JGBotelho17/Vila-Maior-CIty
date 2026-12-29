@@ -265,6 +265,7 @@ func _falhar(t: String, porque: String, custo := 0) -> void:
 	custo = mini(custo, tr.dinheiro); tr.dinheiro -= custo; tr.resultado = {titulo = t, linhas = [[porque, ""]], total = -custo}; tr._limpar(); p.gravar()
 ## chamado pela perseguicao. Pode acontecer durante uma corrida, em passeio ou na missao de fuga.
 func fim_fuga(escapou: bool, tempo: float) -> void:
+	if tr.entregas.em_curso(): tr.entregas.fim_fuga(escapou); return
 	var missao: bool = tr.ativo.size() and tr.ativo.t == "fuga"
 	if escapou:
 		fugas += 1; var x := 40; var e: int = (int(tr.ativo.pag) if missao else 150)

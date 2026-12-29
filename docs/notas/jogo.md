@@ -20,6 +20,15 @@ Em pausa por decisão do dono do projeto. Sete missões; as do Mário das Casas 
 ## Multas (`policia.gd`)
 Cinco radares, 30 a 200 €; vermelho, 60 €. Sem multas em provas nem na fuga. Desliga-se em Definições.
 
+## Telemóvel e entregas do dealer (`telemovel.gd`, `entregas.gd`)
+Pedidos pelo dono do projeto. Personagens, alcunhas e falas inventadas; desenho original, sem imagens de fora.
+- O telemóvel é desenhado por código, sem escala e com contornos de um píxel do ecrã, para ficar nítido em qualquer resolução. Não lhe ponhas `scale`.
+- Aberto, tira as setas e o A do comando das ações de conduzir, e devolve-os ao fechar. A pausa, o mapa e a esplanada fecham-no ou não o deixam abrir (`pode_abrir`).
+- `entregas.gd` usa o trabalho ativo de `trabalhos.gd` com `t = "dealer"`. O tempo só conta depois da recolha e para durante a fuga. A GNR é a mesma `Perseguicao` das missões; o fim passa por `missoes.fim_fuga`.
+- Os quatro pontos de recolha estão em `Entregas.PONTOS`, longe das casas e na rede do GPS. `locais.zonas_livres` tira de lá as árvores. Se o mapa mudar, corre `missoes dealer_lista`.
+- A entrega a meio fica gravada. Se gravares durante a fuga, a GNR volta 6 segundos depois de carregar.
+- Testes: `missoes dealer_lista`, `dealer_a`, `dealer_b`, `dealer_falhar`, `dealer_gnr`, `dealer_gravar`, `telemovel` e `telemovel_peso`, cada um com `missoes` antes. Imagens, com ecrã: `missoes telemovel_fotos` e `missoes dealer_fotos`.
+
 ## Ecrãs (`menus.gd`, `mapa.gd`, `painel.gd`, `velocimetro.gd`, `minimapa.gd`, `guia.gd`)
 - Estilo aprovado: caixas escuras (`Painel.CAIXA`), laranja `Tema.REALCE`, letra Barlow por `Tema.letra()`, botões em cartão (`Cartao`), barras de antes e depois (`FichaCarro`). Mantém-no.
 - Pausa suave, pedida: Esc e mapa abrandam o tempo até parar. Suspenso quer dizer `time_scale` 0 e física desligada; o Godot continua a chamar `_physics_process` com dt 0, por isso não dividas por ele. Tempo real em `principal.dt_real`. `parado()` diz se o jogo está mesmo parado. Abre e fecha ecrãs com `_ecra()`.
