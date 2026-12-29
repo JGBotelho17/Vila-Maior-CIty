@@ -26,7 +26,7 @@
 - Posto da GNR na Rua Principal, novo: edifício, escada, vedação verde, portão aberto, letreiro, bandeira, pátio e quatro carros da GNR parados. É só cenário. O pátio desce a 15 % para qualquer carro conseguir voltar a subir.
 - Escola refeita: cores, janelas, claraboias, portões, vedação, campos com linhas e cestos, bancos, abrigo de autocarro ondulado, estacionamento com carros e canteiro. Duas passadeiras novas, vistas na fotografia aérea.
 - Capelas da Senhora da Piedade, de Santa Ana, da Senhora das Dores e mortuária, e a igreja de Canedo, refeitas com a forma de cada uma. A de Santa Luzia levou alpendre branco, sineta e muro de suporte com guarda.
-- Arredores: seis prédios, 17 casas e 11 muros acertados pelo que se vê na rua, com os largos à frente dos prédios abertos.
+- Arredores: seis prédios, 16 casas e 10 muros acertados pelo que se vê na rua, com os largos à frente dos prédios abertos.
 - Seis sítios novos na lista do mapa.
 - Real, visto no Google Maps e no Street View (só para ver, nada foi copiado): sítios, formas e cores. Aproximado: medidas, alturas, interiores, número de carros e nomes das lojas, que são genéricos.
 - Teste novo: `canedo`, que conduz nos dois sentidos à frente de cada sítio e entra e sai do pátio da GNR. Ao virar para a igreja, o condutor de teste roça na berma da rua estreita (estrago de 0,001). Já acontecia no mapa da 0.27.
