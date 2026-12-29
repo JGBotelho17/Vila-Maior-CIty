@@ -1,4 +1,4 @@
-# Testes e limitações, versão 0.33 (29/12/2026)
+# Testes e limitações, versão 0.34 (29/12/2026)
 ## Executado, em Linux, sem placa gráfica
 | Carro | 0-100 km/h | Velocidade aos 45 s | 100-0 com ABS | Lateral |
 |---|---|---|---|---|
@@ -21,6 +21,15 @@
 - BMW 118d: traseira refeita (farolins, tampa, para-choques, matrícula e escape) a partir de fotografias da Wikimedia, só vistas. Medidas tiradas a olho.
 - Portagens de Gião e Canedo (A32) e de Sandim (A41): Via Verde sem parar e vias de pagamento com barreira. Real, pela fotografia aérea e pelos dados abertos: sítio, cinco vias, sentidos e tamanho da cobertura. Aproximado: alturas, cores, letreiros, cabinas e preço (1 €). Substitui a decisão antiga de não ter cancelas; em provas e fugas ficam abertas.
 - Testes novos: `autoestradas`, `autoestrada_a_fundo` e `portagens`. Bateria completa com tudo junto, em Linux, sem placa gráfica e sem as missões: 70 de 71 sem falhas. Falhou `choques`, por acaso como antes (2 de 80 carros batidos subiram demais), e passou nas duas repetições. FPS junto às praças por medir numa placa gráfica a sério.
+
+## Novo na 0.34: Guisande
+- **O mapa mudou:** precisa dos ZIP da 0.34 ou de ser gerado. O quadrado de 7168 m e o centro ficam onde estavam; Guisande entra por uma faixa colada a sul, de 768 x 256 m.
+- Ruas novas: Rua do Viso, Rua do Guisande Futebol Clube e Rua Américo Pinto Santos, esta em terra, à volta do campo. A Rua do Reguengo e a Rua do Senhor do Bomfim ligam à Rua do Viso, que acaba numa barreira no limite do mapa.
+- Feito à mão em `tools/guisande.py`: Campo de Jogos "Oliveira e Santos" (campo em terra, muros, portão aberto, bancada, balneários, redes, abrigos e postes de luz) e a Capelinha do Senhor do Bonfim. As casas estão em `dados/medidas/vistas_guisande.json`.
+- O GPS leva ao portão pelo alcatrão. A volta em terra faz-se de carro, mas fica fora do GPS e do trânsito, como os outros caminhos de terra.
+- Aproximado, feito a olho: alturas, degraus, portas, abrigos, árvores e a altura do campo em relação às ruas. A guarda do pontão da Rua do Viso foi encurtada junto ao entroncamento, porque apertava a curva.
+- Dois percursos novos em `emendas`; no de terra não se avalia o GPS.
+@@RES34@@
 
 ## Novo na 0.33: Porto Carvoeiro
 - **O mapa mudou:** precisa dos ZIP da 0.33 ou de ser gerado. O quadrado de 7168 m e o centro ficam onde estavam; esta zona entra por duas faixas coladas a norte.
