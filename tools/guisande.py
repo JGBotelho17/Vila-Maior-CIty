@@ -20,7 +20,7 @@ R = lambda u0, u1, v0, v1: Polygon([P(u0, v0), P(u1, v0), P(u1, v1), P(u0, v1)])
 FORA = Polygon(X((-240.7, 3614.9), (-216.4, 3627.8), (-165.5, 3654.8), (-131.9, 3672.7), (-128.5, 3672.9), (-125.8, 3672), (-121.7, 3664.8), (-88.5, 3606.2), (-88.2, 3598.3), (-113.3, 3580.2), (-153.8, 3556.6), (-189.6, 3538.1), (-192.1, 3537.7), (-194.7, 3538.1), (-197.3, 3540.5), (-230.5, 3593.8), (-242.9, 3608.6)))
 CAMPO = R(0, CU, 0, CV); BANC, BALN = R(25, 80, 70.6, 79.2), R(40, 86, -10.6, -4.2)
 ENTRO = X((-582, 3693.7))[0]; PORTAO = X((-242.9, 3608.6), (-240.7, 3614.9)); LARGO = Polygon(X((-262, 3607), (-250, 3597), (-238, 3606), (-236, 3620), (-246, 3617)))
-CAPELA = Polygon(X((-598.6, 3608.2), (-601.6, 3610.6), (-599.1, 3613.7), (-596.1, 3611.3))); ILHA = CAPELA.buffer(1.1, join_style=1); TRI = Polygon(X((-611.1, 3601.2), (-599.4, 3603.5), (-587.1, 3602.6), (-597.9, 3618.8), (-603, 3631.2), (-604.8, 3617.7)))
+CAPELA = Polygon(X((-598.6, 3608.2), (-601.6, 3610.6), (-599.1, 3613.7), (-596.1, 3611.3))); ILHA = CAPELA.buffer(.7, join_style=1); TRI = Polygon(X((-611.1, 3601.2), (-599.4, 3603.5), (-587.1, 3602.6), (-597.9, 3618.8), (-603, 3631.2), (-604.8, 3617.7)))
 RELVA = [R(113.6, 118.4, 3, 72), R(83, 117, 71.6, 77.5), R(89, 112, -7, -2.6)]
 SEM_MURO = FORA.buffer(3)       # o muro da fonte ja esta feito aqui a mao
 NOMES = ('gf_balnearios', 'gf_bancada', 'gf_capelinha'); VOLTA, FC = [], []
@@ -33,6 +33,8 @@ def estradas(m, roads):
     if not feito(m): return
     for r in roads:
         if r.name == 'Rua do Viso': k = np.hypot(*(r.xz - ENTRO).T) < 13; r.br = r.br & ~k; r.lv = np.where(k, 0, r.lv)       # a guarda do pontao acaba antes do entroncamento, para se entrar a curva
+        if r.name == 'Rua do Reguengo' and r.L < 45 and r.g.distance(CAPELA) < 5:       # os dois bracos a volta da capelinha: estreitos e um nada desviados, para a faixa nao lhe tocar
+            r.w = r.wantes = 4.8; q = shapely.points(r.xz); d = shapely.distance(q, CAPELA); u = r.xz - np.array(CAPELA.centroid.coords[0]); u /= np.hypot(*u.T)[:, None]; k = np.clip(3.4 - d, 0, 1.2); k[[0, -1]] = 0; m.locais._mexe(r, u * k[:, None])
         if r.name == 'Rua Américo Pinto Santos' or r.name == FC_NOME and r.g.centroid.distance(FORA) < 20: r.surf = 3; r.w = r.wantes = 3.8; r.speed = 30; VOLTA.append(r)
         elif r.name == FC_NOME: r.w = r.wantes = 4.6; r.marca = False; FC.append(r)       # alcatrao ate ao portao; estreita, sem transito
 def _patio(m):
