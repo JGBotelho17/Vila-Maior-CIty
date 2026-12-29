@@ -1,6 +1,6 @@
 class_name MapaGrande extends Control
 ## Mapa em ecra inteiro: zoom no cursor, arrastar, marcas de trabalhos e corridas, filtros por grupo, lista e percurso no GPS.
-var p; var tr: Trabalhos; var fundo: Texture2D; var tam := 4096.0; var zoom := .5; var centro := Vector2.ZERO; var locais: Array = []; var visto := 0; var espera := 0.0; var arrasta := false; var moveu := 0.0; var sel := {}; var ponto := Vector2.INF; var ponto_n := ""; var sitios: Array = []; var sobre := {}; var filtros := {encomenda = true, refeicao = true, taxi = true, peca = true, corrida = true, corrida_dia = true, circuito = true, elimina = true, arranque = true, contra = true, velocidade = true, drift = true, estaciona = true, rali = true, mario = true, encontro = true, reboque = true, teste = true, raro = true, fuga = true, servicos = true, posto = true, radar = true}
+var p; var tr: Trabalhos; var fundo: Texture2D; var tam := 4096.0; var area := Rect2(-2048, -2048, 4096, 4096); var zoom := .5; var centro := Vector2.ZERO; var locais: Array = []; var visto := 0; var espera := 0.0; var arrasta := false; var moveu := 0.0; var sel := {}; var ponto := Vector2.INF; var ponto_n := ""; var sitios: Array = []; var sobre := {}; var filtros := {encomenda = true, refeicao = true, taxi = true, peca = true, corrida = true, corrida_dia = true, circuito = true, elimina = true, arranque = true, contra = true, velocidade = true, drift = true, estaciona = true, rali = true, mario = true, encontro = true, reboque = true, teste = true, raro = true, fuga = true, servicos = true, posto = true, radar = true}
 var lados: PanelContainer; var lista: VBoxContainer; var ficha: VBoxContainer; var cab: Label; var tela: Control; var ruas: Array = []; var antes := Vector2.ZERO
 var chao: Node2D; var ch_zoom := 0.0; var ch_centro := Vector2.ZERO; var ch_vis := Rect2(); var ch_t := 0.0; var ch_z := 0.0      # camada das ruas: arrastar so a desloca, sem a desenhar outra vez
 const LARG := 500.0
@@ -11,7 +11,7 @@ var barra: HBoxContainer
 const RUA := {motorway = [Color(.36, .60, .92), 2.2], primary = [Color(.96, .76, .38), 1.7], secondary = [Color(.92, .84, .56), 1.5], tertiary = [Color(.93, .93, .88), 1.35], track = [Color(.52, .47, .38), .6], pedestrian = [Color(.52, .52, .52), .6]}
 
 func preparar(principal) -> void:
-	p = principal; tr = p.trab; tam = float(p.mundo.tam); fundo = load(p.MAPA + "/mapa_grande.png"); set_anchors_and_offsets_preset(PRESET_FULL_RECT); locais = p.mundo.info.localidades.filter(func(q): return absf(q.x) < tam * .5 and absf(q.z) < tam * .5)
+	p = principal; tr = p.trab; tam = float(maxi(p.mundo.med.x, p.mundo.med.y)); area = Rect2(p.mundo.org, p.mundo.med); fundo = load(p.MAPA + "/mapa_grande.png"); set_anchors_and_offsets_preset(PRESET_FULL_RECT); locais = p.mundo.info.localidades.filter(func(q): return p.mundo.no_mapa(q.x, q.z, 0))
 	var l := []
 	for e in p.mundo.estradas:
 		var v := PackedVector2Array(); for q in e.p: v.append(Vector2(q[0], q[2]))
@@ -51,7 +51,7 @@ func _process(_dt: float) -> void:
 	var agora := Time.get_ticks_msec(); var dt := minf((agora - t_ant) / 1000.0, .1); t_ant = agora      # tempo real: com o jogo em pausa o outro pode parar
 	var j := Vector2(Input.get_joy_axis(0, JOY_AXIS_LEFT_X), Input.get_joy_axis(0, JOY_AXIS_LEFT_Y)); if j.length() > .2: centro += j * dt * 700 / zoom
 	var g := Input.get_joy_axis(0, JOY_AXIS_TRIGGER_RIGHT) - Input.get_joy_axis(0, JOY_AXIS_TRIGGER_LEFT); if absf(g) > .1: _zoom(1 + g * dt * 1.6, _meio())
-	centro = centro.clamp(-Vector2.ONE * tam * .5, Vector2.ONE * tam * .5); espera -= dt; _mover_ruas(dt)
+	centro = centro.clamp(area.position, area.end); espera -= dt; _mover_ruas(dt)
 	# marcas, percurso e legenda: so quando algo muda, e duas vezes por segundo para o resto
 	var k := hash([centro, zoom, tela.size, sel.get("id"), sobre.get("id"), ponto, tr.destino, tr.rota.size(), filtros]); if k != visto or espera <= 0: visto = k; espera = .5; tela.queue_redraw()
 func _unhandled_input(e: InputEvent) -> void:
@@ -90,7 +90,7 @@ func _rato(e: InputEvent) -> void:
 ## clique: numa marca mostra-a; no resto do mapa escolhe esse ponto (outro clique no mesmo sitio larga-o)
 func _carregar(e: Vector2, r := 24.0) -> void:
 	var m := _marca(e, r); _escolher(m); if m.size() or not p.d.saltar or tr.ativo.size(): return
-	var q := mundo(e); if maxf(absf(q.x), absf(q.y)) < tam * .5: _por_ponto(q, "")
+	var q := mundo(e); if p.mundo.no_mapa(q.x, q.y, 0): _por_ponto(q, "")
 func _por_ponto(q: Vector2, n: String, centrar := false) -> void:
 	var e: Dictionary = p.mundo.estrada_para(q); if e.is_empty(): return
 	sel = {}; ponto = q if n else Vector2(e.p.x, e.p.z); var rua := String(p.mundo.estradas[e.i].n); ponto_n = n if n else rua if rua else "Estrada sem nome"; if centrar: centro = q; zoom = maxf(zoom, 1.4)
@@ -182,13 +182,13 @@ func _missao(m: Dictionary) -> String:
 func _vista() -> Rect2: return Rect2(mundo(Vector2(LARG, 0)), Vector2(tela.size.x - LARG, tela.size.y) / zoom)
 ## desenhar as ruas todas custa muito: a camada e feita com folga a volta e so se repete ao sair dela ou quando o zoom assenta
 func _mover_ruas(dt: float) -> void:
-	var vis := _vista().intersection(Rect2(-Vector2.ONE * tam * .5, Vector2.ONE * tam)); ch_t = ch_t + dt if zoom == ch_z and zoom != ch_zoom else 0.0; ch_z = zoom      # so conta com o zoom ja parado
+	var vis := _vista().intersection(area); ch_t = ch_t + dt if zoom == ch_z and zoom != ch_zoom else 0.0; ch_z = zoom      # so conta com o zoom ja parado
 	if ch_zoom <= 0 or not ch_vis.encloses(vis) or ch_t > .15 or zoom / ch_zoom > 2 or zoom / ch_zoom < .5:
 		ch_zoom = zoom; ch_centro = centro; ch_vis = _vista().grow(maxf(tela.size.x, tela.size.y) * .3 / zoom); ch_t = 0; chao.queue_redraw()
 	chao.position = ecra(ch_centro); chao.scale = Vector2.ONE * zoom / ch_zoom
 func _desenhar_ruas() -> void:
 	if ch_zoom <= 0: return
-	var c := chao; var f := Tema.fonte(); var z := ch_zoom; var t := Transform2D(0, Vector2.ONE * z, 0, -ch_centro * z); c.draw_texture_rect(fundo, Rect2(t * (-Vector2.ONE * tam * .5), Vector2.ONE * tam * z), false)
+	var c := chao; var f := Tema.fonte(); var z := ch_zoom; var t := Transform2D(0, Vector2.ONE * z, 0, -ch_centro * z); c.draw_texture_rect(fundo, Rect2(t * area.position, area.size * z), false)
 	for passo in 2:      # contorno escuro e depois a rua
 		for r in ruas:
 			if not ch_vis.intersects(r.r) or (r.imp < .8 and z < .5): continue

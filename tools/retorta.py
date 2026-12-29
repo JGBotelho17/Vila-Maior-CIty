@@ -40,7 +40,7 @@ def edificios(m, bld):
 def relevo(m):
     """Abre o leito do rio, sem tocar no pavimento, e assenta as margens baixas acima da agua."""
     if not feito(m): return
-    g = RIO.buffer(34); x0, z0, x1, z1 = g.bounds; s = np.s_[int((z0 + m.HALF) // m.G):int((z1 + m.HALF) // m.G) + 2, int((x0 + m.HALF) // m.G):int((x1 + m.HALF) // m.G) + 2]; P = shapely.points(m.X[s], m.Z[s]); d = shapely.distance(RIO, P); u = shapely.line_locate_point(RIO, P); t = [RIO.project(Point(p[:2])) for p in _RIO]; y = np.interp(u, t, [p[2] for p in _RIO])
+    g = RIO.buffer(34); x0, z0, x1, z1 = g.bounds; s = np.s_[int((z0 - m.Z0) // m.G):int((z1 - m.Z0) // m.G) + 2, int((x0 - m.X0) // m.G):int((x1 - m.X0) // m.G) + 2]; P = shapely.points(m.X[s], m.Z[s]); d = shapely.distance(RIO, P); u = shapely.line_locate_point(RIO, P); t = [RIO.project(Point(p[:2])) for p in _RIO]; y = np.interp(u, t, [p[2] for p in _RIO])
     e = shapely.distance(m.RALL.intersection(g.buffer(6)).difference(m.DECKS), P); H = m.H[s]; w = np.clip((e - .9) / 1.6, 0, 1); alvo = y - .9 + np.maximum(d - 1.4, 0) * .6; H += np.where(d < 34, np.minimum(alvo - H, 0), 0) * w * np.clip((34 - d) / 8, 0, 1)
     k = (d > 2.6) & (d < 12); H += np.where(k, np.maximum(y + .15 + (d - 2.6) * .03 - H, 0), 0) * w
 # ---------------------------------------------------------------- casas

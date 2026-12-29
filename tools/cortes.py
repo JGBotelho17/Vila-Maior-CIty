@@ -44,9 +44,9 @@ def aplica(m, roads):
         for i in presas:
             p = r.xz[i]; mais = [q for q in fica if min(math.dist(q.xz[0], p), math.dist(q.xz[-1], p)) < .3 or q.g.distance(Point(p)) < .1]
             if mais: PONTAS.append((p.copy(), -_para_fora(r, i), r.w, 'no'))
-    lim = m.HALF - MARGEM; o = []; bordas = []
+    o = []; bordas = []
     for r in fica:
-        d = np.abs(r.xz).max(1) <= lim
+        d = m.cabem(r.xz, MARGEM)
         if d.all(): o.append(r); continue
         i = 0
         while i < len(d):
@@ -108,7 +108,7 @@ def remates(m):
                 k = [r for r in m.roads if not hasattr(r, 'fechada') and r.g.distance(LineString([p + d * s - t * w / 2, p + d * s + t * w / 2])) < r.w / 2 + .5]
                 if not k: break
         c = p + d * s; meia = w / 2 + (.9 if tipo == 'fim' else .3); u = np.arange(-meia, meia - .2, 2.); D = None
-        if max(abs(c)) > m.HALF - 3: continue
+        if not m.cabe(c, 3): continue
         for k in u:       # blocos de 2 m, cada um assente no chao que tem por baixo
             L = min(1.94, meia - k); a, b = c + t * k, c + t * (k + L); y = float(min(m.bil(m.H, *a), m.bil(m.H, *b))); B = m.chunks[m.cid(*((a + b) / 2))]; r = Ref(a, b, y); r = r if r.n @ -d > 0 else Ref(b, a, y)
             caixa(B['muro_reboco'], r, 0, L, -.35, .26, -.3, .3, CIM, 1, 'ftced'); caixa(B['muro_reboco'], r, 0, L, .26, .86, -.13, .13, CIM, 1, 'ftced')

@@ -1,7 +1,7 @@
 class_name Minimapa extends Control
 ## Minimapa redondo, virado para onde o carro vai, com o percurso e a proxima manobra do GPS por cima.
 ## As ruas ficam desenhadas em metros num no a parte: em cada imagem so muda a posicao dele, e so se voltam a desenhar de 60 em 60 metros.
-var alvo: Node3D; var tex: Texture2D; var tam := 4096.0; var locais: Array = []; var trab: Trabalhos; var guia := Guia.new()
+var alvo: Node3D; var tex: Texture2D; var org := Vector2(-2048, -2048); var med := Vector2(4096, 4096); var locais: Array = []; var trab: Trabalhos; var guia := Guia.new()
 var fundo := Node2D.new(); var ruas := Node2D.new(); var linha := Node2D.new(); var topo := Control.new(); var mat := ShaderMaterial.new(); var formas := {}; var onde := Vector2.INF; var visto := []; var k := 1.6
 const ALCANCE := 260.0; const COR := {motorway = Color(.36, .60, .92), primary = Color(.95, .74, .36), secondary = Color(.90, .82, .56), tertiary = Color(.86, .87, .86), track = Color(.50, .45, .36), pedestrian = Color(.46, .48, .50)}
 const ORDEM := ["pedestrian", "track", "", "tertiary", "secondary", "primary", "motorway"]
@@ -20,7 +20,7 @@ func _process(dt: float) -> void:
 		guia.passo(dt, trab.rota if trab.fase == "" else PackedVector3Array(), alvo)
 	topo.queue_redraw(); CaixaNegra.fase = "resto da imagem"
 func _fundo() -> void:
-	var a := Vector2.ONE * ALCANCE; var q := Rect2(onde - a, a * 2); fundo.draw_rect(q, Color(.07, .085, .10, .95)); if tex: fundo.draw_texture_rect_region(tex, q, Rect2((q.position / tam + Vector2(.5, .5)) * tex.get_size(), q.size / tam * tex.get_size()), Color(1, 1, 1, .95))
+	var a := Vector2.ONE * ALCANCE; var q := Rect2(onde - a, a * 2); fundo.draw_rect(q, Color(.07, .085, .10, .95)); if tex: fundo.draw_texture_rect_region(tex, q, Rect2((q.position - org) / med * tex.get_size(), q.size / med * tex.get_size()), Color(1, 1, 1, .95))
 func _ruas() -> void:
 	if trab == null: return
 	var w: Mundo = trab.p.mundo; var c := Vector2i(floori(onde.x / 64), floori(onde.y / 64)); var l := {}

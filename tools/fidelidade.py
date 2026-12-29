@@ -25,7 +25,7 @@ class Partido:
             if n <= lado: s.p.append(q); return
             for a in (0, n / 2):
                 for b in (0, n / 2): parte(q, x + a, z + b, n / 2)
-        parte(g, -m.SIZE, -m.SIZE, m.SIZE * 2); s.t = STRtree(s.p)
+        parte(g, -m.SIZE, -m.SIZE, m.SIZE * 2 if not m.FAIXAS else m.SIZE * 4); s.t = STRtree(s.p)
     def perto(s, g): return shapely.union_all([s.p[i] for i in s.t.query(g)])
     def tira(s, g): return g.difference(s.perto(g)) if len(s.t.query(g)) else g
 class Perto:

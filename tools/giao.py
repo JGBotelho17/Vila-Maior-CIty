@@ -28,7 +28,7 @@ def edificios(m, bld):
 def relevo(m):
     """Plataforma das bombas, plana, segura pelo muro em curva; o patio das traseiras acompanha a rua."""
     if not feito(m): return
-    g = LOTE.union(HELAR); x0, z0, x1, z1 = g.buffer(14).bounds; s = np.s_[int((z0 + m.HALF) // m.G):int((z1 + m.HALF) // m.G) + 2, int((x0 + m.HALF) // m.G):int((x1 + m.HALF) // m.G) + 2]; x, z, h = m.X[s], m.Z[s], m.H[s]; p0 = G((230, 450))[0]; y0 = _y(m, p0); k = shapely.contains_xy(g, x, z); c = np.linalg.lstsq(np.c_[x[k] - p0[0], z[k] - p0[1]], h[k] - y0, rcond=None)[0]; f = min(1, .015 / max(np.hypot(*c), 1e-6)); alvo = y0 + f * (c[0] * (x - p0[0]) + c[1] * (z - p0[1]))
+    g = LOTE.union(HELAR); x0, z0, x1, z1 = g.buffer(14).bounds; s = np.s_[int((z0 - m.Z0) // m.G):int((z1 - m.Z0) // m.G) + 2, int((x0 - m.X0) // m.G):int((x1 - m.X0) // m.G) + 2]; x, z, h = m.X[s], m.Z[s], m.H[s]; p0 = G((230, 450))[0]; y0 = _y(m, p0); k = shapely.contains_xy(g, x, z); c = np.linalg.lstsq(np.c_[x[k] - p0[0], z[k] - p0[1]], h[k] - y0, rcond=None)[0]; f = min(1, .015 / max(np.hypot(*c), 1e-6)); alvo = y0 + f * (c[0] * (x - p0[0]) + c[1] * (z - p0[1]))
     p = shapely.points(x, z); d = shapely.distance(g, p); ruas = shapely.union_all([r.g.buffer(r.w / 2) for r in m.roads if r.g.distance(g) < 20]); e = shapely.distance(ruas, p); w = np.clip(1 - d / 5, 0, 1) * np.clip((e - .8) / 5, 0, 1); w = w * w * (3 - 2 * w); h += (alvo - h) * w
 def casa(m, g, qual): c = g.centroid; {'bp_loja': _loja, 'bp_helar': _helar}[qual](m, m.chunks[m.cid(c.x, c.y)])
 def _paredes(m, B, g, alto, cor, telhado, y=None):

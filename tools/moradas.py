@@ -46,7 +46,7 @@ def edificios(m, bld):
     if cor(m): tr(m, bld, TROCA_H, ((TUDO_H, 'corredoura_93', (140, 105, 85)),))
 def relevo(m):
     if not cor(m): return
-    x0, z0, x1, z1 = BORDA_H.buffer(7).bounds; s = np.s_[int((z0 + m.HALF) // m.G):int((z1 + m.HALF) // m.G) + 2, int((x0 + m.HALF) // m.G):int((x1 + m.HALF) // m.G) + 2]; d = shapely.distance(BORDA_H, shapely.points(m.X[s], m.Z[s])); y = float(np.median(m.H[s][d < .5])); w = np.clip(1 - np.maximum(d - 1.5, 0) / 4, 0, 1); m.H[s] += (y - m.H[s]) * w * w * (3 - 2 * w); m.H[s] -= np.where(shapely.contains_xy(AGUA_H.buffer(.45), m.X[s], m.Z[s]), .55, 0)
+    x0, z0, x1, z1 = BORDA_H.buffer(7).bounds; s = np.s_[int((z0 - m.Z0) // m.G):int((z1 - m.Z0) // m.G) + 2, int((x0 - m.X0) // m.G):int((x1 - m.X0) // m.G) + 2]; d = shapely.distance(BORDA_H, shapely.points(m.X[s], m.Z[s])); y = float(np.median(m.H[s][d < .5])); w = np.clip(1 - np.maximum(d - 1.5, 0) / 4, 0, 1); m.H[s] += (y - m.H[s]) * w * w * (3 - 2 * w); m.H[s] -= np.where(shapely.contains_xy(AGUA_H.buffer(.45), m.X[s], m.Z[s]), .55, 0)
 # ---------------------------------------------------------------- casas
 def casa(m, g, qual): c = g.centroid; {'cedofeita_a': _ced_a, 'cedofeita_b': _ced_b, 'capela_luzia': _capela, 'pedra_luzia': _pedra, 'corredoura_93': _corredoura}[qual](m, m.chunks[m.cid(c.x, c.y)])
 def _alto(m, g): c = _anel(g); return max(_y(m, p) for p in c), min(_y(m, p) for p in c)

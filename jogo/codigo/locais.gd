@@ -41,7 +41,7 @@ static func sem_arvores(zonas: PackedVector3Array, a: PackedFloat32Array, o: Vec
 	for i in range(0, a.size(), 6): if not ca.any(func(z): return Vector2(a[i] - z.x, a[i + 2] - z.y).length() < z.z): r.append_array(a.slice(i, i + 6))
 	return r
 ## o chao a frente de cada garagem e a volta das bombas desenhadas aqui fica em saibro ate a rua: sem erva e com aderencia de terra batida. Corre antes de as texturas do terreno serem criadas
-static func preparar_chao(info: Dictionary, estradas: Array, n: int, tam: int, reb: PackedByteArray, sup: PackedByteArray) -> void:
+static func preparar_chao(info: Dictionary, estradas: Array, org: Vector2i, med: Vector2i, reb: PackedByteArray, sup: PackedByteArray) -> void:
 	for g in Garagem.GARAGENS + BOMBAS.filter(func(b): return b.has("desenho")):
 		var bomba: bool = g.has("desenho"); var o := lugar(info, g); var c := Vector2(o[0], o[1]); var tr := Vector2(sin(o[2]), cos(o[2])); var d := 99.0; var rua := c + tr * 8
 		for e in estradas:
@@ -52,10 +52,10 @@ static func preparar_chao(info: Dictionary, estradas: Array, n: int, tam: int, r
 		for t in [[c - tr * (5.0 if bomba else 3.2), c + tr * (5.0 if bomba else 2.0)], [c, rua]]:
 			var larg := 4.5 if bomba else 2.6; var r := Rect2(t[0], Vector2.ZERO).expand(t[1]).grow(5)
 			for x in range(int(r.position.x), int(r.end.x) + 1): for z in range(int(r.position.y), int(r.end.y) + 1):
-				var v := Vector2(x, z); var a := Geometry2D.get_closest_point_to_segment(v, t[0], t[1]).distance_to(v); var i := (z + tam / 2) * tam + x + tam / 2
+				var v := Vector2(x, z); var a := Geometry2D.get_closest_point_to_segment(v, t[0], t[1]).distance_to(v); var i := (z - org.y) * med.x + x - org.x
 				if a > larg or i < 0 or i >= sup.size(): continue
 				if sup[i] in [0, 4, 5]: sup[i] = 3
-				var j := (roundi((z + tam / 2) * .5) * n + roundi((x + tam / 2) * .5)) * 2 + 1; reb[j] = maxi(reb[j], 250)
+				var j := (roundi((z - org.y) * .5) * (med.x / 2 + 1) + roundi((x - org.x) * .5)) * 2 + 1; reb[j] = maxi(reb[j], 250)
 
 func preparar(principal) -> void:
 	p = principal; _malha()

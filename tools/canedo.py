@@ -62,7 +62,7 @@ def edificios(m, bld):
     for z, g, k in ((shapely.union_all([USF, USF_P, USF_E]), USF, 'usf'), (FLOR.buffer(1).union(FLOR_T), FLOR, 'flor'), (VIDR.buffer(.5).union(VIDR_L), VIDR, 'vidro_canedo'), (JB.buffer(1).union(CALC), JB, 'jardim')): T(m, bld, z, ((g, k, tl),))
 def relevo(m):
     if not feito(m): return
-    g = shapely.union_all([USF, USF_P, USF_R]); i = shapely.contains_xy(g, m.X, m.Z); y = float(np.median(m.H[shapely.contains_xy(USF_E, m.X, m.Z)])); x0, z0, x1, z1 = g.buffer(12).bounds; s = np.s_[int((z0 + m.HALF) // m.G):int((z1 + m.HALF) // m.G) + 2, int((x0 + m.HALF) // m.G):int((x1 + m.HALF) // m.G) + 2]; P = shapely.points(m.X[s], m.Z[s]); d = shapely.distance(g, P); e = shapely.distance(m.RALL.difference(USF_P).intersection(g.buffer(40)), P); w = np.clip(1 - np.maximum(d - 1, 0) / 9, 0, 1) * np.clip((e - .8) / 4, 0, 1); m.H[s] += (y + .1 - m.H[s]) * w * w * (3 - 2 * w)
+    g = shapely.union_all([USF, USF_P, USF_R]); i = shapely.contains_xy(g, m.X, m.Z); y = float(np.median(m.H[shapely.contains_xy(USF_E, m.X, m.Z)])); x0, z0, x1, z1 = g.buffer(12).bounds; s = np.s_[int((z0 - m.Z0) // m.G):int((z1 - m.Z0) // m.G) + 2, int((x0 - m.X0) // m.G):int((x1 - m.X0) // m.G) + 2]; P = shapely.points(m.X[s], m.Z[s]); d = shapely.distance(g, P); e = shapely.distance(m.RALL.difference(USF_P).intersection(g.buffer(40)), P); w = np.clip(1 - np.maximum(d - 1, 0) / 9, 0, 1) * np.clip((e - .8) / 4, 0, 1); m.H[s] += (y + .1 - m.H[s]) * w * w * (3 - 2 * w)
 # ---------------------------------------------------------------- edificios
 def casa(m, g, qual):
     c = g.centroid; B = m.chunks[m.cid(c.x, c.y)]

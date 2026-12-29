@@ -1,10 +1,10 @@
 """Casas e muros da frente como sao na realidade, nas ruas de Vila Maior que ainda tinham aspeto sorteado. Pedido pelo dono do projeto a 27/12/2026. Chamado por build_map.py.
 Real: sitio e planta (Ortofotos 2021 da DGT). Visto no Street View, so como referencia e sem copiar nada: numero de pisos, cor, material, tipo de muro, grade e portao. Estimado: alturas, tons e o sitio exato onde um muro muda.
 Os dados estao em dados/medidas/vistas.json: 'casas' [x, z, {cor, mat, pisos, garagem, porta, varanda, ...}] e 'muros' [[x, z], [x, z], {tipo, h, cor, topo, ferro}]. Uma casa e escolhida pelo ponto la dentro; um muro segue a linha da frente da rua entre os dois pontos ('nada' tira o muro sorteado). 'recua' [x, z, d] afasta a fachada d metros da berma, onde a planta da fonte trazia o jardim. 'passeios' [rua, lado, [x0, z0, x1, z1]]: lado 1 e a direita de quem segue a rua pela ordem dos dados. 'novas' [poligono, cor do telhado]: casas que faltavam. 'sem_mata': poligonos de quintais onde nao ha pinheiros nem eucaliptos."""
-import math, random
+import glob, math, random
 import numpy as np, shapely
 from shapely.geometry import LineString, Point
-import fidelidade
+import fidelidade, natureza
 from ruas import Ref, caixa, face, sorte, vaos
 from referencias import X, dentro
 CORES = ('salmao', 'creme', 'laranja', 'cimento', 'azulado', 'branco', 'amarelo', 'rosa', 'torrado', 'verde', 'castanho', 'sujo', 'antracite', 'bordeus', 'mostarda', 'azul')       # pela ordem de PAL2 em casa.gdshader
@@ -12,11 +12,19 @@ RGB = dict(salmao=(.88, .66, .54), creme=(.90, .84, .64), laranja=(.84, .47, .22
 FERRO = dict(preto=(.045, .045, .05), branco=(.80, .80, .78), verde=(.06, .20, .12), vermelho=(.36, .06, .06), castanho=(.24, .10, .05), cinza=(.30, .31, .33), antracite=(.10, .105, .11), ferrugem=(.24, .13, .08), azul=(.05, .09, .20), creme=(.70, .64, .50))
 MAT = dict(reboco=0, pedra=1, azulejo=2, dois=3, tijolo=4, moderna=5)
 AZUL = dict(azul=0, verde=1, ocre=2, grena=3, petroleo=4, cinza=5, mel=6, marinho=7)
-def dados(m): return fidelidade.medidas(m, 'vistas') if m.CFG.get('locais_a_mao') else {}
+def dados(m):
+    """vistas.json mais os ficheiros vistas_*.json, um por zona juntada depois: assim duas pessoas podem trabalhar em zonas diferentes sem mexerem na mesma linha."""
+    if not m.CFG.get('locais_a_mao'): return {}
+    if not hasattr(m, 'VISTAS_D'):
+        d = {k: list(v) for k, v in fidelidade.medidas(m, 'vistas').items()}
+        for f in sorted(glob.glob(m.os.path.join(natureza.pasta(m), 'vistas_*.json'))):
+            for k, v in fidelidade.medidas(m, m.os.path.basename(f)[:-5]).items(): d.setdefault(k, []).extend(v)
+        m.VISTAS_D = d
+    return m.VISTAS_D
 def recua(m, bld):
     d = dados(m)
     if not d: return
-    bld += [[shapely.geometry.polygon.orient(shapely.Polygon(q), -1), {'medida': True, 'telha': c}] for q, c in d.get('novas', []) if np.abs(q).max() < m.HALF - 30]       # casas da fotografia que faltavam: no fim, para nao mexer nas outras
+    bld += [[shapely.geometry.polygon.orient(shapely.Polygon(q), -1), {'medida': True, 'telha': c}] for q, c in d.get('novas', []) if m.cabe(q, 30)]       # casas da fotografia que faltavam: no fim, para nao mexer nas outras
     d = d.get('recua', [])
     T = shapely.STRtree([b[0] for b in bld]); n = 0
     for x, z, k in d:
@@ -43,7 +51,7 @@ def prepara(m, bld):
     for x, z, q in d['casas']:
         k = [i for i in T.query(Point(x, z), predicate='intersects') if not bld[i][1].get('local')]
         if not k:
-            if max(abs(x), abs(z)) < m.HALF - 30: m.log('vistas: nao ha casa em', x, z)
+            if m.cabe((x, z), 30): m.log('vistas: nao ha casa em', x, z)
             continue
         i = int(min(k, key=lambda i: bld[i][0].area)); m.VISTAS[i] = q; n += 1
         if q.get('pisos'): bld[i][1]['height'] = 3.4 if q['pisos'] == 1 else q['pisos'] * 3.1 + .4
@@ -51,7 +59,7 @@ def prepara(m, bld):
     for x, z, q in d.get('naves', []):        # pavilhoes: cor da chapa, faixa de cima e painel dos escritorios
         k = [i for i in T.query(Point(x, z), predicate='intersects') if not bld[i][1].get('local')]
         if k: bld[int(min(k, key=lambda i: bld[i][0].area))][1]['nave'] = q
-        elif max(abs(x), abs(z)) < m.HALF - 30: m.log('vistas: nao ha pavilhao em', x, z)
+        elif m.cabe((x, z), 30): m.log('vistas: nao ha pavilhao em', x, z)
 def _numero(q, s):
     """O numero da casa decide molduras de granito, soco, cunhais e a cor do azulejo: procura o mais perto do que saiu que de o que se viu."""
     def serve(k): return (q.get('moldura') is None or (sorte(k, 0, 0, 2) < .7) == q['moldura']) and (q.get('soco') is None or (sorte(k, 0, 0, 4) < .62) == q['soco']) and (not q.get('mat') in ('reboco', 'azulejo', None) or (sorte(k, 0, 0, 3) < .42) == q.get('cunhal', False)) and (q.get('azulejo') is None or (k // 3) % 8 == AZUL[q['azulejo']]) and sorte(k, 0, 0, 7) >= .35
@@ -75,7 +83,7 @@ def frente(m, mb):
     L = [l for q in m.polys(m.fr_) for l in (q.exterior, *q.interiors)]; T = shapely.STRtree(L); casas = m.BU.buffer(.25); via = m.RALL.buffer(.4)
     for a, b, q in d['muros']:
         A, B = Point(a), Point(b)
-        if max(abs(v) for v in (*a, *b)) > m.HALF - 12: continue
+        if not m.cabe((a, b), 12): continue
         k = [i for i in T.query(A.buffer(5), 'intersects') if L[i].distance(B) < 5]
         if not k: m.log('vistas: muro sem frente', a, b); continue
         l = L[min(k, key=lambda i: L[i].distance(A) + L[i].distance(B))]; s, t = sorted((l.project(A), l.project(B)))

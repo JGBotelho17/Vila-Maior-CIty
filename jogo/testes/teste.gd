@@ -141,7 +141,7 @@ func rota(op) -> void:
 					dirp = -1 if k >= pts.size() - 2 else 1 if (k <= 1 or e.o or rng.randf() < .5) else -1
 				i = i2
 			alvo = Vector3(pts[k][0], pts[k][1], pts[k][2])
-			if maxf(absf(alvo.x), absf(alvo.z)) > m.tam * .5 - 58: dirp = -dirp; k = clampi(k + dirp * 3, 0, pts.size() - 1); break
+			if not m.no_mapa(alvo.x, alvo.z, 58): dirp = -dirp; k = clampi(k + dirp * 3, 0, pts.size() - 1); break
 		var l := c.global_transform.affine_inverse() * alvo; var ang := atan2(l.x, -l.z); c.alvo_dir = clampf(ang * 1.7, -1, 1); var vm := clampf(13.5 - absf(ang) * 16, 2.8, 13.5); c.alvo_acel = clampf((vm - c.vel) * .4, 0, .8); c.alvo_trav = clampf((c.vel - vm - 1) * .25, 0, .8)
 		if OS.has_environment("TECLADO") and re <= 0:      # como quem joga: teclas todas a fundo ou largadas
 			vm = clampf(19 - absf(ang) * 24, 4, 19); c.alvo_acel = float(c.vel < vm); c.alvo_trav = float(c.vel > vm + 2.5); c.guiar(signf(ang) if absf(ang) > .05 else 0.0, 1 / 120.0, false)
@@ -551,12 +551,12 @@ func veloz(op) -> void:
 
 ## pousa o carro em todas as pontes e ve se o tabuleiro o segura
 func pontes(_op) -> void:
-	var p = principal; var m: Mundo = p.mundo; var c: Carro = p.carro; p.jogar(); var n := 0; var caiu := []; var lim: float = m.tam * .5 - 60
+	var p = principal; var m: Mundo = p.mundo; var c: Carro = p.carro; p.jogar(); var n := 0; var caiu := []
 	for i in m.estradas.size():
 		var pp: Array = m.estradas[i].p; var ult := -99.0; var ac := 0.0
 		for k in range(1, pp.size()):
 			ac += Vector2(pp[k][0] - pp[k - 1][0], pp[k][2] - pp[k - 1][2]).length()
-			if ac - ult < 12.0 or absf(pp[k][0]) > lim or absf(pp[k][2]) > lim or pp[k][1] - m.altura(pp[k][0], pp[k][2]) < 1.5: continue
+			if ac - ult < 12.0 or not m.no_mapa(pp[k][0], pp[k][2], 60) or pp[k][1] - m.altura(pp[k][0], pp[k][2]) < 1.5: continue
 			ult = ac; n += 1; var d := Vector3(pp[k][0] - pp[k - 1][0], 0, pp[k][2] - pp[k - 1][2]).normalized(); var a := Vector3(pp[k][0], pp[k][1], pp[k][2])
 			c.repor(a + Vector3(0, .35, 0), atan2(-d.x, -d.z)); m.actualizar(a, true); await _carregado(a); c.repor(a + Vector3(0, .35, 0), atan2(-d.x, -d.z)); c.mao = 1.0; await passos(90)
 			if c.global_position.y < a.y - 1.0: caiu.append("%d %s (%.0f, %.0f) %.1f m abaixo" % [i, m.estradas[i].c, a.x, a.z, a.y - c.global_position.y])
@@ -565,11 +565,11 @@ func pontes(_op) -> void:
 
 ## mede o piso das pontes com raios, de meio em meio metro e em tres faixas, a procura de buracos
 func tabuleiros(_op) -> void:
-	var p = principal; var m: Mundo = p.mundo; var c: Carro = p.carro; p.jogar(); var esp := p.get_world_3d().direct_space_state as PhysicsDirectSpaceState3D; var n := 0; var maus := {}; var lim: float = m.tam * .5 - 60
+	var p = principal; var m: Mundo = p.mundo; var c: Carro = p.carro; p.jogar(); var esp := p.get_world_3d().direct_space_state as PhysicsDirectSpaceState3D; var n := 0; var maus := {}
 	for i in m.estradas.size():
 		var pp: Array = m.estradas[i].p; var w: float = m.estradas[i].w
 		for k in range(1, pp.size()):
-			var a := Vector3(pp[k - 1][0], pp[k - 1][1], pp[k - 1][2]); var b := Vector3(pp[k][0], pp[k][1], pp[k][2]); if absf(b.x) > lim or absf(b.z) > lim or maxf(a.y - m.altura(a.x, a.z), b.y - m.altura(b.x, b.z)) < .8: continue
+			var a := Vector3(pp[k - 1][0], pp[k - 1][1], pp[k - 1][2]); var b := Vector3(pp[k][0], pp[k][1], pp[k][2]); if not m.no_mapa(b.x, b.z, 60) or maxf(a.y - m.altura(a.x, a.z), b.y - m.altura(b.x, b.z)) < .8: continue
 			if c.global_position.distance_to(b) > 60: c.repor(b + Vector3(0, .35, 0), 0); m.actualizar(b, true); await _carregado(b)
 			var la := (b - a).normalized().cross(Vector3.UP).normalized(); var ns := maxi(1, int(a.distance_to(b) * 2))
 			for j in ns:
@@ -800,7 +800,7 @@ func balanco(_op) -> void:
 	var p = principal; var c: Carro = p.carro; var m: Mundo = p.mundo; p.jogar(); await _pista(); p.set_process(false); p.set_physics_process(false); var dt := 1 / 120.0; c.auto = true
 	for caso in [["queda 25 cm", 0.0, .25], ["queda 50 cm", 0.0, .5], ["lomba 8 cm a 40", 40.0, .08], ["lomba 15 cm a 60", 60.0, .15], ["lomba 30 cm a 80", 80.0, .3], ["buraco 10 cm a 60", 60.0, -.10]]:
 		m.alt.fill(500.0); var v: float = caso[1] / 3.6
-		if v > 0: for j in m.n: for i in range(-1, 2): m.alt[int((460 + m.tam * .5) / 2 + i) * m.n + j] = 500.0 + caso[2] * (1.0 if i == 0 else .5)      # lomba atravessada em z = 460
+		if v > 0: for j in m.n: for i in range(-1, 2): m.alt[int((460 - m.org.y) / 2.0 + i) * m.n + j] = 500.0 + caso[2] * (1.0 if i == 0 else .5)      # lomba atravessada em z = 460
 		await _lancar(c, v, 2 if v < 14 else 3); p.cam._seco = true
 		if v == 0: c.repor(Vector3(0, 500 + caso[2], 500), 0); c.alvo_trav = 1
 		var ys := []; var ps := []; var cs := []; var ar := 0; var t0 := -1
@@ -1148,7 +1148,7 @@ func canidio(_op) -> void:
 ## mede o piso das autoestradas e dos acessos, de metro a metro e em tres faixas, tal como o carro o le (terreno ou tabuleiro), a procura de lombas, degraus e buracos
 ## autoestradas K N mede so a parte K de N. Falha acima de 0,5 g ou com degraus de mais de 8 cm; os melhores asfaltos do mapa andam por 0,05 g
 func autoestradas(op) -> void:
-	var p = principal; var m: Mundo = p.mundo; var c: Carro = p.carro; p.jogar(); c.freeze = true; var esp := p.get_world_3d().direct_space_state as PhysicsDirectSpaceState3D; var lim: float = m.tam * .5 - 60; var km := 0.0; var maus := []; var pior := 0.0; var soma := 0.0; var ns := 0; var deg := 0.0
+	var p = principal; var m: Mundo = p.mundo; var c: Carro = p.carro; p.jogar(); c.freeze = true; var esp := p.get_world_3d().direct_space_state as PhysicsDirectSpaceState3D; var km := 0.0; var maus := []; var pior := 0.0; var soma := 0.0; var ns := 0; var deg := 0.0
 	var A := m.estradas.filter(func(e): return e.c == "motorway")
 	var bar: Array = [c.get_rid()] + p.portagens.vias.filter(func(v): return not v.verde).map(func(v): return v.forma.get_parent().get_rid())      # as barreiras fechadas nao sao piso
 	var kk := 0
@@ -1174,7 +1174,7 @@ func autoestradas(op) -> void:
 		var ys := [[], [], []]; var ps := []
 		for s in int(L):
 			var a := cur.sample_baked(s); var b := cur.sample_baked(minf(s + 1.0, L)); var t := (b - a).normalized(); var la := t.cross(Vector3.UP).normalized(); ps.append(a)
-			if c.global_position.distance_to(a) > 130 and maxf(absf(a.x), absf(a.z)) < lim: c.global_position = a + Vector3(0, 1, 0); m.actualizar(a, true); await _carregado(a)
+			if c.global_position.distance_to(a) > 130 and m.no_mapa(a.x, a.z, 60): c.global_position = a + Vector3(0, 1, 0); m.actualizar(a, true); await _carregado(a)
 			var larg: float = pontas[0][1] if s < pontas[0][0] + 3 else pontas[1][1] if s > L - pontas[1][0] - 3 else e.w
 			for f in 3:
 				var meia: float = minf(larg * .3, 1.3) if p.portagens.centros.any(func(o): return o.distance_to(a) < 27) else larg * .3; var x: Vector3 = a + la * meia * float([-1, 0, 1][f]);      # entre as ilhas da portagem a via e mais estreita
@@ -1185,7 +1185,7 @@ func autoestradas(op) -> void:
 		for f in 3:
 			var Y: Array = ys[f]
 			for i in range(4, Y.size() - 5):
-				if maxf(absf(ps[i].x), absf(ps[i].z)) > lim: continue
+				if not m.no_mapa(ps[i].x, ps[i].z, 60): continue
 				var g: float = absf(Y[i - 4] - 2 * Y[i] + Y[i + 4]) / 16.0 * v * v / 9.81; var dg: float = absf(Y[i + 1] - Y[i] - (Y[i] - Y[i - 1] + Y[i + 2] - Y[i + 1]) * .5); soma += g * g; ns += 1; pior = maxf(pior, g); deg = maxf(deg, dg)
 				if g > .5 or dg > .08: maus.append([snappedf(g, .01), snappedf(dg, .01), ps[i].round(), e.w, f])
 	maus.sort_custom(func(a, b): return a[0] > b[0]); var sit := []

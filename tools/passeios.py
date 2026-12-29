@@ -6,10 +6,10 @@ from shapely.strtree import STRtree
 FORA = 2.9       # um triangulo da malha (2 x 2 m) que toque no passeio tem os cantos a menos disto
 def nivela(m, SW, feito):
     """feito = pontos da malha ja mexidos pelas obras feitas a mao (pracas, pontes, ribeiros): ai manda a obra."""
-    H, G, HF = m.H, m.G, m.HALF; nd = m.ndimage
+    H, G = m.H, m.G; nd = m.ndimage
     if SW.is_empty: return
     pav = m.na_grelha(m.RALL); perto = m.na_grelha(SW.buffer(FORA, quad_segs=3))
-    rente = m.na_grelha(m.RALL.buffer(2.4, quad_segs=3)); ii, jj = np.nonzero(perto & ~pav & (~feito | rente)); P = np.c_[jj * G - HF, ii * G - HF]
+    rente = m.na_grelha(m.RALL.buffer(2.4, quad_segs=3)); ii, jj = np.nonzero(perto & ~pav & (~feito | rente)); P = np.c_[jj * G + m.X0, ii * G + m.Z0]
     # berma mais proxima: so conta a que tem passeio
     bs = []
     for r in m.roads:

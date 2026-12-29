@@ -266,7 +266,7 @@ def poste_sinal(m, nome, x, z, ang, alto=2.2, tam=.62):
 def sinalizacao(m):
     """Sinais verticais. Reais: STOP, cedencia, paragens, passadeiras, sentidos unicos, limites do OSM, curvas (geometria). A posicao exacta do poste e estimada."""
     S = C.Counter(); URB = m.urban; ocup = [(p['x'], p['z']) for p in m.props if p['t'] in ('stop', 'give_way', 'paragem')]; dono = m.STRtree([r.g for r in m.roads])
-    def livre(q, r, folga=2.5): pt = Point(q); return max(abs(q[0]), abs(q[1])) < m.HALF - 4 and not m.RB.contains(pt) and not m.BB.contains(pt) and not m.DECKS.intersects(pt.buffer(1)) and m.MUROS_T.distance(pt) > .25 and all(math.dist(q, o) > folga for o in ocup)
+    def livre(q, r, folga=2.5): pt = Point(q); return m.cabe(q, 4) and not m.RB.contains(pt) and not m.BB.contains(pt) and not m.DECKS.intersects(pt.buffer(1)) and m.MUROS_T.distance(pt) > .25 and all(math.dist(q, o) > folga for o in ocup)
     def por(nome, r, s, sg, dentro=True, tam=.62):      # sg: sentido de quem le (+1 = sentido do troco)
         s = float(np.clip(s, 0, r.L)); t = m.tang(r, s) * sg; d = np.array([-t[1], t[0]])
         for o in (.62, .9, 1.7):
@@ -339,7 +339,7 @@ def nomes_das_ruas(m, frentes):
         n = C.Counter(v for r in rs for v in (r.v[0], r.v[-1])); pts = [r_e for r in rs for r_e in ((r, 0) if n[r.v[0]] == 1 else None, (r, 1) if n[r.v[-1]] == 1 else None) if r_e][:3] or [(rs[0], 0)]
         for r, e in pts:
             s = min(12, r.L / 2) if e == 0 else max(r.L - 12, r.L / 2); c = m.at(r, s)
-            if max(abs(c)) > m.HALF - 15: continue
+            if not m.cabe(c, 15): continue
             for k in ft.query_ball_point(c, 26):
                 R, H, uso = frentes[k]; u = float(np.clip((c - R.a) @ R.t, .6, R.L - .6)); q = R.a + R.t * u; d = c - q
                 if uso or H < 2.7 or d @ R.n < 1 or np.linalg.norm(d) > r.w / 2 + 9: continue
@@ -361,7 +361,7 @@ def rails(m):
         s = np.arange(0, r.L, 2.); p = np.array([m.at(r, q) for q in s]); _, nn = m.frame(p) if len(p) > 1 else (0, 0); dk = np.interp(s, r.t, r.deck.astype(float)) > 0; jd = juntas.query(p)[0]
         for sg in (1, -1):
             e = p + nn * sg * (r.w / 2 + .95); lo = p + nn * sg * (r.w / 2 + 4.5); pt = shapely.points(e); cai = m.bil(m.H, p[:, 0], p[:, 1]) - m.bil(m.H, lo[:, 0], lo[:, 1]) > 1.3
-            ok = cai & (np.abs(e).max(1) < m.HALF - 4) & ~dk & (jd > r.w / 2 + 9) & (m.RALL_D.distancias(pt) > .45) & (shapely.distance(m.DECKS, pt) > 2) & ~shapely.contains(m.BB, pt) & ~shapely.contains(m.urban, pt)
+            ok = cai & m.cabem(e, 4) & ~dk & (jd > r.w / 2 + 9) & (m.RALL_D.distancias(pt) > .45) & (shapely.distance(m.DECKS, pt) > 2) & ~shapely.contains(m.BB, pt) & ~shapely.contains(m.urban, pt)
             i = 0
             while i < len(s):
                 if not ok[i]: i += 1; continue
