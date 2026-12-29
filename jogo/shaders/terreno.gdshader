@@ -27,7 +27,7 @@ vec4 quintal_em(vec2 p, float lod) {
 	return textureLod(quintais, (floor(i.rg + 0.5) * (quintal_m.z + 2.0 * quintal_m.w) + quintal_m.w + fract(q) * quintal_m.z) * quintal_m.xy, lod);
 }
 uniform vec2 origem = vec2(-2048.0); uniform vec2 medida = vec2(4096.0);
-instance uniform float lod = 0.0;
+instance uniform float lod = 0.0; instance uniform float desce = 0.0;      // desce: so na malha das sombras (mundo.gd)
 varying vec3 w;
 float h(vec2 p) { return texture(alturas, ((p - origem) * 0.5 + 0.5) / (medida * 0.5 + 1.0)).r; }
 void vertex() {
@@ -35,7 +35,7 @@ void vertex() {
 	ivec2 t = ivec2(round((w.xz - origem) * 0.5));
 	float y = texelFetch(alturas, t, 0).r; vec2 r = texelFetch(rebaixo, t, 0).rg;
 	y -= (lod < 0.5) ? r.r * 0.13 : max(r.g * (0.35 + 0.35 * lod), r.r * 0.19);
-	VERTEX.y = y - UV2.x * (1.5 + 3.0 * lod); w.y = y;
+	y -= desce; VERTEX.y = y - UV2.x * (1.5 + 3.0 * lod); w.y = y;
 	NORMAL = vec3(0.0, 1.0, 0.0);
 }
 void fragment() {
