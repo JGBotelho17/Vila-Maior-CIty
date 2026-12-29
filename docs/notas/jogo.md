@@ -3,7 +3,7 @@ Nomes, preços, prémios, falas e percursos são inventados e podem ser afinados
 
 ## Oficinas, stands e gasolina (`locais.gd`)
 Decidido: não se altera o carro no meio da estrada, cada oficina tem a sua especialidade, gasolina só nas bombas ou por reboque quando acaba.
-- Vila Maior: pinturas, vistas no carro antes de comprar. Larvão: centralina, nitro, detetor de radares e vidros escuros. Fornos: motor, travões, suspensão. Alto da Fonte: ailerons, para-choques, saias, jantes, pneus. Stands: Canedo (dia a dia) e Gião (desportivos).
+- Vila Maior: pinturas, vistas no carro antes de comprar. Lobão: pinturas, ailerons, para-choques e saias. Larvão: centralina, nitro, detetor de radares e vidros escuros. Fornos: motor, travões, suspensão. Zé MecanicoMunito, ao fundo da Rua de Caracas, em Canedo (identificador `of_fonte`, por ter estado no Alto da Fonte): o mesmo que Larvão e Fornos juntos, mais ailerons, para-choques e saias. BP de Gião: pneus e jantes num compartimento da lavagem; abastece-se ao lado das bombas, debaixo da cobertura. Stands: Canedo (dia a dia) e Gião (desportivos).
 - A gasolina gasta 4 vezes mais do que na realidade; o reboque custa 40 € mais 10 €/km, a crédito se faltar dinheiro.
 - As posições em `locais_jogo` do `mapa.json` ganham às da tabela de `locais.gd`. `locais lista` diz se um lugar ficou tapado; `locais procura` propõe outros. Vê sempre uma imagem de cima: um lugar livre pode ser um quintal.
 

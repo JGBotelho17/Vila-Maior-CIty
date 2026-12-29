@@ -26,7 +26,7 @@ var turbo := 0.0; var dirc := 0.0; var calor := 0.0      # calor dos travoes, 0 
 var zonas := [0.0, 0.0, 0.0, 0.0]      # danos a frente, atras, a esquerda e a direita
 signal embateu(ponto: Vector3, normal: Vector3, forca: float)
 var abs_act := false; var tc_act := false; var esc_act := false
-const GASTA := 4.0      # o deposito esvazia quatro vezes mais depressa do que no carro verdadeiro, para as bombas fazerem falta (cerca de 60 km); o consumo mostrado e o verdadeiro
+const GASTA := 3.4      # o deposito esvazia 3,4 vezes mais depressa do que no carro verdadeiro, para as bombas fazerem falta (cerca de 70 km); o consumo mostrado e o verdadeiro
 var vel := 0.0; var comb := 0.0; var gasto := 0.0; var dist := 0.0; var dano := 0.0; var consumo_inst := 0.0
 var luz := 0; var pisca := 0; var fase := 0.0; var buzina := false; var motor_ligado := true; var acel_g := Vector3.ZERO; var v_ant := Vector3.ZERO
 var mats := {}; var interior: Node3D; var volante: Node3D; var farois: Array[SpotLight3D] = []
