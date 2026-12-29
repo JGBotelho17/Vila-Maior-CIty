@@ -1219,7 +1219,7 @@ func autoestrada_a_fundo(op) -> void:
 ## Porto Carvoeiro: descer da rua ao cais, dar a volta la ao fundo e voltar a subir; depois cair a agua e voltar a estrada
 func porto(_op) -> void:
 	var p = principal; var c: Carro = p.carro; var m: Mundo = p.mundo; c.auto = true; p.transito.ligar(false); p.jogar()
-	var ida := [[1790, -4442], [1771, -4470], [1757, -4493], [1744, -4518], [1742, -4532], [1752, -4540], [1770, -4522], [1800, -4487], [1826, -4455], [1836, -4442], [1838, -4437], [1835, -4433], [1830, -4436], [1822, -4446], [1795, -4480], [1764, -4517], [1748, -4530], [1744, -4518], [1757, -4493], [1771, -4470], [1790, -4442]]
+	var ida := [[1790, -4442], [1771, -4470], [1757, -4493], [1746, -4517], [1742.4, -4535.8], [1746.5, -4534.0], [1770.3, -4514.8], [1797.5, -4485.4], [1823.2, -4454.7], [1829.6, -4447.1], [1830.9, -4444.7], [1831.2, -4441.9], [1830.4, -4439.3], [1828.7, -4437.2], [1826.3, -4435.9], [1823.6, -4435.6], [1821.0, -4436.4], [1818.9, -4438.1], [1814.4, -4447.4], [1812.9, -4459.2], [1795.2, -4483.5], [1769.6, -4514.2], [1748.3, -4530.3], [1746, -4517], [1757, -4493], [1771, -4470], [1790, -4442]]
 	var pt := PackedVector3Array(); for v in ida: pt.append(Vector3(v[0], m.altura(v[0], v[1]), v[1]))
 	var prc := CarroIA.medir(pt, 1.0, PackedFloat32Array([4.0]), 3.0); var d: Vector3 = prc.pts[1] - prc.pts[0]; c.repor(pt[0] + Vector3(0, .4, 0), atan2(-d.x, -d.z)); await _carregado(pt[0]); await passos(120)
 	var s := 0.0; var t := 0.0; var pior := 0.0; var par := 0.0; var rio := 0

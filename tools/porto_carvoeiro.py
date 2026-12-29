@@ -14,9 +14,9 @@ from canedo_sitios import _arco, _banco, _candeeiro
 PEDRA, BETAO, LAJE, MAD, BR, ARDOSIA = (.66, .62, .54), (.60, .59, .56), (.74, .73, .70), (.20, .14, .10), (.86, .87, .87), (.13, .135, .15)
 AGUA, YC, YL = 12., 14., 14.6       # nivel do rio (modelo de relevo), do cais e do largo junto a estrada
 A_, B_, FIM, LG = X((1738, -4566), (1850, -4432), (1719, -4532), (1722, -4541)); U = (B_ - A_) / math.dist(A_, B_); V = np.array([U[1], -U[0]]); LC = math.dist(A_, B_); P = lambda s, o=0.: A_ + U * s + V * o       # s ao longo do cais, o para o rio
-CAIS = Polygon([P(0), P(LC), P(LC - 3, -15), P(56, -15), P(44, -24), P(0, -24)])
+CAIS = Polygon([P(0), P(LC), P(LC - 3, -22), P(LC - 7, -25), P(150, -25), P(141, -21), P(136, -15), P(56, -15), P(44, -24), P(0, -24)])
 LARGO = Polygon([*X((1716.5, -4549), (1711.5, -4540.5), (1716.5, -4530)), *X((1722.8, -4528.4), (1735.4, -4521.8), (1741.5, -4519.5), (1750, -4511)), P(56, -15), P(44, -24), P(0, -24)]).buffer(0)
-MARGEM = [P(LC - 3, -15), P(LC), P(0), P(0, -20)]; alto = lambda o: YC + (YL - YC) * -min(o, 0) / 24
+MARGEM = [P(LC - 3, -15), P(LC), P(0), P(0, -20)]; alto = lambda o: YC + (YL - YC) * -max(min(o, 0), -25) / 24
 BORDO = 2.7       # a laje do bordo tapa o talude que a malha do terreno faz junto a agua
 CAPELA = Polygon(X((1695.8, -4551.9), (1686.3, -4559.6), (1683.2, -4555.8), (1692.7, -4548.2)))
 CASAS = {'pc_capela': CAPELA}; NOMES = tuple(CASAS); ALDEIA = []; TUDO = box(*X((1590, -4640)).ravel(), *X((1860, -4350)).ravel())
@@ -55,7 +55,7 @@ def relevo(m):
     r = ALDEIA[0]; s = r.t if np.hypot(*(r.xz[0] - FIM)) < 3 else r.L - r.t; h = m.bil(m.H, *r.xz.T); o = np.argsort(s); s, h, xz = s[o], h[o], r.xz[o]
     f = PchipInterpolator([0, 20, 36, 60, 110, s[-1] - 4, s[-1]], [YL, YL, YL + .1, 16.6, 24.3, np.interp(s[-1] - 4, s, h), h[-1]]); L = LineString(xz); z = shapely.union_all([L.buffer(46), LARGO.buffer(30), CAIS.buffer(20)]); x0, z0, x1, z1 = z.bounds
     w = np.s_[int((z0 - m.Z0) // m.G):int((z1 - m.Z0) // m.G) + 2, int((x0 - m.X0) // m.G):int((x1 - m.X0) // m.G) + 2]; Q = np.stack([m.X[w], m.Z[w]], -1); q = shapely.points(Q); H = m.H[w].copy(); d = shapely.distance(L, q); u = shapely.line_locate_point(L, q); d_ = f(u) - np.interp(u, s, h)
-    k = np.clip((46 - d) / 40, 0, 1); H += d_ * k * k * (3 - 2 * k); dl = shapely.distance(LARGO, q); dc = shapely.distance(CAIS, q); e = np.clip((Q - A_) @ V / -24, 0, 1); y = YC + (YL - YC) * e; jr = shapely.distance(L, q) < 3
+    k = np.clip((46 - d) / 40, 0, 1); H += d_ * k * k * (3 - 2 * k); dl = shapely.distance(LARGO, q); dc = shapely.distance(CAIS, q); e = np.clip((Q - A_) @ V / -24, 0, 25 / 24); y = YC + (YL - YC) * e; jr = shapely.distance(L, q) < 3
     k = np.clip(1 - (np.minimum(dl, dc) - 2.6) / 9, 0, 1); k = k * k * (3 - 2 * k); H = np.where(jr & (np.minimum(dl, dc) > .1), H, H + (y - H) * k); a, o_ = (Q - A_) @ U, (Q - A_) @ V
     rio = (o_ > -BORDO) & (dc < 9) | (dc <= 0) & (shapely.distance(LineString(MARGEM), q) < BORDO); H = np.where((dc <= 0) & ~rio, H - .08, H); m.H[w] = np.where(rio, AGUA - 1.1, H)
 
@@ -83,14 +83,14 @@ def _cais(m):
         L = math.dist(a, b); n = max(1, round(L / 9)); a, b = np.array(a), np.array(b)
         for i in range(n): p, q = a + (b - a) * i / n, a + (b - a) * (i + 1) / n; _macico(m, p, q, AGUA - 2.2, YC, YC + (alto(-24) - YC) * (b @ V < a @ V - 20) * 0, BETAO, .3, 'muro_reboco', (False, False))
     for s in np.arange(-.2, LC, 8.):       # lajes de betao, um pouco inclinadas para o rio
-        for o0, o1 in ((.2, -6), (-6, -15), (-15, -24.2)):
+        for o0, o1 in ((.2, -6), (-6, -15), (-15, -25.2)):
             for g in m.polys(Polygon([P(s, o0), P(s + 8, o0), P(s + 8, o1), P(s, o1)]).intersection(F)):
                 if g.area > .05: v, k = m.tri2d(g); c = g.centroid; m.chunks[m.cid(c.x, c.y)]['muro_reboco'].add(np.c_[v[:, 0], [alto(float((p - A_) @ V)) + .02 for p in v], v[:, 1]], (0, 1, 0), v, 0, (*(LAJE if int(s / 8 + o1) % 2 else tuple(x * .96 for x in LAJE)), .1), m.up(v, k))
         r = lado(P(max(s, 0), .15), P(min(s + 8, LC), .15), YC, V); caixa(m.chunks[m.cid(*P(s + 4, -1))]['detalhe'], r, 0, r.L, -.34, .02, 0, .07, LAJE, 0, 'fcb')
     for s in np.arange(6, LC - 2, 12.): D = m.chunks[m.cid(*P(s, -.6))]['detalhe']; p = P(s, -.55); tubo(D, *p, YC, YC + .42, .13, (.12, .12, .13), .3, 8); tubo(D, *p, YC + .42, YC + .54, .2, (.12, .12, .13), .3, 8)       # cabecos de amarracao
-    [_candeeiro(m, P(s, -13.6), 5.2, (.30, .31, .33)) for s in np.arange(66, LC - 6, 24.)]; [_banco(m, P(s, -13.), V) for s in (72, 96, 120, 144)]
-    for s in np.arange(58, LC - 4, 9.):       # muro baixo do lado da encosta
-        a, b = P(s, -14.9), P(min(s + 9, LC - 3), -14.9); _macico(m, a, b, YC - 1, YC + .55, YC + .55, PEDRA, .4, 'muro_pedra')
+    [_candeeiro(m, P(s, -13.6), 5.2, (.30, .31, .33)) for s in (66, 90, 114)]; _candeeiro(m, P(152, -23.6), 5.2, (.30, .31, .33)); [_banco(m, P(s, -13.), V) for s in (72, 96, 120)]
+    l = LineString([P(58, -14.9), P(136, -14.9), P(141, -20.9), P(150, -24.9), P(LC - 7, -24.9), P(LC - 3.1, -22), P(LC - 3.1, -17)]); K = [np.array(l.interpolate(u).coords[0]) for u in np.linspace(0, l.length, 24)]       # muro baixo do lado da encosta; ao fundo o cais alarga para se dar a volta
+    for a, b in zip(K[:-1], K[1:]): ya, yb = (alto(float((q - A_) @ V)) + .55 for q in (a, b)); _macico(m, a, b, YC - 1, ya, yb, PEDRA, .4, 'muro_pedra')
 def _prancha(m, a, b, w, y, cor=(.33, .30, .27), aro=(.52, .53, .55)):
     a, b = np.asarray(a, float), np.asarray(b, float); D = m.chunks[m.cid(*((a + b) / 2))]['detalhe']; r = Ref(a, b, y); caixa(D, r, 0, r.L, -.45, .0, -w / 2, w / 2, aro, .1, 'fted'); caixa(D, r, 0, r.L, .0, .03, -w / 2 + .08, w / 2 - .08, cor, 0, 'c'); [caixa(D, r, 0, r.L, 0, .05, o, o + .08, aro, .1, 'ftc') for o in (-w / 2, w / 2 - .08)]
     for u in np.arange(.5, r.L, .5): caixa(D, r, u - .012, u + .012, .031, .034, -w / 2 + .08, w / 2 - .08, (.12, .11, .10), 0, 'c')
