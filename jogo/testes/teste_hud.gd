@@ -62,7 +62,7 @@ static func medir(p, t) -> void:
 ## imagens dos menus, so com os quadros precisos: --teste=menusfoto,<ecra>... Grava em /tmp/menu_<ecra>.png
 func menusfoto(t, op) -> void:
 	var p = t.principal; var tr: Trabalhos = p.trab; var me = p.menus; p.jogar(); p.set_process(true); t.get_viewport().disable_3d = OS.has_environment("SEM3D"); await t.passos(60); tr.dinheiro = 12480; p.gar.xp = 1100
-	var of := {pecas = "of_fonte", jantes = "of_fonte", pintura = "of_vm", melhorias = "of_fornos", larvao = "of_larvao"}; var ant := ""
+	var of := {pecas = "of_fonte", jantes = "of_giao", pintura = "of_vm", melhorias = "of_fornos", larvao = "of_larvao"}; var ant := ""
 	for q in op:
 		p.hora = 17.4; p.gar.meus = {vale = p.gar._novo(), clio = p.gar._novo()}; p.gar.atual = "vale"; p.atualizar_carro(); var onde: String = of.get(q, q)
 		if q in ["inicio", "novo", "def", "conducao", "som", "creditos", "controlos"]:

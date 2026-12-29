@@ -1,12 +1,14 @@
 class_name Locais extends Node3D
 ## Sitios onde se para com o carro, todos fora da estrada: garagens, oficinas com especialidade, stands e bombas.
 ## x, z = centro do lugar e r = rotacao do carro ali parado. Se o mapa trouxer 'locais_jogo' com o mesmo id, vale a posicao do mapa.
-## As especialidades, os nomes e a divisao dos carros pelos stands sao inventados; os sitios das quatro oficinas e dos dois stands foram escolhidos pelo dono do projeto.
+## As especialidades, os nomes e a divisao dos carros pelos stands sao inventados; os sitios das cinco oficinas e dos dois stands foram escolhidos pelo dono do projeto.
 const OFICINAS := [
 	{id = "of_vm", n = "Oficina de Vila Maior", faz = ["pintura"], txt = "Pintura: vê as cores no carro antes de pagar", p = [-2025.0, -262.0, -2.783]},
 	{id = "of_larvao", n = "Oficina do Larvão", faz = ["centralina", "nitro", "detetor", "vidros"], txt = "Nitro, centralina, detetor de radares e vidros escuros", p = [-1042.5, 281.0, 2.750]},
-	{id = "of_fonte", n = "Oficina do Alto da Fonte", faz = ["pecas", "jantes", "pneus"], txt = "Ailerons, para-choques, saias, jantes e pneus", p = [1260.0, -383.0, 0.0]},
+	{id = "of_fonte", n = "Zé MecanicoMunito", faz = ["motor", "travoes", "suspensao", "centralina", "nitro", "detetor", "vidros", "pecas"], txt = "Mecânica, nitro, vidros, ailerons, para-choques e saias", p = [1145.6, -199.2, 2.836]},
 	{id = "of_fornos", n = "Oficina de Fornos", faz = ["motor", "travoes", "suspensao"], txt = "Motor, travões e suspensão", p = [-1387.0, 3447.0, 0.0]},
+	{id = "of_lobao", n = "Oficina de Lobão", faz = ["pintura", "pecas"], txt = "Pintura, ailerons, para-choques e saias", p = [-2120.4, 1789.0, -.555]},
+	{id = "of_giao", n = "Pneus e jantes de Gião", faz = ["pneus", "jantes"], txt = "Pneus e jantes", p = [-1229.0, 1277.0, 2.398]},
 	{id = "rep_lobao", n = "Oficina", p = [-2720.0, 3096.0, 2.4]}, {id = "rep_antonio", n = "Oficina", p = [-1777.0, 3445.0, .104]}, {id = "rep_fornos", n = "Oficina", p = [-1403.5, 3310.0, -1.875]}, {id = "rep_tiago", n = "Oficina", p = [-2520.0, 2922.5, .530]},
 	{id = "rep_uima", n = "Oficina", p = [-3215.0, 2462.0, 1.707]}, {id = "rep_giao", n = "Oficina", p = [-1241.0, 1224.0, 2.633]}, {id = "rep_industrial", n = "Oficina da Zona Industrial", p = [-822.5, -133.0, 2.827]}, {id = "rep_facho", n = "Oficina", p = [576.5, -2772.0, -1.449]}, {id = "rep_fontanheira", n = "Oficina", p = [1629.0, -3536.0, 1.772]}]
 const STANDS := [
@@ -14,7 +16,7 @@ const STANDS := [
 	{id = "st_giao", n = "Stand de Gião", txt = "Desportivos", carros = ["deriva", "s2000", "a45", "m2", "r34", "estrela", "lancia", "corsa"], p = [-880.5, 562.0, 1.381]}]
 ## desenho: 1 = uma bomba simples ao lado do carro, 2 = ilha com cobertura; as outras ja estao desenhadas no mapa
 const BOMBAS := [
-	{id = "po_giao", n = "Bombas de Gião", p = [-1229.0, 1277.0, 2.398]}, {id = "po_canedo", n = "Bombas de Canedo", p = [188.0, -153.5, 3.029]},
+	{id = "po_giao", n = "Bombas de Gião", p = [-1245.2, 1245.5, .783]}, {id = "po_canedo", n = "Bombas de Canedo", p = [188.0, -153.5, 3.029]},
 	{id = "po_super", n = "Bombas do supermercado", p = [-90.5, 401.5, -1.232]}, {id = "po_fornos", n = "Bombas de Fornos", desenho = 2, p = [-1384.5, 3435.5, .303]}, {id = "po_vicente", n = "Bombas de São Vicente", desenho = 1, p = [586.0, 3191.5, .422]}]
 const RAIO := 6.0      # a que distancia do centro do lugar ja se e atendido
 const CASA := 6.0; const FUNDO := 5.6      # a garagem fica a esta distancia a frente do carro

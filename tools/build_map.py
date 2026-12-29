@@ -539,6 +539,9 @@ jt = cKDTree(junc); jw = np.array([vjw[v] for v, dg in deg.items() if dg >= 3])
 SEM_MARCAS = getattr(M_, 'SEM_MARCAS', Polygon())      # cruzamentos com pinturas proprias
 def strip(r, s0, s1, off_, wid, layer='marcas', col=(1, 1, 1, 1), dy=.045):
     if s1 - s0 < .15 or SEM_MARCAS.contains(Point(*[np.interp((s0 + s1) / 2, r.t, r.xz[:, k]) for k in (0, 1)])): return
+    for c_, viés, meia in getattr(r, 'lombas', ()):       # as marcas param na pedra das lombas
+        c_ += off_ * viés
+        if s0 < c_ + meia - 1e-6 and s1 > c_ - meia + 1e-6: strip(r, s0, min(s1, c_ - meia), off_, wid, layer, col, dy); strip(r, max(s0, c_ + meia), s1, off_, wid, layer, col, dy); return
     s = np.linspace(s0, s1, max(2, int((s1 - s0) / 1.6) + 1)); xz = np.c_[np.interp(s, r.t, r.xz[:, 0]), np.interp(s, r.t, r.xz[:, 1])]
     if not cabe(xz, 3): return
     _, nn = frame(xz); a, b = xz + nn * (off_ - wid / 2), xz + nn * (off_ + wid / 2); dk = np.interp(s, r.t, r.deck.astype(float)) > .4

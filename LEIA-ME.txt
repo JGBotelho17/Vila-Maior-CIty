@@ -1,4 +1,4 @@
-REAL WORLD DRIVE - VILA MAIOR (protótipo 0.34)
+REAL WORLD DRIVE - VILA MAIOR (protótipo 0.35)
 =============================================
 
 COMO JOGAR
@@ -52,6 +52,8 @@ Tab (B no comando) abre e fecha o telemóvel, com o jogo sempre a andar. Setas o
 Enter ou A abre, Backspace, Esc ou B volta atrás. Com ele aberto conduzes com W A S D. Também dá com o rato.
 Tem trabalhos, missões, corridas, locais com GPS, mensagens, contactos, banco, mapa e câmara. As
 fotografias ficam na pasta Imagens\VilaMaior.
+MATRÍCULA (aplicação Matrícula): escreve até 8 letras ou números e carrega em Enter. Cada carro tem a
+sua e muda-se de graça. Enquanto escreves, o teclado não conduz.
 ENTREGAS DO DEALER (aplicação Dealer)
 Aceita uma entrega, segue o GPS até à carrinha, para no círculo verde e leva a encomenda a cada
 cliente antes do tempo. Há quatro tipos; os que pagam mais só abrem quando ganhas confiança, e têm
@@ -67,7 +69,10 @@ lugar e carrega em F.
   Vila Maior    oficina de pinturas: vês a cor no carro antes de pagar
   Larvão        centralina, nitro, detetor de radares e vidros escuros
   Fornos        motor, travões e suspensão
-  Alto da Fonte ailerons, para-choques, saias, jantes e pneus
+  Lobão         pinturas, ailerons, para-choques e saias, na Rua Principal
+  Canedo        Zé MecanicoMunito, na Rua de Caracas: tudo o que há no Larvão e em Fornos,
+                e ailerons, para-choques e saias
+  Gião          pneus e jantes, na BP
   Bombas        seis no mapa. As outras oficinas só reparam danos
 O depósito esvazia mais depressa do que na realidade. Se acabares a gasolina, podes chamar o
 reboque; sem dinheiro, fica em dívida e desconta metade de cada pagamento.

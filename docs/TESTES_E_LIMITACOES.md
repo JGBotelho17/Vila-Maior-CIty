@@ -1,4 +1,4 @@
-# Testes e limitações, versão 0.34 (29/12/2026)
+# Testes e limitações, versão 0.35 (29/12/2026)
 ## Executado, em Linux, sem placa gráfica
 | Carro | 0-100 km/h | Velocidade aos 45 s | 100-0 com ABS | Lateral |
 |---|---|---|---|---|
@@ -22,8 +22,8 @@
 - Portagens de Gião e Canedo (A32) e de Sandim (A41): Via Verde sem parar e vias de pagamento com barreira. Real, pela fotografia aérea e pelos dados abertos: sítio, cinco vias, sentidos e tamanho da cobertura. Aproximado: alturas, cores, letreiros, cabinas e preço (1 €). Substitui a decisão antiga de não ter cancelas; em provas e fugas ficam abertas.
 - Testes novos: `autoestradas`, `autoestrada_a_fundo` e `portagens`. Bateria completa com tudo junto, em Linux, sem placa gráfica e sem as missões: 70 de 71 sem falhas. Falhou `choques`, por acaso como antes (2 de 80 carros batidos subiram demais), e passou nas duas repetições. FPS junto às praças por medir numa placa gráfica a sério.
 
-## Desenho mais leve (para a 0.35)
-- O mapa é o mesmo. Mais de metade dos triângulos de cada imagem era desenhada para as sombras do sol, até quatro vezes por objeto. Mudou em `mundo.gd`:
+## Novo na 0.35: desenho mais leve
+- Não precisa de gerar o mapa. Mais de metade dos triângulos de cada imagem era desenhada para as sombras do sol, até quatro vezes por objeto. Mudou em `mundo.gd`:
   - as árvores fazem sombra com uma malha simples, cerca de um terço dos triângulos (`_arvore_sombra`); a árvore que se vê é a mesma;
   - o terreno faz sombra com uma malha mais grossa, 25 cm abaixo;
   - alcatrão, terra, paralelo, passeios, relva e água deixam de fazer sombra; marcas e tampas só se desenham até 450 m e lancis até 300 m.
@@ -44,6 +44,25 @@
 - Imagens comparadas lado a lado em sete vistas, de manhã, ao meio-dia, ao fim da tarde e de noite: as sombras das copas mudam ligeiramente de recorte, o resto é igual.
 - Testes em Linux: 105, todos menos as missões. 104 passaram à primeira; `mota mundo` falhou uma vez (41 de 42 na tecla de repor) e passou nas duas repetições. `engasgos` anda à volta do limite de 20 ms aqui, antes e agora (19,8 a 21,6 ms).
 - Teste novo, com ecrã: `desenho`, que conta quanto pesa cada parte da imagem (sombras, casas, chão, árvores, terreno) em sete sítios.
+
+## Novo na 0.35: Travessa do Larvão
+- **O mapa mudou:** precisa dos ZIP da 0.35 ou de ser gerado.
+- Real, medido na fotografia aérea de 2021: contornos dos telhados, muros, entrada dos carros e largura da travessa. Visto nas fotografias do dono do projeto: a frente da casa 74, a casa térrea, a garagem, a arrecadação, o muro com lanças, o mato e as cores dos vizinhos. O portão 48 e a rede verde em frente seguem a descrição de um vídeo dele.
+- Estimado: alturas, medidas dos vãos, as traseiras, o lado norte e parte do lado sul da casa.
+- O terreno estava três metros acima da rua neste sítio e foi corrigido.
+- Teste novo: `larvao`, que percorre a travessa nos dois sentidos e bate no muro e no portão. Passou em Linux, sem placa gráfica, num mapa de ensaio.
+
+## Novo na 0.35: lombas, oficinas e bombas de Gião
+- Duas lombas em pedra clara na Rua de São Tiago, em Lobão, junto ao 2010 e ao 1764, com 7 a 9 cm. Posição medida na fotografia aérea, altura estimada. Teste: `lombas`.
+- A oficina do Alto da Fonte passou para o fim da Rua de Caracas, com nome novo, e há uma oficina nova na Rua Principal, 1575, em Lobão. Contornos medidos na fotografia aérea, alturas estimadas.
+- BP de Gião: abastece-se junto às bombas, agora com mangueiras; na antiga lavagem há pneus e jantes.
+- Os carros gastam 15% menos combustível.
+- Testado em Linux, sem placa gráfica, por isso sem medir FPS.
+
+## Novo na 0.35: matrículas no telemóvel
+- Aplicação Matrícula: 1 a 8 letras ou números, com ou sem traços quando são 6. Grátis, uma por carro, à frente e atrás, e fica gravada. Não precisa de gerar o mapa.
+- Não dá na mota, no Estrela GT nem no Estrela Corsa, que não têm chapa no modelo, nem num carro emprestado. A aplicação diz porquê.
+- Testado, em Linux, sem placa gráfica: teclado, comando e rato simulados, gravar e carregar, jogos antigos, todos os carros (`missoes matricula`). Visto com imagem no A 180, à frente e atrás, e no telemóvel em 1920x1080 e em 1280x720.
 
 ## Novo na 0.34: Guisande
 - **O mapa mudou:** precisa dos ZIP da 0.34 ou de ser gerado. O quadrado de 7168 m e o centro ficam onde estavam; Guisande entra por uma faixa colada a sul, de 768 x 256 m.

@@ -16,7 +16,7 @@ def chao(m, mata, solo):
     a = np.asarray(Image.open(pasta(m) + '/chao.png')); k = (a.shape[0] * 2 - m.SIZE) // 4; n = m.SIZE // 2; a = a[k:k + n, k:k + n].astype(np.float32) / 255; g = lambda q, s: ndimage.gaussian_filter(q, s); al = lambda q, r: faixas.alarga(m, q, 2, lambda n: r)
     copa = g(a[..., 0], 1.6); casa = (ndimage.distance_transform_edt(m.raster([(m.BU, 1)], 2) == 0) * 2 < 26)[faixas.janela(m, 2)]; pav = a[..., 1] * casa; terra = a[..., 2] + a[..., 1] * ~casa
     # normaliza pelo que se conseguiu classificar
-    veg = np.clip(1 - a.sum(2), 0, 1) * .8 + a[..., 0]; t = g(pav + terra + veg, .8) + .02; return al(copa > .5, mata), al(np.clip(g(pav + .5 * terra, .8) / t, 0, 1), solo)
+    veg = np.clip(1 - a.sum(2), 0, 1) * .8 + a[..., 0]; t = g(pav + terra + veg, .8) + .02; solo = al(np.clip(g(pav + .5 * terra, .8) / t, 0, 1), solo); import bairros; q = bairros.mato(m); return al(copa > .5, mata), np.where(m.raster([(b, 1) for b in q], 2) > 0, 0, solo) if q else solo
 def limpo(m):
     """Sitio das piscinas: os muros e as arvores estimados nao passam por cima."""
     return shapely.union_all([Polygon(c).buffer(.9, join_style=2) for c in json.load(open(pasta(m) + '/piscinas.json'))]) if ativo(m) else Polygon()

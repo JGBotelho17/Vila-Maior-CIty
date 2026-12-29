@@ -247,7 +247,7 @@ func _cor_preco(b: Cartao, x: int, niv: int) -> void: b.etq_cor = Tema.SUAVE if 
 func _grelha() -> GridContainer: var g := GridContainer.new(); g.columns = 2; g.add_theme_constant_override("h_separation", 8); g.add_theme_constant_override("v_separation", 8); coluna.add_child(g); return g
 ## botao laranja de pagar, com o motivo por baixo quando nao da
 func _compra(t: String, f: Callable, pode: bool) -> void: _ct(coluna, t, "", "", f, 58).destaque().disabled = not pode; if p.gar.razao != "" and not pode: coluna.add_child(Tema.rot(p.gar.razao, 16, false, Color(1, .6, .45)))
-## tipos de peca a venda no sitio onde se esta: os vidros so no Larvao, o resto no Alto da Fonte
+## tipos de peca a venda no sitio onde se esta: os vidros no Larvao e na Rua de Caracas, o resto na Rua de Caracas e em Lobao
 func _tipos() -> Array:
 	var faz: Array = local.get("f", {}).get("faz", []); return range(Pecas.TIPOS.size()).filter(func(i): return local.is_empty() or faz.is_empty() or (("vidros" in faz) if Pecas.TIPOS[i].id == "vidros" else "pecas" in faz))
 ## a cor escolhida ve-se logo no carro, mas so fica depois de paga

@@ -443,6 +443,19 @@ func acessos(op) -> void:
 				if t > 1 and absf(c.acel_g.y) > salto: salto = absf(c.acel_g.y); onde = c.global_position.round()
 			ok("chega: " + nome, s >= prc.acum[-1] - 25, "%.0f de %.0f m em %.0f s, em %s, vertical max %.1f g em %s" % [s, prc.acum[-1], t, c.global_position.round(), salto, onde])
 
+## larvao: percorre a Travessa do Larvao nos dois sentidos, em frente a casa 74, e bate nos muros da frente para ver se seguram o carro
+func larvao(_op) -> void:
+	var p = principal; var c: Carro = p.carro; var m: Mundo = p.mundo; p.transito.ligar(false); p.jogar(); var P := []
+	for e in m.estradas: if e.n == "Travessa do Larvão": P = Array(e.p).map(func(q): return Vector3(q[0], q[1], q[2])).filter(func(q): return q.z > 172 and q.z < 262 and q.x < -1300); if P.size() > 8: break
+	ok("ha travessa", P.size() > 8, P.size()); if P.size() < 9: return
+	for volta in 2:
+		var rt := PackedVector3Array(P); if volta: rt.reverse()
+		var prc := CarroIA.medir(rt, 3.0, PackedFloat32Array([9.0]), 1.0); var d: Vector3 = (prc.pts[1] - prc.pts[0]).normalized(); await _carregado(prc.pts[0]); c.repor(prc.pts[0] + Vector3(0, .4, 0), atan2(-d.x, -d.z)); await _carregado(prc.pts[0]); await passos(120); c.reparar(); var s := 1.0; var t := 0.0; var salto := 0.0
+		while s < prc.acum[-1] - 8 and t < 60: s = _piloto(c, prc, s, .6); await passos(1); t += 1 / 120.0; salto = maxf(salto, absf(c.acel_g.y))
+		ok("passa a volta" if volta else "passa a ida", s >= prc.acum[-1] - 8 and c.dano < .01, "%.0f de %.0f m em %.0f s, em %s, vertical max %.1f g" % [s, prc.acum[-1], t, c.global_position.round(), salto])
+	for z in [208.0, 215.0, 222.0, 230.9]:      # o muro da rua e o portao dos carros
+		var o := Vector3(-1324.4, 0, z); o.y = m.altura(o.x, o.z); c.repor(o + Vector3(0, .4, 0), atan2(-1.0, 0.0)); await passos(60); c.linear_velocity = Vector3(9, 0, 0); await passos(150); ok("segura o carro em z %.0f" % z, c.global_position.x < -1319.5 and c.global_position.y < o.y + 1.6, c.global_position.round()); c.reparar()
+
 ## entra no estadio de Lobao pelo portao aberto, vai ao meio do campo e volta a sair
 func estadio(_op) -> void:
 	var p = principal; var c: Carro = p.carro; var m: Mundo = p.mundo; p.jogar(); var P := [Vector2(-1590, 1474.3), Vector2(-1606, 1479.6), Vector2(-1618.3, 1483.6), Vector2(-1626, 1500), Vector2(-1630.6, 1529.7)]; await _carregado(Vector3(P[0].x, m.altura(P[0].x, P[0].y), P[0].y))
@@ -626,6 +639,7 @@ func guia(_op) -> void: await load("res://testes/teste_hud.gd").new().guia(self)
 func peso(_op) -> void: await load("res://testes/teste_hud.gd").new().peso(self)
 func ligacao(op) -> void: await load("res://testes/teste_ligacao.gd").new().correr(self, op)
 func desenho(op) -> void: await load("res://testes/teste_desenho.gd").new().correr(self, op)
+func lombas(op) -> void: await load("res://testes/teste_lombas.gd").new().correr(self, op)
 func ficha(_op) -> void: await load("res://testes/teste_hud.gd").new().ficha(self)
 func menusfoto(op) -> void: await load("res://testes/teste_hud.gd").new().menusfoto(self, op)
 func hud(op) -> void: await load("res://testes/teste_hud.gd").new().correr(self, op)
@@ -1045,7 +1059,8 @@ func sitios(op) -> void:
 			var a := k * TAU / 12; var x := m.estrada_proxima(q + Vector3(cos(a), 0, sin(a)) * 150, 60); if x.is_empty(): continue
 			var r: PackedVector3Array = p.trab.rede.tracar(x.p, e.p); var n := Rede.comprimento(r); var k2 := _volta(r); if r.size() > 2 and n > 80 and n < 700 and k2 < volta: volta = k2; melhor = n; longe = r       # o caminho com a curva menos apertada: o condutor de teste nao faz manobras
 		ok(l.id + ": ha rua ate la", longe.size() > 2, "%.0f m; a rua passa a %.1f m do lugar" % [melhor, e.p.distance_to(q)]); if longe.size() < 3: continue
-		var ent := longe.duplicate(); while ent.size() > 2 and ent[-1].distance_to(e.p) < 7: ent.remove_at(ent.size() - 1)
+		var ent := longe.duplicate(); while ent.size() > 2 and ent[-1].distance_to(e.p) < (2 if l.id == "of_lobao" else 7): ent.remove_at(ent.size() - 1)
+		if l.id == "of_lobao": ent.append(e.p)       # portao entre dois muros: vai ate a frente dele e so depois vira, sem cortar a esquina
 		ent.append(e.p.lerp(q, .5)); ent.append(q); await _leva(l.id + ": entra", CarroIA.medir(ent, 4.0, PackedFloat32Array([6.0]), 2.0), .7, 2.5)
 		c.repor(q + Vector3(0, .3, 0), l.r); var sai := longe.duplicate(); sai.reverse(); while sai.size() > 2 and sai[0].distance_to(q) < 14: sai.remove_at(0)
 		var frente: bool = f.dot(sai[0] - q) > 0; sai.insert(0, e.p); 
