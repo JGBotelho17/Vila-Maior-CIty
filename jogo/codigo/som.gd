@@ -64,6 +64,7 @@ func preparar(c: Carro) -> void:
 	for n in ["pisca", "passagem", "premio"]: p[n] = _leitor(load("res://sons/%s.wav" % n), "Master", false)
 	c.embateu.connect(_embate)
 	if pai and not pai.has_node("Ambiente"): var a := Ambiente.new(); a.name = "Ambiente"; pai.add_child(a); a.preparar(pai)
+	if pai and not pai.has_node("Radio"): var rd := Radio.new(); rd.name = "Radio"; pai.add_child(rd); rd.preparar(pai)      # radio do carro, em radio.gd
 
 func toque(n: String, tom := 1.0) -> void: _bate(n, .355, tom)
 func _bate(n: String, vol: float, tom := 1.0) -> void:

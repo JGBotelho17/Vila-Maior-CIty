@@ -644,6 +644,7 @@ func ficha(_op) -> void: await load("res://testes/teste_hud.gd").new().ficha(sel
 func menusfoto(op) -> void: await load("res://testes/teste_hud.gd").new().menusfoto(self, op)
 func hud(op) -> void: await load("res://testes/teste_hud.gd").new().correr(self, op)
 func som(op) -> void: await load("res://testes/teste_som.gd").new().correr(self, op)
+func radio(op) -> void: await load("res://testes/teste_radio.gd").new().correr(self, op)
 
 ## camara: depois de varias voltas com o rato, regressa pelo caminho mais curto
 func camara(_op) -> void:
