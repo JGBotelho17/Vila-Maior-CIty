@@ -59,12 +59,15 @@ def edificios(m, bld):
         m.centro.troca(m, bld, zona, ((g, k, (150, 86, 62) if k != 'cs_ana' else (60, 60, 62)),))
 def relevo(m):
     """Os adros ficam quase planos; entre o edificio e a rua o terreno faz uma rampa direita, sem altos nem covas."""
-    for k, g in (('cs_ana', ANA.buffer(1.6)), ('cs_dores', DORES.buffer(1.6)), ('cs_mort', MORT.buffer(1.2)), ('cs_matriz', MATRIZ.buffer(1.8)), ('cs_gnr', GNR.buffer(1.2))):
+    for k, g in (('cs_ana', ANA.buffer(1.6)), ('cs_dores', DORES.buffer(2.6)), ('cs_mort', MORT.buffer(1.2)), ('cs_matriz', MATRIZ.buffer(1.8)), ('cs_gnr', GNR.buffer(1.2))):
         if not tem(m, k): continue
         x0, z0, x1, z1 = g.buffer(18).bounds; s = np.s_[int((z0 + m.HALF) // m.G):int((z1 + m.HALF) // m.G) + 2, int((x0 + m.HALF) // m.G):int((x1 + m.HALF) // m.G) + 2]; P = shapely.points(m.X[s], m.Z[s]); d = shapely.distance(g, P); h = m.H[s]; y = float(np.median(h[d < .1])); rua = m.RALL.intersection(g.buffer(30))
         if rua.is_empty: e, yr = np.full(d.shape, 99.), np.full(d.shape, y)
         else: e = shapely.distance(rua, P); q = shapely.get_coordinates(shapely.line_interpolate_point(shapely.shortest_line(P, rua), 1, normalized=True)).reshape(*d.shape, 2); yr = m.bil(m.H, q[..., 0], q[..., 1])
         b = np.maximum(e - 3., 0); a = np.clip(d / np.maximum(d + b, .1), 0, 1); alvo = y + (yr - y) * a; w = np.clip((17 - d - e) / 5, 0, 1); w = np.maximum(w, np.clip(1 - d / 7, 0, 1)); w = w * w * (3 - 2 * w) * np.clip((e - .5) / 1.5, 0, 1); h += (alvo - h) * w
+    if tem(m, 'cs_gnr'):       # descida do portao para o patio dos carros: sempre a mesma inclinacao (15 %), para qualquer carro voltar a subir
+        c = X((465, -235), (465.3, -228), (467.8, -218), (467.5, -207)); L = LineString(c); x0, z0, x1, z1 = L.buffer(9).bounds; s = np.s_[int((z0 + m.HALF) // m.G):int((z1 + m.HALF) // m.G) + 2, int((x0 + m.HALF) // m.G):int((x1 + m.HALF) // m.G) + 2]; P = shapely.points(m.X[s], m.Z[s]); h = m.H[s]
+        y0 = float(m.bil(m.H, *[np.array([v]) for v in c[0]])[0]); u = shapely.line_locate_point(L, P); alvo = y0 - 4.2 * u / L.length; w = np.clip((6.5 - shapely.distance(L, P)) / 3, 0, 1); w = w * w * (3 - 2 * w); e = shapely.distance(m.RALL.intersection(L.buffer(30)), P); h += (alvo - h) * w * np.clip((e - .5) / 1.5, 0, 1)
 
 # ---------------------------------------------------------------- pecas
 def _moldura(D, r, u, v, w, h, e=.2, cor=GRAN, o=.05): caixa(D, r, u - e, u + w + e, v - e, v + h + e, 0, o, cor, 0, 'fcbed')
@@ -139,7 +142,7 @@ def _ana(m, B):
     p = c[int(np.argmax(s))] - d * 1.4; _cruz(D, p, y + H(p) + .05, 1.5, (.14, .14, .15), .04, Ref(p - np.array([.17, -.98]) * .5, p + np.array([.17, -.98]) * .5, y + H(p) + .05))
 def _dores(m, B):
     """Capela pequena, mais alta a frente: laje branca grossa a subir para a entrada, telha por cima, alpendre em bico com pilares inclinados."""
-    D = B['detalhe']; M = B['mobil']; hi, lo = _alto(m, DORES); y = hi + .12; R = _refs(DORES, y); f = _frente(R, (.63, -.77)); t = _frente(R, (-.63, .77)); W = f.L; c = W / 2; P = _refs(DORES, y); prof = next(r.L for r in P if abs(r.n @ f.n) < .4); HF, HT, BI = 3.7, 2.7, .62       # altura a frente, atras e do bico
+    D = B['detalhe']; M = B['mobil']; lo = _alto(m, DORES)[1]; y = _alto(m, DORES.buffer(1.2))[0] + .1; R = _refs(DORES, y); f = _frente(R, (.63, -.77)); t = _frente(R, (-.63, .77)); W = f.L; c = W / 2; P = _refs(DORES, y); prof = next(r.L for r in P if abs(r.n @ f.n) < .4); HF, HT, BI = 3.7, 2.7, .62       # altura a frente, atras e do bico
     F = lambda u, v, o: f.p(u, v, o); alt = lambda o: HF + (HT - HF) * min(1, max(-.07, -o / prof))
     for r in R:
         if abs(r.n @ f.n) > .4: h = HF if r is f else HT; parede(B, r.a, r.a + r.t * r.L, lo - 1, y + h, y + h, BR, r.n); face(D, [r.p(0, h, 0), r.p(r.L, h, 0), r.p(r.L / 2, h + BI, 0), r.p(r.L / 2, h + BI, 0)], r.d3(0, 0, 1), (*BR, .1))
@@ -261,7 +264,7 @@ def _ext_ana(m, CHAO):
     [_banco(m, p, (1, .13), (.34, .34, .35)) for p in X((1314.5, -1066.7), (1328.6, -1068.9)) if _seguro(m, p, .4)]; p = X((1309.2, -1074.6))[0]; _seguro(m, p) and _papeleira(m, p)
 def _ext_dores(m, CHAO):
     TJ, LC = (.44, .17, .12), (.80, .79, .75); f = _frente(_refs(DORES, 0), (.63, -.77)); g = DORES.buffer(1.15, join_style=2).union(Polygon([np.array(f.p(u, 0, o))[[0, 2]] for u, o in ((-.6, 0), (-.6, 2.3), (f.L + .6, 2.3), (f.L + .6, 0))])).difference(ruas.alarga(m, .2)); g = max(m.polys(g), key=lambda q: q.area)
-    y = max(_y(m, p) for p in _anel(DORES)) + .12; B = m.chunks[m.cid(*DORES.centroid.coords[0])]; m.wall_ring(B, 'muro_reboco', _anel(g), y - 2, y, LC, .1, y); m.bairros._plano(m, {'cobertura': B['muro_reboco']}, g, y, TJ)       # estrado em mosaico vermelho e branco
+    y = _alto(m, DORES.buffer(1.2))[0] + .1; B = m.chunks[m.cid(*DORES.centroid.coords[0])]; m.wall_ring(B, 'muro_reboco', _anel(g), y - 2, y, LC, .1, y); m.bairros._plano(m, {'cobertura': B['muro_reboco']}, g, y, TJ)       # estrado em mosaico vermelho e branco
     # faixas claras no mosaico, ao alto e ao atravessado
     A, Z = np.array(f.p(-6, 0, 3))[[0, 2]], np.array(f.p(f.L + 6, 0, 3))[[0, 2]]; faixas = [LineString([A - f.n * k, Z - f.n * k]).buffer(.09, cap_style=2) for k in np.arange(0, 14, .95)] + [LineString([A + f.t * k, A + f.t * k - f.n * 14]).buffer(.09, cap_style=2) for k in np.arange(0, 16, .95)]
     for h in faixas:
@@ -274,7 +277,8 @@ def _ext_mort(m, CHAO):
     CHAO += [(q, 85, 205) for q in m.polys(_livre(m, ADRO_M)) if q.area > .4]; [_banco(m, p, t) for p, t in zip(X((341.6, 151.7), (355.2, 156)), ((-.85, .53), (0, 1))) if _seguro(m, p, .4)]; p = X((336.8, 156.4))[0]; _seguro(m, p) and _papeleira(m, p)
     a = [p for p in X((338.4, 164.2), (346.6, 168.2), (354, 167.4))]; [_guarda(m, u, v, 1., (.22, .23, .24)) for u, v in zip(a[:-1], a[1:])]; [_seguro(m, p, .3) and _candeeiro(m, p, 3.4, (.25, .26, .27)) for p in X((337.2, 159), (353.9, 152.6))]
 def _ext_matriz(m, CHAO):
-    CHAO += [(q, k, c) for g, k, c in ((ADRO_I.difference(LARGO_I), 255, 165), (LARGO_I, 85, 145)) for q in m.polys(_livre(m, g)) if q.area > .4]
+    lg = LARGO_I.union(LARGO_I.buffer(5).intersection(m.RALL.intersection(LARGO_I.buffer(12)).buffer(5.5)))       # a calcada chega a berma da rua
+    CHAO += [(q, k, c) for g, k, c in ((ADRO_I.difference(lg), 255, 165), (lg, 85, 145)) for q in m.polys(_livre(m, g)) if q.area > .4]
     y = _alto(m, MATRIZ)[0] + .15; B = m.chunks[m.cid(*I(0, 6))]; f = Ref(I(0, 5.85 + 2.2), I(0, 5.85 - 2.2), y); f = f if f.n @ -_e > 0 else Ref(I(0, 5.85 - 2.2), I(0, 5.85 + 2.2), y)
     [caixa(B['mobil'], f, -.38 * k, f.L + .38 * k, -1.6, -.02 - .17 * k, 0, 1.1 + .38 * k, tuple(c * (1.04 - .03 * k) for c in GRAN), 0, 'fced') for k in range(5)]       # degraus da entrada
     [_banco(m, p, t) for p, t in zip(X((30, 6), (38, 3.4), (47.2, 4), (44.5, 12.5), (27, 20)), ((.95, -.3), (.95, -.3), (-.3, .95), (-.3, .95), (.95, -.3))) if _seguro(m, p, .5)]; [_seguro(m, p, .5) and _candeeiro(m, p, 3.8, (.18, .19, .20)) for p in [*X((26, 9), (43, 17), (45, -1.5)), I(-5, 14.5), I(-5, -1.), I(18, 16.5)]]

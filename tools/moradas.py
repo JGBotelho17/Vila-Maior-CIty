@@ -118,7 +118,7 @@ def _capela(m, B):
     r = f; caixa(M, r, W / 2 - 2.3, W / 2 - 1.2, 0, .45, .05, .5, (.50, .47, .42), 0, 'fced')
 def _pedra(m, B):
     """Casa de pedra a vista, com portao castanho e janelas de quadricula."""
-    D = B['detalhe']; hi, lo = _alto(m, PEDRA_S); y = hi + .05; PD, TEL = (.80, .70, .56), (.52, .27, .18)
+    D = B['detalhe']; hi, lo = _alto(m, PEDRA_S); y = hi + .05; PD, TEL = (.80, .70, .56), (.42, .27, .19)
     for g in (PEDRA_S, PEDRA_L): m.wall_ring(B, 'muro_pedra', _anel(g), lo - 1, y + 3.7, PD, .1, y); m.hip(B, g, y + 3.7, .42, .4, np.array(TEL), .3)
     a, b = L((-195, 1085), (398, 940)); f = lado(a, b, y, np.array([.24, .97])); W = f.L; e = f.t[0] > 0; U = lambda x, w: W - x - w if e else x       # x a contar da ponta junto a capela
     for x0, x1 in ((0, 6.6), (10.2, 14.4), (15.8, W)): u = U(x0, x1 - x0); caixa(D, f, u, u + x1 - x0, 0, 1., 0, .03, (.46, .45, .42), 0, 'fc')
