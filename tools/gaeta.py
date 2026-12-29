@@ -198,10 +198,11 @@ def _ponte(m):
     if not VIA: return
     r = VIA[0]; k = np.nonzero(r.deck)[0]
     if not len(k): return
-    s0, s1 = max(r.t[k[0]] - 2.5, 0), min(r.t[k[-1]] + 2.5, r.L); S = np.arange(s0, s1 + .01, (s1 - s0) / round((s1 - s0) / .8)); P = np.c_[np.interp(S, r.t, r.xz[:, 0]), np.interp(S, r.t, r.xz[:, 1])]; Y = np.interp(S, r.t, r.h) + .035; _, N = m.frame(P); sc = r.g.project(Point(MEIO)); w = r.w / 2; R = 3.5; yc = float(np.interp(sc, S, Y)); NS = NB + .35; CR = yc - 1.25
+    # t0 a t1 e o tabuleiro que build_map faz: o empedrado e as guardas tem de o tapar todo
+    t0, t1 = max(r.t[max(k[0] - 1, 0)] - 1.5, 0), min(r.t[min(k[-1] + 1, len(r.t) - 1)] + 1.5, r.L); s0, s1 = max(t0 - .6, 0), min(t1 + .6, r.L); S = np.arange(s0, s1 + .01, (s1 - s0) / round((s1 - s0) / .8)); P = np.c_[np.interp(S, r.t, r.xz[:, 0]), np.interp(S, r.t, r.xz[:, 1])]; Y = np.interp(S, r.t, r.h) + .035; _, N = m.frame(P); sc = r.g.project(Point(MEIO)); w = r.w / 2; R = 3.5; yc = float(np.interp(sc, S, Y)); NS = NB + .35; CR = yc - 1.25
     fundo = lambda i: NS + (CR - NS) * math.sqrt(max(0, 1 - ((S[i] - sc) / R) ** 2)) if abs(S[i] - sc) < R else None
     for i in range(len(S) - 1):       # o empedrado da rua continua por cima do tabuleiro
-        if r.t[k[0]] - 1.6 <= S[i] and S[i + 1] <= r.t[k[-1]] + 1.6: v = [P[i] + N[i] * w, P[i + 1] + N[i + 1] * w, P[i + 1] - N[i + 1] * w, P[i] - N[i] * w]; face(m.chunks[m.cid(*P[i])]['paralelo'], [(q[0], y + .015, q[1]) for q, y in zip(v, (Y[i], Y[i + 1], Y[i + 1], Y[i]))], (0, 1, 0), (1, 1, 1, 1), v)
+        v = [P[i] + N[i] * w, P[i + 1] + N[i + 1] * w, P[i + 1] - N[i + 1] * w, P[i] - N[i] * w]; face(m.chunks[m.cid(*P[i])]['paralelo'], [(q[0], y + .015, q[1]) for q, y in zip(v, (Y[i], Y[i + 1], Y[i + 1], Y[i]))], (0, 1, 0), (1, 1, 1, 1), v)
     for g in (1, -1):
         boca = np.clip(1 - np.minimum(S - s0, s1 - S) / 3, 0, 1)[:, None] * .7; I, O = P + N * g * (w + .06 + boca), P + N * g * (w + .46 + boca)       # as guardas abrem nas pontas, para entrar bem a sair da curva
         for i in range(len(S) - 1):
@@ -211,6 +212,7 @@ def _ponte(m):
             if mm:       # aduelas a volta do arco e o interior da abobada (feito uma vez)
                 u = lambda j, y: (O[j][0] + f[0] * .03, y, O[j][1] + f[1] * .03); face(D, [u(i, a0), u(i + 1, b0), u(i + 1, b0 + .42), u(i, a0 + .42)], (f[0], 0, f[1]), ((.60, .57, .50, 0) if i % 2 else (.53, .50, .44, 0)))
                 if g > 0: z = P - N * (w + .46); face(B['muro_pedra'], [(O[i][0], a0, O[i][1]), (O[i + 1][0], b0, O[i + 1][1]), (z[i + 1][0], b0, z[i + 1][1]), (z[i][0], a0, z[i][1])], (0, -1, 0), (*[c * .7 for c in PEDRA], 1), ((0, 0), (L, 0), (L, 5), (0, 5)))
+        for j, d in ((0, P[0] - P[1]), (len(S) - 1, P[-1] - P[-2])): d = d / np.hypot(*d); _pano(m.chunks[m.cid(*P[j])], 'muro_pedra', I[j], O[j], min(_y(m, I[j]), _y(m, O[j])) - .8, Y[j] + .84, Y[j] + .84, PEDRA, d)       # topos das guardas
         for e in (-1, 1):       # encontros do arco e talhantes
             q = np.array([np.interp(sc + e * R, S, P[:, j]) for j in (0, 1)]); t = np.array([np.interp(sc + e * (R + 1.3), S, P[:, j]) for j in (0, 1)]); j = int(np.argmin(abs(S - sc - e * R))); f = N[j] * g; a, b = q + f * (w + .46), t + f * (w + .46); c = (a + b) / 2 + f * 1.1; B = m.chunks[m.cid(*q)]; yt = yc - 1.6
             for u, v in ((a, c), (c, b)): x = Ref(u, v, 0).n; x = x if x @ f > 0 else -x; _pano(B, 'muro_pedra', u, v, NB - 1.4, yt, yt, PEDRA, x)
