@@ -29,7 +29,10 @@
 - O GPS leva ao portão pelo alcatrão. A volta em terra faz-se de carro, mas fica fora do GPS e do trânsito, como os outros caminhos de terra.
 - Aproximado, feito a olho: alturas, degraus, portas, abrigos, árvores e a altura do campo em relação às ruas. A guarda do pontão da Rua do Viso foi encurtada junto ao entroncamento, porque apertava a curva.
 - Dois percursos novos em `emendas`; no de terra não se avalia o GPS.
-@@RES34@@
+- As casas de Gaêta e de Porto Carvoeiro que não foram vistas no local têm aspeto sorteado e podem ter mudado de cor ou de muro em relação à 0.33. As ruas e os sítios feitos à mão ficaram iguais.
+- **Testes (Linux, sem placa gráfica):** a primeira volta parou a meio, com 50 testes sem falhas; apanhou a capelinha a entrar 90 cm na faixa da Rua do Reguengo, que foi corrigida. No mapa final correram os 72 que faltavam ou dependem do mapa: 71 sem falhas à primeira. `choques` falhou por acaso, como antes (1 de 80 carros batidos), e passou repetido. `emendas` passa nos dois sentidos, sem quedas; a pior pancada em Guisande é de 0,37 g.
+- As missões correram: 59 verificações certas e 2 falhas, iguais no mapa e no código da 0.33 (`primeira garagem ganha` e `com as tres cabem todos`). Parece ser o teste, que não conta com o lugar que a moto traz desde a 0.30; fica por acertar.
+- **Peso contra a 0.33:** memória ao abrir 512 MB (eram 508 MB); montar uma rua 0,16 ms de mediana (eram 0,13 ms). O tempo de abertura é igual dentro da variação. Falta medir os FPS numa placa gráfica.
 
 ## Novo na 0.33: Porto Carvoeiro
 - **O mapa mudou:** precisa dos ZIP da 0.33 ou de ser gerado. O quadrado de 7168 m e o centro ficam onde estavam; esta zona entra por duas faixas coladas a norte.
