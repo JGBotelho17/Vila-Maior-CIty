@@ -6,24 +6,32 @@ class_name Radio extends Node
 const EMISSORAS := [
 	{n = "Rádio Clube da Feira", url = "https://centova.radio.com.pt/proxy/544?mp=/stream"},
 	{n = "Rádio Sintonia Feirense", url = "https://radios2.justweb.pt/8084/stream"},
+	{n = "Rádio Nova Era", url = "https://centova.radio.com.pt/proxy/478?mp=/stream"},
+	{n = "Rádio Nova", url = "https://centova.radio.com.pt/proxy/528?mp=/stream"},
+	{n = "Orbital", url = "https://centova.radio.com.pt/proxy/401?mp=/stream"},
+	{n = "Rádio Amália", url = "https://centova.radio.com.pt/proxy/496?mp=/stream"},
+	{n = "Marginal", url = "https://centova.radio.com.pt/proxy/499?mp=/stream"},
+	{n = "Rádio Voz da Ria", url = "https://centova.radio.com.pt/proxy/541?mp=/stream"},
 	{n = "RUC, Universidade de Coimbra", url = "https://stream.ruc.pt/high"},
 	{n = "RUM, Universitária do Minho", url = "https://centova.radio.com.pt/proxy/558?mp=/stream"},
 	{n = "RUA FM, Algarve", url = "https://centova.radio.com.pt/proxy/037?mp=/stream"},
-	{n = "Rádio Quântica", url = "https://libretime.radioquantica.com/main.mp3"},
 	{n = "Futura, Rádio de Autor", url = "https://s4.radio.co/s7e7b6c165/listen"},
 	{n = "Radio Metal On", url = "https://radiometalon.com/listen/radio_metal_on_the_heavy/radio.mp3"}]
-const SEM_NOME := ["unknown - unknown", "unknown", "libretime", "-", "realname"]      # o que algumas emissoras mandam em vez do nome da musica
+const SEM_NOME := ["unknown - unknown", "unknown", "-", "realname"]      # o que algumas emissoras mandam em vez do nome da musica
 const LISTA := "user://radios.txt"; const DEF := "user://radio.cfg"
 const AJUDA := "# Emissoras do rádio do carro. Uma por linha: Nome = endereço\n# O endereço é o da emissão em direto e tem de ser em MP3.\n# Exemplo (tira o # do início para a usares):\n# A minha rádio = https://exemplo.pt/radio.mp3\n"
 const TECLAS := {radio = KEY_O, radio_seg = KEY_J, radio_ant = KEY_U, radio_mais = KEY_PAGEUP, radio_menos = KEY_PAGEDOWN}
+const BAIXA := 5.0      # dB que o motor e a rua descem com o radio a tocar no maximo, para se ouvir a musica a conduzir
 const ANTES := 1.5      # segundos guardados antes de comecar a tocar
-var p; var lista: Array = []; var qual := 0; var ligado := false; var vol := .7
-var fluxo: Fluxo; var velhos: Array = []; var leitor: AudioStreamPlayer; var saida: AudioStreamGeneratorPlayback; var resto := PackedVector2Array()
-var estado := ""; var titulo := ""; var tentativas := 0; var _espera := 0.0; var _seco := 0.0; var _db := -80.0; var _corte := 20000.0; var quadro: Quadro; var tocados := 0
+var p; var lista: Array = []; var qual := 0; var ligado := false; var vol := .8
+var fluxo: Fluxo; var velhos: Array = []; var leitor: AudioStreamPlayer; var saida: AudioStreamGeneratorPlayback; var resto := PackedVector2Array(); var _pos := 0
+var estado := ""; var titulo := ""; var tentativas := 0; var _espera := 0.0; var _seco := 0.0; var _db := -80.0; var _corte := 20000.0; var _desce := 0.0; var _outros: Array = []; var quadro: Quadro; var tocados := 0
 
 func preparar(principal) -> void:
 	p = principal; var i := AudioServer.get_bus_index("Radio")
-	if i < 0: i = AudioServer.bus_count; AudioServer.add_bus(i); AudioServer.set_bus_name(i, "Radio"); AudioServer.set_bus_send(i, "Master"); var f := AudioEffectLowPassFilter.new(); f.cutoff_hz = 20000; f.resonance = .5; AudioServer.add_bus_effect(i, f)
+	if i < 0: i = AudioServer.bus_count; AudioServer.add_bus(i); AudioServer.set_bus_name(i, "Radio"); AudioServer.set_bus_send(i, "Master"); var f := AudioEffectLowPassFilter.new(); f.cutoff_hz = 20000; f.resonance = .5; AudioServer.add_bus_effect(i, f); var l := AudioEffectHardLimiter.new(); l.ceiling_db = -1.0; AudioServer.add_bus_effect(i, l)
+	Som.canais()
+	for n in ["Carro", "Rua"]: var q := AudioEffectAmplify.new(); AudioServer.add_bus_effect(AudioServer.get_bus_index(n), q); _outros.append(q)
 	AudioServer.set_bus_volume_db(i, -80); leitor = AudioStreamPlayer.new(); leitor.bus = "Radio"; add_child(leitor)
 	for k in TECLAS: if not InputMap.has_action(k): InputMap.add_action(k); var e := InputEventKey.new(); e.physical_keycode = TECLAS[k]; InputMap.action_add_event(k, e)
 	lista = EMISSORAS.duplicate(true)
@@ -68,7 +76,7 @@ func volume(x: float) -> void:
 	vol = clampf(snappedf(vol + x, .1), 0, 1); _guardar(); quadro.mostrar()
 func _sintonizar() -> void: estado = "A sintonizar…"; titulo = ""; _seco = 0; fluxo = Fluxo.new(); fluxo.abrir(lista[qual].url)
 func _parar() -> void:
-	leitor.stop(); leitor.stream = null; saida = null; resto = PackedVector2Array(); titulo = ""; _espera = 0
+	leitor.stop(); leitor.stream = null; saida = null; resto = PackedVector2Array(); _pos = 0; titulo = ""; _espera = 0
 	if fluxo: fluxo.fim = true; velhos.append(fluxo); fluxo = null
 func _exit_tree() -> void:
 	_parar(); for f in velhos: f.fio.wait_to_finish()
@@ -86,35 +94,39 @@ func _process(_dt: float) -> void:
 		_espera -= dt; if _espera <= 0: _sintonizar()
 		return
 	if saida == null:
-		if fluxo.segundos() >= ANTES: var g := AudioStreamGenerator.new(); g.mix_rate = fluxo.hz; g.buffer_length = 1.0; leitor.stream = g; leitor.play(); saida = leitor.get_stream_playback(); estado = "No ar"; tentativas = 0; quadro.mostrar()
+		if fluxo.segundos() >= ANTES: var g := AudioStreamGenerator.new(); g.mix_rate = fluxo.hz; g.buffer_length = 1.0; leitor.stream = g; leitor.play(); saida = leitor.get_stream_playback(); estado = "No ar"; tentativas = 0; quadro.mostrar(); print("Radio: ", lista[qual].n, ": no ar, ", fluxo.hz, " Hz")
 		elif not fluxo.fio.is_alive(): _falhou(fluxo.erro); return
 	if saida == null: return
 	var livre := saida.get_frames_available()
 	while livre > 0:
-		if resto.is_empty(): resto = fluxo.tirar()
+		if _pos >= resto.size(): resto = fluxo.tirar(); _pos = 0
 		if resto.is_empty(): break
-		var n := mini(livre, resto.size()); saida.push_buffer(resto.slice(0, n)); resto = resto.slice(n); livre -= n; tocados += n
+		var n := mini(livre, resto.size() - _pos); saida.push_buffer(resto.slice(_pos, _pos + n)); _pos += n; livre -= n; tocados += n
 	if fluxo.titulo() != titulo: titulo = fluxo.titulo(); quadro.mostrar()
 	_seco = _seco + dt if resto.is_empty() else 0.0
 	if _seco > 1.0 and not fluxo.fio.is_alive() or _seco > 12: _falhou(fluxo.erro)
 ## volta a tentar sozinho, cada vez com mais espaco; ao fim de cinco desiste ate se mexer no radio
 func _falhou(q: String) -> void:
 	print("Radio: ", lista[qual].n, ": ", q); _parar(); tentativas += 1; estado = q if q != "" else "Sem sinal"; _espera = 2.0 * pow(2, tentativas) if tentativas < 5 else INF; quadro.mostrar()
-## dentro do carro ouve-se limpo; de fora mais baixo e abafado. Em pausa baixa, como os outros sons
+## dentro do carro ouve-se limpo; de fora um pouco mais baixo e abafado. Em pausa baixa, como os outros sons
 func _mistura(dt: float) -> void:
-	var dentro: bool = p.cam.modo == 2; var a := vol * vol * (1.0 if dentro else .6) * (1.0 if p.jogando else .3); var k := 1 - exp(-dt / .2)
-	var db := lerpf(_db, linear_to_db(maxf(a, .0001)) if saida else -80.0, k); var ct := lerpf(_corte, 20000.0 if dentro else 6500.0, k)
-	if absf(db - _db) < .02 and absf(ct - _corte) < 5: return
-	_db = db; _corte = ct; var i := AudioServer.get_bus_index("Radio"); AudioServer.lock(); AudioServer.set_bus_volume_db(i, db); (AudioServer.get_bus_effect(i, 0) as AudioEffectFilter).cutoff_hz = ct; AudioServer.unlock()
+	var dentro: bool = p.cam.modo == 2; var a := vol * (1.0 if dentro else .9) * (1.0 if p.jogando else .3); var k := 1 - exp(-dt / .2)
+	var db := lerpf(_db, linear_to_db(maxf(a, .0001)) if saida else -80.0, k); var ct := lerpf(_corte, 20000.0 if dentro else 11000.0, k)
+	var ds := lerpf(_desce, BAIXA * vol if saida and p.jogando else 0.0, k)
+	if absf(db - _db) < .02 and absf(ct - _corte) < 5 and absf(ds - _desce) < .02: return
+	_db = db; _corte = ct; _desce = ds; var i := AudioServer.get_bus_index("Radio"); AudioServer.lock(); AudioServer.set_bus_volume_db(i, db); (AudioServer.get_bus_effect(i, 0) as AudioEffectFilter).cutoff_hz = ct
+	for q in _outros: q.volume_db = -ds
+	AudioServer.unlock()
 
 # ------------------------------------------------------------------ emissao
 ## Le a emissao e descodifica-a num fio a parte. So faz contas: quem toca e o fio principal.
 class Fluxo extends RefCounted:
 	const BR1 := [0, 32, 40, 48, 56, 64, 80, 96, 112, 128, 160, 192, 224, 256, 320]; const BR2 := [0, 8, 16, 24, 32, 40, 48, 56, 64, 80, 96, 112, 128, 144, 160]
 	const ANTERIORES := 12      # um bocado de MP3 precisa dos anteriores para soar bem: descodificam-se outra vez e deitam-se fora
+	const NIVEL := -10.0      # dB: umas emissoras mandam o som muito mais baixo do que outras; aqui ficam todas perto deste nivel
 	const NOVOS := 30; const CHEIO := 8.0
 	var fio := Thread.new(); var fim := false; var erro := ""; var hz := 0; var _tr := Mutex.new(); var _pcm: Array = []; var _n := 0; var _tit := ""
-	var _b := PackedByteArray(); var _q: Array = []; var _novos := 0; var _am := 0; var _lixo := 0
+	var _b := PackedByteArray(); var _q: Array = []; var _novos := 0; var _am := 0; var _lixo := 0; var _ganho := NAN
 	func abrir(url: String) -> void: fio.start(_correr.bind(url))
 	func segundos() -> float: _tr.lock(); var s := float(_n) / hz if hz else 0.0; _tr.unlock(); return s
 	func titulo() -> String: _tr.lock(); var s := _tit; _tr.unlock(); return s
@@ -207,8 +219,19 @@ class Fluxo extends RefCounted:
 		var s := AudioStreamMP3.load_from_buffer(d); var pb: AudioStreamPlayback = s.instantiate_playback() if s else null
 		if pb:
 			pb.start(0); var tudo := roundi(s.get_length() * hz); var x := pb.mix_audio(AudioServer.get_mix_rate() / float(hz) * (1 + 1e-7), tudo); var n := mini(_novos * _am, x.size())
-			x = x.slice(x.size() - n); _tr.lock(); _pcm.append(x); _n += n; _tr.unlock()
+			x = _nivelar(x.slice(x.size() - n)); _tr.lock(); _pcm.append(x); _n += n; _tr.unlock()
 		_q = _q.slice(maxi(_q.size() - ANTERIORES, 0)); _novos = 0
+	## acerta o volume devagar, para nao se ouvir a mexer. Nos silencios fica como esta, senao subia o ruido
+	func _nivelar(x: PackedVector2Array) -> PackedVector2Array:
+		var e := 0.0; var k := 0
+		for i in range(0, x.size(), 7): e += x[i].length_squared(); k += 1
+		if k == 0: return x
+		var db := 10 * log(maxf(e / k / 2, 1e-9)) / log(10); var ant := _ganho; var quer := clampf(NIVEL - db, -10, 16)
+		if db > -42: _ganho = quer if is_nan(ant) else ant + clampf(quer - ant, -2.0, .7)
+		if is_nan(_ganho): return x
+		var a := db_to_linear(_ganho if is_nan(ant) else ant); var d := (db_to_linear(_ganho) - a) / x.size()
+		for i in x.size(): x[i] *= a + d * i
+		return x
 
 # ------------------------------------------------------------------ ligacao
 ## Pedido HTTP simples. O HTTPClient do Godot nao serve: da por vazia uma resposta sem tamanho nem "Connection: close", que e como muitas emissoras respondem.
