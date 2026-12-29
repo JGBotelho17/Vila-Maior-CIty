@@ -42,7 +42,7 @@ Não são precisos conectores, chaves nem contas pagas.
 
        git clone --depth 1 -b dados-do-mapa https://github.com/Loldarisu/Vila-Maior-CIty.git dados-do-mapa
 
-   Extrai todos os ZIP da pasta da versão mais recente (`0.28`, quando o dono do projeto a publicar; até lá gera o mapa, ponto 6) para `jogo/mapas/`. Tem de ficar `jogo/mapas/vila_maior/mapa.json`. Os `.png.import` que já lá estão ficam como estão. O mapa tem de ser o da mesma versão do código. Em vez de o sacar podes gerá-lo (ponto 6).
+   Extrai todos os ZIP da pasta da versão mais recente (`0.31`, quando o dono do projeto a publicar; até lá gera o mapa, ponto 6) para `jogo/mapas/`. Tem de ficar `jogo/mapas/vila_maior/mapa.json`. Os `.png.import` que já lá estão ficam como estão. O mapa tem de ser o da mesma versão do código. Em vez de o sacar podes gerá-lo (ponto 6).
 3. `godot --headless --path jogo --import`. A primeira vez demora até alguns minutos.
 4. `python tools/testar.py`. Têm de passar todos.
 5. Para jogar: abre `jogo/project.godot` no Godot e carrega em F5, ou `godot --path jogo`.
@@ -80,7 +80,7 @@ A 0.32 trouxe Gaêta, com o trajeto pela Castanheira, a ponte e a casa em castel
 **Agora:** jogabilidade e qualidade do mapa. Trânsito, pessoas na rua e missões ficam para o fim: nesses só se corrigem erros que estraguem o jogo. **Não gastes tempo a testar missões** até ele voltar a elas. Exceção, pedida em 28/12/2026: o telemóvel e as entregas do dealer.
 
 **Já decidido, não voltes a propor:**
-- O mapa fica com 7 x 7 km. Melhora-se Vila Maior e, desde 28/12/2026, também Canedo.
+- O mapa fica com 7 x 7 km, sem crescer nem mudar de sítio. O que fica logo a seguir ao limite entra em faixas estreitas coladas (`tools/faixas.py`), aprovadas uma a uma pelo dono do projeto. Melhora-se Vila Maior e, desde 28/12/2026, também Canedo.
 - Sem chuva nem nevoeiro.
 - O jogo não fica mais pesado.
 - Caminhos sem nome que não existem na realidade foram retirados; não os voltes a pôr.
