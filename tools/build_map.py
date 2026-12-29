@@ -850,7 +850,7 @@ for bi, q in TERR.items():
     for l in lines(g_):
         if l.length > (5 if perto else 2.5) and cabe(l.coords, 2): wall_line(np.array(l.coords), hg, st, cor_, .2, 3.4); WV.append(l); novo.append(l)
     if novo: u_ = unary_union(novo).buffer(1.8); o_ = (u_.bounds, u_); [_ja[k_].append(o_) for k_ in _cel(u_.bounds)]
-STATS['muros_km_entre_vizinhos'] = round((mlen - m1) / 1000, 1); STATS['muros_km_reconstruidos'] = round(mlen / 1000, 1); m0 = mlen; WR = []; _r3 = fidelidade.Partido(M_, RALL.buffer(.5)); _sm = unary_union([locais.centro.bairros.eleito.SEM_MURO, locais.centro.bairros.estadio_lobao.SEM_MURO]) if locais.ativo(M_) else Polygon()       # muros da fonte que ja estao feitos a mao
+STATS['muros_km_entre_vizinhos'] = round((mlen - m1) / 1000, 1); STATS['muros_km_reconstruidos'] = round(mlen / 1000, 1); m0 = mlen; WR = []; _r3 = fidelidade.Partido(M_, RALL.buffer(.5)); _sm = unary_union(([locais.centro.bairros.eleito.SEM_MURO, locais.centro.bairros.estadio_lobao.SEM_MURO] if locais.ativo(M_) else []) + [locais.centro.bairros.guisande.SEM_MURO])       # muros da fonte que ja estao feitos a mao
 for g, p in infra:
     if p.get('class') in ('wall', 'city_wall', 'retaining_wall'):
         for l in lines(g if 'Line' in g.geom_type else g.boundary):

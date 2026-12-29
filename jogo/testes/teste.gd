@@ -1231,16 +1231,17 @@ func porto(_op) -> void:
 		c.alvo_acel = .5; await passos(1); caiu = caiu or c.global_position.y < 13
 		if caiu and c.global_position.y > 13.5: break
 	await passos(120); var e := m.estrada_proxima(c.global_position, 12.0); ok("cai ao rio e volta a estrada", caiu and not m.no_rio(c.global_position) and e.size() > 0 and c.global_transform.basis.y.y > .8, c.global_position)
-const EMENDAS := [["Tabuaca, Castanheira, Agrela, Gaeta", [[-3530, 1533], [-3650, 946], [-3129, 390]]], ["Lobao, ponte de Gaeta, Agrela, Vila Maior", [[-3082, 1196], [-3462, 822], [-3702, 527], [-3129, 390], [-1956, 425]]], ["Mosteiro, Sousa Alves, Porto Carvoeiro", [[1652, -3480], [1562, -3928], [1722, -4530]]], ["N223, Rua de Carvoeiro", [[1285, -3534], [1408, -3997], [1712, -4404]]]]
+const EMENDAS := [["Tabuaca, Castanheira, Agrela, Gaeta", [[-3530, 1533], [-3650, 946], [-3129, 390]]], ["Lobao, ponte de Gaeta, Agrela, Vila Maior", [[-3082, 1196], [-3462, 822], [-3702, 527], [-3129, 390], [-1956, 425]]], ["Mosteiro, Sousa Alves, Porto Carvoeiro", [[1652, -3480], [1562, -3928], [1722, -4530]]], ["N223, Rua de Carvoeiro", [[1285, -3534], [1408, -3997], [1712, -4404]]], ["Guisande, 25 de Abril, Bomfim, campo de jogos", [[-600, 3295], [-603, 3600], [-252, 3613]]], ["Guisande, volta ao campo em terra", [[-249.8, 3614.2], [-125.3, 3682.9], [-108.7, 3660.1], [-83.6, 3609.7], [-82.4, 3606.3], [-81.9, 3602.7], [-82.3, 3598.8], [-83.9, 3595.1], [-86.8, 3591.8], [-95.2, 3586.2], [-183.7, 3537.5], [-188.1, 3535.6], [-191.9, 3534.5], [-195.1, 3534.4], [-198.0, 3535.6], [-200.8, 3538.2], [-206.6, 3546.1], [-249.8, 3614.2]], true]]
 func emendas(op) -> void:
 	var p = principal; var c: Carro = p.carro; var m: Mundo = p.mundo; var rd = p.trab.rede; c.auto = true; p.transito.ligar(false); p.jogar(); await passos(5)
 	for n in EMENDAS.size():
 		for sen in 2:
-			for kmh in [25, 90]:
+			for kmh in ([15, 35] if EMENDAS[n].size() > 2 else [25, 90]):
 				if op.size() > 2 and (int(op[0]) != n or int(op[1]) != sen or int(op[2]) != kmh): continue
-				var w: Array = EMENDAS[n][1].map(func(v): var u: Vector3 = m.estrada_proxima(Vector3(v[0], m.altura(v[0], v[1]), v[1])).p; return [u.x, u.z]); if sen: w.reverse()
+				var terra: bool = EMENDAS[n].size() > 2; var w: Array = EMENDAS[n][1].duplicate() if terra else EMENDAS[n][1].map(func(v): var u: Vector3 = m.estrada_proxima(Vector3(v[0], m.altura(v[0], v[1]), v[1])).p; return [u.x, u.z]); if sen: w.reverse()
 				var pt := PackedVector3Array()
-				for i in w.size() - 1:
+				if terra: for v in w: pt.append(Vector3(v[0], m.altura(v[0], v[1]), v[1]))      # caminho de terra: fora do GPS, segue os pontos
+				else: for i in w.size() - 1:
 					for v in rd.tracar(Vector3(w[i][0], m.altura(w[i][0], w[i][1]), w[i][1]), Vector3(w[i + 1][0], m.altura(w[i + 1][0], w[i + 1][1]), w[i + 1][1])): if pt.is_empty() or pt[-1].distance_to(v) > .5: pt.append(v)
 				var nome: String = "%s, sentido %d a %d km/h" % [EMENDAS[n][0], sen, kmh]; if pt.size() < 10: ok(nome + ": o GPS da caminho", false, pt.size()); continue
 				var prc := CarroIA.medir(pt, 3.0, PackedFloat32Array([kmh / 3.6]), 3.0); var d: Vector3 = prc.pts[1] - prc.pts[0]; c.reparar(); c.comb = 1e6 if c.comb > 1e5 else c.comb; c.repor(prc.pts[0] + Vector3(0, .4, 0), atan2(-d.x, -d.z)); await _carregado(prc.pts[0]); await passos(120)
@@ -1252,6 +1253,7 @@ func emendas(op) -> void:
 					if g > pior: pior = g; onde = q.round()
 					if g > .8 and s - ult > 15: panc += 1; ult = s; print("   pancada %.2f g em %s a %.0f km/h" % [g, q.round(), c.vel * 3.6])
 					baixo = minf(baixo, q.y - prc.pts[clampi(prc.acum.bsearch(s), 0, prc.pts.size() - 1)].y)
-					if no % 360 == 0: gps += 1; var r: PackedVector3Array = rd.tracar(q, dest); if r.size() < 2 or Vector2(r[0].x - q.x, r[0].z - q.z).length() > 25: fora += 1; print("   sem GPS em ", q.round())
+					if no % 360 == 0 and not terra: gps += 1; var r: PackedVector3Array = rd.tracar(q, dest); if r.size() < 2 or Vector2(r[0].x - q.x, r[0].z - q.z).length() > 25: fora += 1; print("   sem GPS em ", q.round())
 				ok(nome + ": chega ao fim", s >= prc.acum[-1] - 12 and c.global_transform.basis.y.y > .8, "%.0f de %.0f m em %.0f s, %.0f s na faixa nova, dano %.2f, parou em %s" % [s, prc.acum[-1], t, faixa_, c.dano, c.global_position.round()])
-				ok(nome + ": nao cai", baixo > -1.5, "%.2f m abaixo do caminho, %.2f s sem rodas no chao" % [baixo, ar]); ok(nome + ": sem pancadas", panc == 0, "%d, pior %.2f g em %s" % [panc, pior, onde]); ok(nome + ": GPS sempre com caminho", fora == 0 and gps > 0, "%d de %d" % [gps - fora, gps])
+				ok(nome + ": nao cai", baixo > -1.5, "%.2f m abaixo do caminho, %.2f s sem rodas no chao" % [baixo, ar]); ok(nome + ": sem pancadas", panc == 0, "%d, pior %.2f g em %s" % [panc, pior, onde])
+				if not terra: ok(nome + ": GPS sempre com caminho", fora == 0 and gps > 0, "%d de %d" % [gps - fora, gps])
