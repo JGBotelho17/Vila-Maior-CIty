@@ -20,8 +20,9 @@ func _ready() -> void:
 	mundo.abrir(MAPA); add_child(efeitos); efeitos.preparar(self); _trocar_carro(); aplicar()
 	var p: Array = mundo.info.partida; carro.repor(Vector3(p[0], p[1], p[2]), p[3])
 	trab = Trabalhos.new(); add_child(trab); add_child(semaforos); semaforos.preparar(mundo); add_child(transito); portagens.medir(self); trab.preparar(self); add_child(locais); locais.preparar(self); add_child(policia); policia.preparar(self); add_child(portagens); portagens.preparar(); transito.preparar(self); aplicar(); trab.aviso.connect(dizer)
-	var mini: Minimapa = hud.get_node("mini"); mini.tex = load(MAPA + "/mapa_grande.png"); mini.guia.preparar(trab.rede, mundo.info.ilhas); mini.org = mundo.org; mini.med = mundo.med; mini.trab = trab
+	var mini: Minimapa = hud.get_node("mini"); mini.tex = load(MAPA + "/mapa_grande.png"); mini.guia.preparar(trab.rede, mundo.info.ilhas); mini.tam = float(mundo.tam); mini.trab = trab
 	painel = Painel.new(); hud.add_child(painel); painel.preparar(self); mapa = MapaGrande.new(); mapa.visible = false; mapa.theme = Tema.criar(); ui.add_child(mapa); mapa.preparar(self); menus = Menus.new(); menus.visible = false; ui.add_child(menus); menus.preparar(self); ui.move_child(carrega, -1)
+	mini.org = mundo.org; mini.med = mundo.med
 	var cn := CaixaNegra.new(); cn.name = "CaixaNegra"; add_child(cn); cn.preparar(self); _cam(0, true)
 	if args.size() and args[0].begins_with("--teste"): teste = load("res://testes/teste.gd").new(); teste.principal = self; add_child(teste)
 	await _carregar_zona()
