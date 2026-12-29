@@ -31,8 +31,8 @@
 - Campo de jogos de Guisande corrigido com o que se vê no Google Maps: o campo fica abaixo do portão e desce-se até lá pelo lado; bancada e balneários no sítio, em amarelo e preto; redes, muros, clareira e portão de trás. Saíram as riscas brancas a dobrar. As alturas são a olho.
 - Canedo: o Estádio das Valadas foi refeito, com a bancada coberta azul e amarela, bar e balneários, muros, redes, abrigos e iluminação. O portão está aberto e entra-se de carro até ao relvado. O campo de treinos ao lado tem agora muro de betão, rede alta e a sua entrada.
 - Lombas da Rua de São Tiago: 12 a 15 cm, maiores do que as reais, a pedido do dono do projeto. A 50 km/h sentem-se cerca de 70 % mais.
-
 - Placa da Rua de Gassamar, 651: a imagem não está no repositório, por mostrar uma pessoa, e as versões 0.30 a 0.35 feitas a partir dele saíram com a placa só com letras. Para a versão ficar igual à oficial, põe `placa_casas.png` em `jogo/texturas/` antes de exportar.
+- Testes, em Linux, sem placa gráfica e sem as missões: 105 de 108 passaram à primeira. `montagem` falhou por o computador estar a correr vários testes ao mesmo tempo e passou sozinho. `canedo` apanhou um muro a tapar a entrada do estádio, que foi corrigido e obrigou a gerar o mapa outra vez. `emendas 5 1 15` tocava no canto do campo de Guisande, e o percurso do teste foi afastado uns 60 cm. No mapa final repetiram-se 34 testes, com esses três, e passaram todos; os outros não foram repetidos. O jogo exportado para Windows abriu em Linux pelo ficheiro de dados, mas **não foi aberto em Windows**.
 
 ## Novo na 0.36: soluços ao conduzir
 O dono do projeto sentiu soluços constantes no PC dele, com 174 FPS de média. Medido em Linux, sem placa gráfica, a conduzir 60 s com trânsito:
