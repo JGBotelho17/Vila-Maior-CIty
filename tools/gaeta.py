@@ -33,7 +33,7 @@ def estradas(m, roads):
     VIA.clear()
     if not ponte(m): return
     for r in roads:
-        if r.name == 'Rua do Monte-Meão' and r.g.distance(Point(MEIO)) < 6: r.w = r.wantes = 4.2; r.surf = 2; r.passeio = .1; r.sem_pilares = True; VIA.append(r)       # so passa um carro de cada vez; empedrado
+        if r.name == 'Rua do Monte-Meão' and r.g.distance(Point(MEIO)) < 6: r.w = r.wantes = 4.6; r.surf = 2; r.passeio = .1; r.sem_pilares = True; VIA.append(r)       # so passa um carro de cada vez; empedrado
 def pavimento(m): pass
 def _bermas(m):
     """Passeio entre os muros da casa e a rua, dos dois lados."""
@@ -198,16 +198,16 @@ def _ponte(m):
     if not VIA: return
     r = VIA[0]; k = np.nonzero(r.deck)[0]
     if not len(k): return
-    s0, s1 = max(r.t[k[0]] - 5, 0), min(r.t[k[-1]] + 5, r.L); S = np.arange(s0, s1 + .01, (s1 - s0) / round((s1 - s0) / .8)); P = np.c_[np.interp(S, r.t, r.xz[:, 0]), np.interp(S, r.t, r.xz[:, 1])]; Y = np.interp(S, r.t, r.h) + .035; _, N = m.frame(P); sc = r.g.project(Point(MEIO)); w = r.w / 2; R = 3.5; yc = float(np.interp(sc, S, Y)); NS = NB + .35; CR = yc - 1.25
+    s0, s1 = max(r.t[k[0]] - 2.5, 0), min(r.t[k[-1]] + 2.5, r.L); S = np.arange(s0, s1 + .01, (s1 - s0) / round((s1 - s0) / .8)); P = np.c_[np.interp(S, r.t, r.xz[:, 0]), np.interp(S, r.t, r.xz[:, 1])]; Y = np.interp(S, r.t, r.h) + .035; _, N = m.frame(P); sc = r.g.project(Point(MEIO)); w = r.w / 2; R = 3.5; yc = float(np.interp(sc, S, Y)); NS = NB + .35; CR = yc - 1.25
     fundo = lambda i: NS + (CR - NS) * math.sqrt(max(0, 1 - ((S[i] - sc) / R) ** 2)) if abs(S[i] - sc) < R else None
     for i in range(len(S) - 1):       # o empedrado da rua continua por cima do tabuleiro
         if r.t[k[0]] - 1.6 <= S[i] and S[i + 1] <= r.t[k[-1]] + 1.6: v = [P[i] + N[i] * w, P[i + 1] + N[i + 1] * w, P[i + 1] - N[i + 1] * w, P[i] - N[i] * w]; face(m.chunks[m.cid(*P[i])]['paralelo'], [(q[0], y + .015, q[1]) for q, y in zip(v, (Y[i], Y[i + 1], Y[i + 1], Y[i]))], (0, 1, 0), (1, 1, 1, 1), v)
     for g in (1, -1):
-        I, O = P + N * g * (w + .06), P + N * g * (w + .46)
+        boca = np.clip(1 - np.minimum(S - s0, s1 - S) / 3, 0, 1)[:, None] * .7; I, O = P + N * g * (w + .06 + boca), P + N * g * (w + .46 + boca)       # as guardas abrem nas pontas, para entrar bem a sair da curva
         for i in range(len(S) - 1):
             B = m.chunks[m.cid(*P[i])]; D = B['detalhe']; f = N[i] * g; L = math.dist(P[i], P[i + 1]); mm = abs((S[i] + S[i + 1]) / 2 - sc) < R; ya, yb = fundo(i), fundo(i + 1); chao = lambda j: min(_y(m, O[j]), _y(m, O[j] + N[j] * g), Y[j] - .3) - .8; a0 = (ya if ya is not None else NS) if mm else chao(i); b0 = (yb if yb is not None else NS) if mm else chao(i + 1); tp = .72
             _pano(B, 'muro_pedra', O[i], O[i + 1], a0, Y[i] + tp, Y[i + 1] + tp, PEDRA, f, b0, S[i]); _pano(B, 'muro_pedra', I[i], I[i + 1], Y[i] - .3, Y[i] + tp, Y[i + 1] + tp, PEDRA, -f, Y[i + 1] - .3, S[i])
-            q = lambda j, z, v: (*(lambda c: (c[0], Y[j] + v, c[1]))(P[j] + N[j] * g * z),); face(D, [q(i, w, tp + .12), q(i + 1, w, tp + .12), q(i + 1, w + .52, tp + .12), q(i, w + .52, tp + .12)], (0, 1, 0), (.56, .54, .49, 0)); [face(D, [q(i, z, tp), q(i + 1, z, tp), q(i + 1, z, tp + .12), q(i, z, tp + .12)], (f[0] * h, 0, f[1] * h), (.50, .48, .43, 0)) for z, h in ((w, -1), (w + .52, 1))]
+            q = lambda j, z, v: (*(lambda c: (c[0], Y[j] + v, c[1]))(P[j] + N[j] * g * (z + boca[j, 0])),); face(D, [q(i, w, tp + .12), q(i + 1, w, tp + .12), q(i + 1, w + .52, tp + .12), q(i, w + .52, tp + .12)], (0, 1, 0), (.56, .54, .49, 0)); [face(D, [q(i, z, tp), q(i + 1, z, tp), q(i + 1, z, tp + .12), q(i, z, tp + .12)], (f[0] * h, 0, f[1] * h), (.50, .48, .43, 0)) for z, h in ((w, -1), (w + .52, 1))]
             if mm:       # aduelas a volta do arco e o interior da abobada (feito uma vez)
                 u = lambda j, y: (O[j][0] + f[0] * .03, y, O[j][1] + f[1] * .03); face(D, [u(i, a0), u(i + 1, b0), u(i + 1, b0 + .42), u(i, a0 + .42)], (f[0], 0, f[1]), ((.60, .57, .50, 0) if i % 2 else (.53, .50, .44, 0)))
                 if g > 0: z = P - N * (w + .46); face(B['muro_pedra'], [(O[i][0], a0, O[i][1]), (O[i + 1][0], b0, O[i + 1][1]), (z[i + 1][0], b0, z[i + 1][1]), (z[i][0], a0, z[i][1])], (0, -1, 0), (*[c * .7 for c in PEDRA], 1), ((0, 0), (L, 0), (L, 5), (0, 5)))
