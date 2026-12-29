@@ -15,6 +15,12 @@
 | Estrela Corsa | 4,3 s | 321 km/h | 31,9 m | 1,23 g |
 | KTM 450 EXC (moto) | 4,2 s | 152 km/h | 33,2 m | deita-se até 46° |
 
+## Depois da 0.36: ainda encrava ligeiramente
+- Lido no registo da 0.36 do PC do dono do projeto (RTX 4060 portátil, 2560x1440, 240 Hz, VSync desligado): as imagens mais demoradas (30 a 150 ms) ficaram quase todas presas em "desenhar a imagem", também com o carro parado. A espera pelo som já não aparece entre as causas.
+- Na mesma noite a 0.26 andou aos mesmos 130 FPS no mesmo sítio, quando a 0.35 fazia cerca de 165 uma hora antes: nessa altura o PC estava mais lento com qualquer versão. A causa **não está provada**; suspeita: a placa sem folga e dividida com outro programa.
+- O limite de ritmo passa a valer também com o VSync desligado (120 FPS num ecrã de 240 Hz), com a opção "Ritmo certo" nas Definições. O registo passa a dizer a hora de cada paragem acima de 25 ms e quanto dela foi do processador e da placa.
+- **Por confirmar** no PC dele se chega. "Movimento da câmara" passou para a página da condução, porque a dos gráficos já não cabia no ecrã.
+
 ## Depois da 0.26, do colega: autoestradas lisas, traseira do 118d e portagens
 - **Precisa de gerar o mapa.** Com os dados da 0.26 falham os testes `autoestradas` e a cobertura antiga das portagens fica por cima das novas.
 - Autoestradas: a terra subia acima do piso à entrada dos viadutos e alguns acessos encostavam às faixas a alturas diferentes. A 120 km/h, nos dois sentidos da A32 e da A41, passou de 11 pancadas fortes para nenhuma. Ficam três ressaltos de poucos centímetros junto aos nós da A41.

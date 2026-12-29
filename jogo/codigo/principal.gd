@@ -8,7 +8,7 @@ const JOGO := "user://jogo_%d.json"; const JOGO_ANTIGO := "user://jogo.json"
 var mundo: Mundo; var carro: Carro; var som: Som; var cam: Camara; var amb: WorldEnvironment; var sol: DirectionalLight3D; var ceu_mat: ShaderMaterial; var espelho: SubViewport; var vidro_esp: MeshInstance3D; var cam_esp: Camera3D
 var gar := Garagem.new(); var transito := Transito.new(); var locais := Locais.new(); var semaforos := Semaforos.new(); var policia := Policia.new(); var portagens := Portagens.new(); var efeitos := Efeitos.new(); var virado := 0.0; var hora := 16.4; var ritmo := 30.0; var jogando := false; var t_grava := 0.0; var fps_v := false
 var ui: CanvasLayer; var hud: Control; var carrega: Control; var barra: ProgressBar; var rua: Label; var aviso: Label; var fps_l: Label; var teste: Node; var trab: Trabalhos; var menus: Menus; var mapa: MapaGrande; var painel: Painel; var espaco := 1; var no_inicio := true; var cabine: Array[Node] = []; var carro_atual := ""; var cortina: ColorRect; var corta_t := 0.0
-var d := {qualidade = 2, abs = true, tc = true, ajuda = 1, transito = 2, abano = 1.0, rato = 1.0, auto = true, fov = 62.0, vol = .8, vol_carro = 1.0, vol_rua = 1.0, vsync = true, escala = 0, ajuste = true, multas = true, saltar = true, fantasma = true}; var t_med := 0.0; var n_med := 0; var alivio := 0; var pendente := false; var q_ativa := 2; var esc_ativa := 0
+var d := {qualidade = 2, abs = true, tc = true, ajuda = 1, transito = 2, abano = 1.0, rato = 1.0, auto = true, fov = 62.0, vol = .8, vol_carro = 1.0, vol_rua = 1.0, vsync = true, ritmo = true, escala = 0, ajuste = true, multas = true, saltar = true, fantasma = true}; var t_med := 0.0; var n_med := 0; var alivio := 0; var pendente := false; var q_ativa := 2; var esc_ativa := 0
 
 func _ready() -> void:
 	_teclas(); var cf := ConfigFile.new()
@@ -318,17 +318,17 @@ func aliviar() -> void:
 	else: d.ajuste = false; return
 	pendente = true; guardar_def()
 ## Num ecra de 240 Hz com o jogo a 174 FPS, umas imagens ficam um ciclo do ecra e outras dois: ve-se como solucos, mesmo com a media alta.
-## Com a sincronizacao ligada, quando nao se chega ao ritmo do ecra passa-se para metade ou um terco dele, desde que fique em 80 ou mais
+## E sem limite a placa grafica fica sempre a 100 %: qualquer outro programa a usa-la prende uma imagem. Quando nao se chega ao ritmo do ecra passa-se para metade ou um terco dele, desde que fique em 80 ou mais
 var t_cad := 0.0; var n_cad := 0
 func _cadencia(dt: float) -> void:
-	if not d.vsync or teste or dt > .5: return
+	if not d.ritmo or teste or dt > .5: return
 	t_cad += dt; n_cad += int(t_cad > 0)
 	if t_cad < 5: return
 	var f := n_cad / t_cad; t_cad = 0; n_cad = 0; var n := cadencia(DisplayServer.screen_get_refresh_rate(DisplayServer.window_get_current_screen()), f, Engine.max_fps)
 	if n != Engine.max_fps: Engine.max_fps = n; t_cad = -2; print("Ritmo das imagens: %d por segundo" % n)
 static func cadencia(ecra: float, f: float, atual: int) -> int:
 	var alvo := float(atual) if atual > 0 else ecra; if ecra < 100 or f >= alvo * .9: return atual
-	var n := roundi(ecra / ceilf(ecra / f)); return n if n >= 80 else 0
+	var n := roundi(ecra / ceilf(ecra / (f * 1.08))); return n if n >= 80 else 0
 func _escala() -> void: get_viewport().scaling_3d_scale = [.67, .85, 1.0, 1.0][q_ativa] * [1.0, .77, .67][esc_ativa] * [1.0, .85, .72][alivio]
 
 # ------------------------------------------------------------------ ciclo
