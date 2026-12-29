@@ -29,6 +29,7 @@
 - Em todo o mapa, nas ruas de casas com menos de 8,6 m, os candeeiros de aço passaram a postes de betão com cabos. Fora da Rua do Larvão o sítio dos postes continua a ser inventado.
 - Peso, nas mesmas oito vistas da rua, em mapa de ensaio e sem placa gráfica: de 2 a 18 % mais triângulos do que na 0.35 e 4 a 8 % mais chamadas de desenho. A vista mais pesada passou de 2,63 para 2,67 milhões. **FPS por medir numa placa gráfica.**
 - Campo de jogos de Guisande corrigido com o que se vê no Google Maps: o campo fica abaixo do portão e desce-se até lá pelo lado; bancada e balneários no sítio, em amarelo e preto; redes, muros, clareira e portão de trás. Saíram as riscas brancas a dobrar. As alturas são a olho.
+- Canedo: o Estádio das Valadas foi refeito, com a bancada coberta azul e amarela, bar e balneários, muros, redes, abrigos e iluminação. O portão está aberto e entra-se de carro até ao relvado. O campo de treinos ao lado tem agora muro de betão, rede alta e a sua entrada.
 - Lombas da Rua de São Tiago: 12 a 15 cm, maiores do que as reais, a pedido do dono do projeto. A 50 km/h sentem-se cerca de 70 % mais.
 
 ## Novo na 0.36: soluços ao conduzir
