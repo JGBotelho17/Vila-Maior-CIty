@@ -1,6 +1,6 @@
 class_name Garagem extends RefCounted
 ## Carros a venda, carros do jogador, melhorias, pintura e nivel de reputacao. Nao desenha nada: o menu e a fisica leem daqui.
-const VALE := "res://carros/vale180"; const W176 := "res://carros/w176"; const ESTRELA := "res://carros/estrela"; const LEON := "res://carros/leon"; const R34 := "res://carros/r34"; const M2 := "res://carros/m2"; const CLIO := "res://carros/clio"; const LANCIA := "res://carros/lancia"; const PUNTO := "res://carros/punto"; const GOLF := "res://carros/golf"; const S2000 := "res://carros/s2000"; const CORSAA := "res://carros/corsaa"; const SERIE1 := "res://carros/serie1"; const CANIDIO := "res://carros/canidio"; const MINI := "res://carros/mini"; const POLO := "res://carros/polo"
+const VALE := "res://carros/vale180"; const W176 := "res://carros/w176"; const ESTRELA := "res://carros/estrela"; const LEON := "res://carros/leon"; const R34 := "res://carros/r34"; const M2 := "res://carros/m2"; const CLIO := "res://carros/clio"; const LANCIA := "res://carros/lancia"; const PUNTO := "res://carros/punto"; const GOLF := "res://carros/golf"; const S2000 := "res://carros/s2000"; const CORSAA := "res://carros/corsaa"; const SERIE1 := "res://carros/serie1"; const CANIDIO := "res://carros/canidio"; const MINI := "res://carros/mini"; const POLO := "res://carros/polo"; const KTM := "res://carros/ktm"
 ## 'fixa' e a cor de base de um carro com pintura unica, que nao se pode mudar. 'muda' substitui valores de dados.json; 'fator' multiplica-os. Assim cada carro novo sao so alguns numeros.
 const CARROS := [
 	{id = "vale", n = "A 180 W176", pasta = W176, preco = 8000, nivel = 2, txt = "Tração dianteira, 122 cv. Dócil e económico: o carro de todos os dias."},
@@ -21,7 +21,8 @@ const CARROS := [
 	{id = "corsa", n = "Estrela Corsa", pasta = ESTRELA, preco = 62000, nivel = 9, txt = "548 cv, mais baixo e mais leve. Exige mão firme no acelerador.", muda = {som = "corsa", massa = 1330, cg_altura = .39, binario = [[0, 130], [1000, 300], [2000, 520], [3000, 620], [5500, 620], [6500, 590], [7500, 510], [8000, 0]], rpm_max = 7700, embraiagem = 1000, final = 4.05, tempo_mudanca = .06, mola = [60000, 70000], amort_comp = [3300, 3900], amort_ext = [5900, 6900], barra = [32000, 25000], aderencia = 1.34, travao_max = 9600, sustent = -.45, cx = .36, rival = 1.26, vel_mostrador = 340, rpm_mostrador = 9000, asa = [1.22, 2.0, 1.62], jante = [.03, .03, .032]}},
 	{id = "canidio", n = "Honda Civic Canidio", pasta = CANIDIO, preco = 0, nivel = 1, fixa = Color(.80, .775, .69), txt = "Civic de três portas, 90 cv, com a pintura branca, laranja e verde só dele. É o teu primeiro carro: leve, simples e com um motor que gosta de rotações."},
 	{id = "mini", n = "Mini Cooper D", pasta = MINI, preco = 6200, nivel = 2, cor = 1, txt = "Mini de 2009, 110 cv a gasóleo, com riscas pretas no capô. Pequeno, baixo e agarrado: gasta pouco e curva como um kart."},
-	{id = "polo", n = "Volkswagen Polo 1.4 TDI", pasta = POLO, preco = 3200, nivel = 1, cor = 0, txt = "Polo de 2006 com cinco portas, 80 cv a gasóleo e três cilindros. Calmo e poupado, com força logo em baixo."}]
+	{id = "polo", n = "Volkswagen Polo 1.4 TDI", pasta = POLO, preco = 3200, nivel = 1, cor = 0, txt = "Polo de 2006 com cinco portas, 80 cv a gasóleo e três cilindros. Calmo e poupado, com força logo em baixo."},
+	{id = "ktm", n = "KTM 450 EXC", pasta = KTM, preco = 0, nivel = 1, fixa = Color(.85, .2, .005), txt = "Moto de enduro, um cilindro a quatro tempos, com lugar só dela na garagem. Deita-se nas curvas e gosta de terra. X com gás: empina. Modelo de Motocross 3D (CC BY 4.0), alterado."}]
 ## garagens: cada uma da lugar a mais carros. A primeira e de todos e ja conta em LUGARES; a segunda ganha-se nos servicos do Mario das Casas; as outras compram-se la.
 ## p = centro do lugar em frente ao portao e rotacao do carro ali parado (ver locais.gd)
 const LUGARES := 3
@@ -35,6 +36,7 @@ const MELHORIAS := [["motor", "Motor", "Mais binário em toda a rotação"], ["t
 const SO_LA := {centralina = [[700, 1800, 3900], [1, 3, 5]], nitro = [[1200, 2800, 5200], [2, 4, 6]], detetor = [[650], [1]]}      # preco e nivel do que so se faz no Larvao; o resto usa PRECOS e NIVEIS
 const PRECOS := [900, 2200, 4800]; const NIVEIS := [1, 3, 5]
 const CORES := [["Preto cosmos", Color(.012, .012, .014), 0], ["Branco cirrus", Color(.78, .78, .77), 0], ["Cinzento montanha", Color(.13, .14, .15), 0], ["Prata polar", Color(.50, .51, .52), 0], ["Vermelho júpiter", Color(.42, .01, .012), 0], ["Azul universo", Color(.012, .035, .13), 0], ["Verde pinhal", Color(.01, .10, .045), 250], ["Laranja fogo", Color(.72, .13, .01), 250], ["Amarelo mimosa", Color(.78, .48, .01), 250], ["Azul Atlântico", Color(.01, .20, .52), 250], ["Violeta noite", Color(.11, .015, .22), 400], ["Bronze", Color(.27, .13, .05), 400], ["Amarelo giesta", Color(.80, .70, .02), 250]]
+const MOTA := "ktm"      # e de todos, em qualquer jogo novo ou ja gravado
 const INICIAL := "canidio"      # o carro com que se comeca um jogo novo
 var meus := {}; var atual := INICIAL; var xp := 0; var garagens: Array = []; var base := LUGARES; var emprestado := {}; var proprio := ""      # emprestado: carro de uma missao, que nao fica na garagem
 
@@ -50,7 +52,7 @@ func emprestar(id: String) -> void: devolver(); proprio = atual; atual = id; emp
 func devolver() -> void: if emprestado.size(): atual = proprio; emprestado = {}
 func tem_garagem(id: String) -> bool: return id == "casa" or id in garagens
 func lugares() -> int:
-	var n := base
+	var n := base + int(meus.has(MOTA))      # a mota traz o seu lugar
 	for g in GARAGENS: if g.id in garagens: n += g.lugares
 	return n
 func comprar_garagem(id: String, dinheiro: int) -> int:
@@ -136,6 +138,7 @@ func preco_jante(m: int, c: int) -> int:
 	if not tem_jante(m): return Jantes.MODELOS[m].preco
 	return 0 if c == 0 or int(meu().jantes[str(m)]) == c else int(Jantes.CORES[c][5])
 func por_jante(m: int, c: int, dinheiro: int) -> int:
+	if atual == MOTA: razao = "A moto não leva jantes de carro"; return -1
 	var pr := preco_jante(m, c)
 	if not _pode(pr, 1 if tem_jante(m) else int(Jantes.MODELOS[m].nivel), dinheiro): return -1
 	meu().jante = m; meu().jantes[str(m)] = c; return pr
@@ -152,6 +155,7 @@ func preco_peca(t: int, m: int, a: int) -> int:
 	if not tem_peca(t, m): return f.preco
 	return 0 if not f.has("ac") or int(meu().pecas[Pecas.TIPOS[t].id].t.get(str(m), 0)) == a else int(Pecas.ACAB[a][1])
 func por_peca(t: int, m: int, a: int, dinheiro: int) -> int:
+	if atual == MOTA: razao = "A moto não leva peças de carro"; return -1
 	var pr := preco_peca(t, m, a)
 	if not _pode(pr, 1 if tem_peca(t, m) else int(Pecas.TIPOS[t].itens[m].nivel), dinheiro): return -1
 	var q: Dictionary = meu().pecas[Pecas.TIPOS[t].id]; q.m = m; q.t[str(m)] = a; return pr
@@ -179,6 +183,7 @@ func ler(j: Dictionary) -> void:
 			var n: Dictionary = meus[id].pecas[t.id]
 			for m in q.t: if int(m) >= 0 and int(m) < t.itens.size(): n.t[str(int(m))] = clampi(int(q.t[m]), 0, Pecas.ACAB.size() - 1) if t.itens[int(m)].has("ac") else 0
 			var pm := int(q.get("m", 0)); n.m = pm if n.t.has(str(pm)) else 0
+	if not meus.has(MOTA): meus[MOTA] = _novo()
 	atual = j.get("atual", "vale"); if not meus.has(atual): atual = "vale" if meus.has("vale") else INICIAL
 	emprestado = {}; garagens = GARAGENS.map(func(q): return q.id).filter(func(q): return q != "casa" and q in j.get("garagens", []))
-	base = int(j.base) + int(g.size() > 0 and not g.has(INICIAL)) if j.has("base") else maxi(LUGARES, meus.size() + 1)      # quem ja tinha muitos carros antes de haver garagens fica com eles e com um lugar livre
+	base = int(j.base) + int(g.size() > 0 and not g.has(INICIAL)) if j.has("base") else maxi(LUGARES, meus.size())      # quem ja tinha muitos carros antes de haver garagens fica com eles e com um lugar livre

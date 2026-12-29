@@ -83,7 +83,7 @@ func lista() -> void:
 		var e: Array = (tr.provas + tr.missoes.lista).filter(func(x): return x.paragens[0].p.distance_to(q) < 15).map(func(x): return x.titulo); t.ok("%s: sem partidas em cima" % m.id, e.is_empty(), e)
 		await _ir(q, m.r); t.ok("%s: o carro fica parado e direito" % m.id, p.carro.linear_velocity.length() < .4 and p.carro.global_transform.basis.y.y > .97 and p.carro.global_position.distance_to(q) < 1.5, "%.2f m/s, %.2f m" % [p.carro.linear_velocity.length(), p.carro.global_position.distance_to(q)])
 	var ids := []; for s in Locais.STANDS: ids.append_array(s.carros)
-	t.ok("cada carro vende-se num so stand", Garagem.CARROS.all(func(c): return ids.count(c.id) == (0 if c.id == Garagem.INICIAL else 1)) and ids.size() == Garagem.CARROS.size() - 1)
+	t.ok("cada carro vende-se num so stand", Garagem.CARROS.all(func(c): return ids.count(c.id) == (0 if c.id in [Garagem.INICIAL, Garagem.MOTA] else 1)) and ids.size() == Garagem.CARROS.size() - 2)
 	var fz := []; for o in Locais.OFICINAS: fz.append_array(o.get("faz", []))
 	t.ok("cada servico numa so oficina", ["motor", "travoes", "suspensao", "pneus", "jantes", "pintura", "pecas", "vidros", "centralina", "nitro", "detetor"].all(func(k): return fz.count(k) == 1) and fz.size() == 11)
 func bombas() -> void:
@@ -171,13 +171,13 @@ func preparados() -> void:
 		for i in 4: await t.get_tree().process_frame
 		var b: Array = t._prep(); print("   preparou ", range(5).map(func(i): return b[i] - a[i])); maus += b[3] - a[3]
 	t.ok("garagens e bombas sem nada por preparar", maus == 0, maus)
-## Casa 37 da Rua do Marzido: entra pelo portao, desce a rampa, da a volta no patio e volta a subir, com o carro mais baixo e com um carro normal. Sem bater, sem raspar por baixo e sem solavancos
+## Casa 37 da Rua do Marzido: entra pelo portao, desce a rampa, da a volta no patio e volta a subir, com o carro mais baixo, com um carro normal e com a mota. Sem bater, sem raspar por baixo e sem solavancos
 const M37_O := Vector2(-1792.4, -701.04); const M37_A := Vector2(.5628, -.8266); const M37_F := Vector2(-.8266, -.5628)
 func _m37(f: float, a: float) -> Vector3: var q := M37_O + M37_F * f + M37_A * a; return Vector3(q.x, p.mundo.altura(q.x, q.y), q.y)
 func _folga_baixo() -> float:      # distancia do fundo da carrocaria ao chao, em pontos entre as rodas e nas pontas
 	var c: Carro = p.carro; var r := 9.0; var y := 9.0; var l := 0.0
 	for q in c.d.caixas: y = minf(y, float(q[1]) - float(q[4]) / 2); l = maxf(l, absf(float(q[2])) + float(q[5]) / 2)
-	for x in [-.7, 0.0, .7]: for k in 9: var w: Vector3 = c.global_transform * Vector3(x, y, lerpf(-l, l, k / 8.0)); r = minf(r, w.y - p.mundo.altura(w.x, w.z))
+	for x in ([-.12, 0.0, .12] if c.mota else [-.7, 0.0, .7]): for k in 9: var w: Vector3 = c.global_transform * Vector3(x, y, lerpf(-l, l, k / 8.0)); r = minf(r, w.y - p.mundo.altura(w.x, w.z))
 	return r
 func _segue37(pts: Array, v: float, fim: float) -> bool:
 	var c: Carro = p.carro; var r := PackedVector3Array(); for q in pts: r.append(_m37(q[0], q[1]))
@@ -195,7 +195,7 @@ func marzido() -> void:
 		var id: String = Garagem.CARROS[i].id; p.gar.meus[id] = p.gar.meus.get(id, p.gar.meus[p.gar.atual].duplicate(true)); p.gar.meus[id].suspensao = 3; p.gar.atual = id; p._trocar_carro(); await _ir(_m37(24, 9), atan2(-M37_A.x, -M37_A.y)); var g := _folga_baixo()
 		if g < menor: menor = g; baixo = id
 	print("   mais baixo: ", baixo, " %.3f m" % menor)
-	for id in [baixo, "serie1"]:
+	for id in [baixo, "serie1", "ktm"]:
 		p.gar.atual = id; p._trocar_carro(); var c: Carro = p.carro; c.auto = true; await _pronto(_m37(2, 1.5)); await _ir(_m37(-1.5, 1.45), atan2(-M37_F.x, -M37_F.y)); c.dano = 0; m37 = {folga = 9.0, salto = 0.0, toca = 0}
 		t.olha = 2.5; var desce := await _segue37([[-1.5, 1.45], [6, 1.45], [12, 1.4], [18, 1.4], [21.5, 1.7], [23.4, 3.6], [24.2, 7], [24.3, 11], [24.3, 14]], 3.0, .6); t.ok("marzido, " + id + ": desce a rampa ate ao patio", desce, _onde37())
 		# inversao de marcha: em frente a virar para a casa e para tras a virar para o outro lado, ate apontar para a rampa

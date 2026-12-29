@@ -28,6 +28,9 @@
 | Carro Honda S2000 (modelo 3D) | "1999 Honda S2000 AP1" de mc010699, sketchfab.com/3d-models/1999-honda-s2000-ap1-737fd0a261fd4f32b431c838dcc57c0f . Alterado: malha reduzida, escala, volante passado para a esquerda, materiais, luzes, travões, vidros laterais, matrículas e parte do interior; caixa de modelismo retirada | CC BY 4.0 (crédito obrigatório) |
 | Carro Mini Cooper D (modelo 3D) | "Mini Cooper S" de cenobyte, sketchfab.com/3d-models/mini-cooper-s-b262744901a04cda823f17289d1a4847 . Alterado: ferrugem trocada por pintura lisa branca com riscas pretas, entrada de ar e ponteiras do Cooper S retiradas, grelha, escala, materiais, luzes, travões, matrículas; interior feito para o jogo | CC BY 4.0 (crédito obrigatório) |
 | Carro Volkswagen Polo 1.4 TDI (modelo 3D) | Carroçaria refeita por `tools/build_polo.py` sobre as medidas de "VW Polo 9N3 Facelift" de Starchy, sketchfab.com/3d-models/vw-polo-9n3-facelift-ec5c198cb59445329783559d8bdb3ba1 ; interior feito para o jogo. Conta como obra derivada | **CC BY-NC 4.0 (crédito obrigatório, só uso não comercial)** |
+| Moto KTM 450 EXC (modelo 3D) | "KTM 450 EXC" de Motocross 3D, sketchfab.com/3d-models/ktm-450-exc-d4a99a39c0ff48378ba47af8f8b74dea . Alterado: endireitado (vinha encostado ao descanso, com o guiador torto), escala, rodas, forquilha e braço separados, malha com níveis de detalhe. A licença cobre o modelo, não a marca KTM; os logótipos ficaram por decisão do dono do projeto | CC BY 4.0 (crédito obrigatório) |
+| Piloto da moto | Corpo de MakeHuman, só os dados base; fato, capacete, botas e poses feitos por `tools/piloto_motocross.py`, sem marcas nem a cara de ninguém | CC0 1.0 (corpo); do projeto (resto) |
+| Motor da moto | Gerado para o jogo, como os outros motores | Do projeto |
 | Texturas `pavement_06` e `granite_tile_04` | Poly Haven | CC0 |
 | Azulejo e desenho dos sinais | Criados para este projeto | Do projeto |
 | Letras das placas | Liberation Sans | SIL OFL 1.1 |

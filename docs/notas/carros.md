@@ -1,5 +1,5 @@
 # Carros
-19 carros. O índice é o de `--carro N` nos testes (variável `CARRO`), pela ordem de `CARROS` em `jogo/codigo/garagem.gd`:
+19 carros e uma moto. O índice é o de `--carro N` nos testes (variável `CARRO`), pela ordem de `CARROS` em `jogo/codigo/garagem.gd`:
 
 | Índice | id | Carro | Preço | Nível |
 |---|---|---|---|---|
@@ -22,8 +22,15 @@
 | 16 | `canidio` | Honda Civic Canidio | 0 € | 1 |
 | 17 | `mini` | Mini Cooper D | 6200 € | 2 |
 | 18 | `polo` | Volkswagen Polo 1.4 TDI | 3200 € | 1 |
+| 19 | `ktm` | KTM 450 EXC, moto | já é de todos | 1 |
 
 O Mini sai de `tools/build_mini.py modelo.glb jogo/carros/mini/mini.glb` (o modelo do Sketchfab não está no repositório; as riscas são chapa preta e não mudam com a cor). O Polo sai de `tools/build_polo.py jogo/carros/polo/polo.glb`, sem precisar do modelo.
+
+## A moto
+- `tools/build_mota.py modelo.bin jogo/carros/ktm/ktm.glb` endireita o modelo do Sketchfab, separa as peças e junta o piloto de `tools/piloto_motocross.py`. O modelo original e os dados do MakeHuman não estão no repositório; o cabeçalho do guião diz onde os ir buscar.
+- O original vinha encostado ao descanso, 3,5° deitado e com o guiador virado. Era por isso que as rodas abanavam: rodavam em volta de um eixo que não era o delas. O guião para com erro se uma roda ficar descentrada.
+- O piloto tem 7 poses que se misturam (`parado`, `guia_*`, `tronco_*`). As mãos seguem os punhos em todas. Na primeira pessoa só se veem os braços e as pernas (`membros`).
+- `"mota": true` em `dados.json` liga a física própria. `olhos`, `olhar` e `camara` afinam as câmaras. Não leva jantes, peças nem pintura.
 
 ## Juntar um carro
 1. **Licença primeiro.** Confirma a licença, a descrição, a página do autor e os comentários do modelo, e vê se não foi tirado de outro jogo. Foram recusados modelos de Ddiaz Design, Merc_TV, szymonpasterczyk, niev, lsshikoku, DRIVER-FIRE e SidewalkNZ; Max-7215 pede autorização por escrito.
