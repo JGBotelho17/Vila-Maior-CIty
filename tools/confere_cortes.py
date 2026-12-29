@@ -2,6 +2,7 @@
 Uso: python tools/confere_cortes.py jogo/mapas/vila_maior [tamanho em metros]"""
 import json, sys, collections as C
 import numpy as np
+import faixas
 
 def confere(pasta, tamanho=7168):
     E = json.load(open(pasta + '/estradas.json', encoding='utf-8')); S = json.load(open(pasta + '/estatisticas.json', encoding='utf-8')); pai = {}; erros = []
@@ -15,7 +16,9 @@ def confere(pasta, tamanho=7168):
     print('redes', len(g), [round(km(q), 2) for q in g])
     if len(g) > 4 or km(g[1]) > .5:      # ficam a rua pedonal, a ponte do trilho e a entrada dela
         erros.append('ha estradas sem ligacao ao resto da rede')
-    fora = [(r['c'], r['n']) for r in E if np.abs(np.array(r['p'])[:, [0, 2]]).max() > tamanho / 2 - 5]; print('estradas que passam o limite', len(fora))
+    h = tamanho / 2; R = np.array([[-h, -h, h, h], *json.load(open(pasta + '/mapa.json', encoding='utf-8')).get('faixas', [])]); lados = np.array(faixas.estica([tuple(q) for q in R]))      # nas emendas entre o quadrado e as faixas nao ha limite
+    def passa(r): p = np.array(r['p'])[:, None, [0, 2]]; return not ((p >= lados[:, :2] + 5) & (p <= lados[:, 2:] - 5)).all(2).any(1).all()
+    fora = [(r['c'], r['n']) for r in E if passa(r)]; print('estradas que passam o limite', len(fora))
     if fora: erros.append(f'estradas para la do limite: {fora[:5]}')
     # do no de uma autoestrada tem de se poder sair para outra faixa, a nao ser no fim fechado
     print({k: S.get(k) for k in ('estradas_tiradas_km', 'pontas_rematadas', 'barreiras_no_fim_das_ruas', 'separador_central_m', 'guardas_autoestrada_m', 'guardas_em_cima_do_alcatrao', 'placas_de_autoestrada')})
