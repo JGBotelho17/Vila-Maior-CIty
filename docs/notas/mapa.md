@@ -58,3 +58,4 @@ Sítios logo a seguir ao limite entram com a lista `"faixas"` em `mapas/vila_mai
 - Mesas, cadeiras, portas e degraus numa rua inclinada assentam no chão que têm por baixo, um a um (`_chao` em `lobao_centro.py`, que já conta com os 13 cm do passeio), e nunca na altura da fachada: era por isso que as mesas dos cafés de Lobão estavam no ar.
 - A cor das placas com letras (`_placa`) não é convertida como a das outras peças. Para ficar igual ao toldo ou à lona onde assenta usa `_tinta`.
 - Casas de particulares: no código e no jogo só a morada, nunca nomes.
+- Sombras: cada objeto que faz sombra é desenhado até mais quatro vezes. Material novo rente ao chão entra em `CHAO` ou `RENTE` (`mundo.gd`), que não fazem sombra. A sombra das árvores conta com a ordem dos triângulos de `build_vegetation.py`. Para ver o que pesa: `--teste=desenho` (com ecrã).

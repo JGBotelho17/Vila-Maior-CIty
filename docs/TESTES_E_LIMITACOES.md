@@ -22,6 +22,29 @@
 - Portagens de Gião e Canedo (A32) e de Sandim (A41): Via Verde sem parar e vias de pagamento com barreira. Real, pela fotografia aérea e pelos dados abertos: sítio, cinco vias, sentidos e tamanho da cobertura. Aproximado: alturas, cores, letreiros, cabinas e preço (1 €). Substitui a decisão antiga de não ter cancelas; em provas e fugas ficam abertas.
 - Testes novos: `autoestradas`, `autoestrada_a_fundo` e `portagens`. Bateria completa com tudo junto, em Linux, sem placa gráfica e sem as missões: 70 de 71 sem falhas. Falhou `choques`, por acaso como antes (2 de 80 carros batidos subiram demais), e passou nas duas repetições. FPS junto às praças por medir numa placa gráfica a sério.
 
+## Desenho mais leve (para a 0.35)
+- O mapa é o mesmo. Mais de metade dos triângulos de cada imagem era desenhada para as sombras do sol, até quatro vezes por objeto. Mudou em `mundo.gd`:
+  - as árvores fazem sombra com uma malha simples, cerca de um terço dos triângulos (`_arvore_sombra`); a árvore que se vê é a mesma;
+  - o terreno faz sombra com uma malha mais grossa, 25 cm abaixo;
+  - alcatrão, terra, paralelo, passeios, relva e água deixam de fazer sombra; marcas e tampas só se desenham até 450 m e lancis até 300 m.
+- O sol deixou de ter tamanho (`light_angular_distance` a 0): as sombras usam um filtro mais barato e ficam sem grão. O céu, a neblina e a luz são refeitos umas dez vezes por segundo, e não em todas as imagens.
+- **Peso contra a 0.34**, nos dois sentidos da rua, milhões de triângulos e chamadas de desenho (Linux, sem placa gráfica, raio de 1400 m):
+
+| Sítio | Antes | Agora |
+|---|---|---|
+| Mata da N223, Porto Carvoeiro | 5,97 / 348 e 6,61 / 533 | 3,27 / 296 e 3,30 / 439 |
+| Mata da Variante à EN 222 | 6,44 / 531 e 6,46 / 662 | 3,43 / 429 e 3,49 / 558 |
+| Canedo | 4,08 / 829 e 3,45 / 717 | 2,50 / 713 e 2,11 / 631 |
+| Vila Maior, centro | 2,88 / 1056 e 3,30 / 1189 | 1,97 / 893 e 2,25 / 1013 |
+| Avenida do Padrão | 3,35 / 1362 e 2,77 / 936 | 2,51 / 1155 e 1,95 / 817 |
+| Gaêta | 3,40 / 651 e 3,73 / 879 | 1,93 / 525 e 2,40 / 800 |
+| Guisande | 2,78 / 756 e 1,54 / 268 | 1,82 / 654 e 1,09 / 249 |
+
+- Memória do computador, memória gráfica, tempo a abrir e tempo de montar uma rua: iguais dentro da variação. **FPS por medir numa placa gráfica.**
+- Imagens comparadas lado a lado em sete vistas, de manhã, ao meio-dia, ao fim da tarde e de noite: as sombras das copas mudam ligeiramente de recorte, o resto é igual.
+- Testes em Linux: 105, todos menos as missões. 104 passaram à primeira; `mota mundo` falhou uma vez (41 de 42 na tecla de repor) e passou nas duas repetições. `engasgos` anda à volta do limite de 20 ms aqui, antes e agora (19,8 a 21,6 ms).
+- Teste novo, com ecrã: `desenho`, que conta quanto pesa cada parte da imagem (sombras, casas, chão, árvores, terreno) em sete sítios.
+
 ## Novo na 0.34: Guisande
 - **O mapa mudou:** precisa dos ZIP da 0.34 ou de ser gerado. O quadrado de 7168 m e o centro ficam onde estavam; Guisande entra por uma faixa colada a sul, de 768 x 256 m.
 - Ruas novas: Rua do Viso, Rua do Guisande Futebol Clube e Rua Américo Pinto Santos, esta em terra, à volta do campo. A Rua do Reguengo e a Rua do Senhor do Bomfim ligam à Rua do Viso, que acaba numa barreira no limite do mapa.
