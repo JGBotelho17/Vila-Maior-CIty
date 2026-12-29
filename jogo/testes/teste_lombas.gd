@@ -9,7 +9,7 @@ func correr(t, _op) -> void:
 			var topo := 0.0; var q: Vector3 = Vector3(e.p.x, 0, e.p.z) + lado * w; var a: Vector3 = q - d * 5; var b: Vector3 = q + d * 5; var ha := m.altura(a.x, a.z); var hb := m.altura(b.x, b.z)
 			for k in 41: var r: Vector3 = a.lerp(b, k / 40.0); topo = maxf(topo, m.altura(r.x, r.z) - lerpf(ha, hb, k / 40.0))
 			alt.append(snappedf(topo * 100, .1))
-		t.ok("%s: entre 5 e 14 cm em toda a largura" % nome, alt.min() > 5 and alt.max() < 14, "%s cm" % str(alt))
+		t.ok("%s: entre 10 e 16 cm em toda a largura" % nome, alt.min() > 10 and alt.max() < 16, "%s cm" % str(alt))
 		for sen in [1, -1]:
 			for kmh in [20, 30, 50, 80]:
 				var g: Vector3 = d * sen; var ini: Vector3 = Vector3(e.p.x, 0, e.p.z) - g * 45; var fim: Vector3 = Vector3(e.p.x, 0, e.p.z) + g * 45; var i0 := m.estrada_proxima(Vector3(ini.x, m.altura(ini.x, ini.z), ini.z)); var i1 := m.estrada_proxima(Vector3(fim.x, m.altura(fim.x, fim.z), fim.z)); var rt: PackedVector3Array = p.trab.rede.tracar(i0.p, i1.p)
@@ -22,4 +22,4 @@ func correr(t, _op) -> void:
 					if dist < 6: na = maxf(na, absf(c.acel_g.y)); vp = maxf(vp, c.vel)
 					elif dist > 12: fora = maxf(fora, absf(c.acel_g.y))
 					ar += int(c.rodas.all(func(r): return not r.toca))
-				t.ok("%s, sentido %d a %d km/h: sente-se e passa sem estragos" % [nome, sen, kmh], s >= prc.acum[-1] - 12 and na > .025 and na > fora * 1.4 and na < 2.5 and ar < 30 and c.dano < .01 and c.global_transform.basis.y.y > .9, "%.2f g na lomba a %.0f km/h, %.2f g no resto, %d passos no ar, dano %.2f" % [na, vp * 3.6, fora, ar, c.dano])
+				t.ok("%s, sentido %d a %d km/h: sente-se e passa sem estragos" % [nome, sen, kmh], s >= prc.acum[-1] - 12 and na > (.22 if kmh == 50 else .025) and na > fora * 1.4 and na < 2.5 and ar < 30 and c.dano < .01 and c.global_transform.basis.y.y > .9, "%.2f g na lomba a %.0f km/h, %.2f g no resto, %d passos no ar, dano %.2f" % [na, vp * 3.6, fora, ar, c.dano])
