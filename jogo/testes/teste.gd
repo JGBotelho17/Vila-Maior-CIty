@@ -1216,7 +1216,7 @@ func autoestrada_a_fundo(op) -> void:
 		ok("percurso %d ate ao fim" % n, s >= prc.acum[-1] - 40, "%s a %s, %.0f de %.0f m, max %.0f km/h" % [prc.pts[0].round(), prc.pts[-1].round(), s, prc.acum[-1], vm * 3.6]); ok("percurso %d sem pancadas" % n, panc == 0, "%d acima de 0,5 g, pior %.2f g em %s, media %.3f g, sem rodas no chao %.2f s, dano %.2f" % [panc, pior, onde, sqrt(sg / maxi(ng, 1)), ar / 120.0, c.dano])
 ## emendas [PERCURSO SENTIDO KMH]: segue com o carro o caminho que o GPS da, por ruas que passam da parte de sempre do mapa para uma faixa nova. Sem opcoes faz tudo: cada percurso nos dois sentidos, devagar (25) e depressa (90).
 ## Ve se chega ao fim, se nunca cai nem fica preso, se nao ha pancadas e se o GPS continua a dar caminho a partir de cada sitio.
-const EMENDAS := [["Tabuaca, Castanheira, Agrela, Gaeta", [[-3530, 1533], [-3650, 946], [-3129, 390]]], ["Tabuaca, ponte de Gaeta, Vila Maior", [[-3530, 1533], [-3462, 822], [-3129, 390], [-1956, 425]]]]
+const EMENDAS := [["Tabuaca, Castanheira, Agrela, Gaeta", [[-3530, 1533], [-3650, 946], [-3129, 390]]], ["Lobao, ponte de Gaeta, Agrela, Vila Maior", [[-3082, 1196], [-3462, 822], [-3702, 527], [-3129, 390], [-1956, 425]]]]
 func emendas(op) -> void:
 	var p = principal; var c: Carro = p.carro; var m: Mundo = p.mundo; var rd = p.trab.rede; c.auto = true; p.transito.ligar(false); p.jogar(); await passos(5)
 	for n in EMENDAS.size():

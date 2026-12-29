@@ -174,7 +174,7 @@ def _muro_entrada(m):
     b = p(7., 1.95); z = _y(m, b); a = np.arange(17) * 2 * math.pi / 16; nf = np.array([n[0], .35, n[1]]); R0 = .62       # mo encostada ao muro, um pouco deitada
     def W(i, R, k): h = R * math.sin(a[i]) + R0; v = b - n * (.42 * h / (2 * R0) - k) + t * R * math.cos(a[i]); return (v[0], z + h, v[1])
     for i in range(16): face(D, [W(i, .1, .14), W(i + 1, .1, .14), W(i + 1, R0, .14), W(i, R0, .14)], nf, (.66, .65, .61, 0)); m_ = (a[i] + a[i + 1]) / 2; face(D, [W(i, R0, 0), W(i + 1, R0, 0), W(i + 1, R0, .14), W(i, R0, .14)], (t[0] * math.cos(m_), math.sin(m_), t[1] * math.cos(m_)), (.55, .54, .50, 0))
-    c = np.array(LineString([p(L + .2, 1.9), AP + (B_ - AP) * .06, AP + (A_ - AP) * .1, AP + (A_ - AP) * .55]).segmentize(1.6).coords); [_macico(m, a, b, min(_y(m, a), _y(m, b)) - .5, _y(m, a) + .38, _y(m, b) + .38, PEDRA, .3, 'muro_pedra') for a, b in zip(c[:-1], c[1:]) if not m.RALL.buffer(.25).intersects(LineString([a, b]))]
+    c = np.array(LineString([p(L + .2, 1.9), AP + (B_ - AP) * .06, AP + (A_ - AP) * .1, AP + (A_ - AP) * .55]).segmentize(1.6).coords); [_macico(m, a, b, min(_y(m, a), _y(m, b)) - .5, _y(m, a) + .38, _y(m, b) + .38, PEDRA, .3, 'muro_pedra') for a, b in zip(c[:-1], c[1:]) if m.RALL.intersection(BICO.buffer(9)).distance(LineString([a, b])) > .25]
 def _muro_travessa(m):
     """Pedra irregular com ameias a subir a ladeira; portas e portao de correr vermelhos."""
     t = (T_ - A_) / math.dist(T_, A_); L = math.dist(T_, A_); n = np.array([-t[1], t[0]]); n = n if n[0] < 0 else -n; p = lambda s: A_ + t * s; G = lambda s: _y(m, p(s) + n * .7); K = np.linspace(0, L, 15)
@@ -232,8 +232,8 @@ def arvores(m):
     o = []
     if castelo(m): o += [(*(AP * .55 + A_ * .25 + B_ * .2), 2, .45)]
     if ponte(m):
-        g = np.random.default_rng(326)
+        g = np.random.default_rng(326); perto = m.RALL.intersection(RIO.buffer(30))
         for s in np.arange(2, RIO.length - 1, 5.5):
             p, q = (np.array(RIO.interpolate(k).coords[0]) for k in (s, s + .8)); t = (q - p) / .8; n = np.array([-t[1], t[0]])
-            for k in (1, -1): v = p + n * k * g.uniform(5.2, 9) + t * g.uniform(-2, 2); all(x.distance(Point(v)) > 4 for x in (MOI_A, MOI_B)) and math.dist(v, MEIO) > 15 and not m.RALL.buffer(3).contains(Point(v)) and o.append((*v, 2, g.uniform(.75, 1.15)))
+            for k in (1, -1): v = p + n * k * g.uniform(5.2, 9) + t * g.uniform(-2, 2); all(x.distance(Point(v)) > 4 for x in (MOI_A, MOI_B)) and math.dist(v, MEIO) > 15 and perto.distance(Point(v)) > 3 and o.append((*v, 2, g.uniform(.75, 1.15)))
     return o
