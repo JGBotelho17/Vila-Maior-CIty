@@ -155,11 +155,12 @@ func _def() -> void:
 			_escolha("Fluidez com FSR 2", "Desenha a imagem mais pequena e aumenta-a. O jogo fica mais fluido e um pouco menos nítido.", "escala", ["Desligado", "Qualidade", "Rápido"])
 			_liga("Ajuste automático", "Baixa a qualidade sozinho quando o jogo fica lento. Desliga-se quando escolhes tu a qualidade.", "ajuste")
 			_liga("Sincronizar com o ecrã (VSync)", "Evita cortes na imagem quando a câmara roda depressa.", "vsync")
+			_liga("Ritmo certo", "Em ecrãs rápidos limita os FPS a metade ou a um terço do ecrã, para a imagem andar sempre ao mesmo passo.", "ritmo")
 			_regua("Campo de visão", "Mais alto mostra mais estrada dos lados e dá mais sensação de velocidade.", "fov", 45.0, 90.0, 1.0, func(x): return "%d°" % int(x))
-			_regua("Movimento da câmara", "Quanto a câmara abana e se inclina com o carro. A zero fica quieta.", "abano", 0.0, 1.5, .1, pc)
 			_regua("Sensibilidade da câmara", "Quanto a câmara roda quando mexes o rato. Não muda nada no comando.", "rato", .2, 3.0, .1, pc)
 			if OS.has_feature("windows") or p.teste != null: _botoes("DirectX 12", "A forma mais segura de usar a placa gráfica. Desligado usa o Vulkan, que já fez a imagem parar. Muda quando reabrires o jogo.", ["Desligado", "Ligado"], int(CaixaNegra.tem_dx12()), func(i): p.dizer("Fecha e abre o jogo para mudar" if CaixaNegra.usar_dx12(i == 1) else "Não consegui gravar na pasta do jogo"))
 		"conducao":
+			_regua("Movimento da câmara", "Quanto a câmara abana e se inclina com o carro. A zero fica quieta.", "abano", 0.0, 1.5, .1, pc)
 			_escolha("Ajudas à condução", "Completas seguram o carro. Desportivas deixam derrapar e amparam. Desligadas, é tudo contigo.", "ajuda", ["Completas", "Desportivas", "Desligadas"])
 			_liga("Caixa automática", "O carro muda sozinho. Desligada, usas E e Q. Também muda com a tecla G.", "auto")
 			_liga("ABS", "Não deixa as rodas bloquear a travar, para poderes virar ao mesmo tempo.", "abs")

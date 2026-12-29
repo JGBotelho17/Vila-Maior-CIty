@@ -25,16 +25,23 @@ func _process(_dt: float) -> void:
 	resumo = "%s em (%.0f, %.0f, %.0f) a %.0f km/h, dano %.2f, hora %.1f, camara %d, %d FPS, memoria %d MB, video %d MB, zonas %d + %d a preparar, prova %s, materiais %d%s" % [p.gar.atual, o.x, o.y, o.z, c.vel * 3.6, c.dano, p.hora, p.cam.modo, Engine.get_frames_per_second(), OS.get_static_memory_usage() / 1048576, Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED) / 1048576, p.mundo.blocos.size(), p.mundo.pedidos.size(), p.trab.fase, Aquecer.contas(), _resumo_soluços()]
 	print("%.0f s: %s" % [Time.get_ticks_msec() / 1000.0, resumo])
 ## a imagem mais demorada de cada 2 s e a parte do jogo que a demorou: diz de onde vem um soluco sem ser preciso o PC de quem o sentiu
-var _ult := 0; var _media := 8.0; var _pior := 0.0; var _de := ""; var _longas := 0
+var _ult := 0; var _media := 8.0; var _pior := 0.0; var _de := ""; var _longas := 0; var _paragens: Array = []; var _segue := 0
 func _soluços() -> void:
 	if p == null or p.teste: return      # os testes leem partes() por sua conta
 	var u := Time.get_ticks_usec(); var ms := (u - _ult) / 1000.0; _ult = u
 	if not seguro: gasto.clear(); return
+	var v: RID = p.get_viewport().get_viewport_rid(); var gpu := RenderingServer.viewport_get_measured_render_time_gpu(v); var cpu := RenderingServer.viewport_get_measured_render_time_cpu(v) + RenderingServer.get_frame_setup_time_cpu()
+	if _segue > 0: _segue -= 1; var q: Array = _paragens[-1]; q[2] = maxf(q[2], cpu); q[3] = maxf(q[3], gpu)      # as medidas do desenho chegam umas imagens depois
 	if ms > _media * 1.8: _longas += 1
+	if ms > 25 and _paragens.size() < 6: _paragens.append([u / 1e6, ms, cpu, gpu]); _segue = 4
 	if ms > _pior: _pior = ms; _de = ", ".join(partes().slice(0, 3).map(func(x): return "%s %.1f" % [x[1], x[0]]))
 	else: gasto.clear()
 	_media = lerpf(_media, ms, .02)
-func _resumo_soluços() -> String: var r := ", pior imagem %.1f ms (%s), %d demoradas" % [_pior, _de, _longas] if _pior > 0 else ""; _pior = 0; _longas = 0; return r
+## 'preparar' e o tempo do processador a montar o desenho e 'placa' o da placa grafica nesse desenho. Se os dois forem curtos numa paragem longa, o jogo esteve a espera do Windows ou de outro programa
+func _resumo_soluços() -> String:
+	var r := ", pior imagem %.1f ms (%s), %d demoradas" % [_pior, _de, _longas] if _pior > 0 else ""; _pior = 0; _longas = 0
+	if _paragens.size(): r += ", paragens " + " | ".join(_paragens.map(func(q): return "%.2f s: %.0f ms, preparar %.1f, placa %.1f" % q)); _paragens = []; _segue = 0
+	return r
 func _vigiar() -> void:
 	var ult := -1; var voltas := 0      # conta voltas, e nao o relogio: assim o PC a acordar da suspensao nao parece uma paragem
 	while not parar:
