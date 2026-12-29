@@ -7,8 +7,8 @@ from shapely.geometry.polygon import orient
 from ruas import Ref, caixa, face, tubo, INOX
 from referencias import X, _placa, _tampa, dentro
 from gassamar import lado, murete, rede
-import bar75, quinta, capelas, desporto, moradas, retorta, canedo, inha, lobao_centro, escolas_canedo, giao, oficinas, mato, eleito, santarita, estadio_lobao, folgas, saniluz, sieta, costinhas, canedo_sitios, gaeta, porto_carvoeiro, guisande
-OUTROS = [desporto, moradas, retorta, canedo, inha, lobao_centro, escolas_canedo, giao, oficinas, mato, eleito, santarita, estadio_lobao, saniluz, sieta, costinhas, canedo_sitios, gaeta, porto_carvoeiro, guisande, folgas]       # sitios novos: cada um com o seu ficheiro e as mesmas funcoes
+import bar75, quinta, capelas, desporto, moradas, retorta, canedo, inha, lobao_centro, escolas_canedo, giao, oficinas, mato, eleito, santarita, estadio_lobao, folgas, saniluz, sieta, costinhas, canedo_sitios, gaeta, porto_carvoeiro, guisande, larvao
+OUTROS = [desporto, moradas, retorta, canedo, inha, lobao_centro, escolas_canedo, giao, oficinas, mato, eleito, santarita, estadio_lobao, saniluz, sieta, costinhas, canedo_sitios, gaeta, porto_carvoeiro, guisande, larvao, folgas]       # sitios novos: cada um com o seu ficheiro e as mesmas funcoes
 
 L = lambda *p: X(*[(-955 + x / 15.5556, -1410 + z / 15.5556) for x, z in p])          # pontos lidos na ortofoto, Cafe Palheira
 C = lambda *p: X(*[(-1710 + x * .113333, -175 + z * .113333) for x, z in p])            # Cafe Papillon
@@ -318,6 +318,7 @@ def exteriores(m, CHAO):
     z = shapely.union_all([b.buffer(13) for b, _ in m.bld if b.area > 250 and CENTRO_Z.contains(b.centroid)] + [LI.buffer(24)]).buffer(6).buffer(-6).intersection(CENTRO_Z).difference(shapely.union_all(RELVA_Z + TERRA_Z)); perto = LI.buffer(27)
     for g, k, c in ((ESPL_L, 255, 205), (LOTE_L.difference(ESPL_L), 0, 165), (TERR_C, 85, 175), (LOTE_E.difference(shapely.union_all([RELVA_E, CAMPO_E])), 0, 96), (z.difference(perto), 0, 150), (z.intersection(perto), 0, 122)): CHAO += [(q, k, c) for q in m.polys(via(g)) if q.area > 1]
     m.OCUPADO += [LOTE_L, TERR_C, LOTE_E, *m.polys(z)]
+def mato(m): return [g for q in OUTROS if hasattr(q, 'mato') for g in q.mato(m)]
 def relvados(m): return [RELVA_E, *RELVA_Z, *quinta.relvados(m), *capelas.relvados(m), *[g for q in OUTROS for g in q.relvados(m)]] if feito(m) else [g for q in OUTROS for g in q.relvados(m)]
 def arvores(m):
     """(x, z, tipo, escala) vistas na ortofoto."""

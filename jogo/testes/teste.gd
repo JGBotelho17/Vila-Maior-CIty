@@ -443,6 +443,19 @@ func acessos(op) -> void:
 				if t > 1 and absf(c.acel_g.y) > salto: salto = absf(c.acel_g.y); onde = c.global_position.round()
 			ok("chega: " + nome, s >= prc.acum[-1] - 25, "%.0f de %.0f m em %.0f s, em %s, vertical max %.1f g em %s" % [s, prc.acum[-1], t, c.global_position.round(), salto, onde])
 
+## larvao: percorre a Travessa do Larvao nos dois sentidos, em frente a casa 74, e bate nos muros da frente para ver se seguram o carro
+func larvao(_op) -> void:
+	var p = principal; var c: Carro = p.carro; var m: Mundo = p.mundo; p.transito.ligar(false); p.jogar(); var P := []
+	for e in m.estradas: if e.n == "Travessa do Larvão": P = Array(e.p).map(func(q): return Vector3(q[0], q[1], q[2])).filter(func(q): return q.z > 172 and q.z < 262 and q.x < -1300); if P.size() > 8: break
+	ok("ha travessa", P.size() > 8, P.size()); if P.size() < 9: return
+	for volta in 2:
+		var rt := PackedVector3Array(P); if volta: rt.reverse()
+		var prc := CarroIA.medir(rt, 3.0, PackedFloat32Array([9.0]), 1.0); var d: Vector3 = (prc.pts[1] - prc.pts[0]).normalized(); await _carregado(prc.pts[0]); c.repor(prc.pts[0] + Vector3(0, .4, 0), atan2(-d.x, -d.z)); await _carregado(prc.pts[0]); await passos(120); c.reparar(); var s := 1.0; var t := 0.0; var salto := 0.0
+		while s < prc.acum[-1] - 8 and t < 60: s = _piloto(c, prc, s, .6); await passos(1); t += 1 / 120.0; salto = maxf(salto, absf(c.acel_g.y))
+		ok("passa a volta" if volta else "passa a ida", s >= prc.acum[-1] - 8 and c.dano < .01, "%.0f de %.0f m em %.0f s, em %s, vertical max %.1f g" % [s, prc.acum[-1], t, c.global_position.round(), salto])
+	for z in [208.0, 215.0, 222.0, 230.9]:      # o muro da rua e o portao dos carros
+		var o := Vector3(-1324.4, 0, z); o.y = m.altura(o.x, o.z); c.repor(o + Vector3(0, .4, 0), atan2(-1.0, 0.0)); await passos(60); c.linear_velocity = Vector3(9, 0, 0); await passos(150); ok("segura o carro em z %.0f" % z, c.global_position.x < -1319.5 and c.global_position.y < o.y + 1.6, c.global_position.round()); c.reparar()
+
 ## entra no estadio de Lobao pelo portao aberto, vai ao meio do campo e volta a sair
 func estadio(_op) -> void:
 	var p = principal; var c: Carro = p.carro; var m: Mundo = p.mundo; p.jogar(); var P := [Vector2(-1590, 1474.3), Vector2(-1606, 1479.6), Vector2(-1618.3, 1483.6), Vector2(-1626, 1500), Vector2(-1630.6, 1529.7)]; await _carregado(Vector3(P[0].x, m.altura(P[0].x, P[0].y), P[0].y))
