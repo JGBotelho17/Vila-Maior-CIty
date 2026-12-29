@@ -1,5 +1,5 @@
 # Continuar o projeto
-Guia para quem pega no projeto, com ou sem Claude. Versão descrita: **0.30** (29/12/2026).
+Guia para quem pega no projeto, com ou sem Claude. Versão descrita: **0.32** (29/12/2026).
 
 ## 1. O que instalar
 | Programa | Versão | Para quê | Obrigatório |
@@ -59,9 +59,9 @@ Não são precisos conectores, chaves nem contas pagas.
 O código tem linhas compridas e poucos comentários, em português. Segue o estilo do ficheiro.
 
 ## 4. Ponto de situação
-A 0.30 trouxe a moto, com física e piloto próprios. A 0.29 trouxe o telemóvel (tecla Tab) e as entregas do dealer, aceites por ele. O mapa é o mesmo da 0.28 nas duas. A 0.28 trouxe a escola de Canedo refeita, o posto da GNR, as cinco capelas e a igreja de Canedo com a forma real, e fachadas e muros do centro. A 0.27 trouxe o separador, as guardas e as placas das autoestradas, os cortes das estradas sem saída, o Papillon, a Saniluz e o pré refeitos, as lojas Sieta, o Bar dos Costinhas e a casa 37 com rampa e pátio. A 0.26 trouxe o Mini Cooper D, o Volkswagen Polo 1.4 TDI, as casas do Praino e de São João, os cafés e o estádio de Lobão, a sensibilidade da câmara, e passou a abrir em DirectX 12. A 0.25 trouxe o Honda Civic Canidio, que passou a ser o carro com que se começa. A 0.24 trouxe a garagem, os stands, o mapa com filtros, os menus e as definições no estilo novo, e menos perda de força com o carro batido. A 0.23 trouxe o ecrã de condução novo, a pausa suave e o nitro mais forte. O mapa foi gerado de novo na 0.28. Nada ficou a meio no código.
+A 0.32 trouxe Gaêta, com o trajeto pela Castanheira, a ponte e a casa em castelo; o mapa mudou. A 0.31 trouxe a ligação Cavadinhas–Mosteiro, em Sandim. A 0.30 trouxe a moto, com física e piloto próprios. A 0.29 trouxe o telemóvel (tecla Tab) e as entregas do dealer, aceites por ele. O mapa é o mesmo da 0.28 nas duas. A 0.28 trouxe a escola de Canedo refeita, o posto da GNR, as cinco capelas e a igreja de Canedo com a forma real, e fachadas e muros do centro. A 0.27 trouxe o separador, as guardas e as placas das autoestradas, os cortes das estradas sem saída, o Papillon, a Saniluz e o pré refeitos, as lojas Sieta, o Bar dos Costinhas e a casa 37 com rampa e pátio. A 0.26 trouxe o Mini Cooper D, o Volkswagen Polo 1.4 TDI, as casas do Praino e de São João, os cafés e o estádio de Lobão, a sensibilidade da câmara, e passou a abrir em DirectX 12. A 0.25 trouxe o Honda Civic Canidio, que passou a ser o carro com que se começa. A 0.24 trouxe a garagem, os stands, o mapa com filtros, os menus e as definições no estilo novo, e menos perda de força com o carro batido. A 0.23 trouxe o ecrã de condução novo, a pausa suave e o nitro mais forte. O mapa foi gerado de novo na 0.28. Nada ficou a meio no código.
 
-**Testado:** em Linux, sem placa gráfica. **Por ver:** a 0.27, a 0.28, a 0.29 e a 0.30 ainda não foram vistas a correr num PC com Windows. A 0.25 parou uma vez em Vulkan, reabriu sozinha em DirectX 12 e correu assim 160 minutos, a 100 FPS de média. Os testes das missões voltaram a correr na 0.27 e passam.
+**Testado:** em Linux, sem placa gráfica. **Por ver:** a 0.27 a 0.29, a 0.31 e a 0.32 ainda não foram vistas a correr num PC com Windows. A 0.25 parou uma vez em Vulkan, reabriu sozinha em DirectX 12 e correu assim 160 minutos, a 100 FPS de média. Os testes das missões voltaram a correr na 0.27 e passam.
 
 **À espera da opinião do dono do projeto:** os ecrãs novos de garagem, mapa e menus, o som de cada carro, e as casas e ruas das versões 0.21 e 0.22.
 

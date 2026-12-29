@@ -1,4 +1,4 @@
-# Testes e limitações, versão 0.30 (29/12/2026)
+# Testes e limitações, versão 0.32 (29/12/2026)
 ## Executado, em Linux, sem placa gráfica
 | Carro | 0-100 km/h | Velocidade aos 45 s | 100-0 com ABS | Lateral |
 |---|---|---|---|---|
@@ -21,6 +21,14 @@
 - BMW 118d: traseira refeita (farolins, tampa, para-choques, matrícula e escape) a partir de fotografias da Wikimedia, só vistas. Medidas tiradas a olho.
 - Portagens de Gião e Canedo (A32) e de Sandim (A41): Via Verde sem parar e vias de pagamento com barreira. Real, pela fotografia aérea e pelos dados abertos: sítio, cinco vias, sentidos e tamanho da cobertura. Aproximado: alturas, cores, letreiros, cabinas e preço (1 €). Substitui a decisão antiga de não ter cancelas; em provas e fugas ficam abertas.
 - Testes novos: `autoestradas`, `autoestrada_a_fundo` e `portagens`. Bateria completa com tudo junto, em Linux, sem placa gráfica e sem as missões: 70 de 71 sem falhas. Falhou `choques`, por acaso como antes (2 de 80 carros batidos subiram demais), e passou nas duas repetições. FPS junto às praças por medir numa placa gráfica a sério.
+
+## Novo na 0.32: Gaêta
+- **O mapa mudou:** precisa dos ZIP da 0.32 ou de ser gerado. O quadrado de 7168 m e o centro ficam onde estavam; Gaêta entra por uma faixa colada a poente (ver `tools/faixas.py`).
+- Trajeto novo: Tabuaça, Rua Nossa Senhora da Livração, Rua da Castanheira, Agrela de Baixo, Rua da Gaêta. Liga também, pela ponte, à Rua do Monte-Meão e a Vila Maior.
+- Feito à mão em `tools/gaeta.py`: casa em castelo da Travessa da Agrela de Baixo, muro comprido em blocos com ameias, ponte de pedra, rio Uíma junto à ponte e moinhos. Casas e muros das ruas em `dados/medidas/vistas_gaeta.json`.
+- Aproximado: alturas dos edifícios, larguras das ruas na faixa (não há medidas da fotografia fora do quadrado), a forma do arco da ponte por baixo (não se vê da rua) e a largura e o nível do rio. O rio só tem água perto da ponte.
+- Teste novo `emendas`: segue o caminho do GPS nos dois sentidos, a 25 e a 90 km/h.
+@@RES@@
 
 ## Novo na 0.30: moto
 - O mapa não mudou: serve o da 0.28. Os jogos gravados antes abrem na mesma e ganham a moto, com o lugar dela na garagem. Não se compra.
