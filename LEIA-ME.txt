@@ -67,7 +67,10 @@ lugar e carrega em F.
   Vila Maior    oficina de pinturas: vês a cor no carro antes de pagar
   Larvão        centralina, nitro, detetor de radares e vidros escuros
   Fornos        motor, travões e suspensão
-  Alto da Fonte ailerons, para-choques, saias, jantes e pneus
+  Lobão         pinturas, ailerons, para-choques e saias, na Rua Principal
+  Canedo        Zé MecanicoMunito, na Rua de Caracas: tudo o que há no Larvão e em Fornos,
+                e ailerons, para-choques e saias
+  Gião          pneus e jantes, na BP
   Bombas        seis no mapa. As outras oficinas só reparam danos
 O depósito esvazia mais depressa do que na realidade. Se acabares a gasolina, podes chamar o
 reboque; sem dinheiro, fica em dívida e desconta metade de cada pagamento.

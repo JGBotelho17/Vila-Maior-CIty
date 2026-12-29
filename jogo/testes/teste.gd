@@ -1044,7 +1044,8 @@ func sitios(op) -> void:
 			var a := k * TAU / 12; var x := m.estrada_proxima(q + Vector3(cos(a), 0, sin(a)) * 150, 60); if x.is_empty(): continue
 			var r: PackedVector3Array = p.trab.rede.tracar(x.p, e.p); var n := Rede.comprimento(r); var k2 := _volta(r); if r.size() > 2 and n > 80 and n < 700 and k2 < volta: volta = k2; melhor = n; longe = r       # o caminho com a curva menos apertada: o condutor de teste nao faz manobras
 		ok(l.id + ": ha rua ate la", longe.size() > 2, "%.0f m; a rua passa a %.1f m do lugar" % [melhor, e.p.distance_to(q)]); if longe.size() < 3: continue
-		var ent := longe.duplicate(); while ent.size() > 2 and ent[-1].distance_to(e.p) < 7: ent.remove_at(ent.size() - 1)
+		var ent := longe.duplicate(); while ent.size() > 2 and ent[-1].distance_to(e.p) < (2 if l.id == "of_lobao" else 7): ent.remove_at(ent.size() - 1)
+		if l.id == "of_lobao": ent.append(e.p)       # portao entre dois muros: vai ate a frente dele e so depois vira, sem cortar a esquina
 		ent.append(e.p.lerp(q, .5)); ent.append(q); await _leva(l.id + ": entra", CarroIA.medir(ent, 4.0, PackedFloat32Array([6.0]), 2.0), .7, 2.5)
 		c.repor(q + Vector3(0, .3, 0), l.r); var sai := longe.duplicate(); sai.reverse(); while sai.size() > 2 and sai[0].distance_to(q) < 14: sai.remove_at(0)
 		var frente: bool = f.dot(sai[0] - q) > 0; sai.insert(0, e.p); 
