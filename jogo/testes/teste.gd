@@ -624,6 +624,7 @@ func locais(op) -> void: await load("res://testes/teste_locais.gd").new().correr
 func pausa(op) -> void: await load("res://testes/teste_pausa.gd").new().correr(self, op)
 func guia(_op) -> void: await load("res://testes/teste_hud.gd").new().guia(self)
 func peso(_op) -> void: await load("res://testes/teste_hud.gd").new().peso(self)
+func ligacao(op) -> void: await load("res://testes/teste_ligacao.gd").new().correr(self, op)
 func ficha(_op) -> void: await load("res://testes/teste_hud.gd").new().ficha(self)
 func menusfoto(op) -> void: await load("res://testes/teste_hud.gd").new().menusfoto(self, op)
 func hud(op) -> void: await load("res://testes/teste_hud.gd").new().correr(self, op)

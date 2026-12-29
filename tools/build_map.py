@@ -70,7 +70,9 @@ def sample_dem(lon, lat):
         with rasterio.open(P(f)) as r: grupos.setdefault((str(r.crs), round(r.res[0], 9), round(r.res[1], 9)), []).append(P(f))
     for (crs, rx, ry), fs in grupos.items():
         a, b = (lon, lat) if crs == 'EPSG:4326' else Transformer.from_crs(4326, crs, always_xy=True).transform(lon, lat)
-        d, tr = merge(fs, bounds=(a.min() - 4 * rx, b.min() - 4 * ry, a.max() + 4 * rx, b.max() + 4 * ry), nodata=np.nan, dtype='float32'); c, l = ~tr * (a, b)
+        # a grelha unida comeca sempre no canto do quadrado e cresce em pontos inteiros: com faixas coladas, uma fraccao de ponto de desvio mudava as alturas do mapa todo
+        q = (np.abs(X) <= HALF + 20 * step) & (np.abs(Z) <= HALF + 20 * step) if a.shape == X.shape else np.ones(a.shape, bool); o_, n_ = a[q].min() - 4 * rx, b[q].max() + 4 * ry; o_ -= rx * max(0, math.ceil((o_ + 4 * rx - a.min()) / rx)); n_ += ry * max(0, math.ceil((b.max() + 4 * ry - n_) / ry))
+        d, tr = merge(fs, bounds=(o_, b.min() - 4 * ry, a.max() + 4 * rx, n_), nodata=np.nan, dtype='float32'); c, l = ~tr * (a, b)
         v = ndimage.map_coordinates(d[0], [l - .5, c - .5], order=1, mode='constant', cval=np.nan); k = np.isnan(h); h[k] = v[k]
     bad = ~(h > 1) if CFG.get('sem_mar', True) else np.isnan(h)
     if bad.any(): h = h[tuple(ndimage.distance_transform_edt(bad, return_distances=False, return_indices=True))]

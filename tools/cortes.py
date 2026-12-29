@@ -12,6 +12,7 @@ c87224e8 55f35cee ddabf65c 295164a4 3be69fa8 a64c2c07 7d9daf90'''.split()
 FECHADAS, POR_CIMA, SOBRA = ('61757a21', 'a0c73168'), '3bca7845', 40.      # A32 a sul de Giao: fica ate 40 m para la do viaduto do acesso, fechada, para ele nao passar por cima de nada
 MARGEM = 7.                    # as ruas acabam a esta distancia do limite do mapa
 SOLTAS_QUE_FICAM = [(419, -396), (302, -1913)]      # rua pedonal e ponte de um trilho: nunca levaram a lado nenhum de carro, mas veem-se bem e nao tem corte
+ATE = {'52e2d0ae': (40, True), '7075d4ca': (25, True), '8dbbd4fa': (24.5, False)}      # ruas que saem da ligacao Cavadinhas-Mosteiro, em Sandim: ficam so os primeiros metros, com barreira no fim (metros, fechada). Rua do Mosteiro para poente, Vereda de Mourilhe e Rua de Sao Bras, que acaba onde ja acabava
 PONTAS = []                    # (ponto, sentido para fora, largura, tipo): 'fim' na borda, 'no' junto a uma autoestrada, 'obras' num troco fechado
 
 TIRADAS = []                   # as ruas inteiras que sairam ou foram cortadas, ver sombra()
@@ -47,6 +48,12 @@ def aplica(m, roads):
     o = []; bordas = []
     for r in fica:
         d = m.cabem(r.xz, MARGEM)
+        if r.id[:8] in ATE:
+            a, fechada = ATE[r.id[:8]]; k = int(np.searchsorted(r.t, a, 'right')) - 1
+            if 2 <= k < len(d) - 1 and d[:k + 1].all():
+                q = _pedaco(r, 0, k); o.append(q); bordas.append((q, -1))
+                if fechada: q.fechada = True; q.limite = 0
+                continue
         if d.all(): o.append(r); continue
         i = 0
         while i < len(d):
