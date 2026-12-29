@@ -7,8 +7,8 @@ from shapely.geometry.polygon import orient
 from ruas import Ref, caixa, face, tubo, INOX
 from referencias import X, _placa, _tampa, dentro
 from gassamar import lado, murete, rede
-import bar75, quinta, capelas, desporto, moradas, retorta, canedo, inha, lobao_centro, escolas_canedo, giao, oficinas, mato, eleito, santarita, estadio_lobao, folgas
-OUTROS = [desporto, moradas, retorta, canedo, inha, lobao_centro, escolas_canedo, giao, oficinas, mato, eleito, santarita, estadio_lobao, folgas]       # sitios novos: cada um com o seu ficheiro e as mesmas funcoes
+import bar75, quinta, capelas, desporto, moradas, retorta, canedo, inha, lobao_centro, escolas_canedo, giao, oficinas, mato, eleito, santarita, estadio_lobao, folgas, saniluz, sieta, costinhas
+OUTROS = [desporto, moradas, retorta, canedo, inha, lobao_centro, escolas_canedo, giao, oficinas, mato, eleito, santarita, estadio_lobao, saniluz, sieta, costinhas, folgas]       # sitios novos: cada um com o seu ficheiro e as mesmas funcoes
 
 L = lambda *p: X(*[(-955 + x / 15.5556, -1410 + z / 15.5556) for x, z in p])          # pontos lidos na ortofoto, Cafe Palheira
 C = lambda *p: X(*[(-1710 + x * .113333, -175 + z * .113333) for x, z in p])            # Cafe Papillon
@@ -109,16 +109,55 @@ def _palheira(m, B):
         for x, w in u:
             if x + w < r.L: _montra(D, r, x, 3.9, w, 1.4, CAIX, 2); _montra(D, r, x, .9, w, 1.4, CAIX, 2)
 def _papillon(m, B):
-    global _m; _m = m; D = B['detalhe']; c = _anel(PAPI); y = _y(m, C((880, 575))[0]) + .12; e = y + 5.9; cor = (.90, .80, .70); BX = (.27, .03, .06); m.wall_ring(B, 'muro_reboco', c, min(_y(m, p) for p in c) - 1, e, cor, .1, y); m.hip(B, PAPI, e, .38, .75, np.array([.42, .34, .31]), .3)
-    f = lado(*C((815, 592), (928, 514)), y, C((768, 574))[0] - C((885, 722))[0]); W = f.L; d = f.t @ (C((815, 592))[0] - C((928, 514))[0]) > 0; U = lambda a, w: a if d else W - a - w      # da esquerda para a direita, visto da rua
-    b = lambda a, w: (U(a, w), U(a, w) + w); m.centro._estore(D, f, U(2.2, 2.2), 3.75, 2.2, 1.45)
-    caixa(D, f, *b(7., 8.), 3.15, 5.45, .01, .03, (.62, .47, .30), 0, 'f'); caixa(D, f, *b(7.2, 7.6), 3.2, 4.9, .03, .04, (.84, .83, .80), .1, 'f'); _montra(D, f, U(8., 1.2), 3.2, 1.2, 2.05, CAIX); _montra(D, f, U(11., 1.6), 3.2, 1.6, 2.05, (.9, .9, .9), 2); caixa(D, f, *b(6.6, 8.6), 2.98, 3.14, 0, 1., cor, .1, 'fcbed'); m.locais.guarda(D, f, *b(6.65, 8.5), 3.14, .95)
-    caixa(D, f, *b(1., 5.), .02, 2.5, .01, .03, (.12, .11, .10), 0, 'f'); _montra(D, f, U(1.2, 4.6), .05, 4.6, 2.35, CAIX, 4); _montra(D, f, U(7.6, 1.2), .05, 1.2, 2.2, CAIX); _montra(D, f, U(9.6, 4.8), .5, 4.8, 1.8, CAIX, 3); _toldo(D, f, *b(.8, 5.4), 3., 1.8, BX); _toldo(D, f, *b(7.2, 7.8), 2.95, 1.8, BX)
-    for a, w in ((.8, 5.4), (7.2, 7.8)): _placa(m, *f.p(U(a, w) + w / 2, 2.31, 1.83), f.n, 2.2, .22, 'CAFÉ PAPILLON', BX, (.95, .92, .88))
+    """Dois pisos em rosa claro. A esquerda (visto da rua) o snack-bar envidracado; a direita, varanda recolhida debaixo de um arco largo e, por baixo, a entrada do cafe tambem recolhida."""
+    global _m; _m = m; D = B['detalhe']; c = _anel(PAPI); y = _y(m, C((880, 575))[0]) + .12; pe = y + 3.05; e = y + 5.75; cor = (.90, .76, .66); BX = (.24, .025, .05); TIJ = (.84, .82, .78); base = min(_y(m, p) for p in c) - 1
+    f = lado(*C((815, 592), (928, 514)), y, C((768, 574))[0] - C((885, 722))[0]); W = f.L; d = f.t @ (C((815, 592))[0] - C((928, 514))[0]) > 0; U = lambda a, w=0.: a if d else W - a - w      # da esquerda para a direita, visto da rua
+    b = lambda a, w: (U(a, w), U(a, w) + w); q2 = lambda u, o: f.a + f.t * u + f.n * o
+    def recorte(a, w, fundo): u0, u1 = b(a, w); return Polygon([q2(u0, .3), q2(u1, .3), q2(u1, -fundo), q2(u0, -fundo)])
+    CA, CW, CF = 7.3, 7.2, 1.15; VA, VW, VF = 6.7, 8.4, 1.7      # entrada do cafe e varanda: inicio, largura e fundo
+    for y0, y1, rec in ((base, pe, recorte(CA, CW, CF)), (pe, e, recorte(VA, VW, VF))): m.wall_ring(B, 'muro_reboco', _anel(PAPI.difference(rec)), y0, y1, cor, .3, y)
+    m.hip(B, PAPI, e, .30, .85, np.array([.40, .29, .25]), .3)
+    for a, h in zip(c, np.roll(c, -1, 0)): caixa(D, Ref(a, h, e), -.8, math.dist(a, h) + .8, -.38, -.22, .72, .86, (.86, .84, .80), .1, 'fcbed')      # beirado
+    caixa(D, f, 0, W, -.5, .4, 0, .04, (.52, .47, .42), 0, 'fc'); caixa(D, f, *b(0, VA), 2.98, 3.12, 0, .07, (.86, .78, .70), 0, 'fcb')
+    # varanda: laje, fundo em tijolo branco com candeeiros, arco largo, guarda branca de corrimao cinzento e floreiras
+    fv = Ref(q2(U(VA, VW), -VF), q2(U(VA, VW) + VW, -VF), y); uv = lambda a, w=0.: a if d else VW - a - w; laj = [q2(u, o) for u, o in ((b(VA, VW)[0], -VF), (b(VA, VW)[1], -VF), (b(VA, VW)[1], .12), (b(VA, VW)[0], .12))]
+    for yy, s in ((pe + .10, 1), (pe - .02, -1), (e - .03, -1)): face(D, [(p[0], yy, p[1]) for p in laj], (0, s, 0), (*((.60, .52, .46) if s > 0 else (.88, .86, .82)), 0))
+    caixa(D, f, *b(VA, VW), 2.9, 3.17, 0, .12, (.86, .78, .70), 0, 'fcbed')
+    def tijolo(r, u0, u1, v0, v1):
+        caixa(D, r, u0, u1, v0, v1, 0, .015, TIJ, .1, 'f')
+        for k, v in enumerate(np.arange(v0 + .13, v1, .13)): caixa(D, r, u0, u1, v, v + .018, .015, .017, (.66, .63, .58), 0, 'f'); [caixa(D, r, u, u + .016, v - .11, v, .015, .017, (.66, .63, .58), 0, 'f') for u in np.arange(u0 + .3 + .15 * (k % 2), u1, .6)]
+    tijolo(fv, .05, VW - .05, 3.15, 5.65); _montra(D, fv, uv(1.2, 1.5), 3.2, 1.5, 2.05, (.90, .90, .88), 2); m.centro._estore(D, fv, uv(5.2, 1.7), 3.9, 1.7, 1.25)
+    for a in (.55, 3.9, 7.6): caixa(D, fv, uv(a, .18), uv(a, .18) + .18, 4.7, 5.05, .02, .2, (.10, .10, .10), .2, 'fcbed'); caixa(D, fv, uv(a, .12), uv(a, .12) + .12, 4.75, 4.98, .2, .21, (.95, .90, .75), .5, 'f')
+    m.locais.arco(D, f, *b(VA, VW), 4.55, 5.75, cor, .24, .72); m.locais.guarda(D, f, U(VA, VW) + .05, U(VA, VW) + VW - .05, 3.17, .04); caixa(D, f, U(VA, VW) + .05, U(VA, VW) + VW - .05, 4.12, 4.18, -.02, .10, (.45, .46, .48), .4); rng = np.random.default_rng(210)
+    for k in range(5):       # floreiras penduradas na guarda
+        a = VA + .5 + k * 1.6; caixa(D, f, *b(a, .9), 3.72, 3.92, .10, .30, (.45, .22, .14), .1)
+        for j in range(9): u = U(a + .08 + j * .085); q = f.p(u, 3.9 + rng.uniform(0, .16), .2 + rng.uniform(-.08, .1)); r = Ref((q[0] - f.t[0] * .07, q[2] - f.t[1] * .07), (q[0] + f.t[0] * .07, q[2] + f.t[1] * .07), q[1]); caixa(D, r, 0, .14, 0, .13, -.06, .06, ((.16, .30, .10), (.72, .10, .18), (.20, .36, .12))[j % 3], 0)
+    # entrada recolhida do cafe: tijolo branco, porta, janela com grade e arco
+    fc = Ref(q2(U(CA, CW), -CF), q2(U(CA, CW) + CW, -CF), y); uc = lambda a, w=0.: a if d else CW - a - w; tijolo(fc, .04, CW - .04, 0, 3.); ch = [q2(u, o) for u, o in ((b(CA, CW)[0], -CF), (b(CA, CW)[1], -CF), (b(CA, CW)[1], .1), (b(CA, CW)[0], .1))]; face(D, [(p[0], y + .04, p[1]) for p in ch], (0, 1, 0), (.50, .44, .38, 0))
+    _montra(D, fc, uc(.7, 1.05), .05, 1.05, 2.25, (.22, .10, .08)); caixa(D, fc, uc(.8, .1), uc(.8, .1) + .04, 1., 1.3, .08, .13, INOX, .6); _montra(D, fc, uc(2.7, 2.6), .85, 2.6, 1.45, (.90, .90, .88), 2); [caixa(D, fc, uc(2.7 + x, .025), uc(2.7 + x, .025) + .025, .85, 2.3, .12, .145, (.12, .12, .13), .4, 'fed') for x in np.arange(.08, 2.6, .16)]
+    caixa(D, fc, uc(6., .7), uc(6., .7) + .7, 1.2, 2.1, .02, .06, (.10, .11, .13), .1, 'fcbed'); caixa(D, fc, uc(6.06, .58), uc(6.06, .58) + .58, 1.27, 2.03, .06, .062, (.85, .84, .78), .1, 'f')      # ementa
+    m.locais.arco(D, f, *b(CA, CW), 2.05, 3.05, cor, .24, .55)
+    # snack-bar: frente toda envidracada em caixilho escuro, com porta ao meio; por cima a janela de estore
+    m.centro._estore(D, f, U(2.2, 2.2), 3.75, 2.2, 1.35); caixa(D, f, *b(.7, 5.5), .02, 2.62, 0, .05, (.09, .08, .08), .2, 'fcbed')
+    for k, (a, w) in enumerate(((.85, 1.55), (2.5, 1.0), (3.6, 2.45))):
+        v0 = .1 if k == 1 else .62; caixa(D, f, *b(a, w), v0, 2.0, .05, .058, VIDRO, .9, 'f'); caixa(D, f, *b(a, w), 2.08, 2.52, .05, .058, VIDRO, .9, 'f')
+        if k != 1: caixa(D, f, *b(a, w), .1, .55, .05, .06, (.16, .13, .12), .2, 'f'); caixa(D, f, *b(a + w / 2 - .02, .04), .62, 2.0, .058, .08, (.09, .08, .08), .2, 'fed')
+    caixa(D, f, *b(2.62, .04), .95, 1.35, .06, .12, INOX, .6); caixa(D, f, *b(4.0, 1.1), .95, 1.35, .06, .063, (.70, .10, .12), .1, 'f')
+    # toldos bordeaux com o nome na sanefa
+    for a, w, tx in ((.45, 5.9, 'SNACK BAR PAPILLON'), (CA - .2, CW + .4, 'CAFÉ PAPILLON')):
+        _toldo(D, f, *b(a, w), 2.98, 1.55, BX, .5); _placa(m, *f.p(U(a, w) + w / 2, 2.36, 1.50), f.n, min(w - 1., 3.6), .24, tx, tuple(x * .4 for x in BX), (.95, .92, .88))
+        for u in (a + .05, a + w - .05): g0, g1 = np.array(f.p(U(u), 2.5, .05)), np.array(f.p(U(u), 2.42, 1.5)); [face(D, [g0, g1, g1 + [0, .03, 0], g0 + [0, .03, 0]], np.array([f.t[0], 0, f.t[1]]) * s, (.75, .75, .73, .4)) for s in (1, -1)]
+    # letreiro redondo pendurado na esquina, caixas de contadores e janelas dos outros lados
+    p = f.p(U(6.55), 3.5, .55); k = np.arange(16) * math.pi / 8
+    for s in (1, -1):
+        for R_, cc, o in ((.42, (.93, .91, .86), .03), (.36, BX, .036)): r = lambda i: (p[0] + f.n[0] * R_ * math.cos(k[i % 16]) + f.t[0] * o * s, p[1] + R_ * math.sin(k[i % 16]), p[2] + f.n[1] * R_ * math.cos(k[i % 16]) + f.t[1] * o * s); [face(D, [r(0), r(i), r(i + 1), r(i + 2)], np.array([f.t[0], 0, f.t[1]]) * s, (*cc, .2)) for i in range(1, 14, 2)]
+        _placa(m, p[0] + f.t[0] * .0 * s, p[1], p[2], f.t * s, .5, .13, 'PAPILLON', BX, (.95, .92, .88))
+    caixa(D, f, U(6.5, .05), U(6.5, .05) + .05, 3.93, 3.97, 0, .6, (.1, .1, .1), .4); caixa(D, f, *b(6.45, .5), .9, 1.5, 0, .05, (.80, .79, .75), .1, 'fcbed')
     for a, b_ in zip(c, np.roll(c, -1, 0)):
         r = Ref(a, b_, y)
-        if r.n @ f.n < .5: [m.centro._estore(D, r, x, v, 1.3, 1.2) for x in np.arange(2, r.L - 2, 4.2) for v in (1., 3.9)]
-    q = f.p(U(6.2, .9), 0, -3.4); r = Ref(np.array([q[0], q[2]]), np.array([q[0], q[2]]) + f.t * .9, e); caixa(D, r, 0, .9, .8, 2.2, -.35, .35, cor, .1); caixa(D, r, -.05, .95, 2.2, 2.45, -.4, .4, CAIX, .1)
+        if r.n @ f.n < .5: [m.centro._estore(D, r, x, v, 1.3, 1.2) for x in np.arange(2, r.L - 2, 4.2) for v in (1., 3.9)]; tubo(D, *(r.a + r.t * .3 + r.n * .08), y - .2, e - .3, .045, (.70, .62, .55), .2, 6)
+    q = f.p(U(5.6, .9), 0, -3.4); r = Ref(np.array([q[0], q[2]]), np.array([q[0], q[2]]) + f.t * .9, e); caixa(D, r, 0, .9, .6, 2.0, -.35, .35, cor, .1); caixa(D, r, -.08, .98, 2.0, 2.12, -.43, .43, (.35, .33, .32), .1); caixa(D, r, .05, .85, 2.12, 2.35, -.3, .3, (.10, .10, .10), .1)
+    q = f.p(U(4., .1), 0, -4.); p = np.array([q[0], e + 1.5, q[2]]); tubo(D, q[0], q[2], e + .6, e + 1.6, .025, INOX, .5, 5); g = f.n; a = np.array([g[0] * .8, .6, g[1] * .8]); u_, v_ = np.array([f.t[0], 0, f.t[1]]), np.cross(np.array([f.t[0], 0, f.t[1]]), a); [face(D, [p + a * .2 + (u_ * math.cos(j) + v_ * math.sin(j)) * .38 for j in (i, i + .785, i + 1.571, i + 2.356)], a * s, (.80, .80, .79, .3)) for i in (0, math.pi / 2, math.pi) for s in (1, -1)]      # antena parabolica
 def _escola(m, B):
     global _m; _m = m; D = B['detalhe']; al = (.90, .89, .85); y = max(_y(m, p) for p in E((722, 660), (1032, 868), (862, 748))) + .15; VD = (.10, .24, .16); rng = np.random.default_rng(4)
     for g, h, tel in ((ESC_A, 3.5, (.62, .42, .33)), (ESC_B, 6.4, (.42, .34, .31))):
@@ -155,16 +194,61 @@ def _ext_palheira(m):
     c = (.72, .72, .70); [_gradeamento(m, q, h, 0, c) for q, h in ((L((985, 765), (790, 930), (1040, 938)), 1.05), (L((1010, 736), (1085, 682), (1240, 642), (1384, 614), (1365, 958), (1040, 938)), .95))]
     for a, b in ((L((985, 765))[0], L((968, 738))[0]), (L((1010, 736))[0], L((1030, 758))[0])): r = Ref(a, b, max(_y(m, a), _y(m, b))); caixa(m.chunks[m.cid(*a)]['mobil'], r, 0, r.L, .08, 1.25, -.03, .03, (.42, .52, .60), .1, 'ftced')      # portao aberto
 def _ext_papillon(m):
-    import jardins
-    BX = (.27, .03, .06); be = (.88, .76, .66); a, b = C((768, 574), (925, 472)); t = (b - a) / math.dist(a, b); W = math.dist(a, b); D = m.chunks[m.cid(*a)]['detalhe']
-    for u0, u1 in ((0, W * .45), (W * .45 + 1.8, W)):
-        p, q = a + t * u0, a + t * u1; _gradeamento(m, (p, q), .5, 0, be); r = Ref(p, q, min(_y(m, p), _y(m, q)) + .52); h = (_y(m, q) - _y(m, p)) / r.L
-        for v in np.arange(.1, r.L, .16): tubo(m.chunks[m.cid(*p)]['detalhe'], *(p + r.t * v), _y(m, p + r.t * v) + .45, _y(m, p + r.t * v) + 1.15, .015, BRANCO, .1, 4)
-        for z in (.1, .62): A_, B_ = r.p(0, 0, 0), r.p(r.L, 0, 0); ya, yb = _y(m, p) + .5 + z, _y(m, q) + .5 + z; [face(D, [(A_[0], ya, A_[2]), (B_[0], yb, B_[2]), (B_[0], yb + .05, B_[2]), (A_[0], ya + .05, A_[2])], (r.n[0] * s, 0, r.n[1] * s), (*BRANCO, .1)) for s in (1, -1)]
-        for v in (0, r.L): c = p + r.t * v; k = Ref(c - r.t * .18, c + r.t * .18, _y(m, c)); caixa(m.chunks[m.cid(*c)]['muro_reboco'], k, 0, .36, -.5, 1.3, -.18, .18, be, .1, 'fcted')
-    for q in (C((768, 574), (885, 722)), C((925, 472), (1030, 622))): _gradeamento(m, q, 1.0, 0, be)
-    for k, p in enumerate(C((900, 503), (880, 517), (838, 544))): _sol(m, p, BX, True); _mesa(m, p + [.9, .5], (.12, .12, .12), k * .7)
-    p, q = C((775, 580), (812, 556)); rng = np.random.default_rng(3); jardins._sebe(m, p + [.3, .5], q + [.3, .5], 1.2, .9, rng); m.locais.cica(D, *C((802, 588))[0], _y(m, C((802, 588))[0]), 1.7); [jardins._hortensia(m, *(p + (q - p) * k + [.5, .9]), rng, (.90, .72, .12)) for k in (.2, .5, .8)]
+    """Esplanada em pedra irregular, muro baixo com pilares e grade branca, sebe, iucas, portao duplo do 214 e mobiliario."""
+    import jardins, marzido
+    BX = (.24, .025, .05); be = (.90, .76, .66); a, b = C((768, 574), (925, 472)); W = math.dist(a, b); t = (b - a) / W; n = np.array([-t[1], t[0]]); n = n if n @ (PAPI.centroid.coords[0] - a) > 0 else -n; rng = np.random.default_rng(3); D = m.chunks[m.cid(*((a + b) / 2))]['detalhe']; d = np.array(C((815, 592))[0] - C((928, 514))[0]); esq = t @ d < 0      # a: lado de poente
+    q = lambda u, o: a + t * (u if not esq else u) + n * o
+    # pavimento: pedras irregulares de varios tons com junta clara; mosaico na segunda entrada
+    zona = Polygon([q(.1, .15), q(W - .1, .15), q(W - .1, 40), q(.1, 40)]).intersection(TERR_C).difference(PAPI.buffer(.02)); m.drape(zona, 'detalhe', .05, attr=_cor((.62, .57, .50))); x0, z0, x1, z1 = zona.bounds
+    pts = np.array([(x + rng.uniform(-.24, .24), z + rng.uniform(-.24, .24)) for x in np.arange(x0 - 1, x1 + 1, .78) for z in np.arange(z0 - 1, z1 + 1, .78)]); perto = zona.buffer(-.05).intersection(Polygon([q(0, 0), q(W, 0), q(W, 7.4), q(0, 7.4)]))
+    for g in shapely.voronoi_polygons(shapely.MultiPoint(pts)).geoms:
+        for h in m.polys(g.buffer(-.045).simplify(.04).intersection(perto)):
+            if h.area > .05: k = rng.uniform(.82, 1.12); m.drape(h, 'detalhe', .058, attr=_cor(tuple(np.array(((.50, .42, .34), (.46, .41, .36), (.56, .46, .36), (.44, .37, .31))[rng.integers(4)]) * k)))
+    # muro da rua com dois vaos
+    v1, v2 = W * .30, W * .74; vaos = ((0, v1), (v1 + 1.5, v2), (v2 + 1.7, W))
+    for u0, u1 in vaos:
+        p, r_ = q(u0, 0), q(u1, 0); _gradeamento(m, (p, r_), .55, 0, be); k = max(1, round((u1 - u0) / 2.3)); K = [p + (r_ - p) * i / k for i in range(k + 1)]
+        for i, c in enumerate(K): r = Ref(c - t * .16, c + t * .16, _y(m, c)); caixa(m.chunks[m.cid(*c)]['muro_reboco'], r, 0, .32, -.5, 1.32, -.16, .16, be, .1, 'fted'); caixa(m.chunks[m.cid(*c)]['muro_reboco'], r, -.04, .36, 1.32, 1.40, -.2, .2, (.86, .82, .76), .1)
+        for c0, c1 in zip(K[:-1], K[1:]):
+            ya, yb = _y(m, c0) + .57, _y(m, c1) + .57; r = Ref(c0 + t * .17, c1 - t * .17, 0)
+            for z in (.08, .62): [face(D, [r.p(0, ya + z, .02 * s), r.p(r.L, yb + z, .02 * s), r.p(r.L, yb + z + .05, .02 * s), r.p(0, ya + z + .05, .02 * s)], r.d3(0, 0, s), (*BRANCO, .1)) for s in (1, -1)]
+            for v in np.arange(.08, r.L, .13): yy = ya + (yb - ya) * v / r.L; o = r.a + r.t * v; tubo(D, *o, yy + .08, yy + .66, .013, BRANCO, .1, 4)
+    for u, w, mos in ((v1, 1.5, False), (v2, 1.7, True)):
+        if mos: [m.drape(Polygon([q(u + i * w / 6, -.1 + j * .28), q(u + (i + 1) * w / 6, -.1 + j * .28), q(u + (i + 1) * w / 6, .18 + j * .28), q(u + i * w / 6, .18 + j * .28)]), 'detalhe', .066, attr=_cor((.86, .84, .78) if (i + j) % 2 else (.36, .22, .18))) for i in range(6) for j in range(6)]
+        else:
+            for j in range(2): p = q(u, .1 + j * .32); r = Ref(p, p + t * w, _y(m, q(u + w / 2, .5)) - .02); caixa(m.chunks[m.cid(*p)]['detalhe'], r, 0, w, -.3, .07 + .02 * j, -.16, .16, (.66, .62, .56), 0, 'ftced')
+    # lados do lote; portao duplo branco, numero no pilar e armario de contadores do lado poente
+    for l in (C((768, 574), (885, 722)), C((925, 472), (1030, 622))): _gradeamento(m, l, 1.0, 0, be)
+    p0 = a - t * 3.6; yp = _y(m, p0 + t * 1.7); [caixa(m.chunks[m.cid(*c)]['muro_reboco'], Ref(c - t * .18, c + t * .18, _y(m, c)), 0, .36, -.5, 1.75, -.18, .18, be, .1, 'fcted') for c in (p0, a - t * .1)]
+    for u0, u1 in ((.22, 1.66), (1.70, 3.14)): r = Ref(p0 + t * u0, p0 + t * u1, yp); marzido._portao(m.chunks[m.cid(*p0)]['detalhe'], r if r.n @ -n > 0 else Ref(p0 + t * u1, p0 + t * u0, yp), 0, 1.44, .1, 1.55)
+    r = lado(a - t * .26, a + t * .06, _y(m, a), -n); _placa(m, *r.p(.16, 1.45, .10), r.n, .24, .15, '214', be, (.05, .05, .05)); r = lado(p0 - t * 1.0, p0 - t * .3, _y(m, p0), -n); caixa(m.chunks[m.cid(*p0)]['mobil'], r, 0, .7, -.1, 1.15, -.15, .15, (.72, .72, .68), .1)
+    # verde: sebe verde e amarela, iucas e arvore redonda do lado nascente
+    jardins._sebe(m, q(.35, .55), q(v1 - .2, .55), 1.05, .7, rng); jardins._sebe(m, q(v2 + 2., .55), q(W - .3, .55), .95, .7, rng)
+    for u, o, h in ((1.0, 1.4, 1.5), (W - 1.0, 1.5, 1.1)): p = q(u, o); marzido._iuca(m.chunks[m.cid(*p)]['detalhe'], p, _y(m, p), h, rng)
+    [jardins._hortensia(m, *q(u, 1.25), rng, (.85, .70, .14)) for u in (.9, 1.9, W - 2.2, W - 1.5)]
+    # moldura bordeaux que fecha a esplanada do snack-bar, com vidro em baixo
+    f = lado(*C((815, 592), (928, 514)), 0, -n); Lf = f.L; dir_ = f.t @ d > 0; lad = lambda u, o: f.a + f.t * (u if dir_ else Lf - u) + f.n * o; F_ = [lad(.3, 1.7), lad(.3, 3.6), lad(3.0, 3.6)]; G_ = [lad(4.3, 3.6), lad(6.6, 3.6), lad(6.6, 1.7)]
+    for cam in (F_, G_):
+        for p, r_ in zip(cam[:-1], cam[1:]):
+            r = Ref(p, r_, _y(m, (p + r_) / 2) + .05); E_ = m.chunks[m.cid(*p)]['detalhe']; k = max(1, round(r.L / 1.35)); [caixa(E_, r, max(0, r.L * i / k - .03), max(0, r.L * i / k - .03) + .06, 0, 1.55, -.03, .03, BX, .2, 'fted') for i in range(k + 1)]; [caixa(E_, r, 0, r.L, v, v + .06, -.03, .03, BX, .2, 'fctb') for v in (.05, .78, 1.52)]; caixa(E_, r, .03, r.L - .03, .11, .78, -.008, .008, (.40, .44, .46), .9, 'ft')
+    # mesas, guarda-sois fechados, vasos e a ardosia com o nome
+    ES, ME = (.10, .10, .11), (.55, .56, .57)
+    for k, (u, o) in enumerate(((1.5, 2.6), (3.6, 2.5), (5.4, 2.6), (8.2, 2.7), (10.6, 2.6), (13.0, 2.8), (9.4, 4.3), (12.0, 4.4))):
+        p = lad(u, o)
+        if zona.buffer(-.8).contains(Point(p)): _mesa(m, p, ES if k % 3 else ME, k * .8); k % 2 == 0 and _guarda_sol(m, p + f.t * .75, BX)
+    for u, o in ((7.0, .4), (14.8, .5), (.35, .9), (7.0, 1.3)):
+        p = lad(u, o); y = _y(m, p) + .05; E_ = m.chunks[m.cid(*p)]['detalhe']; tubo(E_, *p, y, y + .42, .19, (.46, .22, .14), .1, 9); m.locais.cica(E_, *p, y + .32, .42)
+    p = lad(7.15, 2.3); y = _y(m, p) + .05; r = lado(p - f.t * .32, p + f.t * .32, y, f.n); caixa(m.chunks[m.cid(*p)]['mobil'], r, 0, .64, .05, 1.1, -.03, .03, (.10, .11, .12), .1); _placa(m, *r.p(.32, .85, -.02), r.n, .52, .13, 'Café Papillon', (.10, .11, .12), (.93, .92, .88))
+    # carros ao longo da rua para nascente, meio em cima do passeio para a faixa ficar livre
+    av = next(r for r in m.roads if r.name == 'Avenida do Padrão' and r.g.distance(PAPI) < 25); s = av.g.project(Point(b)); sg = 1 if np.array(av.g.interpolate(min(s + 5, av.g.length)).coords[0]) @ t > np.array(av.g.interpolate(max(s - 5, 0)).coords[0]) @ t else -1
+    for k in (8, 14, 26):
+        u = (s + sg * k) * av.L / av.g.length
+        if not 3 < u < av.L - 3: continue
+        T_ = np.array(m.tang(av, u)); c = np.array(m.at(av, u)); l = np.array([-T_[1], T_[0]]); l = l if l @ n > 0 else -l; c = c + l * (av.w / 2 + .05); m.props.append(dict(t='carro', x=round(float(c[0]), 2), y=round(_y(m, c) + .05, 2), z=round(float(c[1]), 2), r=round(math.atan2(*(T_ * (1 if T_[0] * l[1] - T_[1] * l[0] > 0 else -1))), 3), mod=int(rng.integers(4))))
+def _guarda_sol(m, p, cor):
+    """Guarda-sol fechado, com o pe em cimento."""
+    D = m.chunks[m.cid(*p)]['detalhe']; y = _y(m, p) + .05; tubo(D, *p, y, y + 2.75, .025, (.85, .85, .83), .1, 5); tubo(D, *p, y, y + .1, .24, (.45, .44, .42), 0, 8); k = np.arange(9) * math.pi / 4; g = lambda r, h, a: (p[0] + r * math.cos(a), y + h, p[1] + r * math.sin(a))
+    for i, (a, b) in enumerate(zip(k[:-1], k[1:])): n = np.array([math.cos((a + b) / 2), .1, math.sin((a + b) / 2)]); c = tuple(x * (1. if i % 2 else .8) for x in cor); face(D, [g(.17, 1.0, a), g(.17, 1.0, b), g(.12, 1.9, b), g(.12, 1.9, a)], n, (*c, .1)); face(D, [g(.12, 1.9, a), g(.12, 1.9, b), g(.02, 2.68, b), g(.02, 2.68, a)], n, (*c, .1))
 def _ext_escola(m):
     cz = (.74, .73, .69); _gradeamento(m, M_N, .55, .95, cz); _gradeamento(m, M_F, 1.1, .95, cz); _gradeamento(m, M_T, .9, 0, cz); c = np.array(LineString(M_T).segmentize(6).coords)
     for a, b in zip(c[:-1], c[1:]):

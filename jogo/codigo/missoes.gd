@@ -94,7 +94,7 @@ func _teste(r: RandomNumberGenerator) -> Dictionary:
 	return {}
 func _raro(r: RandomNumberGenerator) -> Dictionary:
 	var loc: Array = p.mundo.info.localidades.filter(func(l): return p.mundo.no_mapa(l.x, l.z, 300)); var id: String = RAROS[r.randi() % RAROS.size()]
-	for _k in 400:
+	for _k in 1200:      # so 1 em cada 40 sorteios serve: com 400 havia dias sem carro raro
 		var a: Dictionary = loc[r.randi() % loc.size()]; var b: Dictionary = loc[r.randi() % loc.size()]
 		if not p.mundo.na_zona(a.x, a.z, 100) or Vector2(a.x - b.x, a.z - b.z).length() < 2600: continue
 		var o := _ponto(a.x, a.z, a.n)
