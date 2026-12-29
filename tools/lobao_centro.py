@@ -28,7 +28,7 @@ L1, L2 = Polygon(P5((383, 822), (489, 783), (556, 966), (462, 1020))), Polygon(P
 PARQ = Polygon(P5((410, 522), (782, 385), (850, 362), (905, 440), (962, 590), (890, 636), (440, 790), (345, 650), (440, 610))); HORTA = [Polygon(P5(*q)) for q in (((598, 636), (730, 585), (738, 606), (606, 655)), ((755, 580), (888, 530), (890, 552), (762, 600)), ((440, 690), (570, 640), (575, 662), (446, 712)))]
 RAMPA = Polygon(P5((862, 358), (1040, 292), (1130, 352), (905, 440))); LAT = Polygon(P5((1130, 262), (1175, 245), (1310, 440), (1320, 620), (1290, 750), (1135, 352))); SUL_W = Polygon(P5((38, 745), (150, 795), (304, 1192), (235, 1180), (40, 775))); CAMPO = Polygon(P5((600, 985), (900, 880), (970, 1030), (670, 1145)))
 LOMBAS = [X((-1821.7, 2561.4), (-1815.8, 2565.9)), X((-2039.7, 2665.7), (-2038., 2670.2))]       # lombas da Rua de Sao Tiago, de berma a berma: junto ao 2010 e junto ao 1764
-LOMBA_H, LOMBA_L = .09, .95       # altura (estimada) e largura da fiada de pedra
+LOMBA_H, LOMBA_L = .15, 1.2       # altura e largura da fiada de pedra: maiores do que as reais (a pedra tem .95), a pedido do dono do projeto, para se sentirem bem no carro
 NOMES = ('lob_oliveira', 'lob_azulejo', 'lob_condes', 'lob_pedra', 'lob_escola', 'lob_igreja', 'lob_bw', 'lob_bm', 'lob_be', 'lob_l1', 'lob_l2')
 CASAS = dict(zip(NOMES, (OLIV, AZUJ, CONDES, PEDRA, ESCOLA, IGREJA, BW, BM, BE, L1, L2)))
 

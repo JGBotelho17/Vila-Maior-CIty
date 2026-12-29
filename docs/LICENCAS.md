@@ -53,9 +53,9 @@ Não há conteúdos de outros jogos. Os nomes comerciais do mapa são dados reai
 
 ## Emissoras do rádio do carro
 O jogo guarda só o nome e o endereço público de cada emissora, em `EMISSORAS` (`jogo/codigo/radio.gd`). Não traz nem grava som ou logótipos delas: o computador de quem joga liga-se à emissora, como um leitor de rádio. Visto em 29/12/2026.
-- Dentro: Rádio Clube da Feira, Rádio Sintonia Feirense, RUC, RUM, RUA FM, Rádio Quântica, Futura e Radio Metal On. **Nenhuma dá autorização escrita para jogos ou aplicações.** Nas páginas iniciais não se encontrou proibição; a Rádio Clube da Feira e a RUM têm "todos os direitos reservados". Convém pedir-lhes autorização antes de publicar uma versão com o rádio.
-- Fora, pelas condições de utilização: Antena 1, 2 e 3 e as outras da RTP (proíbem a difusão sem consentimento escrito) e a RFM (qualquer uso que não seja pessoal precisa de autorização escrita).
-- Fora, por não se terem encontrado as condições: Renascença, Mega Hits, Comercial, M80, Cidade e Smooth.
+- Dentro: Rádio Clube da Feira, Rádio Sintonia Feirense, Rádio Nova Era, Rádio Nova, Orbital, Rádio Amália, Marginal, Rádio Voz da Ria, RUC, RUM, RUA FM, Futura e Radio Metal On. **Nenhuma dá autorização escrita para jogos ou aplicações.** Nas páginas iniciais não se encontrou proibição; a Rádio Clube da Feira, a Rádio Nova e a RUM têm "todos os direitos reservados". Convém pedir-lhes autorização antes de publicar uma versão com o rádio.
+- Fora, pelas condições de utilização: Antena 1, 2 e 3 e as outras da RTP (proíbem a difusão sem consentimento escrito) a RFM, a Renascença e a Mega Hits (qualquer uso que não seja pessoal e não comercial precisa de autorização escrita; quem joga pode juntá-las à sua lista `radios.txt`, no seu PC) e a Comercial, a M80, a Cidade e a Smooth, que são do Rayo (a Bauer só deixa ouvir pelo leitor dela e proíbe outros usos sem autorização escrita).
+- Fora por não ter som: a Rádio Quântica estava ligada mas em silêncio em 29/12/2026.
 - Os endereços vieram do Radio Browser (radio-browser.info).
 - `jogo/testes/radio_teste.bin`: cinco segundos de apitos gerados com o ffmpeg, só para o teste. Do projeto.
 

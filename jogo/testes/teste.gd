@@ -380,8 +380,13 @@ func perfil(op) -> void:
 func engasgos(op) -> void:
 	var p = principal; var c: Carro = p.carro; p.jogar(); p.hora = 10; var m: Dictionary = p.trab.provas.filter(func(x): return x.t == "contra")[0]; var prc := CarroIA.medir(m.percurso, 6.2, PackedFloat32Array([55.0]), 5.0); var dr: Vector3 = (prc.pts[1] - prc.pts[0]).normalized()
 	c.repor(prc.pts[0] + Vector3(0, .3, 0), atan2(-dr.x, -dr.z)); p.mundo.actualizar(c.global_position, true); await passos(120); var s := 4.0; var t := []; var u := Time.get_ticks_usec(); var fim := int(op[0]) * 120 if op.size() else 5400
-	while s < prc.acum[-1] - 25 and t.size() < fim: s = _piloto(c, prc, s, .93); await passos(1); var x := Time.get_ticks_usec(); t.append((x - u) / 1000.0); u = x
-	t.sort(); var n := t.size(); print("  %d quadros em %.0f m: medio %.1f ms, 99%% %.1f ms, 99,9%% %.1f ms, pior %.1f ms" % [n, s, t[n / 2], t[int(n * .99)], t[int(n * .999)], t[-1]]); ok("sem paragens acima de 20 ms", t[-1] < 20, "%.1f ms" % t[-1])
+	var pior := []; CaixaNegra.partes()
+	while s < prc.acum[-1] - 25 and t.size() < fim: s = _piloto(c, prc, s, .93); await passos(1); var x := Time.get_ticks_usec(); t.append((x - u) / 1000.0); pior.append([t[-1], t.size(), CaixaNegra.partes().slice(0, 12)]); u = Time.get_ticks_usec()
+	if DisplayServer.get_name() != "headless":      # sem placa grafica o desenho tapa tudo: mostra as partes do mapa e do jogo que mais demoraram
+		var mx := {}; for q in pior: for z in q[2]: if z[0] > mx.get(z[1], [0])[0]: mx[z[1]] = [z[0], q[1]]
+		for k in mx: print("    maximo de %s: %.1f ms no quadro %d" % [k, mx[k][0], mx[k][1]])
+	pior.sort_custom(func(a, b): return a[0] > b[0]); for q in pior.slice(0, 25): print("    %.1f ms no quadro %d: %s" % [q[0], q[1], ", ".join(q[2].slice(0, 4).map(func(z): return "%s %.1f" % [z[1], z[0]]))])
+	print("    transito: %d carros" % p.transito.carros.filter(func(z): return z.visible).size()); t.sort(); var n := t.size(); print("  %d quadros em %.0f m: medio %.1f ms, 99%% %.1f ms, 99,9%% %.1f ms, pior %.1f ms" % [n, s, t[n / 2], t[int(n * .99)], t[int(n * .999)], t[-1]]); ok("ritmo das imagens", [p.cadencia(240, 174, 0), p.cadencia(165, 160, 0), p.cadencia(165, 110, 0), p.cadencia(60, 50, 0), p.cadencia(240, 119, 120), p.cadencia(-1, 90, 0)] == [120, 0, 83, 0, 120, 0]); ok("sem paragens acima de 20 ms", t[-1] < 20, "%.1f ms" % t[-1])
 
 ## pancadas: conduz a primeira prova e escreve o movimento vertical entre dois pontos do percurso
 func pancadas(op) -> void:
@@ -1251,12 +1256,12 @@ func porto(_op) -> void:
 		c.alvo_acel = .5; await passos(1); caiu = caiu or c.global_position.y < 13
 		if caiu and c.global_position.y > 13.5: break
 	await passos(120); var e := m.estrada_proxima(c.global_position, 12.0); ok("cai ao rio e volta a estrada", caiu and not m.no_rio(c.global_position) and e.size() > 0 and c.global_transform.basis.y.y > .8, c.global_position)
-const EMENDAS := [["Tabuaca, Castanheira, Agrela, Gaeta", [[-3530, 1533], [-3650, 946], [-3129, 390]]], ["Lobao, ponte de Gaeta, Agrela, Vila Maior", [[-3082, 1196], [-3462, 822], [-3702, 527], [-3129, 390], [-1956, 425]]], ["Mosteiro, Sousa Alves, Porto Carvoeiro", [[1652, -3480], [1562, -3928], [1722, -4530]]], ["N223, Rua de Carvoeiro", [[1285, -3534], [1408, -3997], [1712, -4404]]], ["Guisande, 25 de Abril, Bomfim, campo de jogos", [[-600, 3295], [-603, 3600], [-252, 3613]]], ["Guisande, volta ao campo em terra", [[-249.8, 3614.2], [-125.3, 3682.9], [-108.7, 3660.1], [-83.6, 3609.7], [-82.4, 3606.3], [-81.9, 3602.7], [-82.3, 3598.8], [-83.9, 3595.1], [-86.8, 3591.8], [-95.2, 3586.2], [-183.7, 3537.5], [-188.1, 3535.6], [-191.9, 3534.5], [-195.1, 3534.4], [-198.0, 3535.6], [-200.8, 3538.2], [-206.6, 3546.1], [-249.8, 3614.2]], true]]
+const EMENDAS := [["Tabuaca, Castanheira, Agrela, Gaeta", [[-3530, 1533], [-3650, 946], [-3129, 390]]], ["Lobao, ponte de Gaeta, Agrela, Vila Maior", [[-3082, 1196], [-3462, 822], [-3702, 527], [-3129, 390], [-1956, 425]]], ["Mosteiro, Sousa Alves, Porto Carvoeiro", [[1652, -3480], [1562, -3928], [1722, -4530]]], ["N223, Rua de Carvoeiro", [[1285, -3534], [1408, -3997], [1712, -4404]]], ["Guisande, 25 de Abril, Bomfim, campo de jogos", [[-600, 3295], [-603, 3600], [-252, 3613]]], ["Guisande, volta ao campo em terra", [[-249.8, 3614.2], [-125.3, 3682.9], [-108.7, 3660.1], [-83.6, 3609.7], [-82.4, 3606.3], [-81.9, 3602.7], [-82.3, 3598.8], [-83.9, 3595.1], [-86.8, 3591.8], [-95.2, 3586.2], [-183.7, 3537.5], [-188.1, 3535.6], [-191.9, 3534.5], [-195.1, 3534.4], [-198.0, 3535.6], [-200.8, 3538.2], [-206.6, 3546.1], [-249.8, 3614.2]], true], ["Guisande, do portao ate ao campo", [[-256.9, 3617.0], [-251.2, 3615.1], [-246.5, 3613.4], [-241.8, 3611.8], [-238.0, 3610.4], [-235.2, 3609.4], [-232.0, 3602.1], [-223.8, 3588.4], [-208.0, 3562.8], [-200.6, 3549.7], [-197.2, 3545.4], [-193.5, 3543.4], [-188.5, 3543.9], [-180.1, 3547.4], [-169.5, 3553.0], [-165.9, 3555.8], [-164.3, 3559.6], [-164.9, 3563.3], [-166.7, 3568.6], [-168.0, 3579.2], [-165.1, 3604.9]], true, [10, 15]]]
 func emendas(op) -> void:
 	var p = principal; var c: Carro = p.carro; var m: Mundo = p.mundo; var rd = p.trab.rede; c.auto = true; p.transito.ligar(false); p.jogar(); await passos(5)
 	for n in EMENDAS.size():
 		for sen in 2:
-			for kmh in ([15, 35] if EMENDAS[n].size() > 2 else [25, 90]):
+			for kmh in (EMENDAS[n][3] if EMENDAS[n].size() > 3 else [15, 35] if EMENDAS[n].size() > 2 else [25, 90]):       # a entrada do campo tem curvas de 90 graus entre muros: so devagar
 				if op.size() > 2 and (int(op[0]) != n or int(op[1]) != sen or int(op[2]) != kmh): continue
 				var terra: bool = EMENDAS[n].size() > 2; var w: Array = EMENDAS[n][1].duplicate() if terra else EMENDAS[n][1].map(func(v): var u: Vector3 = m.estrada_proxima(Vector3(v[0], m.altura(v[0], v[1]), v[1])).p; return [u.x, u.z]); if sen: w.reverse()
 				var pt := PackedVector3Array()
