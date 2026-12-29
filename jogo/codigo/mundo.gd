@@ -123,7 +123,7 @@ func _materiais() -> void:
 	mats.muro_pedra = sh("simples", {alb = tex("f_pedra_a"), nrm = tex("f_pedra_n"), ruido = r, escala = Vector2(2.2, 2.2), musgo = 0.8, ganho = 1.25, relevo = 1.2, rug = 1.0})
 	mats.cobertura = sh("simples", {alb = tex("f_betao_a"), nrm = tex("f_betao_n"), ruido = r, escala = Vector2(3, 3), ganho = 1.6})
 	mats.metal = sh("simples", {alb = tex("telha_a"), nrm = tex("telha_n"), ruido = r, escala = Vector2(3, 90), rug = 0.45, metal = 0.5, ganho = 0.8, musgo = 0.15, relevo = 0.4})
-	var t := StandardMaterial3D.new(); t.albedo_color = Color(0.10, 0.095, 0.09); t.metallic = 0.6; t.roughness = 0.6; mats.tampas = t
+	var t := StandardMaterial3D.new(); t.albedo_color = Color(0.17, 0.165, 0.155); t.metallic = 0.25; t.roughness = 0.75; mats.tampas = t
 	mats.agua = sh("agua", {ruido = r}); mats.cabos = sh("cabos"); mats.grade = sh("grade"); mats.gradil = mats.grade
 	mat_arv = sh("arvore", {folha = tex("folhagem"), casca0 = tex("casca0"), casca1 = tex("casca1"), casca2 = tex("casca2"), ruido = r, alcance = ALCANCE_ARV})
 	mat_imp = sh("impostor", {tex = tex("impostores"), alcance = ALCANCE_ARV, fim = 1500.0})

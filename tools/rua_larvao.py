@@ -10,7 +10,7 @@ from referencias import dentro
 INI, FIM = (-1309.7, 278.5), (-938., 330.9); NOMES = ()
 BETAO = ((52, 1), (88, 1), (118, -1), (150, 1), (184, 1), (217, 1), (251, 1), (285, 1), (319, 1), (353, 1), (387, 1)); MADEIRA = ((14, 1), (47, 1), (84, -1), (112, -1), (139, -1), (178, -1), (207, -1), (246, -1), (281, -1), (319, -1), (350, -1), (389, -1))       # (s, lado)
 VALAS = ((22, 86, 1), (150, 262, 1), (330, 352, -1))       # remendo escuro da vala, encostado a berma
-EUCAL = ((262, 392, 7.5, 34, 1), (100, 140, 13, 46, -1)); VERDE = ((96, 131, 3.8, 9.5, -1), (300, 388, 3.8, 7.5, 1))       # (s0, s1, o0, o1, lado)
+EUCAL = ((262, 392, 7.5, 30, 1, 6.4), (100, 140, 13, 24, -1, 7.5)); VERDE = ((96, 131, 3.8, 9.5, -1), (300, 388, 3.8, 7.5, 1))       # (s0, s1, o0, o1, lado e, na mata, a distancia entre arvores)
 PALMAS = ((370, -7.2, 5.4), (376, -7.6, 4.6), (381, -7., 5.), (194, -7.2, 0), (365, -6.6, 0), (373, -6.4, 0), (397, 7.5, 0), (401, 8.4, 0), (398, -8.2, 0))       # (s, o, altura do tronco; 0: iuca baixa)
 
 def feito(m): return dentro(m, LineString([INI, FIM]).buffer(30))
@@ -81,9 +81,9 @@ def arvores(m):
     r = _rua(m.roads) if feito(m) else None
     if r is None: return []
     g = np.random.default_rng(2075); o = []; mau = shapely.union_all([m.RALL.buffer(2.2), m.SW.buffer(.6), m.BU.buffer(4.5)]); shapely.prepare(mau)
-    for s0, s1, o0, o1, l in EUCAL:
-        for s in np.arange(s0, s1, 5.2):
-            for k in np.arange(o0, o1, 5.2):
+    for s0, s1, o0, o1, l, e in EUCAL:
+        for s in np.arange(s0, s1, e):
+            for k in np.arange(o0, o1, e):
                 p = _p(r, s, 0) + (_p(r, s, 1) - _p(r, s, 0)) * l * (k + g.uniform(-1.9, 1.9)) + g.uniform(-1.6, 1.6, 2)
                 if mau.contains(Point(p)) or g.random() < .10: continue
                 o.append((*map(float, p), 0 if g.random() < .8 else 1, float(g.uniform(.72, 1.12))))
