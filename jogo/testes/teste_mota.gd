@@ -1,9 +1,11 @@
 extends RefCounted
-## Mota: godot --headless --path jogo --fixed-fps 120 -- --teste=mota [pista|mundo|jogo|traco]   (usa sempre a KTM)
+## Mota: godot --headless --path jogo --fixed-fps 120 -- --teste=mota [modelo pista mundo jogo]; com ecra: filme, custo, garagem   (usa sempre a KTM)
 var t; var p; var c: Carro; var f: MotaFisica; var m: Mundo
 const DT := 1.0 / 120.0
 func correr(tt, op: PackedStringArray) -> void:
-	t = tt; p = t.principal; p.gar.atual = "ktm"; p.atualizar_carro(); c = p.carro; f = c.mota.fis; m = p.mundo; await t.passos(50); p.jogar()
+	t = tt; p = t.principal; p.gar.atual = "ktm"
+	if OS.has_environment("MAXIMO"): p.gar.meus.ktm.merge({motor = 3, travoes = 3, suspensao = 3, pneus = 3, centralina = 3, nitro = 3}, true)      # com tudo o que a oficina vende
+	p.atualizar_carro(); c = p.carro; f = c.mota.fis; m = p.mundo; await t.passos(50); p.jogar()
 	for k in (op if op.size() else PackedStringArray(["modelo", "pista", "mundo", "jogo"])): await call(k)
 func _espera(n: int) -> void: await t.passos(n)
 func graus(x: float) -> float: return rad_to_deg(x)
@@ -147,3 +149,17 @@ func filme() -> void:
 			t.get_viewport().disable_3d = false; await RenderingServer.frame_post_draw; k += 1; if cams.size() > 1: await RenderingServer.frame_post_draw; k += 1      # a primeira imagem ainda e a da camara anterior
 			t.get_viewport().get_texture().get_image().save_jpg("/tmp/filme_%s/%04d.jpg" % [n, i], .92); t.get_viewport().disable_3d = true
 		print("%d s %.0f %s v %.0f inc %.0f arfa %.0f" % [i, s, c.global_position.round(), c.vel * 3.6, graus(f.inclina), graus(f.arfa)]); i += 1
+## com ecra: a mota na garagem, em /tmp/mota_garagem_*.jpg
+func garagem() -> void:
+	p.d.qualidade = 1; p.trab.dinheiro = 5000; p.gar.meus = {canidio = p.gar._novo(), golf = p.gar._novo(), ktm = p.gar._novo()}; t.get_viewport().disable_3d = false; var g: Dictionary = p.trab.missoes.garagens[0]; var l: Vector3 = g.paragens[0].p; await t._carregado(l); c.repor(l + Vector3(0, .1, 0), g.r); await _espera(8); p.abrir_local(g)
+	for a in ["carros", "jantes"]:
+		p.menus.aba = a; p.menus.mostrar("garagem"); if a == "jantes": p.menus._ver_jante(1, 0)
+		for k in 14: await RenderingServer.frame_post_draw
+		t.get_viewport().get_texture().get_image().save_jpg("/tmp/mota_garagem_%s.jpg" % a, .92)
+## com ecra: quanto custa desenhar a mota, ao lado de dois carros, no mesmo sitio e com a mesma camara
+func custo() -> void:
+	p.transito.ligar(false); await _reta(); await t._carregado(c.global_position)
+	for id in ["canidio", "leon", "ktm", "canidio", "ktm"]:
+		p.gar.atual = id; p.atualizar_carro(); t.get_viewport().disable_3d = true; await t.passos(60); t.get_viewport().disable_3d = false; for k in 4: await RenderingServer.frame_post_draw
+		var q := []; for k in 7: var u := Time.get_ticks_usec(); await RenderingServer.frame_post_draw; q.append((Time.get_ticks_usec() - u) / 1000.0)
+		q.sort(); print("CUSTO %s: %.0f ms por imagem, %.2f Mtri, %d chamadas, %d MB de video" % [id, q[3], Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME) / 1e6, Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME), Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED) / 1048576])

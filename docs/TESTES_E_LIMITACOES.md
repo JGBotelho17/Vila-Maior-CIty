@@ -27,10 +27,11 @@
 - **Causa da roda a abanar:** o modelo original vinha encostado ao descanso, 3,5° deitado e com o guiador torto; as rodas rodavam em volta de um eixo errado e o piso fugia 4 cm para os lados em cada volta. Agora: menos de 1 mm.
 - **Causa da má condução:** a moto usava a suspensão de quatro apoios do carro e a inclinação era só desenhada. Tem agora física própria, com duas rodas, em `mota_fisica.gd`. A dos carros não mudou: os mesmos testes, antes e depois, dão os mesmos números em três carros (as diferenças de centésimos aparecem também entre duas corridas da versão antiga).
 - Testado, em Linux, sem placa gráfica, com condutor automático: parada, a 7, 28 e 136 km/h sem tremer; curvas de 14 a 118 km/h, com a inclinação que a física pede; ziguezague, travagem a fundo a direito e em curva, lombas, terra, subida de 30 %, queda de 12 m, cavalinho; três percursos nas ruas; rampa da casa 37 a descer, dar a volta e subir; 164 lançamentos contra muros e casas, de 29 a 101 km/h: ficou sempre de pé e nunca atravessou o chão. Ficou presa num deles, e a tecla R resolveu.
+- Com todas as melhorias da oficina montadas também passa a pista e os muros.
 - Teclado e comando testados com teclas simuladas, não com um comando verdadeiro. Luzes, painel e câmaras vistos em imagens.
 - Testes novos: `mota modelo pista mundo jogo`; `mota filme` guarda imagens de uma volta.
-- @BATERIA@
-- @FPS@
+- Bateria completa: 75 testes. Falhou `choques` (1 carro batido em 80, com o A 180, como antes) e `montagem`, por o computador estar ocupado; esse passou na repetição. Outros seis contavam só carros e foram adaptados à moto; num deles havia um erro a sério, ver jantes na garagem com a moto, já corrigido. Repetidos, passaram; de `locais`, só as partes ligadas à lista de carros.
+- Custo de desenhar, no mesmo sítio e sem placa gráfica: 1,14 s por imagem com a moto, 1,09 a 1,16 com o Civic e 1,18 com o Leon; 3,30 milhões de triângulos contra 3,07 e 3,25; mais 2 MB de memória de vídeo. Arranque (5 s) e memória (cerca de 660 MB) iguais aos da 0.29.
 - Por ver: FPS numa placa gráfica a sério, o som ouvido por uma pessoa e um comando verdadeiro. O desenho dos danos no painel ainda é o de um carro, e o crédito do modelo ainda não está no ecrã Créditos: os dois ficheiros estão a ser mexidos no pedido 7.
 
 ## Novo na 0.29: telemóvel e entregas do dealer
