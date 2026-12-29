@@ -30,6 +30,7 @@ Sítios logo a seguir ao limite entram com a lista `"faixas"` em `mapas/vila_mai
 - No jogo, para saber se um ponto está no mapa usa `mundo.no_mapa()`, nunca `tam / 2`.
 - Teste: `emendas`, com os percursos na constante `EMENDAS` de `teste.gd`.
 - Gaêta (`gaeta.py`): o terreno logo por dentro dos muros altos do castelo está à altura da rua e a laje do pátio tapa-o. A ponte é um tabuleiro normal, só vestido de pedra; `sem_pilares` tira-lhe o pilar e as guardas abrem nas pontas, para o carro entrar a sair da curva.
+- Porto Carvoeiro (`porto_carvoeiro.py`): o cais é uma laje por cima do terreno, porque a malha de 2 m não faz uma parede a pique; o terreno só está alto a mais de `BORDO` metros da água. `sem_agua` tira o cais ao contorno do rio, `mata` junta árvores às encostas e `m.RIO` diz ao jogo onde está o Douro (`Mundo.no_rio`). As casas estão em `vistas_porto.json`.
 
 ## Cuidados
 - Faixas coladas ao mapa (`faixas.py`, lista `"faixas"` no JSON do mapa, `[x0, z0, x1, z1]` em múltiplos de 256 m): o quadrado e as faixas partilham a mesma grelha, por isso não há emenda. Fora do quadrado não há medidas da fotografia: larguras, telhados e árvores são estimados. As casas de cada faixa vão num `vistas_*.json` próprio; aí aceita-se também `telha` (cor do telhado). O relevo tem de continuar preso ao canto do quadrado (`sample_dem`), senão as alturas do mapa inteiro mudam. Juntar uma faixa muda um pouco a altura das ruas que acabam nesse lado do limite.

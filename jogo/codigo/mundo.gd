@@ -15,6 +15,7 @@ var n := 2049             # pontos por linha da grelha de alturas (2 m entre pon
 var nz := 2049            # linhas da grelha
 var org := Vector2i(-2048, -2048)      # canto noroeste das grelhas: igual ao do quadrado, a nao ser que haja faixas coladas (tools/faixas.py)
 var med := Vector2i(4096, 4096)        # largura e altura das grelhas, em metros
+var rio: Array = []      # retangulo onde ha o Douro e o nivel da agua: [x0, z0, x1, z1, y]
 var zonas: Array[Rect2] = []           # o quadrado e as faixas, cada um a avancar por dentro dos vizinhos para a emenda nao contar como limite
 var ha_bloco := {}                     # blocos de 256 m que existem
 var alt: PackedFloat32Array
@@ -70,7 +71,7 @@ func abrir(p: String) -> void:
 
 ## o quadrado do mapa e as faixas coladas a ele. A mesma conta esta em tools/faixas.py (estica)
 func _zonas() -> void:
-	var m := tam * .5; var l: Array[Rect2] = [Rect2(-m, -m, tam, tam)]; for f in info.get("faixas", []): l.append(Rect2(f[0], f[1], f[2] - f[0], f[3] - f[1]))
+	rio = info.get("rio", []); var m := tam * .5; var l: Array[Rect2] = [Rect2(-m, -m, tam, tam)]; for f in info.get("faixas", []): l.append(Rect2(f[0], f[1], f[2] - f[0], f[3] - f[1]))
 	var o: Array = info.get("origem", [-tam / 2, -tam / 2]); var d: Array = info.get("medida", [tam, tam]); org = Vector2i(int(o[0]), int(o[1])); med = Vector2i(int(d[0]), int(d[1])); zonas = []; ha_bloco = {}
 	var tem := func(p: Vector2) -> bool: return l.any(func(r): return r.has_point(p))
 	for r in l:
@@ -139,7 +140,7 @@ func _malhas_terreno() -> void:
 func _horizonte() -> void:
 	var img := Image.create_from_data(193, 193, false, Image.FORMAT_RF, FileAccess.get_file_as_bytes(pasta + "/horizonte.f32"))
 	var pm := PlaneMesh.new(); pm.size = Vector2(24000, 24000); pm.subdivide_width = 191; pm.subdivide_depth = 191
-	mat_hor = sh("horizonte", {zonas = _zonas_sh(), quantas = zonas.size(), raio = raio - 20, h_longe = ImageTexture.create_from_image(img), ruido = tex("ruido")}); pm.material = mat_hor
+	mat_hor = sh("horizonte", {zonas = _zonas_sh(), quantas = zonas.size(), raio = raio - 20, h_longe = ImageTexture.create_from_image(img), ruido = tex("ruido"), agua = float(rio[4]) if rio.size() > 4 else -1000.0}); pm.material = mat_hor
 	var mi := MeshInstance3D.new(); mi.mesh = pm; mi.custom_aabb = AABB(Vector3(-12000, -100, -12000), Vector3(24000, 1500, 24000)); mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; add_child(mi)
 
 func _zonas_sh() -> PackedVector4Array:
@@ -192,6 +193,8 @@ func altura(x: float, z: float) -> float:
 	if fu + fv <= 1.0: var a := alt[k]; return a + (b - a) * fu + (c - a) * fv
 	var d := alt[k + n + 1]; return d + (c - d) * (1 - fu) + (b - d) * (1 - fv)
 
+## o carro esta dentro do Douro? So conta onde o chao fica debaixo de agua
+func no_rio(p: Vector3) -> bool: return rio.size() > 4 and p.y < float(rio[4]) - .3 and p.x > rio[0] and p.z > rio[1] and p.x < rio[2] and p.z < rio[3]
 func normal(x: float, z: float) -> Vector3:
 	var u := clampf((x - org.x) * 0.5, 0, n - 1.001); var v := clampf((z - org.y) * 0.5, 0, nz - 1.001); var j := int(u); var i := int(v); var fu := u - j; var fv := v - i; var k := i * n + j; var a := alt[k]; var b := alt[k + 1]; var c := alt[k + n]; var d := alt[k + n + 1]
 	return Vector3(-lerpf(b - a, d - c, fv), 2.0, -lerpf(c - a, d - b, fu)).normalized()

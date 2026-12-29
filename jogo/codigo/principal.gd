@@ -189,8 +189,9 @@ func rebocar(m: Dictionary) -> void:
 	await _carregar_zona(); carro.repor(o, m.r); _cam(cam.modo, true); transito.ligar(true); transito.repovoar(); a_saltar = false; virado = 0; jogar(); corte()
 ## garagem, oficina ou stand onde o carro esta parado
 func abrir_local(m: Dictionary) -> void: menus.por_local(m); abrir_conversa("garagem")
-func _repor_estrada() -> void:
-	var e := mundo.estrada_proxima(carro.global_position, 90.0)
+var _seco := Vector3.INF      # ultimo sitio numa rua, para onde se volta depois de cair ao rio
+func _repor_estrada(de := Vector3.INF) -> void:
+	var e := mundo.estrada_proxima(carro.global_position if de == Vector3.INF else de, 90.0)
 	var v: Provas = trab.prova
 	if trab.fase == "prova" and v.pc.size() > 1:      # numa prova volta ao percurso, virado para o sentido certo
 		var i := clampi(v.prog.bsearch(minf(v.progresso_jogador(), v.pc_s[v.prox] - 8)), 0, v.pc.size() - 2); i = _sitio_livre(v, i); e = mundo.estrada_proxima(v.pc[i], 20); if e.size(): e.dir = (v.pc[i + 1] - v.pc[i]).normalized(); carro.repor(v.pc[i] + Vector3(0, .35, 0), atan2(-e.dir.x, -e.dir.z)); dizer("Carro reposto no percurso"); return
@@ -342,6 +343,9 @@ func _physics_process(dt: float) -> void:
 		CaixaNegra.fase = "trabalhos e provas"; trab.passo(dt); CaixaNegra.fase = "transito"; semaforos.passo(dt); policia.passo(dt); portagens.passo(dt); transito.passo(dt); CaixaNegra.fase = "marcas e amolgadelas"; efeitos.passo(dt); CaixaNegra.fase = "fisica (motor)"
 		virado = virado + dt if carro.global_transform.basis.y.y < .45 and carro.linear_velocity.length() < 2 else 0.0
 		if virado > 2.5 and not trab.fase in ["contagem", "luzes"]: virado = 0; corte(); _repor_estrada()
+		if mundo.no_rio(carro.global_position):
+			if not trab.fase in ["contagem", "luzes"]: corte(); _repor_estrada(_seco); dizer("O carro caiu ao rio e voltou à estrada")
+		elif mundo.superficie(int(carro.global_position.x), int(carro.global_position.z)) in [1, 2]: _seco = carro.global_position
 		if carro.global_position.y < mundo.altura(carro.global_position.x, carro.global_position.z) - 3 or not mundo.no_mapa(carro.global_position.x, carro.global_position.z, 12): dizer("Limite do mapa"); var dentro := mundo.para_dentro(Vector2(carro.global_position.x, carro.global_position.z), 28); carro.global_position = Vector3(dentro.x, carro.global_position.y, dentro.y); _repor_estrada()
 
 # ------------------------------------------------------------------ interface
