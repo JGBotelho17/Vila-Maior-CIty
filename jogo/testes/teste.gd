@@ -1077,7 +1077,7 @@ func sitios(op) -> void:
 func canedo(op) -> void:
 	var p = principal; var c: Carro = p.carro; var m: Mundo = p.mundo; p.jogar(); p.transito.ligar(false)
 	var V := func(x: float, z: float) -> Vector3: return Vector3(x, m.altura(x, z), z)
-	for l in [["posto da GNR", 300, -180, 540, -275], ["escola", 170, -300, -60, -430], ["Senhora da Piedade", 445, -400, 400, -600], ["Santa Ana", 1230, -1020, 1420, -1100], ["Senhora das Dores", 1760, -1760, 1850, -1900], ["Santa Luzia", -430, -1230, -600, -1340], ["capela mortuaria", 270, 170, 400, 130], ["igreja", -40, 30, 140, -30]]:
+	for l in [["posto da GNR", 300, -180, 540, -275], ["escola", 170, -300, -60, -430], ["Senhora da Piedade", 445, -400, 400, -600], ["Santa Ana", 1230, -1020, 1420, -1100], ["Senhora das Dores", 1760, -1760, 1850, -1900], ["Santa Luzia", -430, -1230, -600, -1340], ["capela mortuaria", 270, 170, 400, 130], ["igreja", -40, 30, 140, -30], ["estadio", 1645, -225, 1960, -101]]:
 		if op.size() and not op[0] in l[0]: continue
 		for v in 2:
 			var a: Vector3 = V.call(l[1 + 2 * v], l[2 + 2 * v]); var b: Vector3 = V.call(l[3 - 2 * v], l[4 - 2 * v]); var rt: PackedVector3Array = p.trab.rede.tracar(a, b); var n: String = l[0] + (", ida" if v == 0 else ", volta")
@@ -1085,6 +1085,9 @@ func canedo(op) -> void:
 			if rt.size() > 2: c.dano = 0; await _leva(n, CarroIA.medir(rt, 5.0, PackedFloat32Array([14.0]), 3.0), .85); ok("sem bater: " + n, c.dano < .005, "dano %.3f" % c.dano)
 	var pt := PackedVector3Array([V.call(478, -248.2), V.call(472, -246), V.call(467.5, -243), V.call(465.6, -239), V.call(465, -234), V.call(465.6, -226), V.call(468, -216)])
 	c.dano = 0; olha = 2.5; await _leva("patio da GNR, entra", CarroIA.medir(pt, 4.0, PackedFloat32Array([4.0]), 2.0), .7, 2.5); pt.reverse(); await _leva("patio da GNR, sai", CarroIA.medir(pt, 4.0, PackedFloat32Array([4.0]), 2.0), .7, 2.5); olha = 5.0; ok("portao da GNR livre", c.dano == 0, "dano %.3f" % c.dano)
+	if op.size() and not op[0] in "estadio": return
+	pt = PackedVector3Array([V.call(1770.0, -85.3), V.call(1778.6, -91.9), V.call(1784.8, -95.9), V.call(1789.7, -97.2), V.call(1794.1, -96.5), V.call(1798.9, -92.9), V.call(1804.7, -88.9), V.call(1810.0, -89.2), V.call(1815.2, -92.7), V.call(1822.7, -100.9), V.call(1837.2, -104.9), V.call(1847.2, -104.8)])
+	c.dano = 0; olha = 2.5; await _leva("estadio das Valadas, entra no campo", CarroIA.medir(pt, 4.0, PackedFloat32Array([4.0]), 2.0), .7, 2.5); pt.reverse(); await _leva("estadio das Valadas, sai", CarroIA.medir(pt, 4.0, PackedFloat32Array([4.0]), 2.0), .7, 2.5); olha = 5.0; ok("portao do estadio livre", c.dano == 0, "dano %.3f" % c.dano)
 func _volta(r: PackedVector3Array) -> float:
 	var q := PackedVector2Array(); var maior := 0.0
 	for x in r: if q.is_empty() or q[-1].distance_to(Vector2(x.x, x.z)) > 3: q.append(Vector2(x.x, x.z))
