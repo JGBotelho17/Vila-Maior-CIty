@@ -27,6 +27,8 @@ BW, BM, BE = Polygon(P5((150, 795), (342, 720), (495, 1118), (304, 1192))), Poly
 L1, L2 = Polygon(P5((383, 822), (489, 783), (556, 966), (462, 1020))), Polygon(P5((892, 640), (966, 598), (1060, 760), (950, 806)))
 PARQ = Polygon(P5((410, 522), (782, 385), (850, 362), (905, 440), (962, 590), (890, 636), (440, 790), (345, 650), (440, 610))); HORTA = [Polygon(P5(*q)) for q in (((598, 636), (730, 585), (738, 606), (606, 655)), ((755, 580), (888, 530), (890, 552), (762, 600)), ((440, 690), (570, 640), (575, 662), (446, 712)))]
 RAMPA = Polygon(P5((862, 358), (1040, 292), (1130, 352), (905, 440))); LAT = Polygon(P5((1130, 262), (1175, 245), (1310, 440), (1320, 620), (1290, 750), (1135, 352))); SUL_W = Polygon(P5((38, 745), (150, 795), (304, 1192), (235, 1180), (40, 775))); CAMPO = Polygon(P5((600, 985), (900, 880), (970, 1030), (670, 1145)))
+LOMBAS = [X((-1821.7, 2561.4), (-1815.8, 2565.9)), X((-2039.7, 2665.7), (-2038., 2670.2))]       # lombas da Rua de Sao Tiago, de berma a berma: junto ao 2010 e junto ao 1764
+LOMBA_H, LOMBA_L = .09, .95       # altura (estimada) e largura da fiada de pedra
 NOMES = ('lob_oliveira', 'lob_azulejo', 'lob_condes', 'lob_pedra', 'lob_escola', 'lob_igreja', 'lob_bw', 'lob_bm', 'lob_be', 'lob_l1', 'lob_l2')
 CASAS = dict(zip(NOMES, (OLIV, AZUJ, CONDES, PEDRA, ESCOLA, IGREJA, BW, BM, BE, L1, L2)))
 
@@ -47,6 +49,24 @@ def relevo(m):
         x0, z0, x1, z1 = g.buffer(10).bounds; s = np.s_[int((z0 - m.Z0) // m.G):int((z1 - m.Z0) // m.G) + 2, int((x0 - m.X0) // m.G):int((x1 - m.X0) // m.G) + 2]; x, z, h = m.X[s], m.Z[s], m.H[s]; q = g.intersection(ruas.alarga(m, 1.5)) if g.intersects(m.RALL) else g; k = shapely.contains_xy(q.buffer(1), x, z); A = np.c_[x[k], z[k], np.ones(k.sum())]; c = np.linalg.lstsq(A, h[k], rcond=None)[0] if k.sum() > 6 else np.array([0, 0, float(h[k].mean() if k.any() else h.mean())]); n = np.hypot(c[0], c[1])
         if n > .05: o = np.array(g.centroid.coords[0]); b = c[0] * o[0] + c[1] * o[1] + c[2]; c = np.array([c[0] * .05 / n, c[1] * .05 / n, 0]); c[2] = b - c[0] * o[0] - c[1] * o[1]
         p = shapely.points(x, z); d = shapely.distance(g, p); e = shapely.distance(shapely.union_all([r.g.buffer(r.w / 2) for r in m.roads if r.g.distance(g) < 12 and r.surf < 3 and r.name]), p); w = np.clip(1 - d / 8, 0, 1); w = w * w * (3 - 2 * w) * np.clip((e - .6) / 5, 0, 1); h += (c[0] * x + c[1] * z + c[2] - h) * w
+    _lombas_relevo(m)
+def _lomba(m, q):
+    """Eixo da lomba, prolongado ate a berma da rua no mapa: centro, direcao e meia largura da rua."""
+    c = q.mean(0); t = (q[1] - q[0]) / math.dist(*q); r = min((r for r in m.roads if r.name == 'Rua de São Tiago'), key=lambda r: r.g.distance(Point(c))); p = np.array(r.g.interpolate(r.g.project(Point(c))).coords[0]); return p, t, r.w / 2
+def _lombas_relevo(m):
+    """As lombas sao o proprio terreno, por isso sentem-se em qualquer veiculo. O topo tem 2 m: com menos, a malha de 2 m apanhava-o so em alguns pontos e ficava aos altos e baixos."""
+    for q in LOMBAS:
+        c, t, w = _lomba(m, q)
+        for r in m.roads:       # onde cada rua a cruza: as marcas brancas param de um lado e do outro (strip, em build_map.py)
+            if r.name == 'Rua de São Tiago' and r.g.distance(Point(c)) < 1: a = r.g.project(Point(c)); T = np.subtract(r.g.interpolate(a + .5).coords[0], r.g.interpolate(a - .5).coords[0]); T /= np.hypot(*T); r.lombas = [*getattr(r, 'lombas', []), (a * r.L / r.g.length, float((t @ T) / (t @ [-T[1], T[0]])), LOMBA_L / 2 + .04)]
+        s = np.s_[int((c[1] - 14 - m.Z0) // m.G):int((c[1] + 14 - m.Z0) // m.G) + 2, int((c[0] - 14 - m.X0) // m.G):int((c[0] + 14 - m.X0) // m.G) + 2]; x, z = m.X[s] - c[0], m.Z[s] - c[1]
+        m.H[s] += LOMBA_H * np.clip((2.6 - np.abs(x * t[1] - z * t[0])) / 1.6, 0, 1) * np.clip((w + 3 - np.abs(x * t[0] + z * t[1])) / 1.5, 0, 1)
+def _lombas(m):
+    """Duas fiadas de lajes claras com juntas, de um lado ao outro da rua."""
+    for q in LOMBAS:
+        c, t, w = _lomba(m, q); n = np.array([-t[1], t[0]]); k = math.ceil((w + 1.5) / .6); rua = m.RALL.intersection(Point(c).buffer(w + 3))
+        for i in range(-k, k):
+            for j in (-1, 1): a = c + t * (i + .02) * .6 + n * j * LOMBA_L / 4; g = LineString([a, a + t * .576]).buffer(LOMBA_L / 4 - .012, cap_style=2).intersection(rua); m.drape(g, 'detalhe', .05, attr=lambda v, e=(.60, .55, .57, .52)[(i * 3 + j) % 4]: (e, e * .985, e * .94, 0)) if g.area > .01 else None
 # ---------------------------------------------------------------- edificios
 def casa(m, g, qual):
     c = g.centroid; B = m.chunks[m.cid(c.x, c.y)]; f = {'lob_oliveira': _oliveira, 'lob_azulejo': _azulejo, 'lob_condes': _condes, 'lob_pedra': _pedra, 'lob_escola': _escola, 'lob_igreja': _igreja}.get(qual)
@@ -216,7 +236,7 @@ def _totem(m, p):
     for i, c in enumerate(((.80, .80, .79), (.52, .07, .09), (.80, .80, .79), (.78, .60, .10), (.80, .80, .79))): [caixa(D, r, .1, r.L - .1, 6. - i * .95, 6.8 - i * .95, *(o if s else (-o[1], -o[0])), c, .2, 'ft') for s in (0, 1) for o in ((.16, .18),)]
 def exteriores(m, CHAO):
     if not feito(m): return
-    m.OCUPADO += [*CASAS.values(), PRACA, LARGO, ADRO, PARQ, RAMPA, LAT, SUL_W, CAMPO]; tira = shapely.union_all([m.RALL.intersection(PARQ.buffer(90)).buffer(.05), m.BU.intersection(PARQ.buffer(90)), m.SW.intersection(PARQ.buffer(90)), *HORTA])
+    _lombas(m); m.OCUPADO += [*CASAS.values(), PRACA, LARGO, ADRO, PARQ, RAMPA, LAT, SUL_W, CAMPO]; tira = shapely.union_all([m.RALL.intersection(PARQ.buffer(90)).buffer(.05), m.BU.intersection(PARQ.buffer(90)), m.SW.intersection(PARQ.buffer(90)), *HORTA])
     CHAO += [(q, k, c) for g, k, c in ((PARQ, 170, 120), (RAMPA, 170, 125), (LAT, 170, 120), (SUL_W, 170, 110), (CAMPO, 0, 140)) for q in m.polys(g.difference(tira)) if q.area > .6]; livre = lambda p, d=.3: not ruas.alarga(m, d).contains(Point(p))
     _estatua(m); [_candeeiro(m, p) for p in C((1050, 562), (1160, 560), (1150, 690)) if livre(p, .4)]
     e = np.array(C((1198, 498), (1252, 650), (1318, 862))); h = [_y(m, p) for p in e]; _muro(m, e, .4, (.66, .65, .62), .22); [_guarda(m, a + (b - a) * k, a + (b - a) * (k + .5), 1.25, (.03, .13, .08), .28) for a, b in zip(e[:-1], e[1:]) for k in (0, .5)]
