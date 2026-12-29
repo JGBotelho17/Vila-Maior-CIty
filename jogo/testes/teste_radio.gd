@@ -1,11 +1,13 @@
 extends RefCounted
 ## Teste do radio do carro, em tempo real: godot --headless --path jogo -- --teste=radio   (sem --fixed-fps)
 ## Nao usa a internet: faz de emissora um servidor pequeno aqui dentro, que envia radio_teste.bin (5 s de apitos feitos para o teste, em MP3) com o nome da musica pelo meio.
+## radio foto (com ecra) guarda /tmp/radio.jpg com o quadro no ecra de conducao
 ## radio real ["Nome"] experimenta a serio as emissoras do jogo, 12 s cada uma
 var T; var p; var r: Radio; var serv := TCPServer.new(); var fio := Thread.new(); var fim := false; var corta := false; var ligacoes := 0; const PORTA := 18765
 func correr(teste, op: PackedStringArray) -> void:
 	T = teste; p = T.principal; Engine.max_fps = 60; r = p.get_node("Radio"); p.jogando = true; p.no_inicio = false; p.set_process(true)
 	if op.size() and op[0] == "real": await _real(" ".join(op.slice(1))); return
+	if op.size() and op[0] == "foto": await _foto(); return
 	T.ok("o radio comeca desligado", not r.ligado and r.fluxo == null and r.estado == "")
 	r.lista = []; _tecla("radio"); T.ok("sem emissoras nao liga nem rebenta", not r.ligado)
 	var l := Radio.ler_lista("# nota\nUm = http://a.pt/x?y=1\n\nsem endereco\nMau = ftp://b\n Dois= https://c.pt \n"); T.ok("lista do jogador", l.size() == 2 and l[0].url == "http://a.pt/x?y=1" and l[1].n == "Dois", l)
@@ -34,6 +36,10 @@ func _real(so: String) -> void:
 		r.qual = i; r.ligar(false); r.ligar(true); var foi := await _ate(func(): return r.saida != null, 12); await _espera(12 if foi else 0)
 		T.ok(r.lista[i].n, foi and _pico() > -60 and r.saida != null and r.saida.get_skips() == 0, "%s | %.1f dB | %d Hz | %s" % [r.estado, _pico(), r.fluxo.hz if r.fluxo else 0, r.titulo])
 	r.ligar(false)
+func _foto() -> void:
+	p.jogar(); r.ligado = true; r.fluxo = Radio.Fluxo.new(); r.set_process(false); r.estado = "No ar"; r.titulo = "Banda de teste - Uma canção com um nome bastante comprido"; r.quadro.mostrar(); p._cam(0, true); p.carro.luz = 0
+	await _espera(2); r.quadro.t = 60; r.quadro.queue_redraw(); RenderingServer.render_loop_enabled = true; for i in 4: await p.get_tree().process_frame
+	await RenderingServer.frame_post_draw; p.get_viewport().get_texture().get_image().save_jpg("/tmp/radio.jpg", .92); r.fluxo = null; r.ligado = false; print("  OK    foto")
 func _tecla(a: String) -> void: var e := InputEventAction.new(); e.action = a; e.pressed = true; r._unhandled_input(e)
 func _pico() -> float: return AudioServer.get_bus_peak_volume_left_db(AudioServer.get_bus_index("Radio"), 0)
 func _espera(t: float) -> void: await p.get_tree().create_timer(t).timeout

@@ -51,6 +51,14 @@ O mapa em `jogo/mapas/` é uma base de dados derivada do OpenStreetMap: se for d
 
 Não há conteúdos de outros jogos. Os nomes comerciais do mapa são dados reais; os letreiros mostram só o tipo de loja.
 
+## Emissoras do rádio do carro
+O jogo guarda só o nome e o endereço público de cada emissora, em `EMISSORAS` (`jogo/codigo/radio.gd`). Não traz nem grava som ou logótipos delas: o computador de quem joga liga-se à emissora, como um leitor de rádio. Visto em 29/12/2026.
+- Dentro: Rádio Clube da Feira, Rádio Sintonia Feirense, RUC, RUM, RUA FM, Rádio Quântica, Futura e Radio Metal On. **Nenhuma dá autorização escrita para jogos ou aplicações.** Nas páginas iniciais não se encontrou proibição; a Rádio Clube da Feira e a RUM têm "todos os direitos reservados". Convém pedir-lhes autorização antes de publicar uma versão com o rádio.
+- Fora, pelas condições de utilização: Antena 1, 2 e 3 e as outras da RTP (proíbem a difusão sem consentimento escrito) e a RFM (qualquer uso que não seja pessoal precisa de autorização escrita).
+- Fora, por não se terem encontrado as condições: Renascença, Mega Hits, Comercial, M80, Cidade e Smooth.
+- Os endereços vieram do Radio Browser (radio-browser.info).
+- `jogo/testes/radio_teste.bin`: cinco segundos de apitos gerados com o ffmpeg, só para o teste. Do projeto.
+
 ## Letra dos ecrãs
 - Barlow Semi Condensed (Medium, SemiBold e Bold), The Barlow Project Authors, SIL Open Font License 1.1. Origem: https://github.com/google/fonts/tree/main/ofl/barlowsemicondensed. O texto da licença está em `jogo/tipos/OFL-Barlow.txt` e pode ser distribuído com o jogo.
 

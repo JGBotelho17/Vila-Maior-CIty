@@ -1,9 +1,18 @@
 class_name Radio extends Node
 ## Radio do carro: ouve emissoras pela internet, em direto, sem gravar nada. O liga e desliga, J e U mudam de emissora, Page Up e Page Down mexem no volume.
 ## E criado por som.gd, uma vez so, e nao precisa de ligacoes noutros ficheiros. Para o retirar do jogo: apagar este ficheiro e o teste, e a linha dele em Som.preparar().
-## So entram em EMISSORAS radios que o permitam (ver docs/LICENCAS.md). O jogador pode juntar as que quiser no ficheiro user://radios.txt.
+## O jogo so guarda o nome e o endereco de cada emissora; o que cada uma permite esta em docs/LICENCAS.md. O jogador pode juntar as que quiser no ficheiro user://radios.txt.
 ## So toca MP3, que e o que o Godot sabe ler; AAC e HLS nao.
-const EMISSORAS := []
+const EMISSORAS := [
+	{n = "Rádio Clube da Feira", url = "https://centova.radio.com.pt/proxy/544?mp=/stream"},
+	{n = "Rádio Sintonia Feirense", url = "https://radios2.justweb.pt/8084/stream"},
+	{n = "RUC, Universidade de Coimbra", url = "https://stream.ruc.pt/high"},
+	{n = "RUM, Universitária do Minho", url = "https://centova.radio.com.pt/proxy/558?mp=/stream"},
+	{n = "RUA FM, Algarve", url = "https://centova.radio.com.pt/proxy/037?mp=/stream"},
+	{n = "Rádio Quântica", url = "https://libretime.radioquantica.com/main.mp3"},
+	{n = "Futura, Rádio de Autor", url = "https://s4.radio.co/s7e7b6c165/listen"},
+	{n = "Radio Metal On", url = "https://radiometalon.com/listen/radio_metal_on_the_heavy/radio.mp3"}]
+const SEM_NOME := ["unknown - unknown", "unknown", "libretime", "-", "realname"]      # o que algumas emissoras mandam em vez do nome da musica
 const LISTA := "user://radios.txt"; const DEF := "user://radio.cfg"
 const AJUDA := "# Emissoras do rádio do carro. Uma por linha: Nome = endereço\n# O endereço é o da emissão em direto e tem de ser em MP3.\n# Exemplo (tira o # do início para a usares):\n# A minha rádio = https://exemplo.pt/radio.mp3\n"
 const TECLAS := {radio = KEY_O, radio_seg = KEY_J, radio_ant = KEY_U, radio_mais = KEY_PAGEUP, radio_menos = KEY_PAGEDOWN}
@@ -160,7 +169,8 @@ class Fluxo extends RefCounted:
 	func _titulo(m: PackedByteArray) -> void:
 		while m.size() and m[-1] == 0: m.resize(m.size() - 1)
 		var s := m.get_string_from_utf8() if utf8(m) else latin(m); var i := s.find("StreamTitle='"); if i < 0: return
-		var f := s.find("';", i); s = s.substr(i + 13, (f if f >= 0 else s.length()) - i - 13).strip_edges().strip_escapes().left(120); _tr.lock(); _tit = s; _tr.unlock()
+		var f := s.find("';", i); s = s.substr(i + 13, (f if f >= 0 else s.length()) - i - 13).strip_edges().strip_escapes().left(120); if s.to_lower() in SEM_NOME: s = ""
+		_tr.lock(); _tit = s; _tr.unlock()
 	static func latin(m: PackedByteArray) -> String:
 		var s := ""
 		for b in m: s += String.chr(b)

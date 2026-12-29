@@ -38,6 +38,7 @@ Pedidos pelo dono do projeto. Personagens, alcunhas e falas inventadas; desenho 
 
 ## Sons (`som.gd` do carro, `ambiente.gd` da rua)
 - `tools/build_sounds.py` gera quase tudo; `tools/extrair_motor.py` tira laços de motor de uma gravação. Os motores são sintetizados, menos o V8, que é uma gravação CC BY 4.0 com crédito obrigatório.
+- Rádio do carro (`radio.gd`), pedido pelo dono do projeto, que o quer fácil de retirar: apaga `radio.gd`, `testes/teste_radio.gd` e `testes/radio_teste.bin`, a linha dele em `Som.preparar`, a função `radio` em `testes/teste.gd` e o nome em `tools/testar.py`. Só toca MP3. Lê e descodifica num fio à parte; quem toca é o fio principal. O `HTTPClient` do Godot não serve: dá por vazias as respostas sem "Connection: close". Testes: `radio` (sem internet) e `radio real` (com internet).
 - Derrapar: o dono do projeto pediu "mais arrastar e menos agudo".
 - Fontes CC0 usadas em `docs/LICENCAS.md`. Não uses archive.org/details/car-engines: diz CC0, mas são clips sem autor nem origem.
 - Falta uma gravação livre de um motor de 4 cilindros. Serve uma gravação própria, de telemóvel.
