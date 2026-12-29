@@ -29,6 +29,13 @@
 - O terreno estava três metros acima da rua neste sítio e foi corrigido.
 - Teste novo: `larvao`, que percorre a travessa nos dois sentidos e bate no muro e no portão. Passou em Linux, sem placa gráfica, num mapa de ensaio.
 
+## Novo na 0.35: lombas, oficinas e bombas de Gião
+- Duas lombas em pedra clara na Rua de São Tiago, em Lobão, junto ao 2010 e ao 1764, com 7 a 9 cm. Posição medida na fotografia aérea, altura estimada. Teste: `lombas`.
+- A oficina do Alto da Fonte passou para o fim da Rua de Caracas, com nome novo, e há uma oficina nova na Rua Principal, 1575, em Lobão. Contornos medidos na fotografia aérea, alturas estimadas.
+- BP de Gião: abastece-se junto às bombas, agora com mangueiras; na antiga lavagem há pneus e jantes.
+- Os carros gastam 15% menos combustível.
+- Testado em Linux, sem placa gráfica, por isso sem medir FPS.
+
 ## Novo na 0.35: matrículas no telemóvel
 - Aplicação Matrícula: 1 a 8 letras ou números, com ou sem traços quando são 6. Grátis, uma por carro, à frente e atrás, e fica gravada. Não precisa de gerar o mapa.
 - Não dá na mota, no Estrela GT nem no Estrela Corsa, que não têm chapa no modelo, nem num carro emprestado. A aplicação diz porquê.
