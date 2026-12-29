@@ -364,6 +364,7 @@ STATS['edificios'] = len(bld); STATS['edificios_altura_real'] = sum(1 for _, p i
 urban = unary_union([b[0].buffer(24, quad_segs=3) for b in bld]).buffer(18, quad_segs=3).buffer(-22, quad_segs=3)
 main = unary_union([l.buffer(r.w / 2 + 1.55, quad_segs=5) for r in roads if r.cls in ('primary', 'secondary', 'tertiary') and not r.link for l in r.gp])
 SW = (unary_union([main.intersection(urban), locais.passeios(M_), jardins.passeios(M_), vistas.passeios(M_)]) if locais.ativo(M_) else main.intersection(urban)).difference(RALL.buffer(.02)).difference(BU).difference(DECKS)
+if locais.ativo(M_): SW = SW.difference(unary_union([q.sem_passeio() for q in locais.centro.bairros.OUTROS if hasattr(q, 'sem_passeio')]))
 SW = unary_union([q for q in polys(SW.buffer(-.35).buffer(.34)) if q.area > 14])
 passeios.nivela(M_, SW, _obra)
 STATS['passeios_m2_reconstruidos'] = round(SW.area)
@@ -515,7 +516,7 @@ for r in roads:
             B['betao'].quad(v(Lp, q0, -.95), v(Lp, q1, -.95), v(Rp, q1, -.95), v(Rp, q0, -.95), (0, -1, 0), uv=uvw)
         for t_ in np.arange(ta + 14, tb - 10, getattr(r, 'vao', 24)):       # pilares
             c = np.array([np.interp(t_, r.t, r.xz[:, 0]), np.interp(t_, r.t, r.xz[:, 1])]); yt = np.interp(t_, r.t, r.h) - .9; yb = bil(H, *c) - 1; rp = getattr(r, 'pilar', .8)
-            if yt - yb < 3 or RP.contains(Point(c)): continue
+            if yt - yb < 3 or RP.contains(Point(c)) or getattr(r, 'sem_pilares', False): continue
             for a_ in range(8):
                 p0, p1 = [(c[0] + rp * math.cos(z_), c[1] + rp * math.sin(z_)) for z_ in (a_ * math.pi / 4, (a_ + 1) * math.pi / 4)]
                 z_ = (a_ + .5) * math.pi / 4; chunks[cid(*c)]['betao'].quad((p1[0], yb, p1[1]), (p0[0], yb, p0[1]), (p0[0], yt, p0[1]), (p1[0], yt, p1[1]), (math.cos(z_), 0, math.sin(z_)), uv=((0, 0), (.6, 0), (.6, yt - yb), (0, yt - yb)))
