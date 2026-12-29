@@ -42,7 +42,7 @@ Não são precisos conectores, chaves nem contas pagas.
 
        git clone --depth 1 -b dados-do-mapa https://github.com/Loldarisu/Vila-Maior-CIty.git dados-do-mapa
 
-   Extrai todos os ZIP da pasta da versão mais recente (`0.31`, quando o dono do projeto a publicar; até lá gera o mapa, ponto 6) para `jogo/mapas/`. Tem de ficar `jogo/mapas/vila_maior/mapa.json`. Os `.png.import` que já lá estão ficam como estão. O mapa tem de ser o da mesma versão do código. Em vez de o sacar podes gerá-lo (ponto 6).
+   Extrai todos os ZIP da pasta da versão mais recente (`0.32`, quando o dono do projeto a publicar; até lá gera o mapa, ponto 6) para `jogo/mapas/`. Tem de ficar `jogo/mapas/vila_maior/mapa.json`. Os `.png.import` que já lá estão ficam como estão. O mapa tem de ser o da mesma versão do código. Em vez de o sacar podes gerá-lo (ponto 6).
 3. `godot --headless --path jogo --import`. A primeira vez demora até alguns minutos.
 4. `python tools/testar.py`. Têm de passar todos.
 5. Para jogar: abre `jogo/project.godot` no Godot e carrega em F5, ou `godot --path jogo`.
