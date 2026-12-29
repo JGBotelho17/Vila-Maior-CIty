@@ -106,13 +106,15 @@ def _capela(m, B):
         caixa(D, r, 0, r.L, 0, .4, 0, .03, (.50, .49, .47), 0, 'fc')
         if abs(r.n @ f.n) < .4: _quad(D, r, r.L / 2 - .35, 1.4, .7, 1.1, 2, 3, moldura=GRAN)
     # alpendre aberto: pilares brancos, tecto claro, cobertura baixa de telha e cruz na frente
-    c = _anel(ALPENDRE); q = [Ref(c[i], c[(i + 1) % 4], y) for i in range(4)]; G = ALPENDRE.buffer(.35, join_style=2); k = _anel(G); m.wall_ring(B, 'beiral', k, y + 3.0, y + 3.28, (.88, .88, .87), .1, y + 3); v, i = m.tri2d(shapely.geometry.polygon.orient(G, -1)); [face(D, [(z[0], y + 3., z[1]) for z in (v[a[0]], v[a[1]], v[a[2]], v[a[2]])], (0, -1, 0), (.80, .80, .78, .1)) for a in i.reshape(-1, 3)]; m.hip(B, G, y + 3.28, .11, .05, np.array((.50, .28, .20)), .3)
+    c = _anel(ALPENDRE); q = [Ref(c[i], c[(i + 1) % 4], y) for i in range(4)]; G = ALPENDRE.buffer(.35, join_style=2); k = _anel(G); m.wall_ring(B, 'beiral', k, y + 3.0, y + 3.28, (.88, .88, .87), .1, y + 3); v, i = m.tri2d(shapely.geometry.polygon.orient(G, -1)); [face(D, [(z[0], y + 3., z[1]) for z in (v[a[0]], v[a[1]], v[a[2]], v[a[2]])], (0, -1, 0), (.80, .80, .78, .1)) for a in i.reshape(-1, 3)]; m.bairros._plano(m, B, G, y + 3.27, (.80, .80, .78))       # laje branca plana
     M = B['mobil']; cor_ = _frente(q, -p)
     for r in q:
         if r is cor_: continue
         n = 3 if r.L > 6 else 2
         for u in np.linspace(.18, r.L - .18, n): caixa(M, r, u - .16, u + .16, -.3, 3., -.34, -.02, BR, .1, 'fted')
-    r = max((Ref(c[i], c[(i + 1) % 4], y) for i in range(4)), key=lambda r: r.n @ np.array([.55, .83])); o = -.25; u = r.L * .72; caixa(D, r, u - .16, u + .16, 3.25, 3.6, o - .16, o + .16, GRAN, 0, 'fctbed'); caixa(D, r, u - .06, u + .06, 3.6, 4.55, o - .06, o + .06, GRAN, 0, 'fctbed'); caixa(D, r, u - .34, u + .34, 4.1, 4.22, o - .06, o + .06, GRAN, 0, 'fctbed'); [caixa(D, r, u + s * .34 - .05, u + s * .34 + .05, 4.06, 4.26, o - .08, o + .08, GRAN, 0, 'fctbed') for s in (-1, 1)]
+    r = max((Ref(c[i], c[(i + 1) % 4], y) for i in range(4)), key=lambda r: r.n @ np.array([.55, .83])); o = -.25; u = r.L * .5; caixa(D, r, u - .16, u + .16, 3.25, 3.6, o - .16, o + .16, BR, 0, 'fctbed'); caixa(D, r, u - .06, u + .06, 3.6, 4.55, o - .06, o + .06, BR, 0, 'fctbed'); caixa(D, r, u - .34, u + .34, 4.1, 4.22, o - .06, o + .06, BR, 0, 'fctbed'); [caixa(D, r, u + s * .34 - .05, u + s * .34 + .05, 4.06, 4.26, o - .08, o + .08, BR, 0, 'fctbed') for s in (-1, 1)]
+    q = f.p(W / 2, 0, -.1); k = Ref(np.array([q[0], q[2]]) - f.t * .5, np.array([q[0], q[2]]) + f.t * .5, y); z = 3.1 + .36 * W / 2; PT = (.05, .05, .055)       # sineta em ferro e altifalantes no bico da empena
+    [caixa(D, k, u, u + .05, z, z + 1.35, -.03, .03, PT, .3, 'fctbed') for u in (.12, .83)]; caixa(D, k, .12, .88, z + 1.3, z + 1.36, -.03, .03, PT, .3, 'fctbed'); caixa(D, k, .47, .53, z + 1.36, z + 1.95, -.03, .03, PT, .3, 'fctbed'); caixa(D, k, .32, .68, z + 1.66, z + 1.72, -.03, .03, PT, .3, 'fctbed'); tubo(D, q[0], q[2], y + z + .75, y + z + 1.15, .16, (.40, .30, .13), .5, 8); tubo(D, q[0], q[2], y + z + .65, y + z + .77, .21, (.40, .30, .13), .5, 8); [caixa(D, k, u, u + .3, z + .15, z + .4, -.05, .45, (.62, .62, .60), .2, 'fctbed') for u in (-.35, 1.05)]
     r = f; caixa(M, r, W / 2 - 2.3, W / 2 - 1.2, 0, .45, .05, .5, (.50, .47, .42), 0, 'fced')
 def _pedra(m, B):
     """Casa de pedra a vista, com portao castanho e janelas de quadricula."""
@@ -162,9 +164,20 @@ def _ext_ced(m, CHAO):
     [_pilar(m, p, 1.4, BL) for p in (K[1], K[2], K[4], K[5])]; _pilar(m, K[6], 1.75, BR, .16); _pilar(m, K[7], 1.75, BR, .16); a, b = C((728, 1010), (745, 1100)); _ripas(m.chunks[m.cid(*a)]['detalhe'], a, b, _y(m, a) + .05, _y(m, b) + .05, 1.05); p = K[3]; r = lado(p, p + (K[4] - K[3]) * .3, _y(m, p), np.array([.25, .97])); caixa(m.chunks[m.cid(*p)]['detalhe'], r, .4, .8, .15, .6, .1, .125, (.86, .86, .85), .2, 'fcbed')
     _muro(m, C((770, 965), (860, 1084)), .9, BR); _muro(m, C((1030, 930), (1088, 1004)), 1., BR); [_vaso(m, p, rng, c) for p, c in zip(C((735, 1016), (752, 1012), (872, 990), (880, 1050)), ((.70, .30, .10), (.62, .10, .12), (.78, .55, .12), (.62, .10, .12)))]; [jardins._hortensia(m, *p, rng, k) for p, k in zip(C((1020, 975), (1030, 1000), (1012, 1022), (985, 1030), (868, 1030)), ((.16, .26, .08), (.70, .28, .10), (.16, .26, .08), (.62, .12, .16), (.16, .26, .08)))]
     livre = lambda g: g.difference(shapely.union_all([m.RALL.intersection(g.buffer(5)).buffer(.05), CA, CB])); CHAO += [(q, k, c) for g, k, c in ((CALC_A, 0, 140), (PATIO_B, 255, 185), (Polygon(C((745, 1000), (770, 965), (862, 1084), (748, 1106))), 0, 130), (Polygon(C((640, 604), (755, 610), (846, 962), (770, 965), (728, 1000))), 0, 120)) for q in m.polys(livre(g)) if q.area > .5]
+def _suporte(m, pts, guarda=True):
+    """Muro de suporte em betao do lado da rua, com guarda branca de losangos por cima."""
+    c = np.array(LineString(pts).segmentize(2.4).coords); y = [_y(m, p) + .12 for p in c]
+    for a, b, u, v in zip(c[:-1], c[1:], y[:-1], y[1:]):
+        if math.dist(a, b) < .3: continue
+        murete(m, a, b, min(u, v) - 3.2, u, v, (.50, .50, .48), .28)
+        if not guarda: continue
+        r = Ref(a, b, 0); D = m.chunks[m.cid(*a)]['detalhe']; Y = lambda x: u + (v - u) * x / r.L; n = max(1, round(r.L / .8)); w = r.L / n; barra = lambda x0, h0, x1, h1: [face(D, [r.p(x0, Y(x0) + h0 - .02, 0), r.p(x1, Y(x1) + h1 - .02, 0), r.p(x1, Y(x1) + h1 + .02, 0), r.p(x0, Y(x0) + h0 + .02, 0)], r.d3(0, 0, s), (*BR, .3)) for s in (1, -1)]
+        barra(0, .12, r.L, .12); barra(0, .98, r.L, .98); caixa(D, r, 0, .06, u, u + 1.02, -.03, .03, BR, .2, 'fted')
+        for i in range(n): x = i * w; barra(x, .55, x + w * .3, .98); barra(x + w * .3, .98, x + w * .7, .98); barra(x + w * .7, .98, x + w, .55); barra(x, .55, x + w * .3, .12); barra(x + w * .7, .12, x + w, .55)
 def _ext_luz(m, CHAO):
     import jardins
-    PD = (.50, .47, .41); q = m.lines(LineString(L((400, 955), (528, 1132), (742, 932), (1006, 682), (1030, 600), (1012, 492))).difference(ruas.alarga(m, .15))); [_muro(m, l.coords, .14, PD, .3) for l in q if l.length > .6]
+    [_suporte(m, l.coords, False) for l in m.lines(LineString(L((400, 955), (528, 1132))).difference(ruas.alarga(m, .15))) if l.length > .6]
+    for l in m.lines(LineString(L((528, 1132), (742, 932), (1006, 682), (1030, 600), (1012, 492))).difference(ruas.alarga(m, .15))): l.length > .6 and _suporte(m, l.coords)
     _muro(m, L((960, 466), (820, 470), (690, 515), (610, 575)), 1.1, (.56, .52, .44), .35); CHAO += [(q, 0, 78) for q in m.polys(TERREIRO_L.difference(shapely.union_all([ruas.alarga(m, .05), LARGO_L, PEDRA_S])))]
     rng = np.random.default_rng(6); [jardins._hortensia(m, *(p + np.array([.4 * math.cos(k * 2.1), .4 * math.sin(k * 2.1)])), rng, c) for p, c in zip(L((640, 1262), (610, 1290), (575, 1322), (820, 1010)), ((.42, .10, .46), (.46, .12, .50), (.42, .10, .46), (.80, .56, .08))) for k in range(2) if not m.RALL.contains(Point(p))]
 def _ext_cor(m, CHAO):

@@ -1046,6 +1046,17 @@ func sitios(op) -> void:
 		if frente: sai.insert(0, q + f * 3); sai.insert(0, q)
 		if frente: await _leva(l.id + ": sai de frente", CarroIA.medir(sai, 4.0, PackedFloat32Array([6.0]), 2.0), .7)
 		else: print("    ", l.id, ": sai de marcha atras")
+## canedo: passa a conduzir, nos dois sentidos, a frente de cada sitio refeito em Canedo, e entra e sai do patio do posto da GNR
+func canedo(_op) -> void:
+	var p = principal; var c: Carro = p.carro; var m: Mundo = p.mundo; p.jogar(); p.transito.ligar(false)
+	var V := func(x: float, z: float) -> Vector3: return Vector3(x, m.altura(x, z), z)
+	for l in [["posto da GNR", 300, -180, 540, -275], ["escola", 170, -300, -60, -430], ["Senhora da Piedade", 445, -400, 400, -600], ["Santa Ana", 1230, -1020, 1420, -1100], ["Senhora das Dores", 1760, -1760, 1850, -1900], ["Santa Luzia", -430, -1230, -600, -1340], ["capela mortuaria", 270, 170, 400, 130], ["igreja", -40, 30, 140, -30]]:
+		for v in 2:
+			var a: Vector3 = V.call(l[1 + 2 * v], l[2 + 2 * v]); var b: Vector3 = V.call(l[3 - 2 * v], l[4 - 2 * v]); var rt: PackedVector3Array = p.trab.rede.tracar(a, b); var n: String = l[0] + (", ida" if v == 0 else ", volta")
+			ok("ha caminho: " + n, rt.size() > 2, "%.0f m" % Rede.comprimento(rt))
+			if rt.size() > 2: c.dano = 0; await _leva(n, CarroIA.medir(rt, 5.0, PackedFloat32Array([14.0]), 3.0), .85); ok("sem bater: " + n, c.dano == 0, "dano %.3f" % c.dano)
+	var rua: Vector3 = m.estrada_proxima(V.call(480, -243), 60).p; var pt := PackedVector3Array([rua, V.call(469.5, -240.2), V.call(465.6, -234.6), V.call(466, -226), V.call(468.3, -214), V.call(467.5, -208.5)])
+	c.dano = 0; await _leva("patio da GNR, entra", CarroIA.medir(pt, 4.0, PackedFloat32Array([4.0]), 2.0), .7, 2.5); pt.reverse(); await _leva("patio da GNR, sai", CarroIA.medir(pt, 4.0, PackedFloat32Array([4.0]), 2.0), .7, 2.5); ok("portao da GNR livre", c.dano == 0, "dano %.3f" % c.dano)
 func _volta(r: PackedVector3Array) -> float:
 	var q := PackedVector2Array(); var maior := 0.0
 	for x in r: if q.is_empty() or q[-1].distance_to(Vector2(x.x, x.z)) > 3: q.append(Vector2(x.x, x.z))
