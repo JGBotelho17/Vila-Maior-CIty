@@ -28,7 +28,8 @@
 - Feito à mão em `tools/gaeta.py`: casa em castelo da Travessa da Agrela de Baixo, muro comprido em blocos com ameias, ponte de pedra, rio Uíma junto à ponte e moinhos. Casas e muros das ruas em `dados/medidas/vistas_gaeta.json`.
 - Aproximado: alturas dos edifícios, larguras das ruas na faixa (não há medidas da fotografia fora do quadrado), a forma do arco da ponte por baixo (não se vê da rua) e a largura e o nível do rio. O rio só tem água perto da ponte.
 - Teste novo `emendas`: segue o caminho do GPS nos dois sentidos, a 25 e a 90 km/h.
-@@RES@@
+- **Testado em Linux, sem placa gráfica**, no mapa final: bateria completa sem as missões, 88 de 88 sem falhas. `emendas`: os dois percursos chegam ao fim nos dois sentidos, sem quedas, com o GPS sempre ligado; a pior pancada é de 0,34 g.
+- Peso, em relação à 0.30: abre em 3,6 s em vez de 3,2 s e gasta 680 MB em vez de 656 MB (a 0.31 já está incluída). Mais 22 a 30 MB de memória gráfica. Triângulos a olhar para a faixa: 1,34 para 1,84 milhões junto ao castelo e 4,38 para 4,79 milhões na Rua do Monte-Meão; no centro de Vila Maior é igual. FPS por medir numa placa a sério. As missões não foram corridas neste mapa.
 
 ## Novo na 0.31: ligação Cavadinhas–Mosteiro, em Sandim
 - **Precisa do mapa da 0.31.** Com um mapa anterior falha o teste `ligacao`.
