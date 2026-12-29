@@ -10,7 +10,7 @@ LISTA = (('Talho da Rua do Padrão', -1749, 92), ('Parque da igreja', -1720, 30)
     ('Oficina, Rua do Larvão', -1003, 302), ('Oficina, Rua do Serrão', -2036, -276), ('Oficina, Rua Alto da Fonte', 1261, -388), ('Oficina, Rua de Fornos', -1400, 3440), ('Stand, Rua da Boavista', -895, 552), ('Stand, Rua Principal de Canedo', 54, 289),
     ('Gaêta', -3170, 470), ('Ponte de Gaêta', -3478, 818), ('Casa em castelo, Travessa da Agrela de Baixo', -3545, 452), ('Agrela de Baixo e muro com ameias', -3522, 394), ('Rua da Castanheira', -3700, 900), ('Capela da Livração', -3590, 1245), ('Tabuaça, estrada principal', -3560, 1500),
     ('Campo de jogos de Guisande', -256, 3611), ('Capelinha do Senhor do Bonfim, Guisande', -606, 3618),
-    ('Porto Carvoeiro, largo e cais', 1722, -4534), ('Marina de Porto Carvoeiro', 1766, -4490), ('Capela de São Lourenço, Carvoeiro', 1706, -4540), ('Mosteirô, descida para o Douro', 1650, -3620),
+    ('Porto Carvoeiro, largo e cais', 1722, -4534), ('Marina de Porto Carvoeiro', 1741, -4524), ('Capela de São Lourenço, Carvoeiro', 1706, -4540), ('Mosteirô, descida para o Douro', 1675, -3461),
     ('Portagem de Gião (A32)', -185, 2164), ('Portagem de Sandim (A41)', -2913, -2401), ('Portagem de Canedo (A32)', -791, -661))
 def escreve(m, snap, at):
     L = []

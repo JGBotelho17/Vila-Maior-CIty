@@ -38,7 +38,8 @@
 - Quem cai ao Douro volta à última rua onde passou. O rio continua pintado no relevo distante.
 - Aproximado: medidas do cais e da marina (são mais novos do que os dados abertos e foram feitos a olho), a planta da casa branca do largo, alturas, larguras e barcos. Os últimos 185 m da descida foram baixados para chegar ao nível da água, porque o modelo de relevo deixava o largo uns 6 m alto demais.
 - Teste novo `porto` (desce ao cais, dá a volta, sobe e cai ao rio) e mais dois percursos em `emendas`.
-@@RES@@
+- **Testes (Linux, sem placa gráfica, mapa completo da 0.33):** `testar.py completo` deu 92 de 97 à primeira. Dois pontos de visita ficavam em ruas muito inclinadas e o lugar da oficina da Rua da Fontanheira deixou de ser plano (o terreno ao lado do antigo limite passou a ser o real): foram mudados e passaram. `choques` e `montagem` passaram repetidos sozinhos, sem outros testes a correr ao mesmo tempo. As missões não foram corridas neste mapa.
+- **Peso contra a 0.32:** abre em 3,2 s (eram 3,6 s); memória 701 a 716 MB (eram 675 a 696 MB); montar uma rua 1,5 ms (igual). Em Vila Maior e Gaêta desenha-se o mesmo. Junto ao antigo limite norte desenha-se cerca de 40% mais (3,2 e 4,3 milhões de triângulos), porque dantes não havia nada para lá. O pior sítio novo é a mata da N223, com 8,1 milhões; o pior medido na 0.32 é a mata da Variante à EN 222, com 7,0. Falta medir os FPS numa placa gráfica.
 
 ## Novo na 0.32: Gaêta
 - **O mapa mudou:** precisa dos ZIP da 0.32 ou de ser gerado. O quadrado de 7168 m e o centro ficam onde estavam; Gaêta entra por uma faixa colada a poente (ver `tools/faixas.py`).
