@@ -232,7 +232,7 @@ func terra(op) -> void:
 	for i in 420: c.guiar(1, dt, false); c.alvo_acel = clampf((14 - c.vel) * .5, 0, 1); await passos(1); if i > 180: gm += absf(c.acel_g.x) / 240.0
 	linha += "; curva %.2f g" % gm
 	for g in [15, 20, 25, 30, 35]:      # parado a meio da subida: arranca e sobe durante 8 s
-		for i in range(m.n / 2 - 140, m.n / 2 + 260): for j in range(m.n / 2 - 12, m.n / 2 + 13): m.alt[i * m.n + j] = 500.0 + (260 - (i - m.n / 2)) * 2 * g / 100.0
+		var i0 := int(-m.org.y / 2); var j0 := int(-m.org.x / 2); for i in range(i0 - 140, i0 + 260): for j in range(j0 - 12, j0 + 13): m.alt[i * m.n + j] = 500.0 + (260 - (i - i0)) * 2 * g / 100.0
 		c.repor(Vector3(0, m.altura(0, 300) + .3, 300), 0); c.global_transform.basis = Basis(Vector3.RIGHT, atan(g / 100.0)); c.alvo_acel = 0; c.mao = 1; c.alvo_trav = 1; await passos(150); c.mao = 0; c.alvo_trav = 0; c.alvo_acel = 1; q = c.global_position
 		for i in 960:
 			c.guiar(0, dt, false); await passos(1)
