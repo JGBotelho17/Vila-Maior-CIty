@@ -549,6 +549,7 @@ def strip(r, s0, s1, off_, wid, layer='marcas', col=(1, 1, 1, 1), dy=.045):
     n = len(s); v = np.empty((2 * n, 3)); v[0::2] = np.c_[a[:, 0], yy(a), a[:, 1]]; v[1::2] = np.c_[b[:, 0], yy(b), b[:, 1]]
     u = np.empty((2 * n, 2)); u[0::2] = np.c_[s, 0 * s]; u[1::2] = np.c_[s, 0 * s + wid]; o = np.arange(n - 1)[:, None] * 2
     ix = (o + np.array([0, 1, 3, 0, 3, 2])).ravel(); chunks[cid(*xz[n // 2])][layer].add(v, (0, 1, 0), u, 0, col, up(v[:, [0, 2]], ix))
+GASTA = {False: (1, 1, 1, 1), True: (.8, .8, .8, 1)}       # nas ruas pequenas a tinta esta mais gasta (marcas.gdshader)
 def spans(r, margin=2.5):
     s = np.arange(0, r.L, 1.0); xz = np.c_[np.interp(s, r.t, r.xz[:, 0]), np.interp(s, r.t, r.xz[:, 1])]
     d_, k_ = jt.query(xz); ok_ = (d_ > jw[k_] / 2 + margin) & ~shapely.contains_xy(SEM_MARCAS, xz[:, 0], xz[:, 1]); out, i = [], 0
@@ -580,9 +581,9 @@ for r in roads:
             s_ = a
             while s_ < b:
                 tight = np.interp(s_ + 2, r.t, ndimage.uniform_filter1d(cur, 5)) > .012
-                e_ = min(s_ + (6 if tight else 3), b); strip(r, s_, e_, 0, .12); s_ += 6 if tight else 8
+                e_ = min(s_ + (6 if tight else 3), b); strip(r, s_, e_, 0, .12, col=GASTA[r.cls == 'residential']); s_ += 6 if tight else 8
         if r.cls != 'tertiary':
-            for s_ in np.arange(a, b, 30): [strip(r, s_, min(s_ + 30, b), o_, .12) for o_ in (r.w / 2 - .3, -(r.w / 2 - .3))]
+            for s_ in np.arange(a, b, 30): [strip(r, s_, min(s_ + 30, b), o_, .12, col=GASTA[r.cls == 'residential']) for o_ in (r.w / 2 - .3, -(r.w / 2 - .3))]
 infra = load('infrastructure'); rt = STRtree([r.g for r in roads]); props = []
 def snap(pt, maxd=12, car=True):
     best = None
@@ -652,7 +653,7 @@ for g, p in infra:
         for a, b in zip(c, c[1:]):
             if not cabe((a, b), 2) or not 3 < math.dist(a, b) < 600: continue
             A, B_ = pole(*a, tall), pole(*b, tall); wires.append((A, B_, tall))
-wn = 0
+wn = 0; import postes
 for A, B_, tall in wires:
     A, B_ = np.array(A[:3]), np.array(B_[:3]); d_ = B_ - A; L = np.hypot(d_[0], d_[2]); s_ = np.array([-d_[2], 0, d_[0]]) / max(L, .1); ht = 24 if tall else 8.6
     for o_ in ((-3.4, 0, 3.4) if tall else (-.45, 0, .45)):
@@ -661,12 +662,12 @@ for A, B_, tall in wires:
         chunks[cid(*(q[n // 2][[0, 2]]))]['cabos'].add(v, t_, u, 0, (1, 1, 1, 1), (o__ + np.array([0, 1, 3, 0, 3, 2])).ravel()); wn += 1
 lamps = 0; UP = urban; shapely.prepare(UP); lk = []
 for r in roads:
-    if r.cls not in ('primary', 'secondary', 'tertiary', 'residential') or r.link: continue
+    if r.cls not in ('primary', 'secondary', 'tertiary', 'residential') or r.link or getattr(r, 'postes_a_mao', False): continue
     for s_ in np.arange(9, r.L - 3, 34):
         c = at(r, s_); t_ = tang(r, s_); sd = 1 if hash(r.id) % 2 == 0 else -1; sd = 1 if int(r.id[:4], 16) % 2 else -1; n_ = np.array([-t_[1], t_[0]]) * sd; q = c + n_ * (r.w / 2 + (.55 if r.w < 5.9 else .75)); pt = Point(q)
         if np.interp(s_, r.t, r.deck.astype(float)) > 0 or not UP.contains(pt) or RB.contains(pt) or BB.contains(pt): continue
         if lk and min(math.dist(q, z_) for z_ in lk[-400:]) < 22: continue
-        lk.append(q); lamps += prop('candeeiro', *q, math.atan2(n_[0], n_[1])) or 0
+        lk.append(q); lamps += prop('candeeiro', *q, math.atan2(n_[0], n_[1]), **postes.betao(M_, r)) or 0
 STATS.update(nreal); STATS['candeeiros_procedurais'] = lamps; log('sinais/postes', dict(nreal), 'cabos', wn, 'candeeiros', lamps)
 
 # ---------------------------------------------------------------- edificios (geometria)
@@ -815,11 +816,11 @@ fr_ = unary_union([Polygon(q.exterior, [h for h in q.interiors if Polygon(h).are
 mb = fr_.boundary.intersection(hz).difference(BU.buffer(1.2)).difference(unary_union([RALL.buffer(.4), DECKS.buffer(2)]))
 track_b = unary_union([l.buffer(3) for r in roads if r.cls in ('track', 'motorway') for l in r.gp]); mb = shapely.line_merge(mb.difference(track_b)) if mb.geom_type != 'LineString' else mb
 small_i = [i for i, b in enumerate(bld) if 45 < b[0].area < 500]; ct_ = cKDTree([(bld[i][0].centroid.x, bld[i][0].centroid.y) for i in small_i]); mlen = 0
-def wall_line(cs, hgt, style, col, thick=.26, passo=2.2):
+def wall_line(cs, hgt, style, col, thick=.26, passo=2.2, acab=1):       # acab: .5 blocos a vista, .6 muro velho manchado (edificio.gdshader)
     global mlen
     l = LineString(cs)
     if l.length < 1.2: return
-    c = np.array(l.simplify(.05).segmentize(passo).coords); _, nn = frame(c); L_ = np.r_[0, np.cumsum(np.hypot(*np.diff(c, axis=0).T))]; mlen += L_[-1]; a, b = c + nn * thick / 2, c - nn * thick / 2; y = bil(H, c[:, 0], c[:, 1]); B = chunks[cid(*c[len(c) // 2])][style]; col = (*col, 1)
+    c = np.array(l.simplify(.05).segmentize(passo).coords); _, nn = frame(c); L_ = np.r_[0, np.cumsum(np.hypot(*np.diff(c, axis=0).T))]; mlen += L_[-1]; a, b = c + nn * thick / 2, c - nn * thick / 2; y = bil(H, c[:, 0], c[:, 1]); B = chunks[cid(*c[len(c) // 2])][style]; col = (*col, acab)
     for i in range(len(c) - 1):
         uv = ((L_[i], 0), (L_[i + 1], 0), (L_[i + 1], hgt), (L_[i], hgt)); n3 = np.array([nn[i][0], 0, nn[i][1]])
         B.quad((b[i][0], y[i] - .4, b[i][1]), (b[i + 1][0], y[i + 1] - .4, b[i + 1][1]), (b[i + 1][0], y[i + 1] + hgt, b[i + 1][1]), (b[i][0], y[i] + hgt, b[i][1]), -n3, uv=uv, col=col)
@@ -866,7 +867,7 @@ if locais.ativo(M_): locais.exteriores(M_)
 if cortes.ativo(M_): cortes.remates(M_)
 
 # ---------------------------------------------------------------- sinais, placas, abrigos, rails e contentores (ruas.py)
-MUROS = WV + WR; MUROS_T = fidelidade.Perto(MUROS); equipamentos.exteriores(M_); jardins.exteriores(M_)
+MUROS = WV + WR; MUROS_T = fidelidade.Perto(MUROS); equipamentos.exteriores(M_); jardins.exteriores(M_); postes.cabos(M_)
 STATS['sinais'] = dict(ruas.sinalizacao(M_)); nr_ = ruas.nomes_das_ruas(M_, FRENTES); _dn = C.defaultdict(lambda: 1e9)
 for q in nr_: _dn[q[0]] = min(_dn[q[0]], float(np.hypot(*(q[1] - np.array(CFG.get('detalhe_zona', [0, 0])[:2])))))
 ln_ = sorted({p['n'] for p in props if p['t'] == 'localidade'}); _cabe = (ruas.AH - 512 - math.ceil(len(ln_) / 4) * 96) // 88 * 12

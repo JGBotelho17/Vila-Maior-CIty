@@ -49,6 +49,8 @@ var cand_bloco := {}       # candeeiros por quadrado de 256 m
 var luzes: Array[SpotLight3D] = []
 var adereços_bloco := {}
 var malha_cand: ArrayMesh
+var malha_cand_b: ArrayMesh       # candeeiro em poste de betao, das ruas de casas
+var malha_madeira: ArrayMesh
 var malha_poste: ArrayMesh
 var malha_torre: ArrayMesh
 var relogio := 0.0
@@ -283,6 +285,12 @@ func _adereços() -> void:
 	st = SurfaceTool.new(); st.begin(Mesh.PRIMITIVE_TRIANGLES); _prim(st, _cil(.17, .10, 9.2, 8), Transform3D(Basis(), Vector3(0, 4.6, 0)), betao); _prim(st, _cx(Vector3(1.15, .08, .08)), Transform3D(Basis(), Vector3(0, 8.5, 0)), aço)
 	for x in [-.45, 0, .45]: _prim(st, _cil(.035, .035, .16, 6), Transform3D(Basis(), Vector3(x, 8.6, 0)), Color(.35, .2, .15))
 	malha_poste = st.commit(); malha_poste.surface_set_material(0, mv)
+	# poste de betao com furos e o braco da luz a altura do candeeiro de aco; o de madeira e o dos telefones
+	st = SurfaceTool.new(); st.begin(Mesh.PRIMITIVE_TRIANGLES); _prim(st, _cil(.19, .115, 8.4, 4), Transform3D(Basis(Vector3.UP, PI / 4), Vector3(0, 4.2, 0)), Color(.33, .31, .27))
+	for j in 9: var hy := 1.3 + j * .74; var la := lerpf(.27, .165, hy / 8.4); _prim(st, _cx(Vector3(la + .006, .30, la * .34)), Transform3D(Basis(), Vector3(0, hy, 0)), Color(.12, .11, .10))
+	_prim(st, _cil(.028, .028, 1.62, 6), Transform3D(Basis(Vector3.RIGHT, PI / 2 - .12), Vector3(0, 7.62, -.84)), aço); _prim(st, _cx(Vector3(.22, .08, .55)), Transform3D(Basis(Vector3.RIGHT, .1), Vector3(0, 7.74, -1.7)), Color(.36, .37, .38)); _prim(st, _cx(Vector3(.36, .05, .05)), Transform3D(Basis(), Vector3(0, 8.02, 0)), aço); malha_cand_b = st.commit(); malha_cand_b.surface_set_material(0, mv)
+	st = SurfaceTool.new(); st.begin(Mesh.PRIMITIVE_TRIANGLES); _prim(st, _cx(Vector3(.17, .07, .42)), Transform3D(Basis(Vector3.RIGHT, .1), Vector3(0, 7.67, -1.72)), Color.WHITE); st.commit(malha_cand_b); malha_cand_b.surface_set_material(1, lamp)
+	st = SurfaceTool.new(); st.begin(Mesh.PRIMITIVE_TRIANGLES); _prim(st, _cil(.125, .085, 7.9, 8), Transform3D(Basis(), Vector3(0, 3.95, 0)), Color(.23, .18, .125)); _prim(st, _cx(Vector3(.16, .22, .10)), Transform3D(Basis(), Vector3(0, 6.9, -.13)), Color(.10, .10, .10)); malha_madeira = st.commit(); malha_madeira.surface_set_material(0, mv)
 	st = SurfaceTool.new(); st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	for k in 4:
 		var a := k * PI / 2 + PI / 4; var p0 := Vector3(cos(a), 0, sin(a)) * 2.6; var p1 := Vector3(cos(a) * .5, 27, sin(a) * .5); var d := (p1 - p0).normalized(); _prim(st, _cx(Vector3(.14, p0.distance_to(p1), .14)), Transform3D(Basis(Quaternion(Vector3.UP, d)), (p0 + p1) / 2), aço)
@@ -434,14 +442,14 @@ func _montar(r: Dictionary) -> void:
 	if r.imp.size():
 		var mm := MultiMesh.new(); mm.transform_format = MultiMesh.TRANSFORM_3D; mm.use_custom_data = true; mm.mesh = imp_malha; mm.instance_count = r.imp.size() / 16; mm.buffer = r.imp
 		var mi := MultiMeshInstance3D.new(); mi.multimesh = mm; mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; mi.custom_aabb = AABB(Vector3(-134, -5, -134), Vector3(268, 440, 268)); mi.gi_mode = GeometryInstance3D.GI_MODE_DISABLED; no.add_child(mi)
-	var g := {candeeiro = [], poste = [], torre = []}
+	var g := {candeeiro = [], betao = [], madeira = [], poste = [], torre = []}
 	for a in adereços_bloco.get(c, []):
 		if a.t in ["stop", "give_way", "paragem", "localidade", "semaforo"]: continue      # ja vem no bloco, desenhados por tools/ruas.py
-		if g.has(a.t): g[a.t].append(Transform3D(Basis(Vector3.UP, a.r), Vector3(a.x, a.y, a.z) - no.position))
+		if g.has(a.t): g["betao" if a.has("b") else a.t].append(Transform3D(Basis(Vector3.UP, a.r), Vector3(a.x, a.y, a.z) - no.position))
 		else: no.add_child(_no_adereço(a, no.position))
 	for k in g:
 		if g[k].is_empty(): continue
-		var mm := MultiMesh.new(); mm.transform_format = MultiMesh.TRANSFORM_3D; mm.mesh = {candeeiro = malha_cand, poste = malha_poste, torre = malha_torre}[k]; mm.instance_count = g[k].size()
+		var mm := MultiMesh.new(); mm.transform_format = MultiMesh.TRANSFORM_3D; mm.mesh = {candeeiro = malha_cand, betao = malha_cand_b, madeira = malha_madeira, poste = malha_poste, torre = malha_torre}[k]; mm.instance_count = g[k].size()
 		for i in g[k].size(): mm.set_instance_transform(i, g[k][i])
 		var mi := MultiMeshInstance3D.new(); mi.multimesh = mm; mi.visibility_range_end = 900 if k != "torre" else 0; no.add_child(mi)
 	r.erase("imp"); blocos[c] = b
