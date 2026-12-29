@@ -75,12 +75,13 @@ func _exit_tree() -> void:
 	velhos.clear()
 
 # ------------------------------------------------------------------ ciclo
+var _junta := 0.0
 func _process(_dt: float) -> void:
 	if p == null: return
 	var dt: float = p.dt_real
 	for f in velhos.duplicate(): if not f.fio.is_alive(): f.fio.wait_to_finish(); velhos.erase(f)
 	if ligado and (p.no_inicio or not ha_radio()): ligar(false)      # no menu inicial e na moto nao ha radio
-	_mistura(dt)
+	_junta += dt; if _junta > .03: _mistura(_junta); _junta = 0
 	if not ligado: return
 	if fluxo == null:
 		_espera -= dt; if _espera <= 0: _sintonizar()

@@ -22,6 +22,14 @@
 - Portagens de Gião e Canedo (A32) e de Sandim (A41): Via Verde sem parar e vias de pagamento com barreira. Real, pela fotografia aérea e pelos dados abertos: sítio, cinco vias, sentidos e tamanho da cobertura. Aproximado: alturas, cores, letreiros, cabinas e preço (1 €). Substitui a decisão antiga de não ter cancelas; em provas e fugas ficam abertas.
 - Testes novos: `autoestradas`, `autoestrada_a_fundo` e `portagens`. Bateria completa com tudo junto, em Linux, sem placa gráfica e sem as missões: 70 de 71 sem falhas. Falhou `choques`, por acaso como antes (2 de 80 carros batidos subiram demais), e passou nas duas repetições. FPS junto às praças por medir numa placa gráfica a sério.
 
+## Depois da 0.35: soluços ao conduzir
+O dono do projeto sentiu soluços constantes no PC dele, com 174 FPS de média. Medido em Linux, sem placa gráfica, a conduzir 60 s com trânsito:
+- A imagem ficava à espera da mistura do som, cerca de 5 ms de cada vez e várias vezes por segundo (até 10 ms). Todos os sons do carro eram misturados, mesmo os calados. Agora esses param.
+- Os muros e casas da rua seguinte entravam de uma vez: 8 a 21 ms. Agora entram aos bocados, perto de 1,5 ms por imagem, e as árvores também.
+- Pior imagem: de 23,7 para 9,5 ms. 99 % das imagens: de 6,6 para 5,0 ms.
+- Ritmo do ecrã: num ecrã de 180 Hz ou mais, com sincronização ligada e sem chegar a esse ritmo, o jogo passa para metade ou um terço dele. A conta está testada; o efeito num ecrã a sério **não** foi visto.
+- **Por confirmar** no PC do dono do projeto: se os soluços desapareceram. O registo passa a dizer qual foi a pior imagem e porquê.
+
 ## Novo na 0.35: desenho mais leve
 - Não precisa de gerar o mapa. Mais de metade dos triângulos de cada imagem era desenhada para as sombras do sol, até quatro vezes por objeto. Mudou em `mundo.gd`:
   - as árvores fazem sombra com uma malha simples, cerca de um terço dos triângulos (`_arvore_sombra`); a árvore que se vê é a mesma;

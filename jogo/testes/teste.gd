@@ -380,8 +380,13 @@ func perfil(op) -> void:
 func engasgos(op) -> void:
 	var p = principal; var c: Carro = p.carro; p.jogar(); p.hora = 10; var m: Dictionary = p.trab.provas.filter(func(x): return x.t == "contra")[0]; var prc := CarroIA.medir(m.percurso, 6.2, PackedFloat32Array([55.0]), 5.0); var dr: Vector3 = (prc.pts[1] - prc.pts[0]).normalized()
 	c.repor(prc.pts[0] + Vector3(0, .3, 0), atan2(-dr.x, -dr.z)); p.mundo.actualizar(c.global_position, true); await passos(120); var s := 4.0; var t := []; var u := Time.get_ticks_usec(); var fim := int(op[0]) * 120 if op.size() else 5400
-	while s < prc.acum[-1] - 25 and t.size() < fim: s = _piloto(c, prc, s, .93); await passos(1); var x := Time.get_ticks_usec(); t.append((x - u) / 1000.0); u = x
-	t.sort(); var n := t.size(); print("  %d quadros em %.0f m: medio %.1f ms, 99%% %.1f ms, 99,9%% %.1f ms, pior %.1f ms" % [n, s, t[n / 2], t[int(n * .99)], t[int(n * .999)], t[-1]]); ok("sem paragens acima de 20 ms", t[-1] < 20, "%.1f ms" % t[-1])
+	var pior := []; CaixaNegra.partes()
+	while s < prc.acum[-1] - 25 and t.size() < fim: s = _piloto(c, prc, s, .93); await passos(1); var x := Time.get_ticks_usec(); t.append((x - u) / 1000.0); pior.append([t[-1], t.size(), CaixaNegra.partes().slice(0, 12)]); u = Time.get_ticks_usec()
+	if DisplayServer.get_name() != "headless":      # sem placa grafica o desenho tapa tudo: mostra as partes do mapa e do jogo que mais demoraram
+		var mx := {}; for q in pior: for z in q[2]: if z[0] > mx.get(z[1], [0])[0]: mx[z[1]] = [z[0], q[1]]
+		for k in mx: print("    maximo de %s: %.1f ms no quadro %d" % [k, mx[k][0], mx[k][1]])
+	pior.sort_custom(func(a, b): return a[0] > b[0]); for q in pior.slice(0, 25): print("    %.1f ms no quadro %d: %s" % [q[0], q[1], ", ".join(q[2].slice(0, 4).map(func(z): return "%s %.1f" % [z[1], z[0]]))])
+	print("    transito: %d carros" % p.transito.carros.filter(func(z): return z.visible).size()); t.sort(); var n := t.size(); print("  %d quadros em %.0f m: medio %.1f ms, 99%% %.1f ms, 99,9%% %.1f ms, pior %.1f ms" % [n, s, t[n / 2], t[int(n * .99)], t[int(n * .999)], t[-1]]); ok("ritmo das imagens", [p.cadencia(240, 174, 0), p.cadencia(165, 160, 0), p.cadencia(165, 110, 0), p.cadencia(60, 50, 0), p.cadencia(240, 119, 120), p.cadencia(-1, 90, 0)] == [120, 0, 83, 0, 120, 0]); ok("sem paragens acima de 20 ms", t[-1] < 20, "%.1f ms" % t[-1])
 
 ## pancadas: conduz a primeira prova e escreve o movimento vertical entre dois pontos do percurso
 func pancadas(op) -> void:

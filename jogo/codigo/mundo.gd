@@ -397,7 +397,7 @@ func _construir(c: Vector2i) -> void:
 	for i in a.size() / 6:
 		var p := i * 6; var q := i * 16; var sc := a[p + 4]; var e := int(a[p + 5]) % 10; buf[q + 15] = 1.0 if a[p + 5] >= 10 else 0.0; buf[q] = sc; buf[q + 5] = sc; buf[q + 10] = sc; buf[q + 3] = a[p]; buf[q + 7] = a[p + 1]; buf[q + 11] = a[p + 2]; buf[q + 12] = e; buf[q + 13] = arv_ext[e][0]; buf[q + 14] = arv_ext[e][1]
 	# colisoes e arvores proximas ficam preparadas aqui, para a rua seguinte entrar sem parar o jogo
-	r.faces = faces
+	r.faces = []; _repartir(faces, r.faces)
 	var cel := {}
 	for i in a.size() / 6:
 		var p := i * 6; var k := Vector3i(floori(a[p] / 64), floori(a[p + 2] / 64), int(a[p + 5]))
@@ -405,6 +405,21 @@ func _construir(c: Vector2i) -> void:
 		var t := Basis(Vector3.UP, a[p + 3]).scaled(Vector3.ONE * a[p + 4]); cel[k].append_array([t.x.x, t.y.x, t.z.x, a[p], t.x.y, t.y.y, t.z.y, a[p + 1], t.x.z, t.y.z, t.z.z, a[p + 2]])
 	r.cel = cel
 	r.imp = buf; trinco.lock(); prontos.append(r); trinco.unlock()
+
+## reparte os triangulos das colisoes por sitios. O motor so prepara uma colisao quando ela entra no mundo, e um bloco inteiro de uma vez parava o jogo 10 a 20 ms
+const PARTE_COL := 1500
+static func _repartir(f: PackedVector3Array, saida: Array) -> void:
+	if f.size() <= PARTE_COL * 3:
+		if f.size(): saida.append(f)
+		return
+	var cx := AABB(f[0], Vector3.ZERO); for v in f: cx = cx.expand(v)
+	var e := 0 if cx.size.x > cx.size.z else 2; var m := PackedFloat32Array(); m.resize(f.size() / 3); for i in m.size(): m[i] = minf(f[i * 3][e], minf(f[i * 3 + 1][e], f[i * 3 + 2][e]))
+	var o := m.duplicate(); o.sort(); var meio := o[o.size() / 2]; var a := PackedVector3Array(); var b := PackedVector3Array()
+	for i in m.size():
+		if m[i] < meio: a.append(f[i * 3]); a.append(f[i * 3 + 1]); a.append(f[i * 3 + 2])
+		else: b.append(f[i * 3]); b.append(f[i * 3 + 1]); b.append(f[i * 3 + 2])
+	if a.is_empty() or b.is_empty(): saida.append(f); return
+	_repartir(a, saida); _repartir(b, saida)
 
 ## poe na placa grafica as malhas de um bloco, uma parte por fotograma; devolve true quando acabou
 func _malhas(r: Dictionary, tudo := true) -> bool:
@@ -414,15 +429,15 @@ func _malhas(r: Dictionary, tudo := true) -> bool:
 	while r.sup.size():
 		if not tudo and Time.get_ticks_usec() - t0 > 1500: return false
 		var q: Array = r.sup.pop_back(); var m: ArrayMesh = r[q[0]]; m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, q[2], [], {}, formato(q[1])); m.surface_set_material(m.get_surface_count() - 1, mats[q[1]])
-	if r.has("faces"):
+	if not r.has("formas"): r.formas = []
+	while r.faces.size():
 		if not tudo and Time.get_ticks_usec() - t0 > 1500: return false
-		if r.faces.size(): r.forma = ConcavePolygonShape3D.new(); r.forma.backface_collision = true; r.forma.set_faces(r.faces)
-		r.erase("faces")
+		CaixaNegra.fase = "mapa: colisoes"; var fo := ConcavePolygonShape3D.new(); fo.backface_collision = true; fo.set_faces(r.faces.pop_back()); r.formas.append(fo)
 	return true
 func _montar(r: Dictionary) -> void:
-	_malhas(r)
+	_malhas(r); CaixaNegra.fase = "mapa: montar zona"
 	var c: Vector2i = r.c; if pedidos.has(c): WorkerThreadPool.wait_for_task_completion(pedidos[c])
-	pedidos.erase(c); var no := Node3D.new(); no.position = Vector3(c.x * 256 - tam * .5 + 128, 0, c.y * 256 - tam * .5 + 128); add_child(no); var b := {no = no, r = r, perto = false, passo = 0}
+	pedidos.erase(c); var no := Node3D.new(); no.position = Vector3(c.x * 256 - tam * .5 + 128, 0, c.y * 256 - tam * .5 + 128); add_child(no); var b := {no = no, c = c, r = r, perto = false, passo = 0, parte = 0}; r.cel_k = r.cel.keys()
 	b.ter = MeshInstance3D.new(); b.ter.mesh = malhas_lod[3]; b.lod = 3; b.ter.custom_aabb = AABB(Vector3(-128, -10, -128), Vector3(256, 420, 256)); b.ter.set_instance_shader_parameter("lod", 3.0); b.ter.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; no.add_child(b.ter)
 	b.som = MeshInstance3D.new(); b.som.mesh = malhas_lod[3]; b.som.custom_aabb = b.ter.custom_aabb; b.som.gi_mode = GeometryInstance3D.GI_MODE_DISABLED; b.som.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY; b.som.set_instance_shader_parameter("lod", 3.0); b.som.set_instance_shader_parameter("desce", DESCE_SOMBRA); no.add_child(b.som)
 	for k in ["solidos", "outros", "chao"]:
@@ -446,27 +461,33 @@ func _montar(r: Dictionary) -> void:
 		var mi := MultiMeshInstance3D.new(); mi.multimesh = mm; mi.visibility_range_end = 900 if k != "torre" else 0; no.add_child(mi)
 	r.erase("imp"); blocos[c] = b
 
-## colisoes e arvores completas, em tres fases (uma por chamada, a nao ser com 'tudo'): muros e casas, troncos, copas
+## colisoes e arvores completas, em tres fases: muros e casas, troncos, copas. Sem 'tudo' faz so um pedaco por chamada; quem chama e adiantar()
+var a_juntar: Array[Vector2i] = []
 func _perto(b: Dictionary, sim: bool, tudo := true) -> void:
 	if not sim:
 		if b.perto: b.det.queue_free()
-		b.perto = false; b.passo = 0; return
+		b.perto = false; b.passo = 0; b.parte = 0; a_juntar.erase(b.c); return
 	if b.perto and b.passo >= 3: return
 	if not b.perto: b.det = Node3D.new(); b.no.add_child(b.det); b.perto = true; b.passo = 0
 	while b.passo < 3:
-		b.passo += 1; var a: PackedFloat32Array = b.r.arv
-		if b.passo == 1 and b.r.has("forma"):
-			var corpo := StaticBody3D.new(); corpo.collision_layer = 2; corpo.collision_mask = 0; var cs := CollisionShape3D.new(); cs.shape = b.r.forma; corpo.add_child(cs); b.det.add_child(corpo)
-		elif b.passo == 2 and a.size():
-			var tr := StaticBody3D.new(); tr.collision_layer = 2; tr.collision_mask = 0; var tronco := CylinderShape3D.new(); tronco.radius = .2; tronco.height = 5; tr.set_meta("forma", tronco)
-			for i in a.size() / 6: if int(a[i * 6 + 5]) % 10 < 3: PhysicsServer3D.body_add_shape(tr.get_rid(), tronco.get_rid(), Transform3D(Basis(), Vector3(a[i * 6], a[i * 6 + 1] + 2, a[i * 6 + 2])))
-			b.det.add_child(tr)      # so entra no mundo depois de completo: cada tronco juntado a um corpo ativo refaz o corpo todo
-		elif b.passo == 3:
-			for k in b.r.cel:
+		var a: PackedFloat32Array = b.r.arv; CaixaNegra.fase = ["mapa: muros", "mapa: troncos", "mapa: arvores"][b.passo]
+		if b.passo == 0:
+			if b.parte < b.r.formas.size():
+				var corpo := StaticBody3D.new(); corpo.collision_layer = 2; corpo.collision_mask = 0; var cs := CollisionShape3D.new(); cs.shape = b.r.formas[b.parte]; corpo.add_child(cs); b.det.add_child(corpo)
+			b.parte += 1; if b.parte >= b.r.formas.size(): b.passo = 1; b.parte = 0
+		elif b.passo == 1:
+			b.passo = 2; if a.size():
+				var tr := StaticBody3D.new(); tr.collision_layer = 2; tr.collision_mask = 0; var tronco := CylinderShape3D.new(); tronco.radius = .2; tronco.height = 5; tr.set_meta("forma", tronco)
+				for i in a.size() / 6: if int(a[i * 6 + 5]) % 10 < 3: PhysicsServer3D.body_add_shape(tr.get_rid(), tronco.get_rid(), Transform3D(Basis(), Vector3(a[i * 6], a[i * 6 + 1] + 2, a[i * 6 + 2])))
+				b.det.add_child(tr)      # so entra no mundo depois de completo: cada tronco juntado a um corpo ativo refaz o corpo todo
+		else:
+			if b.parte < b.r.cel_k.size():
+				var k: Vector3i = b.r.cel_k[b.parte]
 				var mm := MultiMesh.new(); mm.transform_format = MultiMesh.TRANSFORM_3D; mm.mesh = arv_malhas[k.z % 10]; mm.instance_count = b.r.cel[k].size() / 12; mm.buffer = b.r.cel[k]
 				var mi := MultiMeshInstance3D.new(); mi.multimesh = mm; mi.set_instance_shader_parameter("roxa", 1.0 if k.z >= 10 else 0.0); mi.visibility_range_end = ALCANCE_ARV + 50; mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; b.det.add_child(mi)
 				var ms := MultiMesh.new(); ms.transform_format = MultiMesh.TRANSFORM_3D; ms.mesh = arv_sombra[k.z % 10]; ms.instance_count = mm.instance_count; ms.buffer = b.r.cel[k]
 				var so := MultiMeshInstance3D.new(); so.multimesh = ms; so.visibility_range_end = ALCANCE_ARV + 50; so.gi_mode = GeometryInstance3D.GI_MODE_DISABLED; so.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY; b.det.add_child(so)
+			b.parte += 1; if b.parte >= b.r.cel_k.size(): b.passo = 3
 		if not tudo: return
 
 ## chamado em cada fotograma: junta ao mapa o que as threads ja prepararam, aos bocados
@@ -476,13 +497,16 @@ func adiantar(tudo := false) -> void:
 		if not tudo and not _malhas(fila[0], false): return
 		_montar(fila.pop_front())
 		if not tudo: return
+	var t0 := Time.get_ticks_usec()
+	while a_juntar.size() and Time.get_ticks_usec() - t0 < 700:
+		var b: Dictionary = blocos.get(a_juntar[0], {}); if b.is_empty() or b.passo >= 3: a_juntar.pop_front()
+		else: _perto(b, true, false)
 
 func ocupado() -> int: return pedidos.size()
 
 func actualizar(pos: Vector3, tudo := false) -> void:
 	erva.global_position = Vector3(snappedf(pos.x, erva.get_meta("passo")), 0, snappedf(pos.z, erva.get_meta("passo")))
 	adiantar(tudo)
-	var feitos := 0
 	for c0 in blocos.keys():       # o que ficou longe sai; depois so se percorre a zona a volta
 		if Vector2((c0.x + .5) * 256 - tam * .5 - pos.x, (c0.y + .5) * 256 - tam * .5 - pos.z).length() > raio + 800: blocos[c0].no.queue_free(); blocos.erase(c0)
 	var al := int((raio + 260) / 256) + 1; var oc := bloco_em(pos.x, pos.z)
@@ -495,7 +519,9 @@ func actualizar(pos: Vector3, tudo := false) -> void:
 				if d > raio + 250: b.no.queue_free(); blocos.erase(c); continue
 				var l := 0 if d < 230 else 1 if d < 520 else 2 if d < 1000 else 3
 				if l != b.lod: b.lod = l; b.ter.mesh = malhas_lod[l]; b.ter.set_instance_shader_parameter("lod", float(l)); b.som.mesh = malhas_lod[maxi(l, 1)]; b.som.set_instance_shader_parameter("lod", float(maxi(l, 1)))
-				if b.passo < 3 and d < 170 and (feitos == 0 or tudo or d < 15): _perto(b, true, tudo or d < 15); feitos += 1
+				if b.passo < 3 and d < 170:
+					if tudo or d < 15: _perto(b, true)
+					elif c not in a_juntar: a_juntar.append(c)
 				elif b.perto and d > 240: _perto(b, false)
 			elif d < raio and not pedidos.has(c): pedidos[c] = WorkerThreadPool.add_task(_construir.bind(c), true)
 
