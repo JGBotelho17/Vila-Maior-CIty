@@ -13,18 +13,18 @@ from scipy.spatial import cKDTree
 from pyproj import Transformer
 from PIL import Image, ImageDraw
 import mapbox_earcut as earcut
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import ruas, fidelidade, ordem, passeios, locais, natureza, equipamentos, agua, ilhas, jardins, vistas, autoestradas, cortes, guardas; M_ = sys.modules[__name__]
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import faixas, ruas, fidelidade, ordem, passeios, locais, natureza, equipamentos, agua, ilhas, jardins, vistas, autoestradas, cortes, guardas; M_ = sys.modules[__name__]
 
 T0 = time.time()
 def log(*a): print(f'[{time.time()-T0:6.1f}s]', *a, flush=True)
 CFG = json.load(open(sys.argv[1], encoding='utf-8')); BASE = os.path.dirname(os.path.abspath(sys.argv[1]))
 P = lambda p: os.path.join(BASE, p)
 SRC, OUT = P(CFG['dados']), P(CFG['saida']); os.makedirs(OUT + '/blocos', exist_ok=True)
-SIZE = CFG['tamanho_m']; HALF = SIZE // 2; G = 2; CH = 256; N = SIZE // G + 1
+SIZE = CFG['tamanho_m']; HALF = SIZE // 2; G = 2; CH = 256; faixas.prepara(M_, CFG)       # X0, Z0, LX, LZ: canto e lados do retangulo que junta o mapa e as faixas; NX, NZ: pontos da grelha do terreno
 RNG = np.random.default_rng(CFG.get('semente', 7)); random.seed(7)
 FWD = Transformer.from_crs(4326, 3763, always_xy=True); INV = Transformer.from_crs(3763, 4326, always_xy=True)
 E0, N0 = FWD.transform(*CFG['centro_lonlat'])
-AREA = box(-HALF, -HALF, HALF, HALF); BIG = AREA.buffer(300)
+BIG = AREA.buffer(300)
 STATS = C.OrderedDict()
 
 def load(t):
@@ -49,20 +49,19 @@ def lines(g):
     return [q for h in getattr(g, 'geoms', []) for q in lines(h)]
 def raster(geoms, res, dtype=np.uint8):
     from rasterio.features import rasterize
-    n = SIZE // res; tr = rasterio.transform.from_origin(-HALF, -HALF, res, -res)
+    n = LZ // res, LX // res; tr = rasterio.transform.from_origin(X0, Z0, res, -res)
     geoms = [(g, v) for g, v in geoms if not g.is_empty]
-    return rasterize(geoms, (n, n), transform=tr, dtype=dtype) if geoms else np.zeros((n, n), dtype)
+    return rasterize(geoms, n, transform=tr, dtype=dtype) if geoms else np.zeros(n, dtype)
 
 def na_grelha(g):
-    """Pontos da grelha do terreno (N x N) dentro de g. So testa os que ficam perto, porque em mapas grandes sao milhoes."""
+    """Pontos da grelha do terreno (NZ x NX) dentro de g. So testa os que ficam perto, porque em mapas grandes sao milhoes."""
     from rasterio.features import rasterize
-    q = rasterize([(g, 1)], (N, N), transform=rasterio.transform.from_origin(-HALF - G / 2, -HALF - G / 2, G, -G), dtype=np.uint8, all_touched=True) if not g.is_empty else np.zeros((N, N), np.uint8)
-    i = np.nonzero(q); o = np.zeros((N, N), bool); shapely.prepare(g); o[i] = shapely.contains_xy(g, i[1] * G - HALF, i[0] * G - HALF); return o
+    q = rasterize([(g, 1)], (NZ, NX), transform=rasterio.transform.from_origin(X0 - G / 2, Z0 - G / 2, G, -G), dtype=np.uint8, all_touched=True) if not g.is_empty else np.zeros((NZ, NX), np.uint8)
+    i = np.nonzero(q); o = np.zeros((NZ, NX), bool); shapely.prepare(g); o[i] = shapely.contains_xy(g, i[1] * G + X0, i[0] * G + Z0); return o
 
 # ---------------------------------------------------------------- relevo base
-log('relevo'); step = 16; m = SIZE // step + 1 + 40
-ax = (np.arange(m) - 20) * step - HALF
-X, Z = np.meshgrid(ax, ax); lon, lat = INV.transform(X + E0, N0 - Z)
+log('relevo'); step = 16
+X, Z = np.meshgrid(*((np.arange(L_ // step + 1 + 40) - 20) * step + o_ for L_, o_ in ((LX, X0), (LZ, Z0)))); lon, lat = INV.transform(X + E0, N0 - Z)
 def sample_dem(lon, lat):
     # ficheiros com o mesmo sistema e resolucao sao unidos antes de interpolar: sem isto a juncao entre dois quadrados fica com um vinco
     from rasterio.merge import merge
@@ -71,7 +70,9 @@ def sample_dem(lon, lat):
         with rasterio.open(P(f)) as r: grupos.setdefault((str(r.crs), round(r.res[0], 9), round(r.res[1], 9)), []).append(P(f))
     for (crs, rx, ry), fs in grupos.items():
         a, b = (lon, lat) if crs == 'EPSG:4326' else Transformer.from_crs(4326, crs, always_xy=True).transform(lon, lat)
-        d, tr = merge(fs, bounds=(a.min() - 4 * rx, b.min() - 4 * ry, a.max() + 4 * rx, b.max() + 4 * ry), nodata=np.nan, dtype='float32'); c, l = ~tr * (a, b)
+        # a grelha unida comeca sempre no canto do quadrado e cresce em pontos inteiros: com faixas coladas, uma fraccao de ponto de desvio mudava as alturas do mapa todo
+        q = (np.abs(X) <= HALF + 20 * step) & (np.abs(Z) <= HALF + 20 * step) if a.shape == X.shape else np.ones(a.shape, bool); o_, n_ = a[q].min() - 4 * rx, b[q].max() + 4 * ry; o_ -= rx * max(0, math.ceil((o_ + 4 * rx - a.min()) / rx)); n_ += ry * max(0, math.ceil((b.max() + 4 * ry - n_) / ry))
+        d, tr = merge(fs, bounds=(o_, b.min() - 4 * ry, a.max() + 4 * rx, n_), nodata=np.nan, dtype='float32'); c, l = ~tr * (a, b)
         v = ndimage.map_coordinates(d[0], [l - .5, c - .5], order=1, mode='constant', cval=np.nan); k = np.isnan(h); h[k] = v[k]
     bad = ~(h > 1) if CFG.get('sem_mar', True) else np.isnan(h)
     if bad.any(): h = h[tuple(ndimage.distance_transform_edt(bad, return_distances=False, return_indices=True))]
@@ -83,10 +84,9 @@ if forest.area < .02 * SIZE * SIZE: forest = LCF     # localidade sem florestas 
 if CFG.get('relevo_inclui_copas', True):   # GLO-30 e um modelo de SUPERFICIE: retira parte da altura das copas
     fm = shapely.contains_xy(forest, X, Z).astype(float); H16 -= ndimage.gaussian_filter(fm, 28 / step) * CFG.get('correcao_copas_m', 5)
 H16 = ndimage.gaussian_filter(H16, CFG.get('suavizar_m', 24) / step)
-gx = np.arange(N) * G; idx = gx / step + 20
-H = ndimage.map_coordinates(H16, np.meshgrid(idx, idx, indexing='ij'), order=3).astype(np.float64)
+H = ndimage.map_coordinates(H16, np.meshgrid(np.arange(NZ) * G / step + 20, np.arange(NX) * G / step + 20, indexing='ij'), order=3).astype(np.float64)
 def bil(A, x, z):
-    u = np.clip((np.asarray(x) + HALF) / G, 0, N - 1.001); v = np.clip((np.asarray(z) + HALF) / G, 0, N - 1.001)
+    u = np.clip((np.asarray(x) - X0) / G, 0, NX - 1.001); v = np.clip((np.asarray(z) - Z0) / G, 0, NZ - 1.001)
     i, j = v.astype(int), u.astype(int); fu, fv = u - j, v - i
     # mesma diagonal da malha do terreno: (0,1)-(1,0)
     a, b, c, d = A[i, j], A[i, j + 1], A[i + 1, j], A[i + 1, j + 1]
@@ -262,8 +262,8 @@ for r in roads:
     for i in r.nos: f_ = np.clip(1 - np.abs(s - r.t[i]) / 16, 0, 1); f_ = f_ * f_ * (3 - 2 * f_); cx += f_ * np.clip(N_ @ _gn[r.v[i]], -.10, .10) if r.v[i] in _gn else 0; cw += f_
     hg.append(g_ + N_ * (cx / np.maximum(cw, 1))[:, None])
 pts, hs, hw, hp, hg = map(np.concatenate, (pts, hs, hw, hp, hg)); kd = cKDTree(pts)
-gxz = np.arange(N) * G - HALF; X, Z = np.meshgrid(gxz, gxz)
-occ = np.zeros((N, N), bool); ij = np.clip(((pts + HALF) / G).round().astype(int), -1, N); ok = ((ij >= 0) & (ij < N)).all(1); occ[ij[ok, 1], ij[ok, 0]] = True
+X, Z = np.meshgrid(np.arange(NX) * G + X0, np.arange(NZ) * G + Z0)
+occ = np.zeros((NZ, NX), bool); ij = np.clip(((pts - (X0, Z0)) / G).round().astype(int), -1, (NX, NZ)); ok = ((ij >= 0) & (ij < (NX, NZ))).all(1); occ[ij[ok, 1], ij[ok, 0]] = True
 near = ndimage.distance_transform_edt(~occ) * G < 32; qi = np.nonzero(near)
 for _q in np.array_split(np.stack(qi, 1), max(1, len(qi[0]) // 400000)):       # por partes, para caber na memoria
     qi = (_q[:, 0], _q[:, 1])
@@ -306,7 +306,7 @@ DECKS = unary_union([LineString(r.xz[max(i - 1, 0):i + 2]).buffer(r.w / 2 + .5) 
 # ---------------------------------------------------------------- pavimento liso
 # Nos cruzamentos em ladeira e nas mudancas de inclinacao ficavam degraus de alguns centimetros, que a velocidade faziam o carro saltar.
 # Media ponderada so com pontos do proprio pavimento (nao arrasta taludes); junto aos tabuleiros das pontes o relevo nao muda.
-_m = na_grelha(RALL.buffer(1.2, quad_segs=3)); _dk = np.full((N, N), 1e3)
+_m = na_grelha(RALL.buffer(1.2, quad_segs=3)); _dk = np.full((NZ, NX), 1e3)
 if not DECKS.is_empty: _dk = ndimage.distance_transform_edt(~na_grelha(DECKS.buffer(1))) * G
 _p = np.clip((_dk - 4) / 14, 0, 1); _p = _p * _p * (3 - 2 * _p); _a = H.copy(); _mf = _m.astype(float); _sg = CFG.get('alisar_pavimento_m', 2) / G
 for _ in range(3): _b = ndimage.gaussian_filter(np.where(_m, _a, 0), _sg) / np.maximum(ndimage.gaussian_filter(_mf, _sg), 1e-6); _a = np.where(_m, _a + (_b - _a) * _p, _a)
@@ -320,7 +320,7 @@ for r in roads:       # viaduto que passava por dentro da encosta: a terra desce
     p_ = np.c_[np.interp(s, r.t, r.xz[:, 0]), np.interp(s, r.t, r.xz[:, 1])]; y_ = np.interp(s, r.t, r.h); k_ = y_ - bil(H, *p_.T) < 1.2
     if k_.any(): _cor.append(np.c_[p_[k_], y_[k_], np.full(k_.sum(), r.w / 2)])
 if _cor:
-    _cor = np.concatenate(_cor); _z = np.nonzero(na_grelha(shapely.union_all(shapely.buffer(shapely.points(_cor[:, :2]), 30))) & ~_m); d_, k_ = cKDTree(_cor[:, :2]).query(np.c_[_z[1] * G - HALF, _z[0] * G - HALF])
+    _cor = np.concatenate(_cor); _z = np.nonzero(na_grelha(shapely.union_all(shapely.buffer(shapely.points(_cor[:, :2]), 30))) & ~_m); d_, k_ = cKDTree(_cor[:, :2]).query(np.c_[_z[1] * G + X0, _z[0] * G + Z0])
     H[_z] = np.minimum(H[_z], _cor[k_, 2] - 1.3 + np.maximum(d_ - _cor[k_, 3] - 1, 0) * .8); STATS['viadutos_em_corte_m'] = len(_cor) * 2
 _H0 = H.copy(); agua.relevo(M_); equipamentos.relevo(M_)
 if locais.ativo(M_): locais.relevo(M_)
@@ -332,24 +332,29 @@ STATS['pavimento_alisado_max_m'] = round(float(np.abs(_dh[_m]).max()), 2); log('
 if os.environ.get('SO_RELEVO'): H.astype('<f4').tofile(os.environ['SO_RELEVO']); sys.exit()      # ensaio rapido do relevo
 
 # ---------------------------------------------------------------- edificios (seleccao)
-bld = []; _dv = fidelidade.medidas(M_, 'desvios')       # a fonte esta desviada ate 7 m em algumas zonas: corrigido pela fotografia
-for g, p in load('building'):
-    for q in polys(g):
-        _c = (q.centroid.x, q.centroid.y); q = shapely.affinity.translate(q, *_dv.get('%.0f|%.0f' % _c, (0, 0))).simplify(.25)
-        if q.area < 9 or not AREA.contains(q.centroid): continue
-        bld.append([Polygon(q.exterior), {**p, '_c': _c}])
-bt = STRtree([b[0] for b in bld]); clear = unary_union([RALL.buffer(.9), DECKS.buffer(1), cortes.sombra(.9)])
-shapely.prepare(clear); hit = shapely.intersects(clear, [b[0] for b in bld]); keep = []
-for (g, p), h in zip(bld, hit):
-    if h:
-        a = g.area; ps = [q for q in polys(g.difference(clear).buffer(-.6, join_style=2).buffer(.6, join_style=2)) if q.area > 12]
-        if not ps: continue
-        g2 = max(ps, key=lambda q: q.area).simplify(.3)
-        if g2.area < .45 * a or g2.geom_type != 'Polygon': continue
-        g = Polygon(g2.exterior)
-    keep.append([g, p])
-NF = len(bld) - len(keep); bld = keep; log('edificios da fonte sem lugar', NF); novas = fidelidade.casas(M_, bld, roads, cortes.TIRADAS, cortes.sombra); STATS['edificios_da_fonte'] = len(bld); bld += novas; fidelidade.cores(M_, bld)
+_dv = fidelidade.medidas(M_, 'desvios')       # a fonte esta desviada ate 7 m em algumas zonas: corrigido pela fotografia
+clear = unary_union([RALL.buffer(.9), DECKS.buffer(1), cortes.sombra(.9)]); shapely.prepare(clear); NF = 0
+def da_fonte(area):
+    """Os edificios da fonte com o centro em 'area', aparados pelas ruas."""
+    global NF
+    L = []; keep = []
+    for g, p in load('building'):
+        for q in polys(g):
+            _c = (q.centroid.x, q.centroid.y); q = shapely.affinity.translate(q, *_dv.get('%.0f|%.0f' % _c, (0, 0))).simplify(.25)
+            if q.area < 9 or not area.contains(q.centroid): continue
+            L.append([Polygon(q.exterior), {**p, '_c': _c}])
+    for (g, p), h in zip(L, shapely.intersects(clear, [b[0] for b in L])):
+        if h:
+            a = g.area; ps = [q for q in polys(g.difference(clear).buffer(-.6, join_style=2).buffer(.6, join_style=2)) if q.area > 12]
+            if not ps: continue
+            g2 = max(ps, key=lambda q: q.area).simplify(.3)
+            if g2.area < .45 * a or g2.geom_type != 'Polygon': continue
+            g = Polygon(g2.exterior)
+        keep.append([g, p])
+    NF += len(L) - len(keep); return keep
+bld = da_fonte(QUADRADO); log('edificios da fonte sem lugar', NF); AREA_ = AREA; AREA = QUADRADO; novas = fidelidade.casas(M_, bld, roads, cortes.TIRADAS, cortes.sombra); AREA = AREA_; STATS['edificios_da_fonte'] = len(bld); bld += novas; fidelidade.cores(M_, bld)
 if locais.ativo(M_): locais.edificios(M_, bld); jardins.anexos(M_, bld); vistas.recua(M_, bld)       # no fim, para nenhuma casa mudar de aspecto
+faixas.edificios(M_, da_fonte, bld)
 if locais.ativo(M_): locais.vilamaior.nivela(M_)
 log('casas em moradas sem edificio', STATS.get('casas_estimadas_em_moradas_reais')); BU = unary_union([b[0] for b in bld])
 indus = unary_union([g for g, p in luse if p.get('class') in ('industrial', 'works', 'retail')])
@@ -364,7 +369,6 @@ passeios.nivela(M_, SW, _obra)
 STATS['passeios_m2_reconstruidos'] = round(SW.area)
 
 # ---------------------------------------------------------------- saida por blocos
-NC = SIZE // CH
 class Buf:
     def __init__(s): s.p, s.n, s.u, s.u2, s.c, s.i, s.k = [], [], [], [], [], [], 0
     def add(s, p, n, u, u2, c, i):
@@ -375,7 +379,6 @@ class Buf:
         if n is None: n = np.cross(p[2] - p[0], p[1] - p[0]); n = n / (np.linalg.norm(n) + 1e-9)
         s.add(p, n, uv, u2, col, [0, 1, 2, 0, 2, 3])
 chunks = C.defaultdict(lambda: C.defaultdict(Buf))
-def cid(x, z): return int(np.clip((x + HALF) // CH, 0, NC - 1)), int(np.clip((z + HALF) // CH, 0, NC - 1))
 def tri2d(poly):
     if poly.interiors: poly = Polygon(poly.exterior, [h for h in poly.interiors if Polygon(h).area > 1e-3])
     try: poly = shapely.remove_repeated_points(poly, .01)
@@ -390,11 +393,11 @@ def up(v, idx):       # orientacao: frente = horario visto de cima (Godot)
 gyz, gxx = np.gradient(H, G)
 def nrm(x, z):
     a, b = -bil(gxx, x, z), -bil(gyz, x, z); n = np.stack([a, np.ones_like(a), b], -1); return n / np.linalg.norm(n, axis=-1, keepdims=True)
-def tiles(g, i=0, j=0, n=2 ** math.ceil(math.log2(SIZE // 128))):
+def tiles(g, i=0, j=0, n=2 ** math.ceil(math.log2(max(LX, LZ) // 128))):
     """Divide recursivamente (quadtree) em quadrados de 128 m: muito mais rapido do que recortar o poligono inteiro.
     Comeca numa potencia de 2, para o mapa poder ter qualquer tamanho; o que passa do mapa fica de fora."""
-    if max(i, j) >= SIZE // 128: return
-    q = shapely.clip_by_rect(g, i * 128 - HALF, j * 128 - HALF, (i + n) * 128 - HALF, (j + n) * 128 - HALF)
+    if i >= LX // 128 or j >= LZ // 128 or n == 1 and faixas.bloco(X0 + i * 128 + 64, Z0 + j * 128 + 64) not in BLOCOS: return
+    q = shapely.clip_by_rect(g, i * 128 + X0, j * 128 + Z0, (i + n) * 128 + X0, (j + n) * 128 + Z0)
     if q.is_empty: return
     if not q.is_valid: q = shapely.make_valid(q)
     if n == 1: yield i, j, q; return
@@ -411,7 +414,7 @@ def drape(geom, layer, dy, cell=2, attr=None):
                 if not len(xs) or not len(zs): continue
                 XX, ZZ = np.meshgrid(xs, zs); XX, ZZ = XX.ravel(), ZZ.ravel(); cb = shapely.box(XX, ZZ, XX + cell, ZZ + cell)
                 full = shapely.contains_properly(part, cb) | shapely.covers(part, cb); inter = shapely.intersects(part, cb) & ~full
-                B = chunks[cid(cx * 128 - HALF + 64, cz * 128 - HALF + 64)][layer]
+                B = chunks[cid(cx * 128 + X0 + 64, cz * 128 + Z0 + 64)][layer]
                 fx, fz = XX[full], ZZ[full]; n = len(fx)
                 if n:
                     v = np.stack([np.c_[fx, fz], np.c_[fx + cell, fz], np.c_[fx, fz + cell], np.c_[fx + cell, fz + cell]], 1).reshape(-1, 2)
@@ -522,7 +525,7 @@ for r in roads:
     if r.cls == 'track' or r.L < 4: continue
     s = np.arange(0, r.L, 1.5); dk = np.interp(s, r.t, r.deck.astype(float)) > 0; x_, z_ = np.interp(s, r.t, r.xz[:, 0]), np.interp(s, r.t, r.xz[:, 1]); y = np.where(dk, np.interp(s, r.t, r.h), bil(H, x_, z_)); m_ = np.abs(np.diff(y, 2)) / 1.5
     for i in np.nonzero(m_ > .16)[0]:
-        if max(abs(x_[i]), abs(z_[i])) < HALF - 40 and all(math.dist((x_[i], z_[i]), q[:2]) > 15 for q in degraus): degraus.append((round(float(x_[i])), round(float(z_[i])), round(float(m_[i]), 2), r.cls, r.name[:24], bool(dk[i:i + 3].any())))
+        if cabe((x_[i], z_[i]), 40) and all(math.dist((x_[i], z_[i]), q[:2]) > 15 for q in degraus): degraus.append((round(float(x_[i])), round(float(z_[i])), round(float(m_[i]), 2), r.cls, r.name[:24], bool(dk[i:i + 3].any())))
 degraus.sort(key=lambda q: -q[2]); STATS['degraus_no_piso'] = len(degraus); log('degraus no piso', len(degraus), degraus[:40])
 if os.environ.get('SO_ESTRADAS'): sys.exit()
 
@@ -535,7 +538,7 @@ SEM_MARCAS = getattr(M_, 'SEM_MARCAS', Polygon())      # cruzamentos com pintura
 def strip(r, s0, s1, off_, wid, layer='marcas', col=(1, 1, 1, 1), dy=.045):
     if s1 - s0 < .15 or SEM_MARCAS.contains(Point(*[np.interp((s0 + s1) / 2, r.t, r.xz[:, k]) for k in (0, 1)])): return
     s = np.linspace(s0, s1, max(2, int((s1 - s0) / 1.6) + 1)); xz = np.c_[np.interp(s, r.t, r.xz[:, 0]), np.interp(s, r.t, r.xz[:, 1])]
-    if np.abs(xz).max() > HALF - 3: return
+    if not cabe(xz, 3): return
     _, nn = frame(xz); a, b = xz + nn * (off_ - wid / 2), xz + nn * (off_ + wid / 2); dk = np.interp(s, r.t, r.deck.astype(float)) > .4
     yy = lambda q: np.where(dk, np.interp(s, r.t, r.h) + .055, bil(H, q[:, 0], q[:, 1]) + dy)
     n = len(s); v = np.empty((2 * n, 3)); v[0::2] = np.c_[a[:, 0], yy(a), a[:, 1]]; v[1::2] = np.c_[b[:, 0], yy(b), b[:, 1]]
@@ -583,7 +586,7 @@ def snap(pt, maxd=12, car=True):
         if d_ <= maxd and (not car or r.cls != 'track') and (best is None or d_ < best[0]): best = (d_, r, r.g.project(pt) * r.L / r.g.length)
     return best
 def prop(kind, x, z, ang, **k):
-    if abs(x) < HALF - 2 and abs(z) < HALF - 2: props.append(dict(t=kind, x=round(float(x), 2), y=round(float(bil(H, x, z)), 2), z=round(float(z), 2), r=round(float(ang), 3), **k)); return True
+    if cabe((x, z), 2): props.append(dict(t=kind, x=round(float(x), 2), y=round(float(bil(H, x, z)), 2), z=round(float(z), 2), r=round(float(ang), 3), **k)); return True
 nreal = C.Counter(); PASSAGENS = []
 for g, p in infra + [(Point(*q), {'class': 'crossing', 'vista': True}) for q in fidelidade.medidas(M_, 'passadeiras') or []]:       # as da fonte e as vistas na fotografia
     c = p.get('class')
@@ -642,7 +645,7 @@ for g, p in infra:
     for l in lines(g):
         c = np.array(l.coords)
         for a, b in zip(c, c[1:]):
-            if max(abs(a).max(), abs(b).max()) > HALF - 2 or not 3 < math.dist(a, b) < 600: continue
+            if not cabe((a, b), 2) or not 3 < math.dist(a, b) < 600: continue
             A, B_ = pole(*a, tall), pole(*b, tall); wires.append((A, B_, tall))
 wn = 0
 for A, B_, tall in wires:
@@ -826,7 +829,7 @@ for l in lines(mb):
         q = l.interpolate(s + 3); _, k_ = ct_.query((q.x, q.y)); bi = small_i[k_]; rr = random.Random(bi * 7 + 1); e_ = s + rr.uniform(12, 21)
         if rr.random() < .90:
             seg = substring(l, s, min(e_, l.length)); cs = np.array(seg.coords)
-            if len(cs) > 1 and np.abs(cs).max() < HALF - 2:
+            if len(cs) > 1 and cabe(cs, 2):
                 st = 'muro_pedra' if rr.random() < .42 else 'muro_reboco'; hg = rr.choice([.75, .9, 1.1, 1.4, 1.7]); wall_line(cs, hg, st, WALLC[rr.randrange(6)]); WV.append(seg); rx = random.Random(bi * 13 + int(s)); ruas.muro(M_, seg, hg, st, rx)
                 if ant is not None: ruas.portao(M_, ant, cs[0], hg, rx); STATS['portoes'] = STATS.get('portoes', 0) + 1
                 ant = cs[-1]
@@ -843,7 +846,7 @@ for bi, q in TERR.items():
     if perto: g_ = g_.difference(unary_union([o[1] for o in perto]))
     g_ = (shapely.line_merge(g_) if g_.geom_type == 'MultiLineString' else g_).simplify(.9); novo = []
     for l in lines(g_):
-        if l.length > (5 if perto else 2.5) and np.abs(np.array(l.coords)).max() < HALF - 2: wall_line(np.array(l.coords), hg, st, cor_, .2, 3.4); WV.append(l); novo.append(l)
+        if l.length > (5 if perto else 2.5) and cabe(l.coords, 2): wall_line(np.array(l.coords), hg, st, cor_, .2, 3.4); WV.append(l); novo.append(l)
     if novo: u_ = unary_union(novo).buffer(1.8); o_ = (u_.bounds, u_); [_ja[k_].append(o_) for k_ in _cel(u_.bounds)]
 STATS['muros_km_entre_vizinhos'] = round((mlen - m1) / 1000, 1); STATS['muros_km_reconstruidos'] = round(mlen / 1000, 1); m0 = mlen; WR = []; _r3 = fidelidade.Partido(M_, RALL.buffer(.5)); _sm = unary_union([locais.centro.bairros.eleito.SEM_MURO, locais.centro.bairros.estadio_lobao.SEM_MURO]) if locais.ativo(M_) else Polygon()       # muros da fonte que ja estao feitos a mao
 for g, p in infra:
@@ -874,7 +877,7 @@ f_r = raster([(forest, 1)], 2); d_r = raster(field, 2); d_r[f_r > 0] = 0
 mix_r = raster([(LCF, 1)], 2); shrub = raster([(g, 1) for g, p in lcov + land if p.get('subtype') in ('shrub',)], 2)
 u_r = raster([(b[0].buffer(5), 1) for b in bld] + [(g, 1) for g, p in luse if p.get('class') in ('industrial', 'retail', 'plaza', 'works', 'cemetery')], 2); f_r[u_r > 0] = 0; d_r[u_r > 0] = 0
 NAT = natureza.ativo(M_); SOLO = u_r * .5
-if NAT: f_r, SOLO = natureza.chao(M_); f_r = f_r.astype(np.uint8); d_r[(f_r > 0) | (SOLO > .72)] = 0       # medido na fotografia
+if NAT: f_r, SOLO = natureza.chao(M_, f_r > 0, SOLO); f_r = f_r.astype(np.uint8); d_r[(f_r > 0) | (SOLO > .72)] = 0       # medido na fotografia
 blur = lambda a, s: (np.clip(ndimage.gaussian_filter(a.astype(np.float32), s), 0, 1) * 255).astype(np.uint8)
 road_d = raster([(RALL.buffer(.5), 1)], 2)
 Image.fromarray(np.dstack([blur(f_r, 1.6), blur(d_r, 1.2), blur(np.maximum(SOLO, raster([(q.buffer(1.1), 1) for q in OCUPADO], 2) * .5), .5 if NAT else .9), 255 - blur(shrub & ~(f_r > 0), 2.0)]), 'RGBA').save(OUT + '/coberto.png')
@@ -889,12 +892,12 @@ m = 193; a = np.linspace(-12000, 12000, m); XX, ZZ = np.meshgrid(a, a); lo_, la_
 # ---------------------------------------------------------------- vegetacao
 agua.superficie(M_)
 log('vegetacao')
-def noise(sig, sd): q = ndimage.gaussian_filter(np.random.default_rng(sd).standard_normal((SIZE // 8, SIZE // 8)), sig); return (q - q.mean()) / q.std()
+def noise(sig, sd): q = ndimage.gaussian_filter(np.random.default_rng(sd).standard_normal((SIZE // 8, SIZE // 8)), sig); return faixas.alarga(M_, (q - q.mean()) / q.std(), 8, lambda n: ndimage.gaussian_filter(np.random.default_rng(sd + 90).standard_normal(n), sig) / q.std())
 longe = ndimage.distance_transform_edt(raster([(BU, 1)], 2) == 0) * 2
-if NAT: tx, tz, ts, sc_ = natureza.arvores(M_, f_r > 0, noise(9, 1), longe)
+if NAT: tx, tz, ts, sc_ = natureza.arvores(M_, f_r > 0, noise(9, 1), longe, d_r > 0, u_r > 0)
 else:
     s = 5.6; n = int(SIZE / s); ii, jj = np.meshgrid(np.arange(n), np.arange(n)); x = (ii + .5 + RNG.uniform(-.42, .42, ii.shape)) * s - HALF; z = (jj + .5 + RNG.uniform(-.42, .42, ii.shape)) * s - HALF; x, z = x.ravel(), z.ravel()
-    cell = lambda A, r_: A[np.clip(((z + HALF) / r_).astype(int), 0, A.shape[0] - 1), np.clip(((x + HALF) / r_).astype(int), 0, A.shape[1] - 1)]
+    cell = lambda A, r_: A[np.clip(((z - Z0) / r_).astype(int), 0, A.shape[0] - 1), np.clip(((x - X0) / r_).astype(int), 0, A.shape[1] - 1)]
     f_, d_, u_, sr = cell(f_r, 2) > 0, cell(d_r, 2) > 0, cell(u_r, 2) > 0, cell(shrub, 2) > 0; mx = cell(mix_r, 2) > 0; dcas = cell(longe, 2); n1, n2 = cell(noise(9, 1), 8), cell(noise(3, 2), 8); rnd = RNG.random(len(x))
     pf = np.where(f_, np.clip(.62 + .16 * n2, .2, .88), np.where(d_, .012, np.where(mx & (dcas > 45), np.clip(-.10 + .30 * n1, .012, .55), np.where(sr & (dcas > 25), np.clip(.05 + .08 * n2, .01, .3), .014)))); pf = np.where(dcas < 12, 0, pf); keep = (rnd < pf) & ~u_
     bad = raster([(unary_union([l.buffer(r.w / 2 + 2.3) for r in roads for l in r.gp] + [DECKS.buffer(3)]), 1), (BU.buffer(2.8), 1)], 1); keep &= cell(bad, 1) == 0
@@ -905,8 +908,8 @@ else:
         if g.area < 60 or g.area > 600: continue
         for _ in range(int(RNG.integers(1, 5))):
             q = g.exterior.interpolate(RNG.uniform(0, g.exterior.length)); c = np.array([g.centroid.x, g.centroid.y]); d__ = np.array([q.x, q.y]) - c; q = np.array([q.x, q.y]) + d__ / (np.linalg.norm(d__) + .1) * RNG.uniform(3.4, 8)
-            i, j = int((q[1] + HALF)), int((q[0] + HALF))
-            if 0 <= i < SIZE and 0 <= j < SIZE and not bad[i, j]: gd.append((*q, 3 if RNG.random() < .7 else 4))
+            i, j = int(q[1] - Z0), int(q[0] - X0)
+            if 0 <= i < LZ and 0 <= j < LX and not bad[i, j]: gd.append((*q, 3 if RNG.random() < .7 else 4))
     gd = np.array(gd); tx, tz, ts = np.r_[tx[0], gd[:, 0]], np.r_[tz[0], gd[:, 1]], np.r_[ts[0], gd[:, 2]].astype(int); sc_ = None
 sc = np.clip(RNG.normal(1, .2, len(tx)), .55, 1.6) if sc_ is None else sc_; wt_ = cKDTree(np.concatenate([np.array(q.segmentize(1).coords) for q in WV])) if WV else None
 if wt_: k_ = wt_.query(np.c_[tx, tz])[0] > (.45 if NAT else .8); tx, tz, ts, sc = tx[k_], tz[k_], ts[k_], sc[k_]
@@ -924,21 +927,21 @@ for i, _l in zip(_na, _nt):
     if .01 < d < 2.5 and not RALL.contains(pq) and not len(_bt.query(pq, 'dwithin', .6)) and not len(_obst.query(pq, 'dwithin', .7)): tx[i], tz[i] = q; ty[i] = float(bil(H, *q)) - .08; STATS['arvores_desviadas_da_estrada'] += 1
     else: _fica[i] = False; STATS['arvores_tiradas_da_estrada'] += 1
 tx, ty, tz, sc, ry, ts = (q[_fica] for q in (tx, ty, tz, sc, ry, ts))
-ci = np.clip((tx + HALF) // CH, 0, NC - 1).astype(int), np.clip((tz + HALF) // CH, 0, NC - 1).astype(int)
+ci = ((tx + HALF) // CH).astype(int), ((tz + HALF) // CH).astype(int)
 
 # ---------------------------------------------------------------- tampas de saneamento
 for r in roads:
     if r.surf == 1 and r.cls in ('primary', 'secondary', 'tertiary', 'residential') and not r.link:
         for s_ in np.arange(12 + int(r.id[:2], 16) % 20, r.L - 5, 43):
             q = at(r, s_) + np.array([-tang(r, s_)[1], tang(r, s_)[0]]) * r.w * .22
-            if np.interp(s_, r.t, r.deck.astype(float)) > 0 or np.abs(q).max() > HALF - 4 or not UP.contains(Point(q)): continue
+            if np.interp(s_, r.t, r.deck.astype(float)) > 0 or not cabe(q, 4) or not UP.contains(Point(q)): continue
             a_ = np.linspace(0, 2 * math.pi, 15)[:-1]; v = np.r_[[q], q + np.c_[np.cos(a_), np.sin(a_)] * .34]; t_ = np.array([[0, k_ + 1, (k_ + 1) % 14 + 1] for k_ in range(14)]).ravel()
             chunks[cid(*q)]['tampas'].add(np.c_[v[:, 0], bil(H, v[:, 0], v[:, 1]) + .043, v[:, 1]], (0, 1, 0), v - q, 0, (1, 1, 1, 1), up(v, t_))
 
 # ---------------------------------------------------------------- escrita
 tot = C.Counter(); size = 0; sel = sp = None
-for cx in range(NC):
-    for cz in range(NC):
+for cx, cz in sorted(BLOCOS):       # os da faixa a poente ou a norte tem numeros negativos
+    if True:
         k_ = (ci[0] == cx) & (ci[1] == cz); hdr = dict(s=[], arv=int(k_.sum())); body = b''; ox, oz = cx * CH - HALF + CH / 2, cz * CH - HALF + CH / 2
         for lay, b in sorted(chunks.get((cx, cz), {}).items()):
             if not b.k: continue
@@ -955,20 +958,20 @@ json.dump(rj, open(OUT + '/estradas.json', 'w', encoding='utf-8'), ensure_ascii=
 # ponto de partida: na via da direita da estrada indicada
 sp_ = FWD.transform(*CFG['partida_lonlat']); sn = snap(Point(sp_[0] - E0, N0 - sp_[1]), 150); r, s0 = sn[1], np.clip(sn[2], 8, sn[1].L - 8); t_ = tang(r, s0); q = at(r, s0) + np.array([-t_[1], t_[0]]) * r.w / 4
 loc = [dict(n=name(p), x=round(g.x), z=round(g.y), c=p.get('class')) for g, p in load('division') if p.get('subtype') == 'locality']
-json.dump(dict(nome=CFG['nome'], tamanho=SIZE, grelha=G, bloco=CH, origem_epsg3763=[E0, N0], partida=[round(float(q[0]), 2), round(float(bil(H, *q)) + .5, 2), round(float(q[1]), 2), round(math.atan2(-t_[0], -t_[1]), 4)], localidades=loc, adereços=props, pontos=pois, moradas=addr_out, locais_jogo=getattr(M_, 'LOCAIS_JOGO', []), ilhas=ilhas.lista() if ilhas.ativo(M_) else [], atribuicao=CFG['atribuicao']), open(OUT + '/mapa.json', 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
+json.dump(dict(nome=CFG['nome'], tamanho=SIZE, origem=[X0, Z0], medida=[LX, LZ], faixas=[list(f) for f in FAIXAS], grelha=G, bloco=CH, origem_epsg3763=[E0, N0], partida=[round(float(q[0]), 2), round(float(bil(H, *q)) + .5, 2), round(float(q[1]), 2), round(math.atan2(-t_[0], -t_[1]), 4)], localidades=loc, adereços=props, pontos=pois, moradas=addr_out, locais_jogo=getattr(M_, 'LOCAIS_JOGO', []), ilhas=ilhas.lista() if ilhas.ativo(M_) else [], atribuicao=CFG['atribuicao']), open(OUT + '/mapa.json', 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
 json.dump(STATS, open(OUT + '/estatisticas.json', 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
 # minimapa
-M = 2048; im = Image.new('RGB', (M, M), (52, 58, 52)); dr = ImageDraw.Draw(im); f = M / SIZE; q = lambda c: [((a + HALF) * f, (b + HALF) * f) for a, b in np.asarray(c)]
-im.paste((40, 62, 44), mask=Image.fromarray(f_r * 255).resize((M, M))); im.paste((74, 76, 52), mask=Image.fromarray(d_r * 255).resize((M, M)))
+f = 2048 / SIZE; M = round(LX * f), round(LZ * f); im = Image.new('RGB', M, (52, 58, 52)); dr = ImageDraw.Draw(im); q = lambda c: [((a - X0) * f, (b - Z0) * f) for a, b in np.asarray(c)]
+im.paste((40, 62, 44), mask=Image.fromarray(f_r * 255).resize(M)); im.paste((74, 76, 52), mask=Image.fromarray(d_r * 255).resize(M))
 agua.pinta(dr, q, (38, 62, 84))
 for g, _ in bld: dr.polygon(q(g.exterior.coords), fill=(104, 104, 108))
 RC = dict(motorway=(92, 142, 220), primary=(240, 190, 90), secondary=(232, 210, 130), tertiary=(226, 226, 214), track=(120, 104, 80))
 for r in sorted((r for r in roads if not hasattr(r, 'fechada')), key=lambda r: r.w): dr.line(q(r.xz), fill=RC.get(r.cls, (176, 178, 180)), width=max(2, int(r.w * f * 1.35)), joint='curve')
 im.save(OUT + '/minimapa.png')
 # mapa grande (menu): fundo com relevo sombreado, floresta, campos e edificios; as ruas sao desenhadas pelo jogo
-M = 4096; f = M / SIZE; gy, gx = np.gradient(ndimage.gaussian_filter(H, 1.5), 2.0); luz = np.clip((1 + (gx * .55 + gy * .55) * 2.2) / np.sqrt(1 + gx ** 2 + gy ** 2), .55, 1.45); luz = np.asarray(Image.fromarray(luz.astype(np.float32)).resize((M, M), Image.BICUBIC))
-ar = np.zeros((M, M, 3), np.float32) + (46, 54, 58); mk = lambda m: ndimage.gaussian_filter(np.asarray(Image.fromarray(m * 255).resize((M, M), Image.BILINEAR), np.float32) / 255, 2)[..., None]; ar += mk(f_r) * (np.array((31, 58, 52)) - ar); ar += mk(d_r) * (np.array((62, 66, 54)) - ar); ar *= luz[..., None]
+f = 4096 / SIZE; M = round(LX * f), round(LZ * f); gy, gx = np.gradient(ndimage.gaussian_filter(H, 1.5), 2.0); luz = np.clip((1 + (gx * .55 + gy * .55) * 2.2) / np.sqrt(1 + gx ** 2 + gy ** 2), .55, 1.45); luz = np.asarray(Image.fromarray(luz.astype(np.float32)).resize(M, Image.BICUBIC))
+ar = np.zeros((M[1], M[0], 3), np.float32) + (46, 54, 58); mk = lambda m: ndimage.gaussian_filter(np.asarray(Image.fromarray(m * 255).resize(M, Image.BILINEAR), np.float32) / 255, 2)[..., None]; ar += mk(f_r) * (np.array((31, 58, 52)) - ar); ar += mk(d_r) * (np.array((62, 66, 54)) - ar); ar *= luz[..., None]
 im = Image.fromarray(np.clip(ar, 0, 255).astype(np.uint8)); dr = ImageDraw.Draw(im); agua.pinta(dr, q, (34, 60, 86))
 for g, _ in bld: c_ = np.array(q(g.exterior.coords)); dr.polygon([tuple(v) for v in c_ + 2], fill=(26, 31, 35))
 for g, _ in bld: dr.polygon(q(g.exterior.coords), fill=(106, 114, 122))
-im.save(OUT + '/mapa_grande.png'); import sitios; sitios.escreve(M_, snap, at); log('pronto', json.dumps(STATS, ensure_ascii=False))
+faixas.recorta(M_, im, f).save(OUT + '/mapa_grande.png'); import sitios; sitios.escreve(M_, snap, at); log('pronto', json.dumps(STATS, ensure_ascii=False))

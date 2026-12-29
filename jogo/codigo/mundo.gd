@@ -11,7 +11,12 @@ var pasta := ""
 var info := {}
 var estradas: Array = []
 var tam := 4096
-var n := 2049
+var n := 2049             # pontos por linha da grelha de alturas (2 m entre pontos)
+var nz := 2049            # linhas da grelha
+var org := Vector2i(-2048, -2048)      # canto noroeste das grelhas: igual ao do quadrado, a nao ser que haja faixas coladas (tools/faixas.py)
+var med := Vector2i(4096, 4096)        # largura e altura das grelhas, em metros
+var zonas: Array[Rect2] = []           # o quadrado e as faixas, cada um a avancar por dentro dos vizinhos para a emenda nao contar como limite
+var ha_bloco := {}                     # blocos de 256 m que existem
 var alt: PackedFloat32Array
 var sup: PackedByteArray
 var mats := {}
@@ -54,14 +59,36 @@ func abrir(p: String) -> void:
 	pasta = p
 	info = JSON.parse_string(FileAccess.get_file_as_string(p + "/mapa.json"))
 	estradas = JSON.parse_string(FileAccess.get_file_as_string(p + "/estradas.json"))
-	tam = int(info.tamanho); n = tam / 2 + 1
+	tam = int(info.tamanho); _zonas(); n = med.x / 2 + 1; nz = med.y / 2 + 1
 	var b := FileAccess.get_file_as_bytes(p + "/alturas.f32"); alt = b.to_float32_array()
 	sup = FileAccess.get_file_as_bytes(p + "/superficie.u8")
-	var reb := FileAccess.get_file_as_bytes(p + "/rebaixo.u8"); livres = Locais.zonas_livres(info); Locais.preparar_chao(info, estradas, n, tam, reb, sup)
-	RenderingServer.global_shader_parameter_set("alturas", ImageTexture.create_from_image(Image.create_from_data(n, n, false, Image.FORMAT_RF, b)))
-	RenderingServer.global_shader_parameter_set("rebaixo", ImageTexture.create_from_image(Image.create_from_data(n, n, false, Image.FORMAT_RG8, reb)))
+	var reb := FileAccess.get_file_as_bytes(p + "/rebaixo.u8"); livres = Locais.zonas_livres(info); Locais.preparar_chao(info, estradas, org, med, reb, sup)
+	RenderingServer.global_shader_parameter_set("alturas", ImageTexture.create_from_image(Image.create_from_data(n, nz, false, Image.FORMAT_RF, b)))
+	RenderingServer.global_shader_parameter_set("rebaixo", ImageTexture.create_from_image(Image.create_from_data(n, nz, false, Image.FORMAT_RG8, reb)))
 	RenderingServer.global_shader_parameter_set("coberto", load(p + "/coberto.png"))
 	_ler_quintais(); _materiais(); _malhas_terreno(); _horizonte(); _arvores(); _adereços(); _indice_estradas()
+
+## o quadrado do mapa e as faixas coladas a ele. A mesma conta esta em tools/faixas.py (estica)
+func _zonas() -> void:
+	var m := tam * .5; var l: Array[Rect2] = [Rect2(-m, -m, tam, tam)]; for f in info.get("faixas", []): l.append(Rect2(f[0], f[1], f[2] - f[0], f[3] - f[1]))
+	var o: Array = info.get("origem", [-tam / 2, -tam / 2]); var d: Array = info.get("medida", [tam, tam]); org = Vector2i(int(o[0]), int(o[1])); med = Vector2i(int(d[0]), int(d[1])); zonas = []; ha_bloco = {}
+	var tem := func(p: Vector2) -> bool: return l.any(func(r): return r.has_point(p))
+	for r in l:
+		var e := [240.0, 240.0, 240.0, 240.0]
+		for z in range(int(r.position.y) + 1, int(r.end.y), 16):
+			if not tem.call(Vector2(r.position.x - 1, z)): e[0] = 0.0
+			if not tem.call(Vector2(r.end.x + 1, z)): e[2] = 0.0
+		for x in range(int(r.position.x) + 1, int(r.end.x), 16):
+			if not tem.call(Vector2(x, r.position.y - 1)): e[1] = 0.0
+			if not tem.call(Vector2(x, r.end.y + 1)): e[3] = 0.0
+		zonas.append(r.grow_individual(e[0], e[1], e[2], e[3])); var a := bloco_em(r.position.x + 1, r.position.y + 1); var b := bloco_em(r.end.x - 1, r.end.y - 1)
+		for x in range(a.x, b.x + 1): for z in range(a.y, b.y + 1): ha_bloco[Vector2i(x, z)] = true
+func bloco_em(x: float, z: float) -> Vector2i: return Vector2i(floori((x + tam * .5) / 256), floori((z + tam * .5) / 256))
+## o ponto do mapa mais perto de q, a 'folga' metros do limite
+func para_dentro(q: Vector2, folga: float) -> Vector2:
+	var m := q; var d := INF
+	for r in zonas: var c := q.clamp(r.position + Vector2.ONE * folga, r.end - Vector2.ONE * folga); if c.distance_squared_to(q) < d: d = c.distance_squared_to(q); m = c
+	return m
 
 ## patios e relvados medidos (1 m por ponto): os shaders do terreno e da erva procuram no indice o quadrado de 112 m e leem-no no mosaico
 var quintais: Texture2D; var quintais_i: Texture2D; var quintal := Vector4.ZERO; var quintal_m := Vector4.ONE
@@ -73,7 +100,7 @@ func _ler_quintais() -> void:
 	quintais = ImageTexture.create_from_image(img); quintais_i = ImageTexture.create_from_image(ind)
 func _materiais() -> void:
 	var r := tex("ruido"); var aux := tex("asfalto_aux"); var ga := tex("granito_a"); var gn := tex("granito_n")
-	mat_terreno = sh("terreno", {relva_a = tex("f_relva_a"), relva_n = tex("f_relva_n"), relva2_a = tex("f_relva2_a"), mata_a = tex("f_mata_a"), mata_n = tex("f_mata_n"), campo_a = tex("f_campo_a"), campo_n = tex("f_campo_n"), berma_a = tex("f_berma_a"), berma_n = tex("f_berma_n"), rocha_a = tex("f_rocha_a"), pav_a = tex("f_betao_a"), calcada_a = tex("f_paralelo_a"), blocos_a = tex("f_blocos_a"), lajetas_a = tex("f_lajetas_a"), quintais = quintais, quintais_i = quintais_i, quintal = quintal, quintal_m = quintal_m, ruido = r, tamanho = float(tam)})
+	mat_terreno = sh("terreno", {relva_a = tex("f_relva_a"), relva_n = tex("f_relva_n"), relva2_a = tex("f_relva2_a"), mata_a = tex("f_mata_a"), mata_n = tex("f_mata_n"), campo_a = tex("f_campo_a"), campo_n = tex("f_campo_n"), berma_a = tex("f_berma_a"), berma_n = tex("f_berma_n"), rocha_a = tex("f_rocha_a"), pav_a = tex("f_betao_a"), calcada_a = tex("f_paralelo_a"), blocos_a = tex("f_blocos_a"), lajetas_a = tex("f_lajetas_a"), quintais = quintais, quintais_i = quintais_i, quintal = quintal, quintal_m = quintal_m, ruido = r, origem = Vector2(org), medida = Vector2(med)})
 	var estr := func(t, a, nn, e): return sh("estrada", {tipo = t, alb = tex(a), nrm = tex(nn), aux = aux, ruido = r, berma_a = tex("f_berma_a"), escala = e})
 	mats.asfalto = estr.call(1, "f_asfalto_a", "f_asfalto_n", 3.0); mats.tabuleiro = mats.asfalto
 	mats.paralelo = estr.call(2, "f_paralelo_a", "f_paralelo_n", 1.6); mats.terra = estr.call(3, "f_saibro_a", "f_saibro_n", 2.7)
@@ -112,8 +139,12 @@ func _malhas_terreno() -> void:
 func _horizonte() -> void:
 	var img := Image.create_from_data(193, 193, false, Image.FORMAT_RF, FileAccess.get_file_as_bytes(pasta + "/horizonte.f32"))
 	var pm := PlaneMesh.new(); pm.size = Vector2(24000, 24000); pm.subdivide_width = 191; pm.subdivide_depth = 191
-	mat_hor = sh("horizonte", {meio = tam * .5, raio = raio - 20, h_longe = ImageTexture.create_from_image(img), ruido = tex("ruido")}); pm.material = mat_hor
+	mat_hor = sh("horizonte", {zonas = _zonas_sh(), quantas = zonas.size(), raio = raio - 20, h_longe = ImageTexture.create_from_image(img), ruido = tex("ruido")}); pm.material = mat_hor
 	var mi := MeshInstance3D.new(); mi.mesh = pm; mi.custom_aabb = AABB(Vector3(-12000, -100, -12000), Vector3(24000, 1500, 24000)); mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; add_child(mi)
+
+func _zonas_sh() -> PackedVector4Array:
+	var v := PackedVector4Array(); for i in 8: var r: Rect2 = zonas[mini(i, zonas.size() - 1)]; v.append(Vector4(r.position.x, r.position.y, r.end.x, r.end.y))
+	return v
 
 func _ler_bin(p: String) -> Dictionary:
 	var f := FileAccess.get_file_as_bytes(p)
@@ -142,7 +173,7 @@ func _arvores() -> void:
 	for k in 2:
 		var dx := Vector3(0.5, 0, 0) if k == 0 else Vector3(0, 0, 0.5)
 		for q in [[-1, 0], [1, 0], [1, 1], [-1, 0], [1, 1], [-1, 1]]: st.set_normal(Vector3.UP); st.set_uv(Vector2(q[0] * .5 + .5, 1 - q[1])); st.add_vertex(dx * q[0] * 0.8 + Vector3(0, q[1] * 0.9, 0))
-	var em := st.commit(); em.surface_set_material(0, sh("erva", {T = float(tam), quintais = quintais, quintais_i = quintais_i, quintal = quintal, quintal_m = quintal_m, folha = tex("erva"), ruido = tex("ruido")}))
+	var em := st.commit(); em.surface_set_material(0, sh("erva", {origem = Vector2(org), medida = Vector2(med), quintais = quintais, quintais_i = quintais_i, quintal = quintal, quintal_m = quintal_m, folha = tex("erva"), ruido = tex("ruido")}))
 	erva = MultiMeshInstance3D.new(); erva.layers = 4; erva.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; erva.custom_aabb = AABB(Vector3(-60, -300, -60), Vector3(120, 900, 120)); erva.multimesh = MultiMesh.new(); erva.multimesh.transform_format = MultiMesh.TRANSFORM_3D; erva.multimesh.mesh = em; add_child(erva); erva.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF; densidade_erva(150)
 
 func densidade_erva(lado: int) -> void:
@@ -155,23 +186,25 @@ func densidade_erva(lado: int) -> void:
 
 # ------------------------------------------------------------------ consultas ao terreno
 func altura(x: float, z: float) -> float:
-	var u := clampf((x + tam * 0.5) * 0.5, 0, n - 1.001); var v := clampf((z + tam * 0.5) * 0.5, 0, n - 1.001)
+	var u := clampf((x - org.x) * 0.5, 0, n - 1.001); var v := clampf((z - org.y) * 0.5, 0, nz - 1.001)
 	var j := int(u); var i := int(v); var fu := u - j; var fv := v - i; var k := i * n + j
 	var b := alt[k + 1]; var c := alt[k + n]
 	if fu + fv <= 1.0: var a := alt[k]; return a + (b - a) * fu + (c - a) * fv
 	var d := alt[k + n + 1]; return d + (c - d) * (1 - fu) + (b - d) * (1 - fv)
 
 func normal(x: float, z: float) -> Vector3:
-	var u := clampf((x + tam * 0.5) * 0.5, 0, n - 1.001); var v := clampf((z + tam * 0.5) * 0.5, 0, n - 1.001); var j := int(u); var i := int(v); var fu := u - j; var fv := v - i; var k := i * n + j; var a := alt[k]; var b := alt[k + 1]; var c := alt[k + n]; var d := alt[k + n + 1]
+	var u := clampf((x - org.x) * 0.5, 0, n - 1.001); var v := clampf((z - org.y) * 0.5, 0, nz - 1.001); var j := int(u); var i := int(v); var fu := u - j; var fv := v - i; var k := i * n + j; var a := alt[k]; var b := alt[k + 1]; var c := alt[k + n]; var d := alt[k + n + 1]
 	return Vector3(-lerpf(b - a, d - c, fv), 2.0, -lerpf(c - a, d - b, fu)).normalized()
 
 ## zona onde comecam trabalhos e provas: 4 x 4 km a volta da partida, mesmo num mapa maior
 func na_zona(x: float, z: float, folga: float) -> bool:
 	return no_mapa(x, z, folga) and absf(x - float(info.partida[0])) < 2200 - folga and absf(z - float(info.partida[2])) < 2200 - folga
-func no_mapa(x: float, z: float, folga: float) -> bool: return maxf(absf(x), absf(z)) < tam * .5 - folga
+func no_mapa(x: float, z: float, folga: float) -> bool:
+	for r in zonas: if x > r.position.x + folga and x < r.end.x - folga and z > r.position.y + folga and z < r.end.y - folga: return true
+	return false
 func superficie(x: float, z: float) -> int:
-	var i := int(z + tam * 0.5); var j := int(x + tam * 0.5)
-	return sup[i * tam + j] if i >= 0 and j >= 0 and i < tam and j < tam else 0
+	var i := int(z - org.y); var j := int(x - org.x)
+	return sup[i * med.x + j] if i >= 0 and j >= 0 and i < med.y and j < med.x else 0
 
 func _indice_estradas() -> void:
 	for i in estradas.size():
@@ -184,13 +217,13 @@ func _indice_estradas() -> void:
 ## Devolve {i, k, d, p, dir} do troco de estrada mais proximo.
 ## a estrada onde se pode conduzir mais perto de um ponto do mapa, por longe que esteja e sem contar a altura
 func estrada_para(q: Vector2) -> Dictionary:
-	var lim := tam * .5 - 60; q = q.clamp(-Vector2.ONE * lim, Vector2.ONE * lim); var m := {d = 1e9}
+	q = para_dentro(q, 60); var m := {d = 1e9}
 	for i in estradas.size():
 		var e: Dictionary = estradas[i]; if e.c in ["pedestrian", "footway", "steps", "path", "cycleway"]: continue
 		var p: Array = e.p
 		for k in p.size() - 1:
 			var a := Vector2(p[k][0], p[k][2]); var b := Vector2(p[k + 1][0], p[k + 1][2]); var c := Geometry2D.get_closest_point_to_segment(q, a, b); var d := c.distance_squared_to(q)
-			if d < m.d and maxf(absf(c.x), absf(c.y)) < lim and a.distance_squared_to(b) > .01: m = {d = d, i = i, k = k, c = c}
+			if d < m.d and no_mapa(c.x, c.y, 59.9) and a.distance_squared_to(b) > .01: m = {d = d, i = i, k = k, c = c}
 	if not m.has("i"): return {}
 	var A: Array = estradas[m.i].p[m.k]; var B: Array = estradas[m.i].p[m.k + 1]; var va := Vector3(A[0], A[1], A[2]); var vb := Vector3(B[0], B[1], B[2]); var f := Vector2(A[0], A[2]).distance_to(m.c) / maxf(Vector2(A[0], A[2]).distance_to(Vector2(B[0], B[2])), .01)
 	return {i = m.i, k = m.k, d = sqrt(m.d), p = va.lerp(vb, f), dir = Vector3(vb.x - va.x, 0, vb.z - va.z).normalized()}
@@ -228,7 +261,7 @@ func _adereços() -> void:
 	for h in [24.2, 21.0]: _prim(st, _cx(Vector3(7.4, .16, .3)), Transform3D(Basis(), Vector3(0, h, 0)), aço)
 	malha_torre = st.commit(); malha_torre.surface_set_material(0, mv)
 	for a in info["adereços"]:
-		var c := Vector2i(clampi(int((a.x + tam * .5) / 256), 0, tam / 256 - 1), clampi(int((a.z + tam * .5) / 256), 0, tam / 256 - 1))
+		var c := bloco_em(a.x, a.z); if not ha_bloco.has(c): var q := para_dentro(Vector2(a.x, a.z), .5); c = bloco_em(q.x, q.y)
 		if not adereços_bloco.has(c): adereços_bloco[c] = []
 		adereços_bloco[c].append(a)
 		if a.t == "candeeiro": var lz := Vector3(a.x, a.y + 7.6, a.z) - Vector3(sin(a.r), 0, cos(a.r)) * 1.7; var cb := Vector2i(floori(lz.x / 256), floori(lz.z / 256)); candeeiros.append(lz); cand_bloco.get_or_add(cb, []).append(lz)
@@ -414,13 +447,14 @@ func ocupado() -> int: return pedidos.size()
 func actualizar(pos: Vector3, tudo := false) -> void:
 	erva.global_position = Vector3(snappedf(pos.x, erva.get_meta("passo")), 0, snappedf(pos.z, erva.get_meta("passo")))
 	adiantar(tudo)
-	var nc := tam / 256; var feitos := 0
+	var feitos := 0
 	for c0 in blocos.keys():       # o que ficou longe sai; depois so se percorre a zona a volta
 		if Vector2((c0.x + .5) * 256 - tam * .5 - pos.x, (c0.y + .5) * 256 - tam * .5 - pos.z).length() > raio + 800: blocos[c0].no.queue_free(); blocos.erase(c0)
-	var al := int((raio + 260) / 256) + 1; var ox := int((pos.x + tam * .5) / 256); var oz := int((pos.z + tam * .5) / 256)
-	for cx in range(maxi(ox - al, 0), mini(ox + al + 1, nc)):
-		for cz in range(maxi(oz - al, 0), mini(oz + al + 1, nc)):
-			var c := Vector2i(cx, cz); var o := Vector2(cx * 256 - tam * .5, cz * 256 - tam * .5); var d := Vector2(maxf(0, maxf(o.x - pos.x, pos.x - o.x - 256)), maxf(0, maxf(o.y - pos.z, pos.z - o.y - 256))).length()
+	var al := int((raio + 260) / 256) + 1; var oc := bloco_em(pos.x, pos.z)
+	for cx in range(oc.x - al, oc.x + al + 1):
+		for cz in range(oc.y - al, oc.y + al + 1):
+			var c := Vector2i(cx, cz); if not ha_bloco.has(c): continue
+			var o := Vector2(cx * 256 - tam * .5, cz * 256 - tam * .5); var d := Vector2(maxf(0, maxf(o.x - pos.x, pos.x - o.x - 256)), maxf(0, maxf(o.y - pos.z, pos.z - o.y - 256))).length()
 			if blocos.has(c):
 				var b: Dictionary = blocos[c]
 				if d > raio + 250: b.no.queue_free(); blocos.erase(c); continue

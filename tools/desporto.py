@@ -42,7 +42,7 @@ NIVEL = {}
 def relevo(m):
     if not feito(m): return
     for g, f in ((RINGUE, 5.), (LAGO.buffer(.8), 7.)):
-        x0, z0, x1, z1 = g.buffer(f + 4).bounds; s = np.s_[int((z0 + m.HALF) // m.G):int((z1 + m.HALF) // m.G) + 2, int((x0 + m.HALF) // m.G):int((x1 + m.HALF) // m.G) + 2]; P = shapely.points(m.X[s], m.Z[s]); d = shapely.distance(g, P); i = d == 0; y = float(np.median(m.H[s][i])); e = shapely.distance(m.RALL.intersection(g.buffer(40)), P); e = np.where(np.isfinite(e), e, 99.); w = np.clip(1 - np.maximum(d - 1, 0) / f, 0, 1) * np.clip((e - .5) / 3, 0, 1); m.H[s] += (y - m.H[s]) * w * w * (3 - 2 * w)
+        x0, z0, x1, z1 = g.buffer(f + 4).bounds; s = np.s_[int((z0 - m.Z0) // m.G):int((z1 - m.Z0) // m.G) + 2, int((x0 - m.X0) // m.G):int((x1 - m.X0) // m.G) + 2]; P = shapely.points(m.X[s], m.Z[s]); d = shapely.distance(g, P); i = d == 0; y = float(np.median(m.H[s][i])); e = shapely.distance(m.RALL.intersection(g.buffer(40)), P); e = np.where(np.isfinite(e), e, 99.); w = np.clip(1 - np.maximum(d - 1, 0) / f, 0, 1) * np.clip((e - .5) / 3, 0, 1); m.H[s] += (y - m.H[s]) * w * w * (3 - 2 * w)
         if g is RINGUE: NIVEL['ringue'] = y
         else: NIVEL['lago'] = y; k = shapely.contains_xy(LAGO.buffer(.35), m.X[s], m.Z[s]); m.H[s] -= np.where(k, 1.0, 0)
 # ---------------------------------------------------------------- edificios

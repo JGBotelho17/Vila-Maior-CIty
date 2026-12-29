@@ -12,6 +12,7 @@ c87224e8 55f35cee ddabf65c 295164a4 3be69fa8 a64c2c07 7d9daf90'''.split()
 FECHADAS, POR_CIMA, SOBRA = ('61757a21', 'a0c73168'), '3bca7845', 40.      # A32 a sul de Giao: fica ate 40 m para la do viaduto do acesso, fechada, para ele nao passar por cima de nada
 MARGEM = 7.                    # as ruas acabam a esta distancia do limite do mapa
 SOLTAS_QUE_FICAM = [(419, -396), (302, -1913)]      # rua pedonal e ponte de um trilho: nunca levaram a lado nenhum de carro, mas veem-se bem e nao tem corte
+ATE = {'52e2d0ae': (40, True), '7075d4ca': (25, True), '8dbbd4fa': (24.5, False)}      # ruas que saem da ligacao Cavadinhas-Mosteiro, em Sandim: ficam so os primeiros metros, com barreira no fim (metros, fechada). Rua do Mosteiro para poente, Vereda de Mourilhe e Rua de Sao Bras, que acaba onde ja acabava
 PONTAS = []                    # (ponto, sentido para fora, largura, tipo): 'fim' na borda, 'no' junto a uma autoestrada, 'obras' num troco fechado
 
 TIRADAS = []                   # as ruas inteiras que sairam ou foram cortadas, ver sombra()
@@ -44,9 +45,15 @@ def aplica(m, roads):
         for i in presas:
             p = r.xz[i]; mais = [q for q in fica if min(math.dist(q.xz[0], p), math.dist(q.xz[-1], p)) < .3 or q.g.distance(Point(p)) < .1]
             if mais: PONTAS.append((p.copy(), -_para_fora(r, i), r.w, 'no'))
-    lim = m.HALF - MARGEM; o = []; bordas = []
+    o = []; bordas = []
     for r in fica:
-        d = np.abs(r.xz).max(1) <= lim
+        d = m.cabem(r.xz, MARGEM)
+        if r.id[:8] in ATE:
+            a, fechada = ATE[r.id[:8]]; k = int(np.searchsorted(r.t, a, 'right')) - 1
+            if 2 <= k < len(d) - 1 and d[:k + 1].all():
+                q = _pedaco(r, 0, k); o.append(q); bordas.append((q, -1))
+                if fechada: q.fechada = True; q.limite = 0
+                continue
         if d.all(): o.append(r); continue
         i = 0
         while i < len(d):
@@ -108,7 +115,7 @@ def remates(m):
                 k = [r for r in m.roads if not hasattr(r, 'fechada') and r.g.distance(LineString([p + d * s - t * w / 2, p + d * s + t * w / 2])) < r.w / 2 + .5]
                 if not k: break
         c = p + d * s; meia = w / 2 + (.9 if tipo == 'fim' else .3); u = np.arange(-meia, meia - .2, 2.); D = None
-        if max(abs(c)) > m.HALF - 3: continue
+        if not m.cabe(c, 3): continue
         for k in u:       # blocos de 2 m, cada um assente no chao que tem por baixo
             L = min(1.94, meia - k); a, b = c + t * k, c + t * (k + L); y = float(min(m.bil(m.H, *a), m.bil(m.H, *b))); B = m.chunks[m.cid(*((a + b) / 2))]; r = Ref(a, b, y); r = r if r.n @ -d > 0 else Ref(b, a, y)
             caixa(B['muro_reboco'], r, 0, L, -.35, .26, -.3, .3, CIM, 1, 'ftced'); caixa(B['muro_reboco'], r, 0, L, .26, .86, -.13, .13, CIM, 1, 'ftced')

@@ -49,7 +49,7 @@ def relevo(m):
     """Cada patio fica num plano quase direito, a partir da altura da rua a entrada."""
     for g, casa_ in ((LARV_P, LARV), (VM_P, VM), (FONTE_P, FONTE), (FORN_P, FORN), (DS_P, DS), (STAND.union(ST_P), None)):
         if not dentro(m, g): continue
-        t = g if casa_ is None else g.union(casa_); x0, z0, x1, z1 = t.buffer(12).bounds; s = np.s_[int((z0 + m.HALF) // m.G):int((z1 + m.HALF) // m.G) + 2, int((x0 + m.HALF) // m.G):int((x1 + m.HALF) // m.G) + 2]; x, z, h = m.X[s], m.Z[s], m.H[s]
+        t = g if casa_ is None else g.union(casa_); x0, z0, x1, z1 = t.buffer(12).bounds; s = np.s_[int((z0 - m.Z0) // m.G):int((z1 - m.Z0) // m.G) + 2, int((x0 - m.X0) // m.G):int((x1 - m.X0) // m.G) + 2]; x, z, h = m.X[s], m.Z[s], m.H[s]
         ruas = shapely.union_all([r.g.buffer(r.w / 2) for r in m.roads if r.g.distance(g) < 25 and r.surf < 3]); q = np.array(shapely.ops.nearest_points(ruas, g)[0].coords[0]); L = g.exterior; b = np.array([p for p in L.segmentize(1.).coords if ruas.distance(Point(p)) < 2.5] or [q]); y = np.array([_y(m, p) for p in b]); c = np.zeros(2)
         if len(b) > 4: c = np.linalg.lstsq(np.c_[b - b.mean(0), np.ones(len(b))], y, rcond=None)[0][:2]; n = np.hypot(*c); c = c * min(1, .03 / max(n, 1e-6))
         alvo = y.mean() + c[0] * (x - b[:, 0].mean()) + c[1] * (z - b[:, 1].mean()); p = shapely.points(x, z); d = shapely.distance(t, p); e = shapely.distance(ruas, p); w = np.clip(1 - d / 8, 0, 1) * np.clip((e - .6) / 3.5, 0, 1); w = w * w * (3 - 2 * w); h += (alvo - h) * w

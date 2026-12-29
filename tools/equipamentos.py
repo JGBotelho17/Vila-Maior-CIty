@@ -29,7 +29,7 @@ def limpo(): return shapely.union_all([TAPETE.buffer(.7), CEMITERIO.buffer(.7), 
 def relevo(m):
     """Os campos sao planos: assenta o terreno num plano, com taludes suaves e sem mexer nas estradas."""
     for g in [q for q in campos(m) if q.area > 400] + ([TAPETE] if ativo(m) else []):
-        x0, z0, x1, z1 = g.buffer(14).bounds; s = np.s_[int((z0 + m.HALF) // m.G):int((z1 + m.HALF) // m.G) + 2, int((x0 + m.HALF) // m.G):int((x1 + m.HALF) // m.G) + 2]; X, Z, H = m.X[s], m.Z[s], m.H[s]
+        x0, z0, x1, z1 = g.buffer(14).bounds; s = np.s_[int((z0 - m.Z0) // m.G):int((z1 - m.Z0) // m.G) + 2, int((x0 - m.X0) // m.G):int((x1 - m.X0) // m.G) + 2]; X, Z, H = m.X[s], m.Z[s], m.H[s]
         d = shapely.distance(g, shapely.points(X, Z)); i = d < .5
         if i.sum() < 20: continue
         A = np.c_[X[i], Z[i], np.ones(i.sum())]; k, *_ = np.linalg.lstsq(A - [*A.mean(0)[:2], 0], H[i], rcond=None); k[:2] *= min(1, .012 / (np.hypot(*k[:2]) + 1e-9)); plano = (X - A[:, 0].mean()) * k[0] + (Z - A[:, 1].mean()) * k[1] + k[2]

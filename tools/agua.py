@@ -27,7 +27,7 @@ def superficie(m):
         for i, j, q in m.tiles(g):
             for p in m.polys(q):
                 v, t = m.tri2d(p)
-                if len(t): m.chunks[m.cid(i * 128 - m.HALF + 64, j * 128 - m.HALF + 64)]['agua'].add(np.c_[v[:, 0], np.full(len(v), y), v[:, 1]], (0, 1, 0), v, 0, (1, 1, 1, 1), m.up(v, t))
+                if len(t): m.chunks[m.cid(i * 128 + m.X0 + 64, j * 128 + m.Z0 + 64)]['agua'].add(np.c_[v[:, 0], np.full(len(v), y), v[:, 1]], (0, 1, 0), v, 0, (1, 1, 1, 1), m.up(v, t))
         m.OCUPADO.append(g)
 def pinta(dr, q, cor):
     for g, _ in CORPOS:

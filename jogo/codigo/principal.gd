@@ -22,6 +22,7 @@ func _ready() -> void:
 	trab = Trabalhos.new(); add_child(trab); add_child(semaforos); semaforos.preparar(mundo); add_child(transito); portagens.medir(self); trab.preparar(self); add_child(locais); locais.preparar(self); add_child(policia); policia.preparar(self); add_child(portagens); portagens.preparar(); transito.preparar(self); aplicar(); trab.aviso.connect(dizer)
 	var mini: Minimapa = hud.get_node("mini"); mini.tex = load(MAPA + "/mapa_grande.png"); mini.guia.preparar(trab.rede, mundo.info.ilhas); mini.tam = float(mundo.tam); mini.trab = trab
 	painel = Painel.new(); hud.add_child(painel); painel.preparar(self); mapa = MapaGrande.new(); mapa.visible = false; mapa.theme = Tema.criar(); ui.add_child(mapa); mapa.preparar(self); menus = Menus.new(); menus.visible = false; ui.add_child(menus); menus.preparar(self); ui.move_child(carrega, -1)
+	mini.org = mundo.org; mini.med = mundo.med
 	var cn := CaixaNegra.new(); cn.name = "CaixaNegra"; add_child(cn); cn.preparar(self); _cam(0, true)
 	if args.size() and args[0].begins_with("--teste"): teste = load("res://testes/teste.gd").new(); teste.principal = self; add_child(teste)
 	await _carregar_zona()
@@ -341,7 +342,7 @@ func _physics_process(dt: float) -> void:
 		CaixaNegra.fase = "trabalhos e provas"; trab.passo(dt); CaixaNegra.fase = "transito"; semaforos.passo(dt); policia.passo(dt); portagens.passo(dt); transito.passo(dt); CaixaNegra.fase = "marcas e amolgadelas"; efeitos.passo(dt); CaixaNegra.fase = "fisica (motor)"
 		virado = virado + dt if carro.global_transform.basis.y.y < .45 and carro.linear_velocity.length() < 2 else 0.0
 		if virado > 2.5 and not trab.fase in ["contagem", "luzes"]: virado = 0; corte(); _repor_estrada()
-		if carro.global_position.y < mundo.altura(carro.global_position.x, carro.global_position.z) - 3 or absf(carro.global_position.x) > mundo.tam * .5 - 12 or absf(carro.global_position.z) > mundo.tam * .5 - 12: dizer("Limite do mapa"); carro.global_position = carro.global_position.clamp(Vector3(28 - mundo.tam * .5, -999, 28 - mundo.tam * .5), Vector3(mundo.tam * .5 - 28, 9999, mundo.tam * .5 - 28)); _repor_estrada()
+		if carro.global_position.y < mundo.altura(carro.global_position.x, carro.global_position.z) - 3 or not mundo.no_mapa(carro.global_position.x, carro.global_position.z, 12): dizer("Limite do mapa"); var dentro := mundo.para_dentro(Vector2(carro.global_position.x, carro.global_position.z), 28); carro.global_position = Vector3(dentro.x, carro.global_position.y, dentro.y); _repor_estrada()
 
 # ------------------------------------------------------------------ interface
 ## escurece um instante o ecra, para os saltos de lugar nao parecerem um erro

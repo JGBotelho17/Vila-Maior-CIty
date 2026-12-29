@@ -1,4 +1,4 @@
-# Testes e limitações, versão 0.30 (29/12/2026)
+# Testes e limitações, versão 0.31 (29/12/2026)
 ## Executado, em Linux, sem placa gráfica
 | Carro | 0-100 km/h | Velocidade aos 45 s | 100-0 com ABS | Lateral |
 |---|---|---|---|---|
@@ -21,6 +21,17 @@
 - BMW 118d: traseira refeita (farolins, tampa, para-choques, matrícula e escape) a partir de fotografias da Wikimedia, só vistas. Medidas tiradas a olho.
 - Portagens de Gião e Canedo (A32) e de Sandim (A41): Via Verde sem parar e vias de pagamento com barreira. Real, pela fotografia aérea e pelos dados abertos: sítio, cinco vias, sentidos e tamanho da cobertura. Aproximado: alturas, cores, letreiros, cabinas e preço (1 €). Substitui a decisão antiga de não ter cancelas; em provas e fugas ficam abertas.
 - Testes novos: `autoestradas`, `autoestrada_a_fundo` e `portagens`. Bateria completa com tudo junto, em Linux, sem placa gráfica e sem as missões: 70 de 71 sem falhas. Falhou `choques`, por acaso como antes (2 de 80 carros batidos subiram demais), e passou nas duas repetições. FPS junto às praças por medir numa placa gráfica a sério.
+
+## Novo na 0.31: ligação Cavadinhas–Mosteiro, em Sandim
+- **Precisa do mapa da 0.31.** Com um mapa anterior falha o teste `ligacao`.
+- Os 330 m que faltavam entre a Rua Cavadinhas e a Rua do Mosteiro ficam fora do quadrado do mapa, até 97 m para lá do limite. Entraram numa faixa colada de 256 x 512 m (`tools/faixas.py`). O quadrado não cresceu nem mudou de sítio.
+- A Rua do Mosteiro para poente e a Vereda de Mourilhe acabam numa barreira logo a seguir ao cruzamento e não entram no GPS nem no trânsito. A Rua de São Brás continua fechada onde estava.
+- Real: traçado, nomes, plantas da maioria das casas e, visto no Street View de agosto de 2020 (só para ver, nada foi copiado), pisos, cores, muros e portões de 12 casas à face da rua. Estimado: larguras, alturas, telhados, árvores, inclinação fina e a planta da casa do nº 333, que faltava nos dados. As casas mais afastadas têm aspeto sorteado. Falta o espigueiro junto ao cruzamento.
+- Percorrida com condutor automático nos dois sentidos, a 20 e a 70 km/h: chega ao fim, 0,03 g na emenda, 0,28 g no pior ponto (o cruzamento), sem bater, sem cair e sem o aviso de limite do mapa. O GPS dá 761 m.
+- O resto do mapa: as fachadas são iguais em todos os blocos antigos. Mudaram alturas em 0,4 % do terreno (mais de 1 cm), na metade poente, quase tudo nas ruas que acabam no limite poente; junto ao limite chega a 2,4 m. Num ou noutro bloco há um pedaço de muro ou uma árvore a mais ou a menos.
+- Bateria completa, em Linux, sem placa gráfica e sem as missões: 77 de 80 à primeira. `choques` e `montagem` passaram na repetição (falham às vezes com o computador ocupado ou por acaso). `mota pista` não contava com faixas no mapa; o teste foi corrigido e passou.
+- Antes e depois: na Rua Cavadinhas a olhar para a faixa, 2,70 para 3,63 milhões de triângulos, porque antes não havia lá nada; na Rua do Mosteiro igual. Mais 3 MB de memória gráfica. FPS por medir numa placa gráfica a sério.
+- Teste novo: `ligacao`.
 
 ## Novo na 0.30: moto
 - O mapa não mudou: serve o da 0.28. Os jogos gravados antes abrem na mesma e ganham a moto, com o lugar dela na garagem. Não se compra.

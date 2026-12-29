@@ -60,7 +60,7 @@ def faz(m):
         s, p, t, n, dk = _via(m, r)
         if len(p) > 2: R.append(dict(r=r, s=s, p=p, t=t, n=n, dk=dk))
     if not R: return {}
-    P = [q for q in R if not q['r'].link]; _opostas(P); sep = met = 0.; dentro = lambda c: np.abs(c).max(1) < m.HALF - 6
+    P = [q for q in R if not q['r'].link]; _opostas(P); sep = met = 0.; dentro = lambda c: m.cabem(c, 6)
     piso = lambda c: m.RALL_D.distancias(shapely.points(c)); tab = lambda c: shapely.distance(m.DECKS, shapely.points(c))
     for q in P:       # separador: so de um dos lados, sempre o mesmo, para nao sair a dobrar
         vao = q['d'] - q['r'].w / 2 - q['wo'] / 2; u = (q['o'] - q['p']) / np.maximum(q['d'], .1)[:, None]; c = q['p'] + u * (q['r'].w / 2 + vao / 2)[:, None]; q['junto'] = (q['d'] < 900) & (vao <= JUNTAS)

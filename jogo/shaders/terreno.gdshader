@@ -26,13 +26,13 @@ vec4 quintal_em(vec2 p, float lod) {
 	vec3 i = texelFetch(quintais_i, ivec2(q), 0).rgb * 255.0; if (i.b < 1.0) return vec4(0.0);
 	return textureLod(quintais, (floor(i.rg + 0.5) * (quintal_m.z + 2.0 * quintal_m.w) + quintal_m.w + fract(q) * quintal_m.z) * quintal_m.xy, lod);
 }
-uniform float tamanho = 4096.0;
+uniform vec2 origem = vec2(-2048.0); uniform vec2 medida = vec2(4096.0);
 instance uniform float lod = 0.0;
 varying vec3 w;
-float h(vec2 p) { return texture(alturas, ((p + tamanho * 0.5) * 0.5 + 0.5) / (tamanho * 0.5 + 1.0)).r; }
+float h(vec2 p) { return texture(alturas, ((p - origem) * 0.5 + 0.5) / (medida * 0.5 + 1.0)).r; }
 void vertex() {
 	w = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
-	ivec2 t = ivec2(round((w.xz + tamanho * 0.5) * 0.5));
+	ivec2 t = ivec2(round((w.xz - origem) * 0.5));
 	float y = texelFetch(alturas, t, 0).r; vec2 r = texelFetch(rebaixo, t, 0).rg;
 	y -= (lod < 0.5) ? r.r * 0.13 : max(r.g * (0.35 + 0.35 * lod), r.r * 0.19);
 	VERTEX.y = y - UV2.x * (1.5 + 3.0 * lod); w.y = y;
@@ -41,7 +41,7 @@ void vertex() {
 void fragment() {
 	float d = length(VERTEX);
 	float e = 2.0; vec3 n = normalize(vec3(h(w.xz - vec2(e, 0.0)) - h(w.xz + vec2(e, 0.0)), 2.0 * e, h(w.xz - vec2(0.0, e)) - h(w.xz + vec2(0.0, e))));
-	vec4 c = texture(coberto, (w.xz + tamanho * 0.5) / tamanho); float mato = 1.0 - c.a;
+	vec4 c = texture(coberto, (w.xz - origem) / medida); float mato = 1.0 - c.a;
 	vec3 r1 = texture(ruido, w.xz / 47.0).rgb; vec3 r2 = texture(ruido, w.xz / 311.0).rgb; vec3 r3 = texture(ruido, w.xz / 9.0).rgb;
 	float longe = smoothstep(18.0, 120.0, d); vec2 p1 = w.xz / 3.1, p2 = (w.xz * mat2(vec2(0.8, 0.6), vec2(-0.6, 0.8))) / 13.0;
 	// cada solo em duas escalas rodadas, para nao se ver a repeticao
@@ -52,7 +52,7 @@ void fragment() {
 	float cult = smoothstep(0.25, 0.7, reg * 0.6 + r2.g * 0.7); vec3 cp = mix(texture(campo_a, p1).rgb * vec3(1.15, 0.92, 0.72), rv * vec3(0.9, 1.05, 0.75), cult);
 	vec3 bm = mix(texture(berma_a, p1 * 0.95).rgb, texture(berma_a, p2 * 1.3).rgb, 0.4) * vec3(0.92, 0.84, 0.70);
 	float tt = (r3.g - 0.5) * 0.5; float km = smoothstep(0.35, 0.65, c.r + tt * 0.6), kc = smoothstep(0.35, 0.65, c.g + tt * 0.4), kp = smoothstep(0.20, 0.45, c.b + tt * 0.35), kv = smoothstep(0.68, 0.76, c.b + tt * 0.12);     // azul: 0 vegetacao, 0.5 terra, 1 pavimento
-	float prox = texture(rebaixo, ((w.xz + tamanho * 0.5) * 0.5 + 0.5) / (tamanho * 0.5 + 1.0)).g; float kb = smoothstep(0.72, 0.95, prox + tt * 0.45);
+	float prox = texture(rebaixo, ((w.xz - origem) * 0.5 + 0.5) / (medida * 0.5 + 1.0)).g; float kb = smoothstep(0.72, 0.95, prox + tt * 0.45);
 	vec3 a = mix(rv, cp, kc); a = mix(a, mt, km); a = mix(a, bm, max(kp, kb)); a = mix(a, mix(texture(pav_a, p1 * 1.1).rgb, texture(pav_a, p2 * 1.4).rgb, 0.4) * mix(vec3(1.15, 1.10, 1.02), vec3(0.88, 0.84, 0.78), smoothstep(0.35, 0.65, r2.g)), kv);
 	vec2 gx = dFdx(w.xz), gy = dFdy(w.xz); vec4 qt = quintal_em(w.xz, clamp(0.5 * log2(max(dot(gx, gx), dot(gy, gy)) + 1e-8), 0.0, 3.0)); float kl = smoothstep(0.38, 0.62, qt.r + tt * 0.25), kq = smoothstep(0.42, 0.58, qt.g);
 	if (kl > 0.0) a = mix(a, mix(textureGrad(relva_a, w.xz / 2.3, gx / 2.3, gy / 2.3).rgb, gb, 0.25) * mix(vec3(0.50, 0.80, 0.34), vec3(0.62, 0.84, 0.40), r1.r), kl);

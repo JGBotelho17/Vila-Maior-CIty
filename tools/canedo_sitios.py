@@ -61,12 +61,12 @@ def relevo(m):
     """Os adros ficam quase planos; entre o edificio e a rua o terreno faz uma rampa direita, sem altos nem covas."""
     for k, g in (('cs_ana', ANA.buffer(1.6)), ('cs_dores', DORES.buffer(2.6)), ('cs_mort', MORT.buffer(1.2)), ('cs_matriz', MATRIZ.buffer(1.8)), ('cs_gnr', GNR.buffer(1.2))):
         if not tem(m, k): continue
-        x0, z0, x1, z1 = g.buffer(18).bounds; s = np.s_[int((z0 + m.HALF) // m.G):int((z1 + m.HALF) // m.G) + 2, int((x0 + m.HALF) // m.G):int((x1 + m.HALF) // m.G) + 2]; P = shapely.points(m.X[s], m.Z[s]); d = shapely.distance(g, P); h = m.H[s]; y = float(np.median(h[d < .1])); rua = m.RALL.intersection(g.buffer(30))
+        x0, z0, x1, z1 = g.buffer(18).bounds; s = np.s_[int((z0 - m.Z0) // m.G):int((z1 - m.Z0) // m.G) + 2, int((x0 - m.X0) // m.G):int((x1 - m.X0) // m.G) + 2]; P = shapely.points(m.X[s], m.Z[s]); d = shapely.distance(g, P); h = m.H[s]; y = float(np.median(h[d < .1])); rua = m.RALL.intersection(g.buffer(30))
         if rua.is_empty: e, yr = np.full(d.shape, 99.), np.full(d.shape, y)
         else: e = shapely.distance(rua, P); q = shapely.get_coordinates(shapely.line_interpolate_point(shapely.shortest_line(P, rua), 1, normalized=True)).reshape(*d.shape, 2); yr = m.bil(m.H, q[..., 0], q[..., 1])
         b = np.maximum(e - 3., 0); a = np.clip(d / np.maximum(d + b, .1), 0, 1); alvo = y + (yr - y) * a; w = np.clip((17 - d - e) / 5, 0, 1); w = np.maximum(w, np.clip(1 - d / 7, 0, 1)); w = w * w * (3 - 2 * w) * np.clip((e - .5) / 1.5, 0, 1); h += (alvo - h) * w
     if tem(m, 'cs_gnr'):       # descida do portao para o patio dos carros: sempre a mesma inclinacao (15 %), para qualquer carro voltar a subir
-        c = X((465, -235), (465.3, -228), (467.8, -218), (467.5, -207)); L = LineString(c); x0, z0, x1, z1 = L.buffer(9).bounds; s = np.s_[int((z0 + m.HALF) // m.G):int((z1 + m.HALF) // m.G) + 2, int((x0 + m.HALF) // m.G):int((x1 + m.HALF) // m.G) + 2]; P = shapely.points(m.X[s], m.Z[s]); h = m.H[s]
+        c = X((465, -235), (465.3, -228), (467.8, -218), (467.5, -207)); L = LineString(c); x0, z0, x1, z1 = L.buffer(9).bounds; s = np.s_[int((z0 - m.Z0) // m.G):int((z1 - m.Z0) // m.G) + 2, int((x0 - m.X0) // m.G):int((x1 - m.X0) // m.G) + 2]; P = shapely.points(m.X[s], m.Z[s]); h = m.H[s]
         y0 = float(m.bil(m.H, *[np.array([v]) for v in c[0]])[0]); u = shapely.line_locate_point(L, P); alvo = y0 - 4.2 * u / L.length; w = np.clip((6.5 - shapely.distance(L, P)) / 3, 0, 1); w = w * w * (3 - 2 * w); e = shapely.distance(m.RALL.intersection(L.buffer(30)), P); h += (alvo - h) * w * np.clip((e - .5) / 1.5, 0, 1)
 
 # ---------------------------------------------------------------- pecas

@@ -166,7 +166,7 @@ func _fisica(s: PhysicsDirectBodyState3D) -> void:
 	var pf := Vector3(-b.z.x, 0, -b.z.z).normalized()      # o terreno sao triangulos de 2 m: o pneu le uma media ao longo da marcha e nao sente as arestas
 	for r in rodas:
 		var top := pos + b * (r.ponto + Vector3(0, d.raio + .28, 0)); var alc: float = d.raio + .28 + .12; var h := 1e9; r.toca = false; var y := (mundo.altura(top.x - pf.x * 1.1, top.z - pf.z * 1.1) + mundo.altura(top.x + pf.x * 1.1, top.z + pf.z * 1.1) + 2 * (mundo.altura(top.x - pf.x * .55, top.z - pf.z * .55) + mundo.altura(top.x + pf.x * .55, top.z + pf.z * .55) + mundo.altura(top.x, top.z))) * .125; r.nrm = (mundo.normal(top.x - pf.x, top.z - pf.z) + mundo.normal(top.x, top.z) + mundo.normal(top.x + pf.x, top.z + pf.z)).normalized(); r.sup = mundo.superficie(top.x, top.z)
-		if absf(top.x) < mundo.tam * .5 - 1 and absf(top.z) < mundo.tam * .5 - 1: h = (top.y - y) / maxf(b.y.y, .3)
+		if mundo.no_mapa(top.x, top.z, 1): h = (top.y - y) / maxf(b.y.y, .3)
 		if h < 0.0: h = 0.0
 		if h > alc or h > .3:       # viadutos, passeios
 			var q := PhysicsRayQueryParameters3D.create(top, top - b.y * alc, 2); var hit := esp.intersect_ray(q)

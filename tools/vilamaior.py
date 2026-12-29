@@ -42,16 +42,16 @@ def passeios(m):
 def limpo(): return shapely.union_all([ADRO, RECREIO, Polygon(CAMPO), *[c.buffer(1.3) for c in CAMINHOS], *[Point(c).buffer(3) for c in CAPELINHAS], CURVA_FAJOUCO])
 def nivela(m):
     """Cada casa assenta num terreno quase plano, como na realidade: o declive natural fica para as bermas do lote. So na zona detalhada; as estradas, as aguas e os sitios feitos a mao nao mexem."""
-    n = 0; alt = []; som = np.zeros_like(m.H); pes = np.zeros_like(m.H); fx = shapely.union_all([m.locais.limpo(), m.DECKS.buffer(6)]); shapely.prepare(fx); H0 = m.H.copy(); G, HF = m.G, m.HALF
+    n = 0; alt = []; som = np.zeros_like(m.H); pes = np.zeros_like(m.H); fx = shapely.union_all([m.locais.limpo(), m.DECKS.buffer(6)]); shapely.prepare(fx); H0 = m.H.copy(); G = m.G
     for g, p in m.bld:
         c = g.centroid
         if p.get('local') or g.area < 40 or g.area > 1200 or not m.detalhado(c.x, c.y) or fx.intersects(g): continue
-        R = 9.; x0, z0, x1, z1 = g.bounds; i0, i1 = max(0, int((z0 - R + HF) / G)), min(m.N, int((z1 + R + HF) / G) + 2); j0, j1 = max(0, int((x0 - R + HF) / G)), min(m.N, int((x1 + R + HF) / G) + 2)
-        xx, zz = np.meshgrid(np.arange(j0, j1) * G - HF, np.arange(i0, i1) * G - HF); d = shapely.distance(g, shapely.points(xx, zz)); h = H0[i0:i1, j0:j1]; q = d < 1.5
+        R = 9.; x0, z0, x1, z1 = g.bounds; i0, i1 = max(0, int((z0 - R - m.Z0) / G)), min(m.NZ, int((z1 + R - m.Z0) / G) + 2); j0, j1 = max(0, int((x0 - R - m.X0) / G)), min(m.NX, int((x1 + R - m.X0) / G) + 2)
+        xx, zz = np.meshgrid(np.arange(j0, j1) * G + m.X0, np.arange(i0, i1) * G + m.Z0); d = shapely.distance(g, shapely.points(xx, zz)); h = H0[i0:i1, j0:j1]; q = d < 1.5
         if q.sum() < 4: continue
         w = np.clip(1 - (d - 2.5) / 6, 0, 1); w = w * w * (3 - 2 * w); alvo = float(np.median(h[q])); som[i0:i1, j0:j1] += w * (alvo + (h - alvo) * .22 - h); pes[i0:i1, j0:j1] += w; n += 1; alt.append(float(np.ptp(h[q])))
     k = pes > 1e-4; dz = np.zeros_like(som); dz[k] = som[k] / np.maximum(pes[k], 1)
-    est = np.asarray(m.ndimage.distance_transform_edt(~m.na_grelha(shapely.union_all([m.RALL, m.DECKS]).buffer(.6)))) * G; t = np.clip((est - 1.5) / 5, 0, 1); dz *= t * t * (3 - 2 * t); ii, jj = np.nonzero(np.abs(dz) > .01); s = shapely.contains_xy(fx, jj * G - HF, ii * G - HF); dz[ii[s], jj[s]] = 0
+    est = np.asarray(m.ndimage.distance_transform_edt(~m.na_grelha(shapely.union_all([m.RALL, m.DECKS]).buffer(.6)))) * G; t = np.clip((est - 1.5) / 5, 0, 1); dz *= t * t * (3 - 2 * t); ii, jj = np.nonzero(np.abs(dz) > .01); s = shapely.contains_xy(fx, jj * G + m.X0, ii * G + m.Z0); dz[ii[s], jj[s]] = 0
     m.H += dz; m.STATS['terrenos_nivelados'] = n; m.STATS['desnivel_debaixo_das_casas_mediana_m'] = round(float(np.median(alt)), 2) if alt else 0; m.log('terrenos nivelados', n, 'maior mexida %.2f m' % np.abs(dz).max())
 
 def _capelinha(m, c):
