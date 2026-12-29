@@ -434,7 +434,8 @@ func _malhas(r: Dictionary, tudo := true) -> bool:
 		if not tudo and Time.get_ticks_usec() - t0 > 1500: return false
 		CaixaNegra.fase = "mapa: colisoes"; var fo := ConcavePolygonShape3D.new(); fo.backface_collision = true; fo.set_faces(r.faces.pop_back()); r.formas.append(fo)
 	return true
-func _montar(r: Dictionary) -> void:
+var a_por: Array = []      # placas, lojas e outros aderecos com malha propria que ainda faltam: [no do bloco, adereco]
+func _montar(r: Dictionary, tudo := true) -> void:
 	_malhas(r); CaixaNegra.fase = "mapa: montar zona"
 	var c: Vector2i = r.c; if pedidos.has(c): WorkerThreadPool.wait_for_task_completion(pedidos[c])
 	pedidos.erase(c); var no := Node3D.new(); no.position = Vector3(c.x * 256 - tam * .5 + 128, 0, c.y * 256 - tam * .5 + 128); add_child(no); var b := {no = no, c = c, r = r, perto = false, passo = 0, parte = 0}; r.cel_k = r.cel.keys()
@@ -453,7 +454,8 @@ func _montar(r: Dictionary) -> void:
 	for a in adereços_bloco.get(c, []):
 		if a.t in ["stop", "give_way", "paragem", "localidade", "semaforo"]: continue      # ja vem no bloco, desenhados por tools/ruas.py
 		if g.has(a.t): g[a.t].append(Transform3D(Basis(Vector3.UP, a.r), Vector3(a.x, a.y, a.z) - no.position))
-		else: no.add_child(_no_adereço(a, no.position))
+		elif tudo: no.add_child(_no_adereço(a, no.position))
+		else: a_por.append([no, a])
 	for k in g:
 		if g[k].is_empty(): continue
 		var mm := MultiMesh.new(); mm.transform_format = MultiMesh.TRANSFORM_3D; mm.mesh = {candeeiro = malha_cand, poste = malha_poste, torre = malha_torre}[k]; mm.instance_count = g[k].size()
@@ -495,9 +497,11 @@ func adiantar(tudo := false) -> void:
 	trinco.lock(); fila.append_array(prontos); prontos.clear(); trinco.unlock()
 	while fila.size():
 		if not tudo and not _malhas(fila[0], false): return
-		_montar(fila.pop_front())
+		_montar(fila.pop_front(), tudo)
 		if not tudo: return
 	var t0 := Time.get_ticks_usec()
+	while a_por.size() and (tudo or Time.get_ticks_usec() - t0 < 700):
+		CaixaNegra.fase = "mapa: aderecos"; var q: Array = a_por.pop_back(); if is_instance_valid(q[0]) and not q[0].is_queued_for_deletion(): q[0].add_child(_no_adereço(q[1], q[0].position))
 	while a_juntar.size() and Time.get_ticks_usec() - t0 < 700:
 		var b: Dictionary = blocos.get(a_juntar[0], {}); if b.is_empty() or b.passo >= 3: a_juntar.pop_front()
 		else: _perto(b, true, false)
