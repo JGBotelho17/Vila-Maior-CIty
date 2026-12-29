@@ -1,4 +1,4 @@
-# Testes e limitações, versão 0.34 (29/12/2026)
+# Testes e limitações, versão 0.35 (29/12/2026)
 ## Executado, em Linux, sem placa gráfica
 | Carro | 0-100 km/h | Velocidade aos 45 s | 100-0 com ABS | Lateral |
 |---|---|---|---|---|
@@ -21,6 +21,13 @@
 - BMW 118d: traseira refeita (farolins, tampa, para-choques, matrícula e escape) a partir de fotografias da Wikimedia, só vistas. Medidas tiradas a olho.
 - Portagens de Gião e Canedo (A32) e de Sandim (A41): Via Verde sem parar e vias de pagamento com barreira. Real, pela fotografia aérea e pelos dados abertos: sítio, cinco vias, sentidos e tamanho da cobertura. Aproximado: alturas, cores, letreiros, cabinas e preço (1 €). Substitui a decisão antiga de não ter cancelas; em provas e fugas ficam abertas.
 - Testes novos: `autoestradas`, `autoestrada_a_fundo` e `portagens`. Bateria completa com tudo junto, em Linux, sem placa gráfica e sem as missões: 70 de 71 sem falhas. Falhou `choques`, por acaso como antes (2 de 80 carros batidos subiram demais), e passou nas duas repetições. FPS junto às praças por medir numa placa gráfica a sério.
+
+## Novo na 0.35: Travessa do Larvão
+- **O mapa mudou:** precisa dos ZIP da 0.35 ou de ser gerado.
+- Real, medido na fotografia aérea de 2021: contornos dos telhados, muros, entrada dos carros e largura da travessa. Visto nas fotografias do dono do projeto: a frente da casa 74, a casa térrea, a garagem, a arrecadação, o muro com lanças, o mato e as cores dos vizinhos. O portão 48 e a rede verde em frente seguem a descrição de um vídeo dele.
+- Estimado: alturas, medidas dos vãos, as traseiras, o lado norte e parte do lado sul da casa.
+- O terreno estava três metros acima da rua neste sítio e foi corrigido.
+- Teste novo: `larvao`, que percorre a travessa nos dois sentidos e bate no muro e no portão. Passou em Linux, sem placa gráfica, num mapa de ensaio.
 
 ## Novo na 0.35: matrículas no telemóvel
 - Aplicação Matrícula: 1 a 8 letras ou números, com ou sem traços quando são 6. Grátis, uma por carro, à frente e atrás, e fica gravada. Não precisa de gerar o mapa.
