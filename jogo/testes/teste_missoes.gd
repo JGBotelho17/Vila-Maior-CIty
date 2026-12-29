@@ -1,5 +1,5 @@
 extends RefCounted
-## Testes das missoes: godot --headless --path jogo --fixed-fps 120 -- --teste=missoes [lista|mario|reboque|teste|raro|encontro|fuga|corrida|gravar|perto|dealer_lista|dealer|dealer_falhar|dealer_gnr|dealer_gravar|telemovel]
+## Testes das missoes: godot --headless --path jogo --fixed-fps 120 -- --teste=missoes [lista|mario|reboque|teste|raro|encontro|fuga|corrida|gravar|perto|dealer_lista|dealer|dealer_falhar|dealer_gnr|dealer_gravar|telemovel|matricula]
 var t; var p; var tr: Trabalhos; var ms: Missoes; var voltas := 0
 func correr(teste, op: PackedStringArray) -> void:
 	Engine.max_physics_steps_per_frame = 60; t = teste; p = t.principal; tr = p.trab; ms = tr.missoes; p.jogar(); p.hora = 10.0
@@ -33,6 +33,8 @@ func dealer_gnr() -> void: await _d().gnr()
 func dealer_gravar() -> void: await _d().gravar()
 func dealer_fotos() -> void: await _d().sitios()
 func telemovel() -> void: await _d().telemovel()
+func matricula() -> void: await _d().matricula()
+func matricula_fotos() -> void: await _d().matricula_fotos()
 func telemovel_peso() -> void: await load("res://testes/teste_dealer.gd").new(self).custo()
 func telemovel_fotos() -> void: await _d().fotos()
 func so_garagem() -> void: tr.dinheiro = 1000; p.gar.garagens = ["vm", "fagilde"]; await _garagem_de_noite()

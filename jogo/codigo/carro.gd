@@ -93,7 +93,13 @@ func _matriculas(malha: MeshInstance3D) -> void:
 			for q in a:
 				if signf(q.z) == lado: cx = AABB(q, Vector3.ZERO) if n == 0 else cx.expand(q); n += 1
 			if n == 0: continue
-			var l := Label3D.new(); l.text = "VM-26-VM"; l.font_size = 96; l.pixel_size = cx.size.x / 560.0; l.outline_size = 0; l.modulate = Color(.02, .02, .025); l.shaded = true; l.position = cx.get_center() + Vector3(0, 0, lado * (cx.size.z * .5 + .004)); l.rotation.y = 0.0 if lado > 0 else PI; l.layers = 2; add_child(l)
+			var l := Label3D.new(); l.font_size = 96; l.pixel_size = cx.size.x / 560.0; l.set_meta("px", l.pixel_size); l.outline_size = 0; l.modulate = Color(.02, .02, .025); l.shaded = true; l.position = cx.get_center() + Vector3(0, 0, lado * (cx.size.z * .5 + .004)); l.rotation.y = 0.0 if lado > 0 else PI; l.layers = 2; add_child(l); chapas.append(l)
+	por_matricula(d.get("matricula", Garagem.MATRICULA))
+var chapas: Array[Label3D] = []
+## as letras encolhem se a matricula for mais larga do que a de origem, para nao sairem da chapa
+func por_matricula(t: String) -> void:
+	for l in chapas:
+		var f := ThemeDB.fallback_font; l.text = t; l.pixel_size = float(l.get_meta("px")) * minf(1.0, f.get_string_size(Garagem.MATRICULA, HORIZONTAL_ALIGNMENT_LEFT, -1, 96).x / maxf(f.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, 96).x, 1))
 
 ## quanto as molas cedem com o carro parado, a frente e atras; a suspensao fica presa essa diferenca acima, para a roda assentar no sitio do modelo
 const ASSENTA := [.068, .056]
