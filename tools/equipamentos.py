@@ -24,7 +24,7 @@ def _desporto(m):
     d = m.locais.centro.bairros.desporto; return d if d.feito(m) else None
 def campos(m):
     """Campos da fonte de dados, menos os que estao feitos a mao."""
-    return [g for g, p in m.luse if p.get('class') == 'pitch' and g.geom_type == 'Polygon' and 150 < g.area < 12000 and m.AREA.buffer(-8).contains(g) and not (ativo(m) and (g.intersects(TAPETE) or _desporto(m) and g.intersects(_desporto(m).RINGUE)))]
+    return [g for g, p in m.luse if p.get('class') == 'pitch' and g.geom_type == 'Polygon' and 150 < g.area < 12000 and m.AREA.buffer(-8).contains(g) and not (ativo(m) and (g.intersects(TAPETE) or _desporto(m) and g.intersects(_desporto(m).RINGUE) or m.locais.centro.bairros.estadio_canedo.campo_a_mao(m, g)))]
 def limpo(): return shapely.union_all([TAPETE.buffer(.7), CEMITERIO.buffer(.7), BORRACHA])
 def relevo(m):
     """Os campos sao planos: assenta o terreno num plano, com taludes suaves e sem mexer nas estradas."""
