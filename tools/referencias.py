@@ -33,7 +33,7 @@ def dentro(m, g): return m.AREA.buffer(-20).contains(g)
 def sem_posto(g): return any(Polygon(b[0]).distance(g) < 60 for b in BOMBAS)
 def pavimento(m):
     if not dentro(m, ADRO): return
-    g = ADRO.difference(Point(X((433.8, -501))[0]).buffer(9.6)); m.RU[2] = shapely.union_all([m.RU[2], g]); m.RU[1] = m.RU[1].difference(g)
+    g = ADRO.difference(Point(X((433.8, -501))[0]).buffer(10.4)); m.RU[2] = shapely.union_all([m.RU[2], g]); m.RU[1] = m.RU[1].difference(g)
 def edificios(m, bld):
     velhos = [Polygon(q) for q in SOLAR + TOLDOS + [LAVAGEM] + [b[0] for b in BOMBAS]] + [g for g, _ in LOJAS]
     t = shapely.union_all([g for g in velhos if dentro(m, g)])
@@ -78,16 +78,7 @@ def _loja(m, B, g):
     for a, b in zip(c, np.roll(c, -1, 0)):
         if math.dist(a, b) < 3.2: continue
         r = lado(a, b, y, (a + b) / 2 - ce); caixa(D, r, .5, r.L - .5, .3, 2.6, 0, .05, (.08, .10, .12), .9, 'f'); caixa(D, r, 0, r.L, 2.9, 3.4, 0, .06, (.02, .16, .42) if nome else (.55, .03, .03), .1, 'f')
-def _piedade(m, B, g):
-    """Capela em octogono, com telhado escuro e cruz no topo."""
-    D = B['detalhe']; ce = np.array(g.centroid.coords[0]); ys = _solo(m, g); y = float(np.median(ys)); c = np.array(g.simplify(.6).exterior.coords)[:-1]; m.wall_ring(B, 'muro_reboco', c, ys.min() - 1, y + 5.2, (.95, .94, .91), .1, y)
-    m.hip(B, Polygon(c), y + 5.2, .42, .6, np.array([.24, .25, .27]), .3)
-    for a, b in zip(c, np.roll(c, -1, 0)):
-        if math.dist(a, b) < 2.2: continue
-        r = lado(a, b, y, (a + b) / 2 - ce); u = r.L / 2; caixa(D, r, 0, r.L, 0, .7, 0, .08, PEDRA, 0, 'fc'); caixa(D, r, 0, r.L, 4.8, 5.2, 0, .1, PEDRA, 0, 'fb'); caixa(D, r, u - .42, u + .42, 1.7, 4., 0, .07, PEDRA, 0, 'fced'); caixa(D, r, u - .3, u + .3, 1.85, 3.85, 0, .1, (.08, .10, .16), .8, 'f')
-    s = max(zip(c, np.roll(c, -1, 0)), key=lambda s: ((s[0] + s[1]) / 2 - ce) @ np.array([-.35, .93]) + .3 * math.dist(*s)); r = lado(*s, y, (s[0] + s[1]) / 2 - ce); u = r.L / 2; caixa(D, r, u - 1.1, u + 1.1, 0, 3.1, 0, .16, PEDRA, 0, 'fced'); caixa(D, r, u - .85, u + .85, 0, 2.8, 0, .2, (.13, .06, .03), .1, 'f')
-    t = y + 5.2 + .42 * math.sqrt(g.area / math.pi) + .1; caixa(D, Ref(ce - [.07, 0], ce + [.07, 0], t), 0, .14, -.6, 1.9, -.07, .07, PEDRA, 0); caixa(D, Ref(ce - [.5, 0], ce + [.5, 0], t), 0, 1, 1.1, 1.25, -.07, .07, PEDRA, 0)
-
+def _piedade(m, B, g): import canedo_sitios; canedo_sitios.piedade(m, B, g)       # feita a parte, com as outras capelas de Canedo
 def _dossel(m, q, alto, faixa, teto, esp, passo=0, pernas=.16):
     """Cobertura plana sobre pilares. Devolve o referencial e o chao."""
     c = np.asarray(q, float); g = Polygon(c); ce = c.mean(0); D = m.chunks[m.cid(*ce)]['detalhe']; ys = _solo(m, g); y = float(np.median(ys)); o = np.array(shapely.geometry.polygon.orient(g, -1).exterior.coords)[:-1]

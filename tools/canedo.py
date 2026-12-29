@@ -21,7 +21,14 @@ PREDIOS = _fila(((-210.5, 315.6), (-175.4, 306.8), (-156, 300.7), (-137, 293.6),
     _fila(((113.5, 204.9), (121.4, 190), (125.2, 178.4), (130, 157), (136.2, 138.3), (140, 121.3), (141.3, 103.2)), ((100.4, 194.1), (105.5, 184), (109.5, 173.7), (115.8, 154.2), (118.6, 133.8), (122, 112.3), (126.5, 99.2)),
         (BEGE, TELB, BEGE2, 2, 'r'), (BEGE, TELB, BEGE2, 2, 'r'), (BEGE2, TEL, BEGE, 2, 'r'), (ROSA, TEL, ROSA, 2, 'r'), (BEGE, TEL, BEGE2, 2, 'r'), (BEGE2, TEL, BEGE, 2, 'r')) + \
     _fila(((329.5, -24), (325.3, -5), (318.5, 17.5), (312.5, 28)), ((338.6, -23.5), (342.4, -4.5), (334.5, 22), (324.5, 36.5)), *[((.74, .74, .73), (.36, .22, .17), LAR, 3, 'o')] * 3)
+TALHO_I = len(PREDIOS) - 1
+# predios da Rua Principal a poente do posto da GNR, vistos no local a 29/12/2026: habitacao com varandas redondas ('h'), lojas com grades e o bloco de tijolo claro
+PREDIOS += _fila(((448.4, -246.5), (431.3, -242.05), (414.2, -237.6)), ((443.6, -264.8), (426.5, -260.3), (409.4, -255.8)), *[((.76, .60, .52), TELB, BRANCO, 2, 'h')] * 2) + _fila(((396.5, -227.), (371.7, -217.6)), ((389.5, -245.4), (364.8, -235.8)), ((.80, .80, .78), TELB, (.70, .71, .71), 2, 'g')) + \
+    _fila(((357., -174.7), (375.7, -181.8)), ((361.8, -159.1), (381., -165.5)), ((.84, .67, .50), TELB, BRANCO, 3, 'r')) + _fila(((374.4, -185.3), (393., -191.5)), ((379.5, -170.), (397.7, -175.5)), ((.84, .67, .50), TELB, BRANCO, 3, 'r')) + _fila(((391.9, -194.5), (407.8, -200.)), ((396.9, -178.4), (413.3, -183.4)), ((.84, .67, .50), TELB, BRANCO, 3, 'r'))
 GP = [Polygon(q[0]).buffer(0) for q in PREDIOS]
+# largos abertos a frente destes predios: (lote, carros estacionados: sitio e rumo)
+FRENTES = [(Polygon(X((413.4, -238), (409, -222), (446, -236), (449.5, -247))), ()), (Polygon(X((371, -217.6), (375.5, -207), (400, -217.5), (397.3, -227.2))), ((379, -212.6), (390.5, -217.2))),
+    (Polygon(X((356.4, -175), (362, -197.5), (386, -211), (412, -220.5), (408.6, -200), (392.5, -193.5), (375, -184))), ((372, -191), (379, -194), (389.5, -199.5), (396, -202), (405, -205)))]
 LOJA = ('CAFÉ', 'CMP', 'SEGUROS', 'MODA', 'FARMÁCIA', 'SUPER POUPANÇA', '', 'PADARIA', 'ÓTICA', '', 'CABELEIREIRO', 'FLORISTA', 'IMOBILIÁRIA', '', 'SAPATARIA')
 # ---- USF: referencial da rua, u para poente e v para dentro do terreno
 _t, _n = np.array([-.969, .247]), np.array([.247, .969]); U0 = X((-113, 311.6))[0]
@@ -45,7 +52,7 @@ def pavimento(m):
 def passeios(m):
     if not feito(m): return Polygon()
     fr = shapely.union_all([LineString(q[0][:2]).buffer(2.4, cap_style=2) for q in PREDIOS]).buffer(1).buffer(-1); return shapely.union_all([fr, CALC, Polygon(US((12.6, -.5), (12.6, 4.4), (36, 4.4), (36, -4)))]).difference(shapely.union_all([m.RALL, JB, ESPL.buffer(.1), *GP]))
-def limpo(): return shapely.union_all([*[g.buffer(1.5) for g in GP], USF, USF_E, USF_P, USF_R, FLOR, FLOR_T, VIDR, VIDR_L, STAND, JB, CALC, LUG, CONT.buffer(1)])
+def limpo(): return shapely.union_all([*[g for g, _ in FRENTES], *[g.buffer(1.5) for g in GP], USF, USF_E, USF_P, USF_R, FLOR, FLOR_T, VIDR, VIDR_L, STAND, JB, CALC, LUG, CONT.buffer(1)])
 def edificios(m, bld):
     if not feito(m): return
     for b in bld:
@@ -85,16 +92,20 @@ def _predio(m, B, i):
     L = f.L; k = max(2, round(L / 4.6)); w = L / k; caixa(D, f, 0, L, H0 - .35, H0 - .05, 0, .12, tuple(x * .8 for x in cp), .1, 'fcb')
     for j in range(k):       # lojas no res do chao, com pilares e letreiros
         u = j * w; caixa(D, f, u - .18 if j else 0, u + .18, 0, H0 - .3, 0, .3, tuple(x * .9 for x in cp), .1, 'fed'); a, b = u + .3, u + w - .3
+        if est == 'h':       # so habitacao: janelas com estore e uma entrada ao meio
+            if j == k // 2: caixa(D, f, a, a + 1.8, 0, 2.5, 0, .05, (.70, .70, .69), .1, 'fced'); caixa(D, f, a + .15, a + 1.65, .1, 2.35, .05, .055, VIDRO, .9, 'f'); caixa(D, f, a - .3, a + 2.1, 2.55, 2.75, 0, 1., (.45, .20, .13), .1, 'fctbed')
+            else: _jan(D, f, a + .5, .95, 1.4, 1.35, n=2, estore=(0, .5, 1.)[(i + j) % 3])
+            continue
         if est != 'o' and j == k // 2: caixa(D, f, a, b, 0, H0 - .4, 0, .02, tuple(x * .7 for x in cp), .1, 'f'); caixa(D, f, (a + b) / 2 - .65, (a + b) / 2 + .65, 0, 2.3, .02, .05, (.70, .70, .69), .1, 'fced'); caixa(D, f, (a + b) / 2 - .5, (a + b) / 2 + .5, .15, 2.15, .05, .055, VIDRO, .9, 'f'); continue
         caixa(D, f, a, b, .25, 2.75, 0, .03, VIDRO, .9, 'f'); caixa(D, f, a, b, 0, .25, 0, .06, GRAN, 0, 'fc'); [caixa(D, f, x - .03, x + .03, .25, 2.75, .03, .06, (.22, .22, .23), .2, 'fed') for x in np.linspace(a, b, 4)]
-        tx = LOJA[(i * 3 + j) % len(LOJA)] if not (i == len(GP) - 1 and j == k // 2) else 'TALHO JARDIM'; cl = ((.42, .06, .06) if 'TALHO' in tx else ((.10, .18, .36), (.12, .13, .14), (.55, .54, .50), (.10, .28, .18), (.45, .10, .08))[(i + 2 * j) % 5]); caixa(D, f, a, b, 2.75, 3.12, .0, .1, cl, .1, 'fcb')
+        tx = LOJA[(i * 3 + j) % len(LOJA)] if not (i == TALHO_I and j == k // 2) else 'TALHO JARDIM'; cl = ((.42, .06, .06) if 'TALHO' in tx else ((.10, .18, .36), (.12, .13, .14), (.55, .54, .50), (.10, .28, .18), (.45, .10, .08))[(i + 2 * j) % 5]); caixa(D, f, a, b, 2.75, 3.12, .0, .1, cl, .1, 'fcb')
         if tx and (i + j) % 2 == 0 or 'TALHO' in tx: p = f.p((a + b) / 2, 2.94, .13); _placa(m, *p, f.n, min(b - a - .3, .32 * len(tx) + .6), .3, tx, cl, (.90, .90, .88) if sum(cl) < 1.2 else (.1, .1, .12))
         if (i + 2 * j) % 5 == 3 and est != 'o': m.bairros._toldo(D, f, a, b, 2.72, 1.25, ((.72, .70, .62), (.40, .10, .10), (.14, .30, .20))[(i + j) % 3], .4)
     for z in range(n):       # habitacao: varandas e janelas alternadas
         v = H0 + z * HP
         for j in range(k):
-            u = j * w; var = (j % 3 != 1) if est != 'o' else (j % 3 != 1 or k < 3); es = (.0, .45, .8, .25)[(i * 5 + z * 3 + j * 7) % 4]
-            if var: _varanda(D, f, u + .35, u + w - .35, v + .02, cv, 1.15, est == 'o', est == 'g'); _jan(D, f, u + .7, v + .08, 1.5, 2.1, n=2, estore=es); _jan(D, f, u + 2.55, v + .95, min(1.2, w - 3.1), 1.2, n=1, estore=es) if w > 4 else None
+            u = j * w; var = (j % 3 != 1) if est not in 'oh' else (j % 3 != 1 or k < 3 or est == 'h'); es = (.0, .45, .8, .25)[(i * 5 + z * 3 + j * 7) % 4]
+            if var: _varanda(D, f, u + .35, u + w - .35, v + .02, cv, 1.15, est in 'oh', est == 'g'); _jan(D, f, u + .7, v + .08, 1.5, 2.1, n=2, estore=es); _jan(D, f, u + 2.55, v + .95, min(1.2, w - 3.1), 1.2, n=1, estore=es) if w > 4 else None
             else: _jan(D, f, u + .5, v + .85, w - 1., 1.35, n=3, estore=es) if est != 'o' else [_jan(D, f, u + x, v + .85, 1.35, 1.25, n=2, estore=es) for x in (.5, w - 1.85)]
         if est == 'o': caixa(D, f, 0, L, v - .02, v + .02, 0, .015, (.58, .58, .57), 0, 'f')
     t = lado(E_, F, y, (E_ + F) / 2 - ce); [_jan(D, t, u, v + .8, 1.3, 1.3, estore=.4 * ((int(u) + z) % 3)) for z, v in enumerate([.3] + [H0 + k_ * HP for k_ in range(n)]) for u in np.arange(1.2, t.L - 1.8, 3.4) if i > 4 or v + .7 > _y(m, t.p(u + .6, 0, 1.)[::2]) + 2.45 - y]
@@ -172,6 +183,10 @@ def _muro(m, pts, alto, cor, e=.24, passo=3.):
 def exteriores(m, CHAO):
     if not feito(m): return
     livre = lambda g: g.difference(shapely.union_all([m.RALL.intersection(g.buffer(5)).buffer(.05), m.BU.intersection(g.buffer(5)), m.SW.intersection(g.buffer(5))])); BT = (.56, .55, .52)
+    for i, (g, carros) in enumerate(FRENTES):
+        CHAO += [(q, 85, 140) for q in m.polys(livre(g)) if q.area > .4]; m.OCUPADO.append(g); f = PREDIOS[TALHO_I + 1 + (0, 2, 4)[i]][0]; t = (f[1] - f[0]) / math.dist(f[0], f[1]); n = np.array([-t[1], t[0]])
+        for k, p in enumerate(X(*carros) if carros else ()):
+            if not ruas.alarga(m, 1.6).contains(Point(p)): m.props.append(dict(t='carro', x=round(float(p[0]), 2), y=round(_y(m, p) + .05, 2), z=round(float(p[1]), 2), r=round(math.atan2(*(n if k % 2 else -n)), 3), mod=(k * 3 + i) % 4))
     CHAO += [(q, k, c) for g, k, c in ((FLOR_T, 255, 150), (VIDR_L, 170, 130), (STAND, 0, 80), (Polygon(US((12.6, 4.4), (30.4, 4.4), (30.4, 6.2), (12.6, 6.2))), 255, 180), (Polygon(US((12.6, 6), (13, 6), (13, 48), (12.6, 48))), 0, 150)) for q in m.polys(livre(g)) if q.area > .4]
     # USF: pilar da entrada, muros do terreno, guardas e relvado
     p = US((1.7, 1.2))[0]; r = Ref(p - _t * .7, p + _t * .7, _y(m, p)); caixa(m.chunks[m.cid(*p)]['mobil'], r, 0, 1.4, -.5, 1.7, -.2, .2, (.24, .25, .26), .2, 'fcted'); _muro(m, US((2.6, 3), (3., 48), (34.4, 50.4), (34.4, 8)), .9, BT); _guarda(m, *US((30.2, 6.4), (34.4, 6.4)), 1.0, (.20, .21, .22)); _guarda(m, *US((12.9, 5.2), (12.9, 15)), 1.0, (.20, .21, .22)); [_haste(m, p, 4.2, (.18, .19, .20), .07) for p in US((12.2, 16), (12.2, 32), (32, 7))]
@@ -195,4 +210,4 @@ def exteriores(m, CHAO):
 def relvados(m): return [USF_R] if feito(m) else []
 def arvores(m):
     if not feito(m): return []
-    return [(*J(u, o), 2, s) for u, o, s in ((27, 5.6, 1.0), (33.5, 7.2, 1.05), (40, 8.8, .95))] + [(*p, 2, .3) for p in US((11.6, 9), (32, 20), (32, 32))]
+    return [(*J(u, o), 2, s) for u, o, s in ((27, 5.6, 1.0), (33.5, 7.2, 1.05), (40, 8.8, .95))] + [(*p, 2, .3) for p in US((11.6, 9), (32, 20), (32, 32))] + [(*p, 2, .5) for p in X((416.5, -229.5), (427.5, -233.5), (438.5, -237.5), (383.5, -206.8)) if not ruas.alarga(m, .7).contains(Point(p))]

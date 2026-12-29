@@ -1,4 +1,4 @@
-# Testes e limitações, versão 0.27 (28/12/2026)
+# Testes e limitações, versão 0.28 (29/12/2026)
 ## Executado, em Linux, sem placa gráfica
 | Carro | 0-100 km/h | Velocidade aos 45 s | 100-0 com ABS | Lateral |
 |---|---|---|---|---|
@@ -20,6 +20,19 @@
 - BMW 118d: traseira refeita (farolins, tampa, para-choques, matrícula e escape) a partir de fotografias da Wikimedia, só vistas. Medidas tiradas a olho.
 - Portagens de Gião e Canedo (A32) e de Sandim (A41): Via Verde sem parar e vias de pagamento com barreira. Real, pela fotografia aérea e pelos dados abertos: sítio, cinco vias, sentidos e tamanho da cobertura. Aproximado: alturas, cores, letreiros, cabinas e preço (1 €). Substitui a decisão antiga de não ter cancelas; em provas e fugas ficam abertas.
 - Testes novos: `autoestradas`, `autoestrada_a_fundo` e `portagens`. Bateria completa com tudo junto, em Linux, sem placa gráfica e sem as missões: 70 de 71 sem falhas. Falhou `choques`, por acaso como antes (2 de 80 carros batidos subiram demais), e passou nas duas repetições. FPS junto às praças por medir numa placa gráfica a sério.
+
+## Novo na 0.28: Canedo
+- **Precisa do mapa da 0.28.** Com o da 0.27 falha o teste `canedo`.
+- Posto da GNR na Rua Principal, novo: edifício, escada, vedação verde, portão aberto, letreiro, bandeira, pátio e quatro carros da GNR parados. É só cenário. O pátio desce a 15 % para qualquer carro conseguir voltar a subir.
+- Escola refeita: cores, janelas, claraboias, portões, vedação, campos com linhas e cestos, bancos, abrigo de autocarro ondulado, estacionamento com carros e canteiro. Duas passadeiras novas, vistas na fotografia aérea.
+- Capelas da Senhora da Piedade, de Santa Ana, da Senhora das Dores e mortuária, e a igreja de Canedo, refeitas com a forma de cada uma. A de Santa Luzia levou alpendre branco, sineta e muro de suporte com guarda.
+- Arredores: seis prédios, 16 casas e 10 muros acertados pelo que se vê na rua, com os largos à frente dos prédios abertos.
+- Seis sítios novos na lista do mapa.
+- Real, visto no Google Maps e no Street View (só para ver, nada foi copiado): sítios, formas e cores. Aproximado: medidas, alturas, interiores, número de carros e nomes das lojas, que são genéricos.
+- Teste novo: `canedo`, que conduz nos dois sentidos à frente de cada sítio e entra e sai do pátio da GNR. Ao virar para a igreja, o condutor de teste roça na berma da rua estreita (estrago de 0,001). Já acontecia no mapa da 0.27.
+- Bateria completa no mapa final, em Linux, sem placa gráfica: 71 de 72 à primeira, e as nove partes das missões passaram. Falhou `choques`: em três corridas com o mapa da 0.28 passou uma, e com o da 0.27 falhou nas duas. Os piores casos são batidas a 220 km/h em Sandim e na zona de (1457, 530), longe do que mudou. Fica por corrigir.
+- Antes e depois, nas mesmas 13 vistas: até 4 % mais triângulos na maioria, 8 % numa vista da escola e 6 a 10 % junto ao posto da GNR; chamadas de desenho até 4 % na maioria e 16 % na vista da rua junto ao posto; 1 a 3 MB a mais de memória gráfica; a mesma memória do computador; arranque de 4,7 para 5,1 segundos, em média de três vezes. FPS por medir numa placa gráfica a sério.
+- Por fazer: o resto das ruas de Canedo ainda tem casas sorteadas.
 
 ## Novo na 0.27: autoestradas, sítios de Vila Maior e casa 37
 - **Precisa do mapa da 0.27.** O da 0.26 ainda tem as estradas retiradas.

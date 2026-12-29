@@ -1046,6 +1046,18 @@ func sitios(op) -> void:
 		if frente: sai.insert(0, q + f * 3); sai.insert(0, q)
 		if frente: await _leva(l.id + ": sai de frente", CarroIA.medir(sai, 4.0, PackedFloat32Array([6.0]), 2.0), .7)
 		else: print("    ", l.id, ": sai de marcha atras")
+## canedo [SITIO]: passa a conduzir, nos dois sentidos, a frente de cada sitio refeito em Canedo, e entra e sai do patio do posto da GNR
+func canedo(op) -> void:
+	var p = principal; var c: Carro = p.carro; var m: Mundo = p.mundo; p.jogar(); p.transito.ligar(false)
+	var V := func(x: float, z: float) -> Vector3: return Vector3(x, m.altura(x, z), z)
+	for l in [["posto da GNR", 300, -180, 540, -275], ["escola", 170, -300, -60, -430], ["Senhora da Piedade", 445, -400, 400, -600], ["Santa Ana", 1230, -1020, 1420, -1100], ["Senhora das Dores", 1760, -1760, 1850, -1900], ["Santa Luzia", -430, -1230, -600, -1340], ["capela mortuaria", 270, 170, 400, 130], ["igreja", -40, 30, 140, -30]]:
+		if op.size() and not op[0] in l[0]: continue
+		for v in 2:
+			var a: Vector3 = V.call(l[1 + 2 * v], l[2 + 2 * v]); var b: Vector3 = V.call(l[3 - 2 * v], l[4 - 2 * v]); var rt: PackedVector3Array = p.trab.rede.tracar(a, b); var n: String = l[0] + (", ida" if v == 0 else ", volta")
+			ok("ha caminho: " + n, rt.size() > 2, "%.0f m" % Rede.comprimento(rt))
+			if rt.size() > 2: c.dano = 0; await _leva(n, CarroIA.medir(rt, 5.0, PackedFloat32Array([14.0]), 3.0), .85); ok("sem bater: " + n, c.dano < .005, "dano %.3f" % c.dano)
+	var pt := PackedVector3Array([V.call(478, -248.2), V.call(472, -246), V.call(467.5, -243), V.call(465.6, -239), V.call(465, -234), V.call(465.6, -226), V.call(468, -216)])
+	c.dano = 0; olha = 2.5; await _leva("patio da GNR, entra", CarroIA.medir(pt, 4.0, PackedFloat32Array([4.0]), 2.0), .7, 2.5); pt.reverse(); await _leva("patio da GNR, sai", CarroIA.medir(pt, 4.0, PackedFloat32Array([4.0]), 2.0), .7, 2.5); olha = 5.0; ok("portao da GNR livre", c.dano == 0, "dano %.3f" % c.dano)
 func _volta(r: PackedVector3Array) -> float:
 	var q := PackedVector2Array(); var maior := 0.0
 	for x in r: if q.is_empty() or q[-1].distance_to(Vector2(x.x, x.z)) > 3: q.append(Vector2(x.x, x.z))
@@ -1053,9 +1065,11 @@ func _volta(r: PackedVector3Array) -> float:
 	return maior
 ## leva o carro por um percurso ja medido; diz se chegou, e o maior solavanco
 func _leva(nome: String, prc: Dictionary, forca: float, fim := 12.0) -> void:
-	var c: Carro = principal.carro; var d: Vector3 = (prc.pts[1] - prc.pts[0]).normalized(); c.repor(prc.pts[0] + Vector3(0, .3, 0), atan2(-d.x, -d.z)); await _carregado(prc.pts[0]); await passos(120); var s := 1.0; var t := 0.0; var par := 0.0; var salto := 0.0; var onde := Vector3.ZERO
+	var c: Carro = principal.carro; var d: Vector3 = (prc.pts[1] - prc.pts[0]).normalized(); c.repor(prc.pts[0] + Vector3(0, .3, 0), atan2(-d.x, -d.z)); await _carregado(prc.pts[0]); c.alvo_acel = 0; c.alvo_trav = 1; await passos(120); c.alvo_trav = 0; var s := 1.0; var t := 0.0; var par := 0.0; var salto := 0.0; var onde := Vector3.ZERO; var dano := c.dano
 	while s < prc.acum[-1] - fim and par < 8 and t < 300:
-		s = _piloto(c, prc, s, forca); await passos(1); t += 1 / 120.0; par = par + 1 / 120.0 if c.vel < .4 else 0.0
+		s = _piloto(c, prc, s, forca); await passos(1)
+		if c.dano > dano: dano = 9.0; print("    bateu em ", c.global_position, " a ", roundf(c.vel * 3.6), " km/h, contra ", c.get_colliding_bodies().map(func(b): return b.get_parent().name + "/" + b.name))
+		t += 1 / 120.0; par = par + 1 / 120.0 if c.vel < .4 else 0.0
 		if t > 1 and absf(c.acel_g.y) > salto: salto = absf(c.acel_g.y); onde = c.global_position.round()
 	ok("chega: " + nome, s >= prc.acum[-1] - fim and salto < 2.5, "%.0f de %.0f m em %.0f s, em %s, vertical max %.1f g em %s" % [s, prc.acum[-1], t, c.global_position.round(), salto, onde]); c.alvo_acel = 0.0
 ## faixas [PARTE DE]: em todas as ruas alcatroadas ou em paralelo, nos dois sentidos, ve se ha muros, casas ou pilares na faixa da direita (carro de 1,9 m a um quarto da largura do eixo; ao meio nas ruas com menos de 4 m, onde so cabe um)
