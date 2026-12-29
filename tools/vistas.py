@@ -9,7 +9,7 @@ from ruas import Ref, caixa, face, sorte, tubo, vaos
 from referencias import X, dentro
 CORES = ('salmao', 'creme', 'laranja', 'cimento', 'azulado', 'branco', 'amarelo', 'rosa', 'torrado', 'verde', 'castanho', 'sujo', 'antracite', 'bordeus', 'mostarda', 'azul')       # pela ordem de PAL2 em casa.gdshader
 RGB = dict(salmao=(.88, .66, .54), creme=(.90, .84, .64), laranja=(.84, .47, .22), cimento=(.56, .55, .52), azulado=(.52, .55, .60), branco=(.93, .93, .91), amarelo=(.88, .74, .36), rosa=(.78, .56, .48), torrado=(.82, .72, .54), verde=(.68, .76, .60), castanho=(.42, .31, .24), sujo=(.74, .72, .67), antracite=(.17, .18, .19), bordeus=(.42, .13, .10), mostarda=(.68, .57, .30), azul=(.60, .72, .82), pedra=(.86, .82, .76), xisto=(.55, .47, .38), chumbo=(.40, .42, .44))
-FERRO = dict(preto=(.045, .045, .05), branco=(.80, .80, .78), verde=(.06, .20, .12), vermelho=(.36, .06, .06), castanho=(.24, .10, .05), cinza=(.30, .31, .33), antracite=(.10, .105, .11), ferrugem=(.24, .13, .08), azul=(.05, .09, .20), creme=(.70, .64, .50))
+FERRO = dict(zinco=(.40, .45, .50), preto=(.045, .045, .05), branco=(.80, .80, .78), verde=(.06, .20, .12), vermelho=(.36, .06, .06), castanho=(.24, .10, .05), cinza=(.30, .31, .33), antracite=(.10, .105, .11), ferrugem=(.24, .13, .08), azul=(.05, .09, .20), creme=(.70, .64, .50))
 ACAB = {None: 1, 'blocos': .5, 'velho': .6}       # muro liso, em blocos a vista, ou velho e manchado
 MAT = dict(reboco=0, pedra=1, azulejo=2, dois=3, tijolo=4, moderna=5)
 AZUL = dict(azul=0, verde=1, ocre=2, grena=3, petroleo=4, cinza=5, mel=6, marinho=7)
