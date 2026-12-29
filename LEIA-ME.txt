@@ -1,4 +1,4 @@
-REAL WORLD DRIVE - VILA MAIOR (protótipo 0.28)
+REAL WORLD DRIVE - VILA MAIOR (protótipo 0.29)
 =============================================
 
 COMO JOGAR
@@ -47,6 +47,17 @@ Não funciona a meio de trabalhos, provas ou da fuga à GNR. Desliga-se em Defin
 Nos ralis e contrarrelógios aparece o carro-fantasma do teu recorde (desliga-se em Definições).
 Há medalhas de bronze, prata e ouro. A reputação sobe o nível e abre carros e melhorias.
 
+TELEMÓVEL
+Tab (B no comando) abre e fecha o telemóvel, com o jogo sempre a andar. Setas ou cruzeta escolhem,
+Enter ou A abre, Backspace, Esc ou B volta atrás. Com ele aberto conduzes com W A S D. Também dá com o rato.
+Tem trabalhos, missões, corridas, locais com GPS, mensagens, contactos, banco, mapa e câmara. As
+fotografias ficam na pasta Imagens\VilaMaior.
+ENTREGAS DO DEALER (aplicação Dealer)
+Aceita uma entrega, segue o GPS até à carrinha, para no círculo verde e leva a encomenda a cada
+cliente antes do tempo. Há quatro tipos; os que pagam mais só abrem quando ganhas confiança, e têm
+mais risco de a GNR aparecer. Se fugires à GNR, continuas e ganhas mais; se te apanharem, perdes tudo.
+À noite paga melhor. Podes desistir no telemóvel e gravar a meio.
+
 CARROS, OFICINAS E GASOLINA
 Um jogo novo começa com o Honda Civic Canidio.
 O menu Garagem saiu do Esc: agora vais aos sítios. Estão todos no mapa (M); para o carro no
@@ -87,6 +98,7 @@ E / Q             subir / descer mudança      G  caixa automática / manual
 C                 mudar de câmara             V  olhar para trás
 Rato              rodar a câmara              L  luzes
 , e .             piscas                      H  quatro piscas
+Tab               telemóvel
 B                 buzina                      I  ligar / desligar motor
 F                 aceitar trabalho, prova ou serviço, fechar resultados
 R                 repor o carro na estrada    M  mapa
@@ -96,7 +108,7 @@ T                 avançar a hora              F5 gravar
 F3                desempenho (FPS, GPU, CPU)  Esc menu
 COMANDO: gatilhos aceleram e travam, analógico esquerdo vira, A travão de mão,
          LB/RB mudanças, Y câmara, cruzeta luzes e piscas, os dois gatilhos juntos queimam pneu,
-         X aceita trabalhos e corridas, Back repõe na estrada.
+         X aceita trabalhos e corridas, B telemóvel, Back repõe na estrada.
 
 SE CORRER LENTO
 O jogo escolhe a qualidade conforme a placa e baixa-a sozinho se ficar abaixo de 52 FPS

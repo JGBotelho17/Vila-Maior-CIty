@@ -1,5 +1,5 @@
 extends RefCounted
-## Testes das missoes: godot --headless --path jogo --fixed-fps 120 -- --teste=missoes [lista|mario|reboque|teste|raro|encontro|fuga|corrida|gravar|perto]
+## Testes das missoes: godot --headless --path jogo --fixed-fps 120 -- --teste=missoes [lista|mario|reboque|teste|raro|encontro|fuga|corrida|gravar|perto|dealer_lista|dealer|dealer_falhar|dealer_gnr|dealer_gravar|telemovel]
 var t; var p; var tr: Trabalhos; var ms: Missoes; var voltas := 0
 func correr(teste, op: PackedStringArray) -> void:
 	Engine.max_physics_steps_per_frame = 60; t = teste; p = t.principal; tr = p.trab; ms = tr.missoes; p.jogar(); p.hora = 10.0
@@ -22,6 +22,19 @@ func _conduz(per: float, vmax := 25.0, cada := Callable()) -> float:
 		if OS.has_environment("TRACO") and n % 600 == 0: print("   T %d s %.0f/%.0f em %s vel %.1f acel %.2f trav %.2f dir %.2f mud %d toca %s" % [n / 120, s, prc.acum[-1], c.global_position.round(), c.vel, c.alvo_acel, c.alvo_trav, c.alvo_dir, c.mudanca, c.get_colliding_bodies()])
 	c = p.carro; c.alvo_acel = 0; c.alvo_trav = 1; return n / 120.0
 
+## telemovel e entregas do dealer: ver teste_dealer.gd
+func _d() -> RefCounted: return load("res://testes/teste_dealer.gd").new(self)
+func dealer_lista() -> void: await _d().lista()
+func dealer() -> void: await _d().jogar()
+func dealer_a() -> void: await _d().jogar(["rapida", "ronda"])
+func dealer_b() -> void: await _d().jogar(["quente", "volta"])
+func dealer_falhar() -> void: await _d().tempo()
+func dealer_gnr() -> void: await _d().gnr()
+func dealer_gravar() -> void: await _d().gravar()
+func dealer_fotos() -> void: await _d().sitios()
+func telemovel() -> void: await _d().telemovel()
+func telemovel_peso() -> void: await load("res://testes/teste_dealer.gd").new(self).custo()
+func telemovel_fotos() -> void: await _d().fotos()
 func so_garagem() -> void: tr.dinheiro = 1000; p.gar.garagens = ["vm", "fagilde"]; await _garagem_de_noite()
 func garagens() -> void:
 	for g in ms.garagens: t.ok("%s longe das provas e dos postos" % g.titulo, (tr.provas + tr.servicos).all(func(m): return m.paragens[0].p.distance_to(g.paragens[0].p) > 24), g.paragens[0])

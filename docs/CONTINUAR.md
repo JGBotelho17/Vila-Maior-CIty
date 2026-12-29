@@ -1,5 +1,5 @@
 # Continuar o projeto
-Guia para quem pega no projeto, com ou sem Claude. Versão descrita: **0.28** (29/12/2026).
+Guia para quem pega no projeto, com ou sem Claude. Versão descrita: **0.29** (29/12/2026).
 
 ## 1. O que instalar
 | Programa | Versão | Para quê | Obrigatório |
@@ -50,7 +50,7 @@ Não são precisos conectores, chaves nem contas pagas.
 **O que falta de propósito:** `jogo/texturas/placa_casas.png`, a placa da Rua de Gassamar 651 com a fotografia de uma pessoa. Foi autorizada só para o jogo. Sem ela a placa aparece só com letras e tudo o resto funciona. Quem publica a versão oficial tem o ficheiro; não o acrescentes ao repositório.
 
 ## 3. Onde está o quê
-- `jogo/codigo/`: o jogo, em GDScript. `principal.gd` liga tudo; `mundo.gd` carrega o mapa; `carro.gd` é a física; `transito.gd`, `carro_ia.gd` e `rival.gd` os outros carros; `garagem.gd` a lista de carros e melhorias; `locais.gd` oficinas, stands e bombas; `trabalhos.gd`, `provas.gd`, `eventos.gd` e `missoes.gd` o que há para fazer; `menus.gd`, `mapa.gd` e `painel.gd` os ecrãs.
+- `jogo/codigo/`: o jogo, em GDScript. `principal.gd` liga tudo; `mundo.gd` carrega o mapa; `carro.gd` é a física; `transito.gd`, `carro_ia.gd` e `rival.gd` os outros carros; `garagem.gd` a lista de carros e melhorias; `locais.gd` oficinas, stands e bombas; `trabalhos.gd`, `provas.gd`, `eventos.gd`, `missoes.gd` e `entregas.gd` o que há para fazer; `telemovel.gd` o telemóvel; `menus.gd`, `mapa.gd` e `painel.gd` os ecrãs.
 - `jogo/carros/NOME/`: modelo `.glb`, peças e `dados.json` com a física.
 - `jogo/testes/`: testes automáticos. Cada `func` de `teste.gd` é um teste.
 - `tools/`: Python que gera o mapa, os carros e os sons. `dados/`: dados de origem do mapa. `mapas/vila_maior.json`: a configuração.
@@ -59,9 +59,9 @@ Não são precisos conectores, chaves nem contas pagas.
 O código tem linhas compridas e poucos comentários, em português. Segue o estilo do ficheiro.
 
 ## 4. Ponto de situação
-A 0.28 trouxe a escola de Canedo refeita, o posto da GNR, as cinco capelas e a igreja de Canedo com a forma real, e fachadas e muros do centro. A 0.27 trouxe o separador, as guardas e as placas das autoestradas, os cortes das estradas sem saída, o Papillon, a Saniluz e o pré refeitos, as lojas Sieta, o Bar dos Costinhas e a casa 37 com rampa e pátio. A 0.26 trouxe o Mini Cooper D, o Volkswagen Polo 1.4 TDI, as casas do Praino e de São João, os cafés e o estádio de Lobão, a sensibilidade da câmara, e passou a abrir em DirectX 12. A 0.25 trouxe o Honda Civic Canidio, que passou a ser o carro com que se começa. A 0.24 trouxe a garagem, os stands, o mapa com filtros, os menus e as definições no estilo novo, e menos perda de força com o carro batido. A 0.23 trouxe o ecrã de condução novo, a pausa suave e o nitro mais forte. O mapa foi gerado de novo na 0.28. Nada ficou a meio no código.
+A 0.29 trouxe o telemóvel (tecla Tab) e as entregas do dealer, aceites por ele. O mapa é o mesmo da 0.28. A 0.28 trouxe a escola de Canedo refeita, o posto da GNR, as cinco capelas e a igreja de Canedo com a forma real, e fachadas e muros do centro. A 0.27 trouxe o separador, as guardas e as placas das autoestradas, os cortes das estradas sem saída, o Papillon, a Saniluz e o pré refeitos, as lojas Sieta, o Bar dos Costinhas e a casa 37 com rampa e pátio. A 0.26 trouxe o Mini Cooper D, o Volkswagen Polo 1.4 TDI, as casas do Praino e de São João, os cafés e o estádio de Lobão, a sensibilidade da câmara, e passou a abrir em DirectX 12. A 0.25 trouxe o Honda Civic Canidio, que passou a ser o carro com que se começa. A 0.24 trouxe a garagem, os stands, o mapa com filtros, os menus e as definições no estilo novo, e menos perda de força com o carro batido. A 0.23 trouxe o ecrã de condução novo, a pausa suave e o nitro mais forte. O mapa foi gerado de novo na 0.28. Nada ficou a meio no código.
 
-**Testado:** em Linux, sem placa gráfica. **Por ver:** a 0.27 e a 0.28 ainda não foram vistas a correr num PC com Windows. A 0.25 parou uma vez em Vulkan, reabriu sozinha em DirectX 12 e correu assim 160 minutos, a 100 FPS de média. Os testes das missões voltaram a correr na 0.27 e passam.
+**Testado:** em Linux, sem placa gráfica. **Por ver:** a 0.27, a 0.28 e a 0.29 ainda não foram vistas a correr num PC com Windows. A 0.25 parou uma vez em Vulkan, reabriu sozinha em DirectX 12 e correu assim 160 minutos, a 100 FPS de média. Os testes das missões voltaram a correr na 0.27 e passam.
 
 **À espera da opinião do dono do projeto:** os ecrãs novos de garagem, mapa e menus, o som de cada carro, e as casas e ruas das versões 0.21 e 0.22.
 
@@ -76,7 +76,7 @@ A 0.28 trouxe a escola de Canedo refeita, o posto da GNR, as cinco capelas e a i
 ## 5. O que o dono do projeto quer
 **Ordem de prioridades do jogo:** fidelidade do mapa, gráficos, condução, desempenho, trabalhos e economia, corridas noturnas, personalização, expansão do mapa, extras.
 
-**Agora:** jogabilidade e qualidade do mapa. Trânsito, pessoas na rua e missões ficam para o fim: nesses só se corrigem erros que estraguem o jogo. **Não gastes tempo a testar missões** até ele voltar a elas.
+**Agora:** jogabilidade e qualidade do mapa. Trânsito, pessoas na rua e missões ficam para o fim: nesses só se corrigem erros que estraguem o jogo. **Não gastes tempo a testar missões** até ele voltar a elas. Exceção, pedida em 28/12/2026: o telemóvel e as entregas do dealer.
 
 **Já decidido, não voltes a propor:**
 - O mapa fica com 7 x 7 km. Melhora-se Vila Maior e, desde 28/12/2026, também Canedo.

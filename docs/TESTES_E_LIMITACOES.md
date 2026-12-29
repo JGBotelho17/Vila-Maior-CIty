@@ -1,4 +1,4 @@
-# Testes e limitações, versão 0.28 (29/12/2026)
+# Testes e limitações, versão 0.29 (29/12/2026)
 ## Executado, em Linux, sem placa gráfica
 | Carro | 0-100 km/h | Velocidade aos 45 s | 100-0 com ABS | Lateral |
 |---|---|---|---|---|
@@ -20,6 +20,16 @@
 - BMW 118d: traseira refeita (farolins, tampa, para-choques, matrícula e escape) a partir de fotografias da Wikimedia, só vistas. Medidas tiradas a olho.
 - Portagens de Gião e Canedo (A32) e de Sandim (A41): Via Verde sem parar e vias de pagamento com barreira. Real, pela fotografia aérea e pelos dados abertos: sítio, cinco vias, sentidos e tamanho da cobertura. Aproximado: alturas, cores, letreiros, cabinas e preço (1 €). Substitui a decisão antiga de não ter cancelas; em provas e fugas ficam abertas.
 - Testes novos: `autoestradas`, `autoestrada_a_fundo` e `portagens`. Bateria completa com tudo junto, em Linux, sem placa gráfica e sem as missões: 70 de 71 sem falhas. Falhou `choques`, por acaso como antes (2 de 80 carros batidos subiram demais), e passou nas duas repetições. FPS junto às praças por medir numa placa gráfica a sério.
+
+## Novo na 0.29: telemóvel e entregas do dealer
+- O mapa não mudou: serve o da 0.28. Os jogos gravados antes continuam a abrir.
+- Telemóvel (Tab, ou B no comando): ecrã inicial, Dealer, Trabalhos, Missões, Corridas, Locais, VilaGram, Fotografias, Banco, Contactos, Mensagens, Mapa e Câmara. O jogo não para. Parte do código da 0.26.7, com desenho novo.
+- Entregas do dealer: rápida, ronda, quente e volta grande. Recolha em quatro sítios fora das casas, um a quatro clientes, GPS, tempo, confiança de 0 a 6 e risco de a GNR aparecer. Personagens inventadas.
+- Testado, em Linux, sem placa gráfica: as quatro entregas conduzidas do princípio ao fim pelo condutor automático, com a GNR desligada (nas mais compridas foi reposto na estrada uma ou duas vezes, por não saber fazer algumas manobras); à parte, a encomenda quente com a GNR, apanhado e a fugir a conduzir. Também falhar por tempo, desistir, desistir durante a fuga (a GNR continua atrás), gravar e carregar antes da recolha, a meio e durante a fuga.
+- Teclado e comando testados com teclas simuladas, não com um comando verdadeiro. Imagens vistas em 1920x1080, 2560x1440 e numa janela de 1280x720.
+- Bateria completa, missões antigas e novas: 86 de 88 à primeira. Falharam `choques` (2 carros em 80, como antes) e `transito 60`, por ficar no limite dos 2,5 m; este passou nas três repetições, e também na 0.28, onde dá 2,5 a 2,6 m.
+- Antes e depois, sem desenhar: 1,2 ms por quadro nas duas versões, arranque de 5 segundos nas duas e mais 6 MB de memória (528 para 534). Com o telemóvel aberto não custa mais do que fechado. FPS por medir numa placa gráfica a sério.
+- Ficou de fora: mudar a matrícula pelo telemóvel e comprar nos pontos de recolha, que existiam na 0.26.7. A tecla Tab está no LEIA-ME mas ainda não no menu Controlos, porque esse ficheiro está a ser mexido noutro pedido.
 
 ## Novo na 0.28: Canedo
 - **Precisa do mapa da 0.28.** Com o da 0.27 falha o teste `canedo`.
