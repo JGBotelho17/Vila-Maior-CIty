@@ -270,7 +270,7 @@ func aplicar() -> void:
 	v.msaa_3d = [Viewport.MSAA_DISABLED, Viewport.MSAA_DISABLED, Viewport.MSAA_2X, Viewport.MSAA_4X][q]; v.scaling_3d_mode = Viewport.SCALING_3D_MODE_FSR2 if q < 2 or d.escala > 0 else Viewport.SCALING_3D_MODE_BILINEAR; q_ativa = q; esc_ativa = d.escala; alivio = 0; pendente = false; _escala(); v.use_taa = q >= 2 and d.escala == 0; if v.scaling_3d_mode == Viewport.SCALING_3D_MODE_FSR2: v.msaa_3d = Viewport.MSAA_DISABLED
 	mundo.raio = [700, 1000, 1400, 2000][q]; mundo.densidade_erva([0, 95, 150, 190][q]); mundo.mat_imp.set_shader_parameter("fim", [700.0, 1000.0, 1500.0, 2200.0][q]); sol.directional_shadow_max_distance = [110, 170, 260, 340][q]; sol.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS if q == 0 else DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS; RenderingServer.directional_shadow_atlas_set_size([2048, 3072, 4096, 6144][q], true); carro.sonda.visible = q >= 2; for l in carro.farois: l.shadow_enabled = q >= 1
 	var vs := DisplayServer.VSYNC_ENABLED if d.vsync else DisplayServer.VSYNC_DISABLED; if DisplayServer.window_get_vsync_mode() != vs: DisplayServer.window_set_vsync_mode(vs)
-	print("Graficos: qualidade %d, escala %d, automatico %s" % [q, d.escala, d.ajuste]); volumes(); ajudas(); transito.maximo = [0, 7, 14, 20][d.transito]; if q == 0: transito.maximo = mini(transito.maximo, 9)
+	Engine.max_fps = 0; t_cad = -4; n_cad = 0; print("Graficos: qualidade %d, escala %d, automatico %s" % [q, d.escala, d.ajuste]); volumes(); ajudas(); transito.maximo = [0, 7, 14, 20][d.transito]; if q == 0: transito.maximo = mini(transito.maximo, 9)
 ## os canais do carro e da rua leem d.vol_carro e d.vol_rua em som.gd, a cada imagem
 func volumes() -> void: AudioServer.lock(); AudioServer.set_bus_volume_db(0, linear_to_db(maxf(d.vol, .001))); AudioServer.unlock()
 ## ajudas a conducao: 0 completas, 1 desportivas (deixam derrapar e amparam), 2 desligadas
@@ -317,6 +317,18 @@ func aliviar() -> void:
 	elif d.escala == 1: d.escala = 2
 	else: d.ajuste = false; return
 	pendente = true; guardar_def()
+## Num ecra de 240 Hz com o jogo a 174 FPS, umas imagens ficam um ciclo do ecra e outras dois: ve-se como solucos, mesmo com a media alta.
+## Com a sincronizacao ligada, quando nao se chega ao ritmo do ecra passa-se para metade ou um terco dele, desde que fique em 80 ou mais
+var t_cad := 0.0; var n_cad := 0
+func _cadencia(dt: float) -> void:
+	if not d.vsync or teste or dt > .5: return
+	t_cad += dt; n_cad += int(t_cad > 0)
+	if t_cad < 5: return
+	var f := n_cad / t_cad; t_cad = 0; n_cad = 0; var n := cadencia(DisplayServer.screen_get_refresh_rate(DisplayServer.window_get_current_screen()), f, Engine.max_fps)
+	if n != Engine.max_fps: Engine.max_fps = n; t_cad = -2; print("Ritmo das imagens: %d por segundo" % n)
+static func cadencia(ecra: float, f: float, atual: int) -> int:
+	var alvo := float(atual) if atual > 0 else ecra; if ecra < 100 or f >= alvo * .9: return atual
+	var n := roundi(ecra / ceilf(ecra / f)); return n if n >= 80 else 0
 func _escala() -> void: get_viewport().scaling_3d_scale = [.67, .85, 1.0, 1.0][q_ativa] * [1.0, .77, .67][esc_ativa] * [1.0, .85, .72][alivio]
 
 # ------------------------------------------------------------------ ciclo
@@ -325,7 +337,7 @@ func _process(dt: float) -> void:
 	if carro == null or carrega.visible: return
 	CaixaNegra.fase = "ecra"
 	if jogando:
-		_ajustar(dt_real); hora += dt * ritmo / 3600.0
+		_ajustar(dt_real); _cadencia(dt_real); hora += dt * ritmo / 3600.0
 		if hora >= 24: hora -= 24; trab.dia += 1; trab.novo_dia(); trab.missoes.novo_dia()
 	var vis: Array = menus.vista(); cam.perto = vis[3]; cam.h_offset = vis[4]      # a garagem vira a camara para o que se esta a escolher
 	if vis[4] != 0.0 and cam.tapada(vis):      # ha um muro desse lado: mostra o carro do outro, ou sem desvio se os dois estiverem tapados

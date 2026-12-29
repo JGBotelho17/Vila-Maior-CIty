@@ -47,7 +47,7 @@ static func laco(n: String) -> AudioStream:
 	return s
 func _leitor(s: AudioStream, canal: String, toca: bool) -> AudioStreamPlayer:
 	var a := AudioStreamPlayer.new(); a.stream = s; a.bus = canal; a.volume_db = -80 if toca else 0; add_child(a)
-	if toca: a.play()
+	if toca: a.play(); lacos[a] = 0
 	return a
 ## 'som' em dados.json escolhe o motor; sem essa chave, ou se faltarem os ficheiros, decide pelo modelo e pelo binario
 static func tipo_de(d: Dictionary) -> String:
@@ -57,7 +57,7 @@ static func tipo_de(d: Dictionary) -> String:
 func preparar(c: Carro) -> void:
 	carro = c; pai = c.get_parent(); canais(); tipo = tipo_de(c.d); _ligado = c.motor_ligado
 	for r in CAMADAS:      # todas arrancam no mesmo instante e tem ciclos inteiros: ficam em fase quando se misturam
-		if ResourceLoader.exists("res://sons/motor_%s_%d_ac.wav" % [tipo, r]): cam.append([float(r), _leitor(laco("motor_%s_%d_ac" % [tipo, r]), "Carro", true), _leitor(laco("motor_%s_%d_sol" % [tipo, r]), "Carro", true)])
+		if ResourceLoader.exists("res://sons/motor_%s_%d_ac.wav" % [tipo, r]): cam.append([float(r), _leitor(laco("motor_%s_%d_ac" % [tipo, r]), "Carro", true), _leitor(laco("motor_%s_%d_sol" % [tipo, r]), "Carro", true)]); for j in 2: cam[-1][1 + j].set_meta("rot", float(r))
 	for n in LACOS: p[n] = _leitor(laco(n), "Carro", true)
 	p.buzina = _leitor(laco("buzina"), "Carro", true)
 	for n in TOQUES: p[n] = _leitor(load("res://sons/%s.wav" % n), "Carro", false); p[n].max_polyphony = 3
@@ -75,14 +75,35 @@ func v(n: String, x: float) -> void: volume(p[n], linear_to_db(clampf(x, .0001, 
 ## so mexe no volume quando se nota: cada mudanca obriga o fio do som a trocar de dados, e sao dezenas de leitores por imagem
 static func volume(a: Node, db: float) -> void:
 	if db < -66: db = -80
+	if lacos.has(a): _calar(a, db)
 	if absf(a.volume_db - db) > (.15 if db > -40 else 1.0): a.volume_db = db
+## Os sons continuos que nao se ouvem ficam parados: a mistura calculava-os todos, dezenas de cada vez, e a imagem esperava por ela varios ms (ver actualizar)
+static var lacos := {}      # leitor: instante, em ms, em que ficou calado; 0 se se ouve
+static func _calar(a: Node, db: float) -> void:
+	if db > -80:
+		lacos[a] = 0; if not a.playing: a.play(_fase_certa(a))
+	elif a.playing:
+		if lacos[a] == 0: lacos[a] = Time.get_ticks_msec()
+		elif Time.get_ticks_msec() - lacos[a] > 400: a.stop()
+## uma camada do motor volta perto da fase das que estao a tocar (antes tambem so ficavam em fase ate a primeira mudanca de tom fora dos limites)
+static func _fase_certa(a: Node) -> float:
+	var r: float = a.get_meta("rot", 0.0); if r == 0: return 0.0
+	for o in a.get_parent().get_children(): if o != a and o is AudioStreamPlayer and o.has_meta("rot") and o.playing: return fmod(o.get_playback_position() * float(o.get_meta("rot")) / r, a.stream.get_length())
+	return 0.0
+func _exit_tree() -> void: for a in lacos.keys(): if not is_instance_valid(a) or a.get_parent() == self: lacos.erase(a)
 ## aproxima devagar um valor guardado, para nenhum volume saltar
 func _s(n: String, x: float, dt: float, sobe := .05, desce := .12) -> float: var a: float = _g.get(n, 0.0); a = lerpf(a, x, 1 - exp(-dt / (sobe if x > a else desce))); _g[n] = a; return a
 
 ## A mistura do som espera enquanto se mudam volumes. Sem esta tranca, com o processador cheio, o motor lia dados ja apagados e o jogo fechava-se.
-func actualizar(dentro: bool, _noite: float) -> void: AudioServer.lock(); _tudo(dentro); AudioServer.unlock()
+func actualizar(dentro: bool, _noite: float) -> void:
+	_junta += get_process_delta_time(); _junta_r += pai.dt_real if pai and "dt_real" in pai else get_process_delta_time(); if _junta_r < CADA: return
+	CaixaNegra.fase = "espera pelo som"; AudioServer.lock(); CaixaNegra.fase = "som"; _tudo(dentro); AudioServer.unlock(); _junta = 0; _junta_r = 0
+## A tranca so abre no fim da mistura, por isso cada pedido arrisca prender a imagem 1 a 5 ms. 60 vezes por segundo chega: entre duas a propria mistura suaviza os volumes.
+## Nao uses AudioServer.get_time_since_last_mix() para fugir da mistura: essa funcao tambem espera pela tranca
+const CADA := .016
+var _junta := 0.0; var _junta_r := 0.0
 func _tudo(dentro: bool) -> void:
-	var c := carro; var dt := minf(get_process_delta_time(), .05); var vel := absf(c.vel); var jogo: bool = pai.get("jogando") if pai and "jogando" in pai else true; var lento: float = pai.tr_v if pai and "tr_v" in pai and not pai.parado() else 0.0; var dr: float = pai.dt_real if pai and "dt_real" in pai else dt      # na pausa dt e 0
+	var c := carro; var dt := minf(_junta, .05); var vel := absf(c.vel); var jogo: bool = pai.get("jogando") if pai and "jogando" in pai else true; var lento: float = pai.tr_v if pai and "tr_v" in pai and not pai.parado() else 0.0; var dr := _junta_r      # na pausa dt e 0
 	_r = lerpf(_r, c.rpm, 1 - exp(-dt / .035)); _c = lerpf(_c, c.carga, 1 - exp(-dt / .09)); _den = move_toward(_den, float(dentro), dt * 5); _amb = lerpf(_amb, 1.0 if jogo else .3, 1 - exp(-dr / .25)); _lento = lento
 	var df: Dictionary = pai.d if pai and "d" in pai and pai.d is Dictionary else {}
 	for q in [["Carro", 2600.0, -2.5, "vol_carro"], ["Rua", 1300.0, -9.0, "vol_rua"]]: var i := AudioServer.get_bus_index(q[0]); (AudioServer.get_bus_effect(i, 0) as AudioEffectFilter).cutoff_hz = 20000 * pow(q[1] / 20000, _den) * pow(.06, lento); AudioServer.set_bus_volume_db(i, q[2] * _den + linear_to_db(maxf(_amb * float(df.get(q[3], 1.0)), .0001)))

@@ -28,7 +28,8 @@ A imagem para dentro do desenho; as tarefas e o som continuam. Nunca foi repetid
 
 ## Outras armadilhas
 - GDScript: um `if` de uma linha que acaba noutro `if` prende o `elif`/`else` da linha seguinte ao de dentro. Já causou dois erros. Num `func(): ...` de uma linha, tudo o que vem depois de `;` fica dentro da função.
-- O Godot 4.8 pode fechar-se (signal 11 no áudio) ao mudar volumes. Muda-os só com `Som.volume()` e dentro de `AudioServer.lock()`/`unlock()`, e não retires essa tranca de `som.gd` e `ambiente.gd`.
+- O Godot 4.8 pode fechar-se (signal 11 no áudio) ao mudar volumes. Muda-os só com `Som.volume()` e dentro de `AudioServer.lock()`/`unlock()`, e não retires essa tranca de `som.gd` e `ambiente.gd`. A tranca só abre no fim da mistura e prende a imagem até lá: por isso os sons contínuos calados ficam parados (`Som.lacos`) e os volumes só mudam 60 vezes por segundo no carro e 30 na rua. `AudioServer.get_time_since_last_mix()` espera pela mesma tranca.
+- Soluços: `CaixaNegra.fase` soma o tempo de cada parte do jogo. O registo do jogador diz, de 2 em 2 s, a imagem mais demorada e de onde veio ("pior imagem"). `--teste=engasgos SEGUNDOS`, com `TRANS=2` para haver trânsito, mostra as 25 piores. Colisões entram repartidas (`Mundo._repartir`): o motor só as prepara ao entrarem no mundo.
 - Ecrãs em 2D: não redesenhes muitas linhas em cada imagem. O mapa aberto descia de 110 para 40 FPS por isso.
 - Trânsito: quem cede para antes da zona de cruzamento; quem contorna o jogador só volta à faixa depois de o passar.
 - "Illegal instruction" ao fazer imagens sem placa gráfica: apaga `~/.cache/mesa_shader_cache`, que é de outro processador.

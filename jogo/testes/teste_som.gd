@@ -16,7 +16,7 @@ func _carro(m: Mundo) -> void:
 	m.alt.fill(500.0); m.sup.fill(1); m.process_mode = Node.PROCESS_MODE_DISABLED
 	for b in m.blocos.values(): if b.perto: m._perto(b, false)
 	p.cam.modo = 0; c.auto = true; c.repor(Vector3(0, 500.1, 1900), 0); c.alvo_trav = .3; await _seg("1_ralenti", 3); T.ok("ao ralenti ouve-se o motor", _motor() > .02, _motor()); T.ok("ao ralenti nao ha pneus nem vento", _vol("rolar_asfalto") < .01 and _vol("vento_carro") < .01 and _vol("chiar_frente") < .01)
-	c.alvo_trav = 0; c.alvo_acel = 1; var g := await _seg("2_acelerar", 11, true); T.ok("o som do motor nao falha a acelerar", g > .5, "volume minimo/maximo %.2f" % g); T.ok("rolamento e vento com a velocidade", _vol("rolar_asfalto") > .2 and _vol("vento_carro") > .1, "%.0f km/h" % (c.vel * 3.6))
+	c.alvo_trav = 0; c.alvo_acel = 1; var g := await _seg("2_acelerar", 11, true); T.ok("o som do motor nao falha a acelerar", g > .5, "volume minimo/maximo %.2f" % g); _fases(); T.ok("rolamento e vento com a velocidade", _vol("rolar_asfalto") > .2 and _vol("vento_carro") > .1, "%.0f km/h" % (c.vel * 3.6))
 	c.alvo_acel = 0; await _seg("3_largar_gas", 3); T.ok("valvula do turbo ao largar o gas, menos no gasoleo", (s.contas.get("valvula", 0) > 0) == (Som.TIPOS[s.tipo].valvula > 0), s.contas.get("valvula", 0)); T.ok("estouros so nos desportivos", (_n("estouro") > 0) == (Som.TIPOS[s.tipo].estouros > 0), _n("estouro"))
 	c.alvo_trav = 1; await _seg("4_travar", 2.2); T.ok("ABS", s.contas.get("abs", 0) > 3, s.contas.get("abs", 0)); await _espera(4); T.ok("parado: travoes e pneus calados", _vol("travar") < .01 and _vol("rolar_asfalto") < .01)
 	c.repor(Vector3(0, 500.1, 1500), 0); c.linear_velocity = Vector3(0, 0, -19)
@@ -28,6 +28,10 @@ func _carro(m: Mundo) -> void:
 	m.sup.fill(1); var n0 := _n("suspensao"); c.repor(Vector3(0, 501.0, 1500), 0); c.linear_velocity = Vector3(0, 0, -10); await _seg("9_salto", 1.5); T.ok("pancada da suspensao ao aterrar", _n("suspensao") > n0, _n("suspensao") - n0)
 	_inicio(); c.bater(Vector3(0, .5, -2), Vector3(0, 0, 1), 2.0); await _espera(.8); c.bater(Vector3(0, .5, -2), Vector3(0, 0, 1), 9.0); await _espera(1.2); _fim("10_embates"); T.ok("embate leve e forte", _n("embate_leve") >= 1 and _n("embate_forte") == 1); c.reparar(); T.ok("reparar nao soa a embate", _n("embate_forte") == 1)
 	c.alvo_acel = 1; c.repor(Vector3(0, 500.1, 1900), 0); p.cam.modo = 2; await _seg("11_dentro", 6); T.ok("dentro do carro o som fica abafado", (AudioServer.get_bus_effect(AudioServer.get_bus_index("Rua"), 0) as AudioEffectFilter).cutoff_hz < 1500); p.cam.modo = 0
+## as camadas do motor param quando nao se ouvem, para a mistura do som ser curta
+func _fases() -> void:
+	var tocam := 0; for l in s.cam: for j in 2: tocam += int(l[1 + j].playing)
+	T.ok("camadas caladas paradas", tocam <= 10 and tocam > 0, "%d de %d a tocar" % [tocam, s.cam.size() * 2])
 ## mundo real: mata de dia, aldeia com transito, noite e sinos
 func _rua(m: Mundo, amb: Ambiente) -> void:
 	m.process_mode = Node.PROCESS_MODE_INHERIT; c.alvo_acel = 0; c.alvo_trav = 1; c.mao = 0; s.contas.clear(); var mata := Vector3.ZERO; var melhor := -1.0
