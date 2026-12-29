@@ -54,6 +54,7 @@ def prepara(m, bld):
             if m.cabe((x, z), 30): m.log('vistas: nao ha casa em', x, z)
             continue
         i = int(min(k, key=lambda i: bld[i][0].area)); m.VISTAS[i] = q; n += 1
+        if q.get('telha'): bld[i][1]['telha'] = q['telha']      # so nas faixas, onde a cor do telhado nao foi medida na fotografia
         if q.get('pisos'): bld[i][1]['height'] = 3.4 if q['pisos'] == 1 else q['pisos'] * 3.1 + .4
     m.STATS['casas_vistas'] = n
     for x, z, q in d.get('naves', []):        # pavilhoes: cor da chapa, faixa de cima e painel dos escritorios
