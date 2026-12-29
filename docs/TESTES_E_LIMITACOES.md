@@ -1,4 +1,4 @@
-# Testes e limitações, versão 0.35 (29/12/2026)
+# Testes e limitações, versão 0.36 (29/12/2026)
 ## Executado, em Linux, sem placa gráfica
 | Carro | 0-100 km/h | Velocidade aos 45 s | 100-0 com ABS | Lateral |
 |---|---|---|---|---|
@@ -21,6 +21,14 @@
 - BMW 118d: traseira refeita (farolins, tampa, para-choques, matrícula e escape) a partir de fotografias da Wikimedia, só vistas. Medidas tiradas a olho.
 - Portagens de Gião e Canedo (A32) e de Sandim (A41): Via Verde sem parar e vias de pagamento com barreira. Real, pela fotografia aérea e pelos dados abertos: sítio, cinco vias, sentidos e tamanho da cobertura. Aproximado: alturas, cores, letreiros, cabinas e preço (1 €). Substitui a decisão antiga de não ter cancelas; em provas e fugas ficam abertas.
 - Testes novos: `autoestradas`, `autoestrada_a_fundo` e `portagens`. Bateria completa com tudo junto, em Linux, sem placa gráfica e sem as missões: 70 de 71 sem falhas. Falhou `choques`, por acaso como antes (2 de 80 carros batidos subiram demais), e passou nas duas repetições. FPS junto às praças por medir numa placa gráfica a sério.
+
+## Novo na 0.36: Rua do Larvão a partir do vídeo
+- **O mapa mudou:** é preciso gerá-lo.
+- Visto no vídeo do dono do projeto, só como referência: cores e forma das casas, muros, portões, redes, mata, postes, linhas e remendos do alcatrão. As imagens do vídeo não estão no repositório.
+- Estimado: alturas, sítio exato de cada poste, árvore e mudança de muro (pode falhar uns metros). O muro em ruína do início está simplificado: sem hera, sem portão verde e sem o recorte do topo.
+- Em todo o mapa, nas ruas de casas com menos de 8,6 m, os candeeiros de aço passaram a postes de betão com cabos. Fora da Rua do Larvão o sítio dos postes continua a ser inventado.
+- Peso, nas mesmas oito vistas da rua, em mapa de ensaio e sem placa gráfica: de 2 a 18 % mais triângulos do que na 0.35 e 4 a 8 % mais chamadas de desenho. A vista mais pesada passou de 2,63 para 2,67 milhões. **FPS por medir numa placa gráfica.**
+- Lombas da Rua de São Tiago: 12 a 15 cm, maiores do que as reais, a pedido do dono do projeto. A 50 km/h sentem-se cerca de 70 % mais.
 
 ## Novo na 0.35: desenho mais leve
 - Não precisa de gerar o mapa. Mais de metade dos triângulos de cada imagem era desenhada para as sombras do sol, até quatro vezes por objeto. Mudou em `mundo.gd`:
