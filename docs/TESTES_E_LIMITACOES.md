@@ -50,7 +50,8 @@
 - Real, medido na fotografia aérea de 2021: contornos dos telhados, muros, entrada dos carros e largura da travessa. Visto nas fotografias do dono do projeto: a frente da casa 74, a casa térrea, a garagem, a arrecadação, o muro com lanças, o mato e as cores dos vizinhos. O portão 48 e a rede verde em frente seguem a descrição de um vídeo dele.
 - Estimado: alturas, medidas dos vãos, as traseiras, o lado norte e parte do lado sul da casa.
 - O terreno estava três metros acima da rua neste sítio e foi corrigido.
-- Teste novo: `larvao`, que percorre a travessa nos dois sentidos e bate no muro e no portão. Passou em Linux, sem placa gráfica, num mapa de ensaio.
+- Teste novo: `larvao`, que percorre a travessa nos dois sentidos e bate no muro e no portão. Passou em Linux, sem placa gráfica.
+- Com tudo junto e no mapa final, em Linux, sem placa gráfica e sem as missões: 106 de 108 testes passaram à primeira. `visitar` falhou no sítio da oficina da Rua de Caracas, que foi mudado uns metros, e `montagem` por o computador estar a correr quatro testes ao mesmo tempo; os dois passaram depois. FPS por medir no PC do dono do projeto.
 
 ## Novo na 0.35: lombas, oficinas e bombas de Gião
 - Duas lombas em pedra clara na Rua de São Tiago, em Lobão, junto ao 2010 e ao 1764, com 7 a 9 cm. Posição medida na fotografia aérea, altura estimada. Teste: `lombas`.
@@ -58,6 +59,11 @@
 - BP de Gião: abastece-se junto às bombas, agora com mangueiras; na antiga lavagem há pneus e jantes.
 - Os carros gastam 15% menos combustível.
 - Testado em Linux, sem placa gráfica, por isso sem medir FPS.
+
+## Novo na 0.35: rádio, à experiência
+- Emissoras de internet em direto no carro. O jogo não traz nem grava som: liga-se à emissora. As condições estão em `LICENCAS.md`: nenhuma dá autorização escrita, por isso resolver antes de publicar.
+- Entrou num só commit de junção, para se poder tirar sem mexer no resto. Teste: `radio`, com som gerado, sem internet.
+- Por ver: em Windows, com as emissoras a sério.
 
 ## Novo na 0.35: matrículas no telemóvel
 - Aplicação Matrícula: 1 a 8 letras ou números, com ou sem traços quando são 6. Grátis, uma por carro, à frente e atrás, e fica gravada. Não precisa de gerar o mapa.
