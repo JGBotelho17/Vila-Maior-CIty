@@ -1213,3 +1213,29 @@ func autoestrada_a_fundo(op) -> void:
 			var g := absf(c.acel_g.y); sg += g * g; ng += 1; ar += int(c.rodas.all(func(r): return not r.toca)); if g > pior: pior = g; onde = c.global_position.round()
 			if g > .5 and s - ult > 20: panc += 1; ult = s
 		ok("percurso %d ate ao fim" % n, s >= prc.acum[-1] - 40, "%s a %s, %.0f de %.0f m, max %.0f km/h" % [prc.pts[0].round(), prc.pts[-1].round(), s, prc.acum[-1], vm * 3.6]); ok("percurso %d sem pancadas" % n, panc == 0, "%d acima de 0,5 g, pior %.2f g em %s, media %.3f g, sem rodas no chao %.2f s, dano %.2f" % [panc, pior, onde, sqrt(sg / maxi(ng, 1)), ar / 120.0, c.dano])
+## emendas [PERCURSO SENTIDO KMH]: segue com o carro o caminho que o GPS da, por ruas que passam da parte de sempre do mapa para uma faixa nova. Sem opcoes faz tudo: cada percurso nos dois sentidos, devagar (25) e depressa (90).
+## Ve se chega ao fim, se nunca cai nem fica preso, se nao ha pancadas e se o GPS continua a dar caminho a partir de cada sitio.
+const EMENDAS := [["Tabuaca, Castanheira, Agrela, Gaeta", [[-3530, 1533], [-3650, 946], [-3129, 390]]], ["Tabuaca, ponte de Gaeta, Vila Maior", [[-3530, 1533], [-3462, 822], [-3129, 390], [-1749, 92]]]]
+func emendas(op) -> void:
+	var p = principal; var c: Carro = p.carro; var m: Mundo = p.mundo; var rd = p.trab.rede; c.auto = true; p.transito.ligar(false); p.jogar(); await passos(5)
+	for n in EMENDAS.size():
+		for sen in 2:
+			for kmh in [25, 90]:
+				if op.size() > 2 and (int(op[0]) != n or int(op[1]) != sen or int(op[2]) != kmh): continue
+				var w: Array = EMENDAS[n][1].duplicate(); if sen: w.reverse()
+				var pt := PackedVector3Array()
+				for i in w.size() - 1:
+					for v in rd.tracar(Vector3(w[i][0], m.altura(w[i][0], w[i][1]), w[i][1]), Vector3(w[i + 1][0], m.altura(w[i + 1][0], w[i + 1][1]), w[i + 1][1])): if pt.is_empty() or pt[-1].distance_to(v) > .5: pt.append(v)
+				var nome: String = "%s, sentido %d a %d km/h" % [EMENDAS[n][0], sen, kmh]; if pt.size() < 10: ok(nome + ": o GPS da caminho", false, pt.size()); continue
+				var prc := CarroIA.medir(pt, 3.0, PackedFloat32Array([kmh / 3.6]), 3.0); var d: Vector3 = prc.pts[1] - prc.pts[0]; c.reparar(); c.comb = 1e6 if c.comb > 1e5 else c.comb; c.repor(prc.pts[0] + Vector3(0, .4, 0), atan2(-d.x, -d.z)); await _carregado(prc.pts[0]); await passos(120)
+				var s := 0.0; var t := 0.0; var par := 0.0; var pior := 0.0; var onde := Vector3.ZERO; var panc := 0; var ult := -99.0; var ar := 0.0; var baixo := 0.0; var gps := 0; var fora := 0; var lim_: float = 4.0 * prc.acum[-1] / (kmh / 3.6) + 60; var dest: Vector3 = prc.pts[-1]; var no := 0; var faixa_ := 0.0
+				while s < prc.acum[-1] - 12 and par < 10 and t < lim_:
+					s = _piloto(c, prc, s, 1.0); await passos(1); t += 1 / 120.0; no += 1; par = par + 1 / 120.0 if c.vel < .4 else 0.0; var q := c.global_position; faixa_ += float(q.x < -m.tam * .5) / 120.0
+					if t < 2: continue
+					var g := absf(c.acel_g.y); ar += float(c.rodas.all(func(r): return not r.toca)) / 120.0
+					if g > pior: pior = g; onde = q.round()
+					if g > .8 and s - ult > 15: panc += 1; ult = s; print("   pancada %.2f g em %s a %.0f km/h" % [g, q.round(), c.vel * 3.6])
+					baixo = minf(baixo, q.y - prc.pts[clampi(prc.acum.bsearch(s), 0, prc.pts.size() - 1)].y)
+					if no % 360 == 0: gps += 1; var r: PackedVector3Array = rd.tracar(q, dest); if r.size() < 2 or Vector2(r[0].x - q.x, r[0].z - q.z).length() > 25: fora += 1; print("   sem GPS em ", q.round())
+				ok(nome + ": chega ao fim", s >= prc.acum[-1] - 12 and c.global_transform.basis.y.y > .8, "%.0f de %.0f m em %.0f s, %.0f s na faixa nova, dano %.2f, parou em %s" % [s, prc.acum[-1], t, faixa_, c.dano, c.global_position.round()])
+				ok(nome + ": nao cai", baixo > -1.5, "%.2f m abaixo do caminho, %.2f s sem rodas no chao" % [baixo, ar]); ok(nome + ": sem pancadas", panc == 0, "%d, pior %.2f g em %s" % [panc, pior, onde]); ok(nome + ": GPS sempre com caminho", fora == 0 and gps > 0, "%d de %d" % [gps - fora, gps])

@@ -5,6 +5,7 @@
   41.0089115778
  ],
  "tamanho_m": 7168,
+ "faixas": [[-3840, 256, -3584, 1536], [-4096, 256, -3840, 768]],
  "dados": "../dados/overture_grande",
  "relevo": [
   "../dados/relevo/cop.tif",
