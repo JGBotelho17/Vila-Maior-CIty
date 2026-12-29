@@ -1216,7 +1216,22 @@ func autoestrada_a_fundo(op) -> void:
 		ok("percurso %d ate ao fim" % n, s >= prc.acum[-1] - 40, "%s a %s, %.0f de %.0f m, max %.0f km/h" % [prc.pts[0].round(), prc.pts[-1].round(), s, prc.acum[-1], vm * 3.6]); ok("percurso %d sem pancadas" % n, panc == 0, "%d acima de 0,5 g, pior %.2f g em %s, media %.3f g, sem rodas no chao %.2f s, dano %.2f" % [panc, pior, onde, sqrt(sg / maxi(ng, 1)), ar / 120.0, c.dano])
 ## emendas [PERCURSO SENTIDO KMH]: segue com o carro o caminho que o GPS da, por ruas que passam da parte de sempre do mapa para uma faixa nova. Sem opcoes faz tudo: cada percurso nos dois sentidos, devagar (25) e depressa (90).
 ## Ve se chega ao fim, se nunca cai nem fica preso, se nao ha pancadas e se o GPS continua a dar caminho a partir de cada sitio.
-const EMENDAS := [["Tabuaca, Castanheira, Agrela, Gaeta", [[-3530, 1533], [-3650, 946], [-3129, 390]]], ["Lobao, ponte de Gaeta, Agrela, Vila Maior", [[-3082, 1196], [-3462, 822], [-3702, 527], [-3129, 390], [-1956, 425]]]]
+## Porto Carvoeiro: descer da rua ao cais, dar a volta la ao fundo e voltar a subir; depois cair a agua e voltar a estrada
+func porto(_op) -> void:
+	var p = principal; var c: Carro = p.carro; var m: Mundo = p.mundo; c.auto = true; p.transito.ligar(false); p.jogar()
+	var ida := [[1790, -4442], [1771, -4470], [1757, -4493], [1746, -4517], [1742.4, -4535.8], [1746.5, -4534.0], [1770.3, -4514.8], [1797.5, -4485.4], [1823.2, -4454.7], [1829.6, -4447.1], [1830.9, -4444.7], [1831.2, -4441.9], [1830.4, -4439.3], [1828.7, -4437.2], [1826.3, -4435.9], [1823.6, -4435.6], [1821.0, -4436.4], [1818.9, -4438.1], [1814.4, -4447.4], [1812.9, -4459.2], [1795.2, -4483.5], [1769.6, -4514.2], [1748.3, -4530.3], [1746, -4517], [1757, -4493], [1771, -4470], [1790, -4442]]
+	var pt := PackedVector3Array(); for v in ida: pt.append(Vector3(v[0], m.altura(v[0], v[1]), v[1]))
+	var prc := CarroIA.medir(pt, 1.0, PackedFloat32Array([4.0]), 3.0); var d: Vector3 = prc.pts[1] - prc.pts[0]; c.repor(pt[0] + Vector3(0, .4, 0), atan2(-d.x, -d.z)); await _carregado(pt[0]); await passos(120)
+	var s := 0.0; var t := 0.0; var pior := 0.0; var par := 0.0; var rio := 0
+	while s < prc.acum[-1] - 6 and t < 200 and par < 8: s = _piloto(c, prc, s, 1.0); await passos(1); t += 1 / 120.0; par = par + 1 / 120.0 if c.vel < .3 else 0.0; pior = maxf(pior, absf(c.acel_g.y)) if t > 2 else 0.0; rio += int(m.no_rio(c.global_position))
+	ok("desce ao cais, da a volta e sobe", s >= prc.acum[-1] - 6 and rio == 0 and c.dano < .02, "%.0f de %.0f m em %.0f s, pior %.2f g, dano %.2f, parou em %s" % [s, prc.acum[-1], t, pior, c.dano, c.global_position.round()])
+	c.repor(Vector3(1800, 14.4, -4480), atan2(-.767, .641)); await passos(60); ok("parado no cais fica em cima dele", absf(c.global_position.y - 14.1) < .5, c.global_position)
+	var v := Vector3(.767, 0, -.641) * 9; c.linear_velocity = v; var caiu := false
+	for i in 1200:
+		c.alvo_acel = .5; await passos(1); caiu = caiu or c.global_position.y < 13
+		if caiu and c.global_position.y > 13.5: break
+	await passos(120); var e := m.estrada_proxima(c.global_position, 12.0); ok("cai ao rio e volta a estrada", caiu and not m.no_rio(c.global_position) and e.size() > 0 and c.global_transform.basis.y.y > .8, c.global_position)
+const EMENDAS := [["Tabuaca, Castanheira, Agrela, Gaeta", [[-3530, 1533], [-3650, 946], [-3129, 390]]], ["Lobao, ponte de Gaeta, Agrela, Vila Maior", [[-3082, 1196], [-3462, 822], [-3702, 527], [-3129, 390], [-1956, 425]]], ["Mosteiro, Sousa Alves, Porto Carvoeiro", [[1652, -3480], [1562, -3928], [1722, -4530]]], ["N223, Rua de Carvoeiro", [[1285, -3534], [1408, -3997], [1712, -4404]]]]
 func emendas(op) -> void:
 	var p = principal; var c: Carro = p.carro; var m: Mundo = p.mundo; var rd = p.trab.rede; c.auto = true; p.transito.ligar(false); p.jogar(); await passos(5)
 	for n in EMENDAS.size():
@@ -1231,7 +1246,7 @@ func emendas(op) -> void:
 				var prc := CarroIA.medir(pt, 3.0, PackedFloat32Array([kmh / 3.6]), 3.0); var d: Vector3 = prc.pts[1] - prc.pts[0]; c.reparar(); c.comb = 1e6 if c.comb > 1e5 else c.comb; c.repor(prc.pts[0] + Vector3(0, .4, 0), atan2(-d.x, -d.z)); await _carregado(prc.pts[0]); await passos(120)
 				var s := 0.0; var t := 0.0; var par := 0.0; var pior := 0.0; var onde := Vector3.ZERO; var panc := 0; var ult := -99.0; var ar := 0.0; var baixo := 0.0; var gps := 0; var fora := 0; var lim_: float = 4.0 * prc.acum[-1] / (kmh / 3.6) + 60; var dest: Vector3 = prc.pts[-1]; var no := 0; var faixa_ := 0.0
 				while s < prc.acum[-1] - 12 and par < 10 and t < lim_:
-					s = _piloto(c, prc, s, 1.0); await passos(1); t += 1 / 120.0; no += 1; par = par + 1 / 120.0 if c.vel < .4 else 0.0; var q := c.global_position; faixa_ += float(q.x < -m.tam * .5) / 120.0
+					s = _piloto(c, prc, s, 1.0); await passos(1); t += 1 / 120.0; no += 1; par = par + 1 / 120.0 if c.vel < .4 else 0.0; var q := c.global_position; faixa_ += float(maxf(absf(q.x), absf(q.z)) > m.tam * .5) / 120.0
 					if t < 2: continue
 					var g := absf(c.acel_g.y); ar += float(c.rodas.all(func(r): return not r.toca)) / 120.0
 					if g > pior: pior = g; onde = q.round()

@@ -1,4 +1,4 @@
-# Testes e limitações, versão 0.32 (29/12/2026)
+# Testes e limitações, versão 0.33 (29/12/2026)
 ## Executado, em Linux, sem placa gráfica
 | Carro | 0-100 km/h | Velocidade aos 45 s | 100-0 com ABS | Lateral |
 |---|---|---|---|---|
@@ -21,6 +21,16 @@
 - BMW 118d: traseira refeita (farolins, tampa, para-choques, matrícula e escape) a partir de fotografias da Wikimedia, só vistas. Medidas tiradas a olho.
 - Portagens de Gião e Canedo (A32) e de Sandim (A41): Via Verde sem parar e vias de pagamento com barreira. Real, pela fotografia aérea e pelos dados abertos: sítio, cinco vias, sentidos e tamanho da cobertura. Aproximado: alturas, cores, letreiros, cabinas e preço (1 €). Substitui a decisão antiga de não ter cancelas; em provas e fugas ficam abertas.
 - Testes novos: `autoestradas`, `autoestrada_a_fundo` e `portagens`. Bateria completa com tudo junto, em Linux, sem placa gráfica e sem as missões: 70 de 71 sem falhas. Falhou `choques`, por acaso como antes (2 de 80 carros batidos subiram demais), e passou nas duas repetições. FPS junto às praças por medir numa placa gráfica a sério.
+
+## Novo na 0.33: Porto Carvoeiro
+- **O mapa mudou:** precisa dos ZIP da 0.33 ou de ser gerado. O quadrado de 7168 m e o centro ficam onde estavam; esta zona entra por duas faixas coladas a norte.
+- Do Mosteirô (Rua Professor Sousa Alves e N223, a Rua do Rio Douro) desce-se até ao largo, ao cais e à marina. Também entra a Rua de Carvoeiro, por cima da aldeia.
+- Feito à mão em `tools/porto_carvoeiro.py`: largo e ruas em calçada, cais, pontão com passadiços, barcos, capela de São Lourenço, vielas e muros de pedra. As casas da aldeia estão em `dados/medidas/vistas_porto.json`.
+- Quem cai ao Douro volta à última rua onde passou. O rio continua pintado no relevo distante.
+- Aproximado: medidas do cais e da marina (são mais novos do que os dados abertos e foram feitos a olho), a planta da casa branca do largo, alturas, larguras e barcos. Os últimos 185 m da descida foram baixados para chegar ao nível da água, porque o modelo de relevo deixava o largo uns 6 m alto demais.
+- Teste novo `porto` (desce ao cais, dá a volta, sobe e cai ao rio) e mais dois percursos em `emendas`.
+- **Testes (Linux, sem placa gráfica, mapa completo da 0.33):** `testar.py completo` deu 92 de 97 à primeira. Dois pontos de visita ficavam em ruas muito inclinadas e o lugar da oficina da Rua da Fontanheira deixou de ser plano (o terreno ao lado do antigo limite passou a ser o real): foram mudados e passaram. `choques` e `montagem` passaram repetidos sozinhos, sem outros testes a correr ao mesmo tempo. As missões não foram corridas neste mapa.
+- **Peso contra a 0.32:** abre em 3,2 s (eram 3,6 s); memória 701 a 716 MB (eram 675 a 696 MB); montar uma rua 1,5 ms (igual). Em Vila Maior e Gaêta desenha-se o mesmo. Junto ao antigo limite norte desenha-se cerca de 40% mais (3,2 e 4,3 milhões de triângulos), porque dantes não havia nada para lá. O pior sítio novo é a mata da N223, com 8,1 milhões; o pior medido na 0.32 é a mata da Variante à EN 222, com 7,0. Falta medir os FPS numa placa gráfica.
 
 ## Novo na 0.32: Gaêta
 - **O mapa mudou:** precisa dos ZIP da 0.32 ou de ser gerado. O quadrado de 7168 m e o centro ficam onde estavam; Gaêta entra por uma faixa colada a poente (ver `tools/faixas.py`).

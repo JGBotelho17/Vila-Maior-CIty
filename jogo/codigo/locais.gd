@@ -8,7 +8,7 @@ const OFICINAS := [
 	{id = "of_fonte", n = "Oficina do Alto da Fonte", faz = ["pecas", "jantes", "pneus"], txt = "Ailerons, para-choques, saias, jantes e pneus", p = [1260.0, -383.0, 0.0]},
 	{id = "of_fornos", n = "Oficina de Fornos", faz = ["motor", "travoes", "suspensao"], txt = "Motor, travões e suspensão", p = [-1387.0, 3447.0, 0.0]},
 	{id = "rep_lobao", n = "Oficina", p = [-2720.0, 3096.0, 2.4]}, {id = "rep_antonio", n = "Oficina", p = [-1777.0, 3445.0, .104]}, {id = "rep_fornos", n = "Oficina", p = [-1403.5, 3310.0, -1.875]}, {id = "rep_tiago", n = "Oficina", p = [-2520.0, 2922.5, .530]},
-	{id = "rep_uima", n = "Oficina", p = [-3215.0, 2462.0, 1.707]}, {id = "rep_giao", n = "Oficina", p = [-1241.0, 1224.0, 2.633]}, {id = "rep_industrial", n = "Oficina da Zona Industrial", p = [-822.5, -133.0, 2.827]}, {id = "rep_facho", n = "Oficina", p = [576.5, -2772.0, -1.449]}, {id = "rep_fontanheira", n = "Oficina", p = [1628.5, -3529.0, .217]}]
+	{id = "rep_uima", n = "Oficina", p = [-3215.0, 2462.0, 1.707]}, {id = "rep_giao", n = "Oficina", p = [-1241.0, 1224.0, 2.633]}, {id = "rep_industrial", n = "Oficina da Zona Industrial", p = [-822.5, -133.0, 2.827]}, {id = "rep_facho", n = "Oficina", p = [576.5, -2772.0, -1.449]}, {id = "rep_fontanheira", n = "Oficina", p = [1629.0, -3536.0, 1.772]}]
 const STANDS := [
 	{id = "st_canedo", n = "Stand de Canedo", txt = "Carros do dia a dia", carros = ["clio", "corsaa", "punto", "serie1", "golf", "leon", "vale", "turbo", "mini", "polo"], p = [62.0, 282.5, 1.551]},
 	{id = "st_giao", n = "Stand de Gião", txt = "Desportivos", carros = ["deriva", "s2000", "a45", "m2", "r34", "estrela", "lancia", "corsa"], p = [-880.5, 562.0, 1.381]}]
