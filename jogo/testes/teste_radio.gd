@@ -2,14 +2,14 @@ extends RefCounted
 ## Teste do radio do carro, em tempo real: godot --headless --path jogo -- --teste=radio   (sem --fixed-fps)
 ## Nao usa a internet: faz de emissora um servidor pequeno aqui dentro, que envia radio_teste.bin (5 s de apitos feitos para o teste, em MP3) com o nome da musica pelo meio.
 ## radio foto (com ecra) guarda /tmp/radio.jpg com o quadro no ecra de conducao
-## radio real ["Nome"] experimenta a serio as emissoras do jogo, 6 s cada uma
+## radio real ["Nome"] experimenta a serio as emissoras do user://radios.txt, 6 s cada uma
 var T; var p; var r: Radio; var serv := TCPServer.new(); var fio := Thread.new(); var fim := false; var corta := false; var ligacoes := 0; const PORTA := 18765
 func correr(teste, op: PackedStringArray) -> void:
 	T = teste; p = T.principal; Engine.max_fps = 60; r = p.get_node("Radio"); p.jogando = true; p.no_inicio = false; p.set_process(true)
 	if op.size() and op[0] == "real": await _real(" ".join(op.slice(1))); return
 	if op.size() and op[0] == "foto": await _foto(); return
 	T.ok("o radio comeca desligado", not r.ligado and r.fluxo == null and r.estado == "")
-	r.lista = []; _tecla("radio"); T.ok("sem emissoras nao liga nem rebenta", not r.ligado)
+	T.ok("o jogo nao traz emissoras", Radio.EMISSORAS.is_empty() and r.lista.is_empty(), r.lista); _tecla("radio"); T.ok("sem emissoras nao liga nem rebenta", not r.ligado)
 	var l := Radio.ler_lista("# nota\nUm = http://a.pt/x?y=1\n\nsem endereco\nMau = ftp://b\n Dois= https://c.pt \n"); T.ok("lista do jogador", l.size() == 2 and l[0].url == "http://a.pt/x?y=1" and l[1].n == "Dois", l)
 	_nivel()
 	serv.listen(PORTA, "127.0.0.1"); fio.start(_servir); var b := "http://127.0.0.1:%d/" % PORTA
@@ -33,6 +33,7 @@ func correr(teste, op: PackedStringArray) -> void:
 	p.gar.meus["ktm"] = p.gar._novo(); p.gar.atual = "ktm"; p.atualizar_carro(); await _espera(.3); T.ok("na moto cala-se", not r.ligado and r.saida == null); _tecla("radio"); T.ok("a moto nao tem radio", not r.ligado)
 	fim = true; fio.wait_to_finish(); serv.stop()
 func _real(so: String) -> void:
+	r.lista = Radio.ler_lista(FileAccess.get_file_as_string(Radio.LISTA))
 	for i in r.lista.size():
 		if so != "" and r.lista[i].n != so: continue
 		r.qual = i; r.ligar(false); r.ligar(true); var foi := await _ate(func(): return r.saida != null, 12); await _espera(6 if foi else 0)

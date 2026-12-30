@@ -49,8 +49,8 @@ Há medalhas de bronze, prata e ouro. A reputação sobe o nível e abre carros 
 
 RÁDIO DO CARRO (precisa de internet; o resto do jogo não)
 O liga e desliga, J passa à emissora seguinte, U volta à anterior, Page Up e Page Down mudam o volume.
-São emissoras portuguesas em direto. A moto não tem rádio, e ainda não há botão para ele no comando.
-Podes juntar outras no ficheiro radios.txt, na pasta dos jogos gravados, uma por linha: Nome = endereço.
+O jogo não traz emissoras: nenhuma deu autorização. A moto não tem rádio, e ainda não há botão para ele no comando.
+Junta as tuas no ficheiro radios.txt, na pasta dos jogos gravados, uma por linha: Nome = endereço.
 Só tocam as que emitem em MP3.
 
 TELEMÓVEL

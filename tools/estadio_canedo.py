@@ -1,7 +1,8 @@
 """Estadio das Valadas, do Canedo Futebol Clube, e o campo de treinos do outro lado da Rua das Valadas. Pedido pelo dono do projeto a 29/12/2026. Chamado por bairros.py.
 Real (OpenStreetMap, por Overture): ruas, contorno do estadio, os dois campos, bancada, bar e balnearios. Visto no Google Maps e no Street View, so como referencia e sem copiar nada: cores, cobertura azul e amarela, muros, portoes, letreiros, redes e postes.
 Aproximado, feito a olho: alturas, degraus, portas, janelas, abrigos e a altura dos campos em relacao as ruas (o relevo tem pontos de 30 m). O bar tem o telhado em tres patamares para acompanhar a rua. Os paineis de publicidade sao inventados e nao ha emblema.
-Referenciais: P, campo principal (u de poente para nascente, v do lado do pinhal para a bancada); Q, campo de treinos (v a contar do muro da rua)."""
+Referenciais: P, campo principal (u de poente para nascente, v do lado do pinhal para a bancada); Q, campo de treinos (v a contar do muro da rua) e campo pequeno, com u negativo.
+Campo pequeno: o dono do projeto disse a 30/12/2026 que fica do mesmo lado da rua que o de treinos, ao comprido da rua. No Google Maps e de terra, com duas balizas e corrimao azul. Do outro lado da rua ha so um relvado particular, por tras de um muro branco."""
 import math
 import numpy as np, shapely
 from shapely.geometry import Polygon, LineString, Point
@@ -19,31 +20,34 @@ P, UV, T, E, R = _ref((1810.7, -100), (.793, .6093), (.6093, -.793)); Q, UVQ, TQ
 CU, CV, QU, QV = 106.3, 67., 102.9, 65.; FUNDO = 83.6
 FORA = Polygon([P(*p) for p in ((-17.4, -12), (-11.6, -16.2), (0, -17.4), (12.3, -14.7), (20, -4.2), (109, -4.2), (109, 67), (108, FUNDO), (-18, FUNDO), (-19, 38.6), (-15.25, 37.6), (-10.65, -8.95))]); PORTAO = P(-17.4, -12), P(-11.6, -16.2); FRENTE = R(-20, -10, -9.5, 39)
 FORAQ = Polygon([Q(*p) for p in ((-2, -2.2), (105, -2.2), (105, 68), (107, 80), (76, 80), (76, 68), (-2, 68))])
+PEQ = Polygon([Q(*p) for p in ((-2.4, -7), (-15, -3), (-35, 0), (-52.5, 8), (-60.7, 31), (-66, 61), (-67, 76), (-2.4, 76))]); PU, PV = (-43.5, -6), (10.5, 70.5)       # campo pequeno: lote e linhas
+RELVA_P = X((1602, -241))[0]; RELVA = Polygon(X((1560.2, -241.9), (1619.5, -204.5), (1641, -240), (1583.3, -278.1))); MURO_P = X((1633, -194), (1650, -262))
 BAR0 = Polygon([P(-10.6, -8.9), P(-15.2, 37.5), P(-2.2, 38.4), P(-2.2, -8.9)]); BANC = R(-2.5, 105, 67.4, FUNDO - .2)
 TREINOS = Polygon(X((1780.3, -168), (1775.8, -161.2), (1796, -148), (1797.5, -150.2), (1802, -147.3), (1805, -151.8))); ENTRADA = Polygon(X((1807.6, -149.9), (1803.9, -142.8), (1809.8, -139.8), (1813.5, -146.9)))       # recuada quase 5 m: na fonte estava em cima do alcatrao
 ENTRADA_ = Polygon(X((1811.3, -146.8), (1807.6, -139.7), (1813.5, -136.7), (1817.2, -143.8))); TELHEIRO = Polygon(X((1747.6, -179), (1765.8, -168.1), (1768.3, -172.3), (1750.1, -183.1)))
-ZONA = shapely.union_all([FORA, FORAQ]); SEM_MURO = ZONA.buffer(4); NOMES = ('cv_bar', 'cv_bancada', 'cv_treinos', 'cv_entrada', 'cv_telheiro'); _M = {}; VAL = 'Rua das Valadas'
+ZONA = shapely.union_all([FORA, FORAQ, PEQ]); SEM_MURO = ZONA.buffer(4); NOMES = ('cv_bar', 'cv_bancada', 'cv_treinos', 'cv_entrada', 'cv_telheiro'); _M = {}; VAL = 'Rua das Valadas'
 BR, CIM, BETAO, AZUL, AM, CINZA, VID, VERDE, PRETO = (.76, .76, .73), (.62, .61, .58), (.50, .50, .48), (.10, .27, .56), (.84, .66, .12), (.55, .57, .58), (.07, .09, .11), (.14, .33, .22), (.10, .10, .11)
 
 def feito(m): return dentro(m, ZONA)
-def campo_a_mao(m, g): return feito(m) and g.intersects(shapely.union_all([R(5, 100, 5, 60), RQ(5, 95, 5, 60)]))
+def campo_a_mao(m, g): return feito(m) and g.intersects(shapely.union_all([R(5, 100, 5, 60), RQ(5, 95, 5, 60), RQ(-38, -12, 18, 60)]))
+def so_relva(m, g): return feito(m) and g.contains(Point(RELVA_P))       # relvado particular: na fonte aparece como campo de futebol
 def estradas(m, roads):
     _M.clear()
     if feito(m): _M['r'] = [r for r in roads if r.g.distance(ZONA) < 12 and r.name in (VAL, 'Rua Dona Amélia')]
 def _contorno(m):
     """Contorno dos muros do estadio e do campo de treinos, a deixar passeio ate a rua."""
-    if 'c' not in _M: via = shapely.union_all([r.g.buffer(r.w / 2 + 1.5) for r in _M['r']]); _M['c'] = [max(m.polys(g.difference(via)), key=lambda q: q.area).simplify(.08) for g in (FORA, FORAQ)]
+    if 'c' not in _M: via = shapely.union_all([r.g.buffer(r.w / 2 + 1.5) for r in _M['r']]); _M['c'] = [max(m.polys(g.difference(via)), key=lambda q: q.area).simplify(.08) for g in (FORA, FORAQ, PEQ)]
     return _M['c']
 def _bar(m): return max(m.polys(BAR0.intersection(_contorno(m)[0].buffer(-.02))), key=lambda q: q.area)
 def _tiraq(m): return LineString([Q(105, -3), Q(105, 1), *X((1800.5, -135.5))]).buffer(.01)
 def pavimento(m): pass
 def passeios(m):
     if not feito(m): return Polygon()
-    A, B = _contorno(m); via = shapely.union_all([r.g.buffer(r.w / 2 + 8.5) for r in _M['r']]); g = shapely.union_all([shapely.union_all([A.buffer(5), FRENTE]).difference(A.buffer(-.05)).difference(LineString(PORTAO).buffer(2.4)), B.buffer(3).difference(B.buffer(-.05))]).intersection(via)
+    A, B, _ = _contorno(m); via = shapely.union_all([r.g.buffer(r.w / 2 + 8.5) for r in _M['r']]); g = shapely.union_all([shapely.union_all([A.buffer(5), FRENTE]).difference(A.buffer(-.05)).difference(LineString(PORTAO).buffer(2.4)), B.buffer(3).difference(B.buffer(-.05))]).intersection(via)
     return shapely.union_all([q for q in m.polys(g.difference(m.RALL)) if q.area > 2])
 def limpo():
     """O estadio e a entrada desde a rua: sem isto saia ali um muro sorteado, conforme o mapa, a tapar o portao."""
-    a, b = PORTAO; c = (a + b) / 2; return shapely.union_all([ZONA.buffer(3), LineString([(1770., -85.3), (1778.6, -91.9), (1784.8, -95.9), c]).buffer(4.2)])
+    a, b = PORTAO; c = (a + b) / 2; return shapely.union_all([ZONA.buffer(3), LineString(MURO_P).buffer(4), LineString([(1770., -85.3), (1778.6, -91.9), (1784.8, -95.9), c]).buffer(4.2)])
 def edificios(m, bld):
     if feito(m): b = _bar(m); m.centro.troca(m, bld, shapely.union_all([FORA, FORAQ, TREINOS, ENTRADA_, TELHEIRO]), ((b, 'cv_bar', (206, 206, 202)), (BANC, 'cv_bancada', (52, 88, 150)), (TREINOS, 'cv_treinos', (196, 192, 184)), (ENTRADA, 'cv_entrada', (176, 104, 80)), (TELHEIRO, 'cv_telheiro', (160, 162, 160))))
 
@@ -58,10 +62,10 @@ def _janela(m, g, f):
 def relevo(m):
     """Aplana os dois campos e desfaz a diferenca em taludes de 13 m, sem mexer nas ruas."""
     if not feito(m): return
-    A, B = _contorno(m); g = PORTAO; c = (g[0] + g[1]) / 2; n = np.array([-.55, .0]); med = lambda q: float(np.median(m.H[shapely.contains_xy(q, m.X, m.Z)])); m.CV_Y = med(R(8, 98, 8, 58)); m.CV_G = float(_y(m, P(-19.5, -15))); m.CQ_Y = float(np.mean([_y(m, Q(u, -7)) for u in (10, 35, 60, 85)])) + 3.4; r = m.locais
-    for C, alvo in ((A, lambda x, z, h: _alvo(m, x, z, h)), (B, lambda x, z, h: np.full(x.shape, m.CQ_Y))):
-        s = _janela(m, C, 15); x, z, h = m.X[s], m.Z[s], m.H[s]; q = shapely.points(x, z); d = shapely.distance(C, q); via = m.RALL.intersection(shapely.box(*C.buffer(40).bounds)); e = shapely.distance(via, q); w = np.clip(1 - d / 13, 0, 1) * np.clip((e - 1.6) / 6, 0, 1); h0 = h + (alvo(x, z, h) - h) * w * w * (3 - 2 * w)
-        i = (e > 0) & (e < 7.8) & (d < (7.8 if C is A else 3)) & ~shapely.contains(C.buffer(-3.2), q)       # o passeio fica a altura da rua ao lado, sem ondas
+    A, B, S = _contorno(m); m.CP_Y = float(np.mean([_y(m, X(p)[0]) for p in ((1636, -200), (1638, -206))])) + 1.; g = PORTAO; c = (g[0] + g[1]) / 2; n = np.array([-.55, .0]); med = lambda q: float(np.median(m.H[shapely.contains_xy(q, m.X, m.Z)])); m.CV_Y = med(R(8, 98, 8, 58)); m.CV_G = float(_y(m, P(-19.5, -15))); m.CQ_Y = float(np.mean([_y(m, Q(u, -7)) for u in (10, 35, 60, 85)])) + 3.4; r = m.locais
+    for C, alvo in ((A, lambda x, z, h: _alvo(m, x, z, h)), (B, lambda x, z, h: np.full(x.shape, m.CQ_Y)), (S, lambda x, z, h: np.full(x.shape, m.CP_Y))):
+        s = _janela(m, C, 15); x, z, h = m.X[s], m.Z[s], m.H[s]; q = shapely.points(x, z); d = shapely.distance(C, q); via = m.RALL.intersection(shapely.box(*C.buffer(40).bounds)); e = shapely.distance(via, q); w = np.clip(1 - d / 13, 0, 1) * np.clip((e - 1.6) / 6, 0, 1) * (1 if C is not S else ~shapely.contains(B, q)); h0 = h + (alvo(x, z, h) - h) * w * w * (3 - 2 * w)
+        i = (e > 0) & (e < 7.8) & (d < (7.8 if C is A else 3)) & ~shapely.contains(shapely.union_all([A, B]) if C is S else Polygon(), q) & ~shapely.contains(C.buffer(-3.2), q)       # o passeio fica a altura da rua ao lado, sem ondas
         p = shapely.get_coordinates(shapely.shortest_line(via.buffer(-.4), q[i])).reshape(-1, 2, 2)[:, 0]; h0[i] = m.bil(m.H.copy(), p[:, 0], p[:, 1]); m.H[s] = h0
 def _assenta(m, C, alvo):
     """Degrau certo junto aos muros, depois de feitos os passeios: a malha do terreno, de 2 m, nao o faz sozinha. As quadriculas que tocam no alcatrao nao mudam."""
@@ -203,6 +207,30 @@ def _campo(m):
     [_abrigo(m, P, u, -.9, y, E) for u in (34, 49.5, 65)]; meio = P(53, 33); [_luz(m, P(u, v), meio, y, 17) for u, v in ((13.5, -2.6), (107.6, -2.6), (107.5, 66.6), (-1.3, 40.5))]
     y = m.CQ_Y; _tapete(m, RQ, .6, QU - .3, .6, QV - .2, y + .035, V2); _linhas(m, Q, 97, 59, 3, 3, y + .05, (.86, .88, .86)); [_linhas(m, Q, 55, 36, u, 14.5, y + .045, (.78, .68, .16), .04) for u in (4,)]; [desporto._baliza(m, Q(u, 32.5), d, y + .04, (.92, .92, .90), 7.32, 2.44) for u, d in ((3, TQ), (100, -TQ))]
     [_abrigo(m, Q, u, 66.6, y, -EQ) for u in (30, 56)]; meio = Q(51, 32); [_luz(m, Q(u, v), meio, y, 16) for u, v in ((16, .1), (86, .1), (16, 66.8), (72, 66.8))]
+def _pequeno(m, C, H0):
+    """Campo pequeno de terra: muro de betao com rede alta do lado das Valadas, muro claro liso a subir a rua, balizas e corrimao azul."""
+    y = m.CP_Y; rua = lambda p: float(m.bil(H0, *[np.array([k]) for k in p])[0]); porta = False
+    for a, b, n in _troco(C, 4.2):
+        md = (a + b) / 2; u, v = UVQ(md); r = lado(a, b, 0., n); e = r.a, r.a + r.t * r.L; g = [rua(p + n * .8) for p in e]; D = _D(m, r, r.L / 2)
+        if u > -3.2 and v > 0: continue       # muro do campo de treinos
+        if v > 74: murete(m, *e, min(*g, y) - .7, *[max(k, y) + .7 for k in g], BETAO, .2)
+        elif v < 36:
+            t = max(y + .35, max(g) + 1.); _b(m, r, 0, r.L, min(g) - .8, y + .1, -2.6, 0, BETAO, 'fc'); _b(m, r, 0, r.L, y - .2, t, -.22, 0, BETAO, 'ftc'); [caixa(D, r, 0, r.L, h, h + .02, 0, .006, (.40, .40, .38), 0, 'f') for h in np.arange(min(g) + 1.2, t - .2, 1.2)]; _rede(m, r, t, t, 4.6)
+        else:
+            t = [k + 1.65 for k in g]; murete(m, *e, min(*g, y) - .8, *t, BR, .22)
+            if not porta and v < 45: porta = True; k = max(g); caixa(D, r, .4, r.L - .4, k - .1, min(t) - .05, .11, .16, (.36, .44, .54), .15, 'fced')
+    for u in (PU[0] - 2, PU[1] + 1.6):       # corrimao
+        for v0 in np.arange(PV[0] - 2, PV[1] + 1, 8): _varao(m, Q(u, v0), Q(u, min(v0 + 8, PV[1] + 2)), y)
+    for v in (PV[0] - 2, PV[1] + 2): K = np.linspace(PU[0] - 2, PU[1] + 1.6, 6); [_varao(m, Q(p, v), Q(q, v), y) for p, q in zip(K[:-1], K[1:])]
+    [desporto._baliza(m, Q(sum(PU) / 2, v), d, y + .02, (.90, .90, .88), 6., 2.1) for v, d in ((PV[0], EQ), (PV[1], -EQ))]
+    val = shapely.line_merge(shapely.union_all([r.g for r in _M['r'] if r.name == VAL])); val = val if val.geom_type == 'LineString' else max(val.geoms, key=lambda q: q.length); s0, s1 = sorted(val.project(Point(p)) for p in MURO_P); S = np.linspace(s0, s1, 25); K = []; w = next(r.w for r in _M['r'] if r.name == VAL)       # muro branco do relvado particular
+    for s in S: p = np.array(val.interpolate(s).coords[0]); d = np.array(val.interpolate(s + .5).coords[0]) - np.array(val.interpolate(s - .5).coords[0]); n = np.array([-d[1], d[0]]) / np.hypot(*d); n = n if n @ (RELVA_P - p) > 0 else -n; K.append((p + n * (w / 2 + 3.2), n))
+    for i, ((a, n), (b, _)) in enumerate(zip(K[:-1], K[1:])):
+        if m.RALL.distance(LineString([a, b])) < 1.5: continue
+        r = lado(a, b, 0, -n); e = r.a, r.a + r.t * r.L; t = [_y(m, p) + 1.8 for p in e]; murete(m, *e, min(t) - 2.8, *t, BR, .24); D = _D(m, r, r.L / 2); face(D, [r.p(0, t[0] + .01, .18), r.p(r.L, t[1] + .01, .18), r.p(r.L, t[1] + .1, .18), r.p(0, t[0] + .1, .18)], r.d3(0, 0, 1), (.55, .53, .48, 0)); face(D, [r.p(0, t[0] + .1, .18), r.p(r.L, t[1] + .1, .18), r.p(r.L, t[1] + .1, -.18), r.p(0, t[0] + .1, -.18)], (0, 1, 0), (.55, .53, .48, 0))
+        if i % 3 == 0: q = Ref(e[0] - r.t * .15, e[0] + r.t * .15, t[0]); caixa(D, q, 0, .3, .1, .85, -.15, .15, (.55, .53, .48), 0, 'fted'); caixa(D, q, -.08, .38, .85, 1., -.23, .23, (.55, .53, .48), 0, 'fcbted')
+def _varao(m, a, b, y):
+    r = Ref(a, b, y); D = _D(m, r, r.L / 2); caixa(D, r, 0, r.L, .95, 1.01, -.03, .03, AZUL, .15, 'ftcb'); [caixa(D, r, u - .03, u + .03, -.1, .97, -.03, .03, AZUL, .15, 'fted') for u in np.linspace(.03, r.L, max(2, round(r.L / 2.7) + 1))[:-1]]
 def _baias(m, C):
     """Lugares marcados no passeio da Rua Dona Amelia, ao longo do muro da bancada."""
     for u in np.arange(34, 96, 5.6):
@@ -210,7 +238,7 @@ def _baias(m, C):
         for q in m.polys(shapely.union_all([k.buffer(.05, cap_style=2) for k in g]).difference(m.RALL.buffer(.1))): m.drape(q, 'detalhe', .15, attr=lambda v: (.90, .90, .88, 0))
 def exteriores(m, CHAO):
     if not feito(m): return
-    A, B = _contorno(m); H0 = m.H.copy(); _assenta(m, A, lambda x, z, h: _alvo(m, x, z, h)); _assenta(m, B, lambda x, z, h: np.full(x.shape, m.CQ_Y)); _muros(m, A, H0); _suporte(m, B, H0); _bancada(m, A); _campo(m); _baias(m, A); y = m.CV_Y
-    patio = shapely.union_all([R(-17.4, 20, -18, -.1), R(-2.2, .3, -1, 67.5)]).intersection(A.buffer(-.1)).difference(_bar(m)); m.drape(patio, 'passeio', .05, attr=lambda v: np.c_[np.full(len(v), .5), np.zeros((len(v), 2)), np.ones(len(v))]); m.OCUPADO += [A, B, TREINOS.buffer(1), TELHEIRO]
-def relvados(m): return [R(20, 108, -4, 67).intersection(_contorno(m)[0]), R(-16, -3, 39, 83).intersection(_contorno(m)[0]), _contorno(m)[1].buffer(-.5)] if feito(m) else []
-def arvores(m): return [(*P(u, v), 3, s) for u, v, s in ((-9, 47, .8), (-7, 60, .9), (-10, 72, .8))] if feito(m) else []
+    A, B, S = _contorno(m); H0 = m.H.copy(); _assenta(m, A, lambda x, z, h: _alvo(m, x, z, h)); _assenta(m, B, lambda x, z, h: np.full(x.shape, m.CQ_Y)); _assenta(m, S, lambda x, z, h: np.full(x.shape, m.CP_Y)); _pequeno(m, S, H0); _muros(m, A, H0); _suporte(m, B, H0); _bancada(m, A); _campo(m); _baias(m, A); y = m.CV_Y
+    patio = shapely.union_all([R(-17.4, 20, -18, -.1), R(-2.2, .3, -1, 67.5)]).intersection(A.buffer(-.1)).difference(_bar(m)); m.drape(patio, 'passeio', .05, attr=lambda v: np.c_[np.full(len(v), .5), np.zeros((len(v), 2)), np.ones(len(v))]); m.OCUPADO += [A, B, S, TREINOS.buffer(1), TELHEIRO]
+def relvados(m): return [R(20, 108, -4, 67).intersection(_contorno(m)[0]), R(-16, -3, 39, 83).intersection(_contorno(m)[0]), _contorno(m)[1].buffer(-.5), RELVA] if feito(m) else []
+def arvores(m): return [(*P(u, v), 3, s) for u, v, s in ((-9, 47, .8), (-7, 60, .9), (-10, 72, .8))] + [(*p, 3, .8) for p in X((1632.7, -207), (1636, -215.5), (1639.5, -224), (1643, -232.5), (1646.5, -240.5))] if feito(m) else []

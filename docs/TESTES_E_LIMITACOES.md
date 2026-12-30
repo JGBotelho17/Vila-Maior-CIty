@@ -15,6 +15,10 @@
 | Lancia Delta Rali | 5,0 s | 211 km/h | 39,3 m | 0,95 g |
 | KTM 450 EXC (moto) | 4,2 s | 152 km/h | 33,2 m | deita-se até 46° |
 
+## Depois da 0.37, ainda sem versão: rádio sem emissoras
+- As 13 emissoras saíram do jogo, porque nenhuma deu autorização escrita. O rádio continua lá: só toca as que cada um juntar em `radios.txt`. Sem nenhuma, a tecla O explica como as juntar.
+- Testado em Linux, sem placa gráfica, com o mapa da 0.37: `radio`, `jogo` e `ecras`. Não precisa de gerar o mapa.
+
 ## Depois da 0.37, ainda sem versão: chapa de matrícula portuguesa
 - Todos os carros com chapa levam a portuguesa, à frente e atrás: faixa azul com as 12 estrelas e o P, fundo branco, moldura preta e pontos entre os grupos (12·AA·34). O telemóvel mostra a mesma antes de guardar. As matrículas já gravadas ficam iguais, só muda o desenho. Não precisa de gerar o mapa, mas precisa do `--import`.
 - Desenhada de raiz (`tools/build_matricula.py`), com a letra Barlow, que é parecida com a verdadeira mas não é a mesma. Os carros do trânsito e da GNR não mudaram.
@@ -153,7 +157,7 @@ O dono do projeto sentiu soluços constantes no PC dele, com 174 FPS de média. 
 - Testado em Linux, sem placa gráfica, por isso sem medir FPS.
 
 ## Novo na 0.35: rádio, à experiência
-- Emissoras de internet em direto no carro. O jogo não traz nem grava som: liga-se à emissora. As condições estão em `LICENCAS.md`: nenhuma dá autorização escrita, por isso resolver antes de publicar.
+- Emissoras de internet em direto no carro. O jogo não traz nem grava som: liga-se à emissora. As emissoras saíram depois da 0.37 (ver no topo).
 - Entrou num só commit de junção, para se poder tirar sem mexer no resto. Teste: `radio`, com som gerado, sem internet.
 - Por ver: em Windows, com as emissoras a sério.
 
