@@ -1,4 +1,4 @@
-# Testes e limitações, versão 0.37 (30/12/2026)
+# Testes e limitações, versão 0.38 (30/12/2026)
 ## Executado, em Linux, sem placa gráfica
 | Carro | 0-100 km/h | Velocidade aos 45 s | 100-0 com ABS | Lateral |
 |---|---|---|---|---|
@@ -16,16 +16,23 @@
 | KTM 450 EXC (moto) | 4,2 s | 152 km/h | 33,2 m | deita-se até 46° |
 | Famel XF-17 Super (moto) | não chega lá | 88 km/h | 38,5 m | deita-se até 43° |
 
-## Depois da 0.37, ainda sem versão: rádio sem emissoras
+## Novo na 0.38: ruas pequenas e pormenores
+- **O mapa mudou:** é preciso gerá-lo, e correr o `--import`.
+- Casas, muros, vedações e taludes nas ruas do Marco, Pinhal, Corredoura, Moutais, Doutor Carlos Alberto Almeida, Seara, Relva d'Além, Loural, Fajouco e Redonda, no Travessão do Pinhal e nas travessas de Lobel e do Tojal. Piso de terra na Doutor Carlos Alberto Almeida e na Travessa do Loural de Cima; cubos na Ponte de Carro e na Travessa das Devesas.
+- Palmeiras, placa de boas-vindas a Canedo e escadas do Parque das Capelas (`tools/ruas_pequenas.py`, `dados/medidas/vistas_pequenas.json`).
+- Corrige a nota da 0.37: a entrada da Quinta Dona Aurora já existia, os dois troços de muro em falta no Fontenário são essa entrada, e a casa velha da Rua da Cruz tem mesmo telhado.
+- Visto no Street View e nos vídeos do dono do projeto, só como referência: nenhuma imagem foi copiada nem guardada no repositório. Cada rua foi vista em poucos pontos. Estimado: alturas e o sítio exato de cada muro, talude e palmeira (pode falhar uns metros).
+
+## Novo na 0.38: rádio sem emissoras
 - As 13 emissoras saíram do jogo, porque nenhuma deu autorização escrita. O rádio continua lá: só toca as que cada um juntar em `radios.txt`. Sem nenhuma, a tecla O explica como as juntar.
 - Testado em Linux, sem placa gráfica, com o mapa da 0.37: `radio`, `jogo` e `ecras`. Não precisa de gerar o mapa.
 
-## Depois da 0.37, ainda sem versão: chapa de matrícula portuguesa
+## Novo na 0.38: chapa de matrícula portuguesa
 - Todos os carros com chapa levam a portuguesa, à frente e atrás: faixa azul com as 12 estrelas e o P, fundo branco, moldura preta e pontos entre os grupos (12·AA·34). O telemóvel mostra a mesma antes de guardar. As matrículas já gravadas ficam iguais, só muda o desenho. Não precisa de gerar o mapa, mas precisa do `--import`.
 - Desenhada de raiz (`tools/build_matricula.py`), com a letra Barlow, que é parecida com a verdadeira mas não é a mesma. Os carros do trânsito e da GNR não mudaram.
 - Visto com imagem, em Linux e sem placa gráfica, nos 16 modelos, à frente e atrás, e no telemóvel em 1920x1080 e em 1280x720.
 
-## Depois da 0.37, ainda sem versão: Famel XF-17 Super
+## Novo na 0.38: Famel XF-17 Super
 - Moto nova, desenhada de raiz a partir de fotografias do dono do projeto, que não estão no repositório. Está no cais da Rua da Ribeirinha; chega-se lá, aceita-se e sai-se a conduzi-la. Não se compra nem aparece nos stands. Precisa de `--import`.
 - Testado em Linux, sem placa gráfica: `mota modelo pista mundo jogo` com a Famel e `modelo pista` com a KTM, `mota achado`, `garagem`, `canidio`, `ficha`, `ecras`, `fluxo`, `locais`, `som` (com a Famel), `gravacao_antiga` e `gravacao_036`.
 - `mota muros` varia de corrida para corrida e falha às vezes nas duas motos, e também com a KTM sem estas mudanças: fica uma ou duas vezes presa em 40 pancadas.
