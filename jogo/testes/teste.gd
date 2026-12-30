@@ -700,6 +700,7 @@ func camara(_op) -> void:
 
 ## visual: as rodas estao no sitio, rodam e viram, e as luzes acendem
 func mota(op) -> void: await load("res://testes/teste_mota.gd").new().correr(self, op)
+func condutor(op) -> void: await load("res://testes/teste_condutor.gd").new().correr(self, op)
 func visual(_op) -> void:
 	var p = principal; var c: Carro = p.carro; ok("rodas no sitio no menu", _rodas_bem(c), str(c.rodas.map(func(r): return r.no.position.snapped(Vector3.ONE * .01)))); p.jogar(); await passos(60); c.repor(c.global_position, c.global_rotation.y); await passos(60); var a0: float = c.rodas[0].no.get_meta("gira").rotation.x; c.alvo_acel = .5
 	var pior := 0.0; var gira := 0.0; c.alvo_trav = 0
