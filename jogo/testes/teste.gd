@@ -173,6 +173,7 @@ func menus(op) -> void:
 		match q:
 			"inicio": p.hora = 18.2; p.para_inicio()
 			"novo", "carregar", "def": p.para_inicio(); p.menus.mostrar(q)
+			"pausa", "guardar", "controlos", "creditos": p.hora = 17.0; p.jogar(); await passos(90); p.pausa(); await get_tree().create_timer(1.2, true, false, true).timeout; p.menus.mostrar("raiz" if q == "pausa" else q)
 			"mapa": p.hora = 10.0; p.jogar(); p.abrir_mapa(true); p.mapa.sel = t.lista[0]; p.mapa._ficha(); t.ir_para(t.lista[0].paragens[0].p, "x"); p.mapa.zoom = .42; p.mapa.centro = Vector2.ZERO
 			"saltar": p.hora = 10.0; p.jogar(); t.limpar_destino(); p.mapa.sitios = [{n = "Talho", x = -1500, z = 300}]; p.abrir_mapa(true); p.mapa._por_ponto(Vector2(-1500, 300), ""); p.mapa.zoom = 1.2; p.mapa.centro = p.mapa.ponto
 			"corridas": p.hora = 22.0; p.jogar(); t.limpar_destino(); p.abrir_mapa(true); p.mapa.sel = t.provas[3]; p.mapa._ficha(); p.mapa.zoom = .55; p.mapa.centro = Vector2(300, 0)
@@ -193,7 +194,7 @@ func menus(op) -> void:
 				while p.mundo.pedidos.size(): await get_tree().process_frame; p.mundo.actualizar(p.carro.global_position, true)
 				if q == "corrida": t.aceitar(); t.prova.cont = .02
 		for k in 8: await get_tree().process_frame
-		await RenderingServer.frame_post_draw; get_viewport().get_texture().get_image().save_jpg(("/tmp/menu_%d%s.jpg" % [i, OS.get_environment("VER")]), .9); print("menu ", i, " ", q); i += 1
+		await RenderingServer.frame_post_draw; get_viewport().get_texture().get_image().save_jpg(("/tmp/menu_%d%s.jpg" % [i, OS.get_environment("VER")]), .9); print("menu ", i, " ", q, "  ", Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME), " chamadas, ", int(Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED) / 1048576), " MB VRAM"); i += 1
 ## trabalhos de ponta a ponta e gravacao do progresso
 func jogo(_op) -> void:
 	var p = principal; var t: Trabalhos = p.trab; var c: Carro = p.carro; p.jogar(); ok("ha 10 trabalhos", t.lista.size() == 10, t.lista.map(func(m): return "%s %.1f km %d €" % [m.t, m.dist / 1000, m.pag])); var cont := {}

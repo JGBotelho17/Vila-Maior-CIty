@@ -24,6 +24,11 @@
 - Em Ultra e Alta, entrar numa zona nova ainda demora 10 a 35 ms numa imagem ("montar zona" e "arvores"). Causa por apurar: o registo passa a separar árvores ao longe, postes e sombras.
 - "Movimento da câmara" passou para a página da condução, porque a dos gráficos já não cabia no ecrã.
 
+## Depois da 0.36: menus novos
+- Carregamento, menu inicial, pausa, definições, garagem e lojas com cores novas. A pausa mostra hora, rua, dinheiro, nível e estado do carro. O mostrador, o telemóvel e o mapa só mudam da cor laranja para o cor-de-rosa.
+- Testado em Linux, sem placa gráfica, com o mapa da 0.34: `ecras fluxo garagem ficha gravacao_antiga jogo guia pausa radio`, `mota modelo jogo`, `missoes telemovel` e `missoes telemovel_peso`. Passaram.
+- Peso, medido nos menus sem o mundo 3D, antes e depois: +1 a 2 MB de memória da placa e, na pausa, 171 chamadas de desenho em vez de 90. A conduzir os menus estão escondidos. FPS no PC dele por medir.
+
 ## Depois da 0.26, do colega: autoestradas lisas, traseira do 118d e portagens
 - **Precisa de gerar o mapa.** Com os dados da 0.26 falham os testes `autoestradas` e a cobertura antiga das portagens fica por cima das novas.
 - Autoestradas: a terra subia acima do piso à entrada dos viadutos e alguns acessos encostavam às faixas a alturas diferentes. A 120 km/h, nos dois sentidos da A32 e da A41, passou de 11 pancadas fortes para nenhuma. Ficam três ressaltos de poucos centímetros junto aos nós da A41.

@@ -1,6 +1,6 @@
 class_name FichaCarro extends Control
 ## Ficha a direita da garagem: nome do carro e barras de potencia, velocidade, aceleracao, curva e travagem.
-## Laranja = o que se ve agora; verde = o que se ganha; vermelho = o que se perde; traco branco = o ponto de partida.
+## Rosa = o que se ve agora; verde = o que se ganha; vermelho = o que se perde; traco branco = o ponto de partida.
 const LARG := 500.0
 const BARRAS := [["cv", "Potência", 560.0, "%d cv"], ["vel", "Velocidade", 340.0, "%d km/h"], ["acel", "Aceleração", 1.0, ""], ["curva", "Curva", 1.0, ""], ["trav", "Travagem", 1.0, ""]]
 const VERDE := Color(.45, .90, .56); const VERMELHO := Color(1, .45, .38)
