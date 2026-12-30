@@ -145,7 +145,7 @@ def acc(a, tipo, ct=5126, alvo=34962, lim=False):
     a = np.ascontiguousarray(a, {5126:'<f4', 5123:'<u2'}[ct]); e = dict(bufferView=vista(a.tobytes(), alvo), componentType=ct, count=len(a), type=tipo)
     if lim: e.update(min=a.min(0).tolist(), max=a.max(0).tolist())
     G['accessors'].append(e); return len(G['accessors'])-1
-jpg = lambda a, q: vista(cv2.imencode('.jpg', np.clip(a[...,::-1]*255+.5, 0, 255).astype(np.uint8), [cv2.IMWRITE_JPEG_QUALITY, q])[1].tobytes()); co, re_, br = capacete.imagens(os.environ.get('PINTURA', 'branco')); re_ = cv2.resize(re_, (1024,512), interpolation=cv2.INTER_AREA); br = cv2.resize(br, (1024,512), interpolation=cv2.INTER_AREA)
+jpg = lambda a, q: vista(cv2.imencode('.jpg', np.clip(a[...,::-1]*255+.5, 0, 255).astype(np.uint8), [cv2.IMWRITE_JPEG_QUALITY, q])[1].tobytes()); co, re_, br = capacete.imagens(os.environ.get('PINTURA', 'preto')); re_ = cv2.resize(re_, (1024,512), interpolation=cv2.INTER_AREA); br = cv2.resize(br, (1024,512), interpolation=cv2.INTER_AREA)
 for i, (a, q) in enumerate(((AT, 88), (co, 90), (re_, 93), (br, 90))): G['images'][i]['bufferView'] = jpg(a, q)
 for i, (n, p, _) in enumerate(OS): G['nodes'].append(dict(name=n, translation=(PO[i]-(PO[IO[p]] if p else 0)).tolist(), **({'children': c} if (c := [k for k, q in enumerate(OS) if q[1] == n]) else {})))
 inv = np.tile(np.eye(4), (len(OS),1,1)); inv[:,3,:3] = -PO; G['skins'] = [dict(joints=list(range(len(OS))), inverseBindMatrices=acc(inv.reshape(-1,16), 'MAT4', alvo=None), skeleton=0)]; total = 0; nos = [0]
