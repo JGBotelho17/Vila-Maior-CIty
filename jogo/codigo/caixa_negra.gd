@@ -37,8 +37,8 @@ func _soluços() -> void:
 	if ms > _pior: _pior = ms; _de = ", ".join(partes().slice(0, 3).map(func(x): return "%s %.1f" % [x[1], x[0]]))
 	else: gasto.clear()
 	_media = lerpf(_media, ms, .02)
-## Em algumas primeiras aberturas (0.36 e 0.38, em DirectX 12) o desenho prende 50 a 170 ms no processador, cerca de uma vez por segundo, ate com o carro parado, e passa ao reabrir.
-## Junta a l as paragens dessas e devolve quantas houve no ultimo minuto. A causa nao esta provada: ver docs/notas/conducao.md
+## Em algumas primeiras aberturas (0.36 e 0.38, em DirectX 12) o desenho prende 50 a 170 ms no processador, cerca de uma vez por segundo, ate com o carro parado, e passa ao reabrir. Resolvido com threaded_cull_minimum_instances em project.godot; isto fica para se saber se voltar.
+## Junta a l as paragens dessas e devolve quantas houve no ultimo minuto. Ver docs/notas/conducao.md
 var _presas: Array = []; var _avisou := false
 static func presas(novas: Array, l: Array) -> int:
 	for q in novas: if q[1] > 50 and q[2] > q[1] * .5 and q[3] < q[1] * .4: l.append(q[0])

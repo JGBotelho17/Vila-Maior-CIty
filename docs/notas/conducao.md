@@ -35,4 +35,4 @@ A imagem para dentro do desenho; as tarefas e o som continuam. Nunca foi repetid
 - Ecrãs em 2D: não redesenhes muitas linhas em cada imagem. O mapa aberto descia de 110 para 40 FPS por isso.
 - Trânsito: quem cede para antes da zona de cruzamento; quem contorna o jogador só volta à faixa depois de o passar.
 - "Illegal instruction" ao fazer imagens sem placa gráfica: apaga `~/.cache/mesa_shader_cache`, que é de outro processador.
-- Paragens de 50 a 200 ms em "desenhar a imagem" com "preparar" alto e "placa" baixo: só em algumas primeiras aberturas em DirectX 12, e passam ao reabrir. Antes de culpar uma mudança do jogo, fecha, abre e mede outra vez (`tools/medir`).
+- Não apagues `threaded_cull_minimum_instances=65536` de `project.godot`: sem ela, em primeiras aberturas em DirectX 12, os fios do motor prendiam a imagem 50 a 200 ms, com "preparar" alto e "placa" baixo. Mede sempre em primeiras aberturas (`tools/medir`): ao reabrir o problema não aparece.

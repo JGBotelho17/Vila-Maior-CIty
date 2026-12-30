@@ -37,6 +37,7 @@ lights_and_shadows/directional_shadow/size=4096
 lights_and_shadows/directional_shadow/soft_shadow_filter_quality=2
 lights_and_shadows/positional_shadow/atlas_size=2048
 environment/defaults/default_clear_color=Color(0.04, 0.045, 0.05, 1)
+limits/spatial_indexer/threaded_cull_minimum_instances=65536
 
 [shader_globals]
 noite={

@@ -394,6 +394,7 @@ func _presas() -> void:
 	var mau := [[56.85, 189.0, 173.7, 5.1], [57.81, 144.0, 130.4, 5.0], [59.23, 66.0, 53.1, 5.5], [60.66, 99.0, 84.9, 5.3], [64.2, 157.0, 142.9, 5.4], [65.19, 179.0, 165.7, 5.4], [65.53, 105.0, 94.1, 6.1], [66.19, 201.0, 187.6, 5.7]]
 	var bom := [[18.22, 81.0, 3.2, 7.1], [18.35, 136.0, 3.2, 6.7], [18.4, 53.0, 1.6, 5.9], [18.46, 52.0, 1.8, 5.9], [18.64, 144.0, 1.5, 5.9], [20.33, 93.0, 1.7, 7.0], [296.1, 51.0, 1.2, 6.6], [313.0, 59.0, 1.5, 6.3], [326.36, 59.0, 1.3, 6.6]]
 	var espacadas := mau.map(func(q): return [q[0] * 30, q[1], q[2], q[3]])
+	ok("a procura do que esta a vista fica num so fio", int(ProjectSettings.get_setting("rendering/limits/spatial_indexer/threaded_cull_minimum_instances")) >= 65536)      # ver docs/notas/conducao.md
 	ok("reconhece as paragens da primeira abertura", CaixaNegra.presas(mau, []) == 8 and CaixaNegra.presas(bom, []) == 0 and CaixaNegra.presas(espacadas, []) < 8)
 
 ## o limite de FPS ao longo do tempo: consegue = o que o PC daria sem limite em cada 5 s, num ecra de 240 Hz

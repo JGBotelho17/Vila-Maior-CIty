@@ -53,11 +53,12 @@
 - `mota mundo xf17` e `mota muros` variam de corrida para corrida: a mota pode ficar presa depois de bater.
 - Peso do mapa, em 22 vistas das ruas mudadas face à 0.37: quase igual, com uma diferença máxima de 2 %. Uma 23.ª, no Fontenário, deu mais 10 %, mas foi tirada logo a seguir a outra ali perto e não serve para comparar. **FPS por medir numa placa gráfica.**
 
-## Por resolver na 0.38 e na 0.39: encrava em algumas primeiras aberturas
-- Medido no PC do dono do projeto (RTX 4060 portátil, DirectX 12): na sessão de 30/12 a 0.38 parou 50 a 200 ms cerca de uma vez por segundo, até parada. Não é o rádio, nem o limite de FPS, nem a placa cheia (5 a 9 ms por imagem).
-- Jogo normal, parado, cerca de 5 minutos: 0.38 na primeira abertura 102 paragens; na segunda 1; na terceira 0. Desligar mostradores, trânsito, FSR ou sombras não as tirou.
-- **Causa por provar.** Noutra primeira abertura da 0.38 (interrompida) não apareceram, e na 0.37 nunca apareceram. Suspeita: o controlador da placa a preparar os efeitos em segundo plano. Em Vulkan, duas corridas sem paragens destas, mas o Vulkan já parou a imagem neste PC.
-- O jogo passa a reconhecer estas paragens (8 num minuto), escreve no registo e avisa uma vez que costuma passar ao fechar e abrir. É um remendo, não a correção.
+## Resolvido depois da 0.39 de ensaio: encravava em primeiras aberturas
+- Medido no PC do dono do projeto (RTX 4060 portátil, DirectX 12), com o jogo normal e o carro parado: na primeira abertura parava 50 a 200 ms, até cerca de uma vez em cada dois segundos, e deixava de parar ao reabrir. Paragens por primeira abertura, em 3,5 minutos: 0.37 3 (uma corrida); 0.38 19 e 42; 0.39 0, 67, 73, 76 e 83. Ao reabrir, 0 em 6 aberturas.
+- Não é o rádio, o trânsito, as sombras, o FSR, os mostradores, o disco nem a placa. Nas paragens trabalham 8 a 13 fios do motor ao mesmo tempo.
+- **Correção:** `threaded_cull_minimum_instances=65536` em `project.godot`. A procura do que está à vista, em cada imagem, passa a ser feita num só fio em vez de repartida por todos. Primeiras aberturas da 0.39, em 80 s: 0 paragens em 5 com a definição; 2, 4 e 26 em 3 sem ela, alternadas. A mediana ficou igual (8,3 ms).
+- Não se viu por dentro do motor porque é que os fios se prendem, nem porque só na primeira abertura; a correção apoia-se na comparação. Só foi vista neste PC.
+- Fica o aviso no jogo e no registo se voltarem 8 paragens destas num minuto. A primeira abertura continua a demorar mais de 30 s até ao menu.
 - Para medir outra vez: `tools/medir`.
 
 ## Novo na 0.38: ruas pequenas e pormenores
