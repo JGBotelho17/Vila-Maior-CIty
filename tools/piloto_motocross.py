@@ -1,4 +1,4 @@
-# Piloto de motocross da mota: fato, luvas, botas, capacete fechado e oculos, feitos aqui (sem marcas).
+# Piloto das motas: fato, luvas e botas, feitos aqui (sem marcas). O capacete e o do condutor dos carros (tools/capacete.py): aqui so se diz onde fica (casco).
 # Corpo de base: MakeHuman (CC0), https://github.com/makehumancommunity/makehuman, pasta makehuman/data
 # E um modulo de build_mota.py: fazer(centros, eixos, coluna, eixo da direcao) devolve as malhas do piloto em varias poses, todas com os mesmos vertices,
 # para o jogo passar de umas para as outras sem saltos (pe no chao, maos a seguir o guiador, tronco para dentro da curva).
@@ -67,9 +67,7 @@ MATS = {  # cor (sRGB), rugosidade, metal
  'botas': ((.86,.86,.84), .38, 0), 'bota_preta': ((.045,.045,.05), .5, 0), 'bota_cor': ((.93,.36,.03), .35, 0),
  'sola': ((.03,.03,.032), .85, 0), 'fivela': ((.62,.63,.65), .35, .8), 'punho': ((.05,.05,.055), .85, 0),
  'gola': ((.045,.045,.05), .9, 0), 'balaclava': ((.03,.03,.033), .95, 0),
- 'capacete': ((1,1,1), .22, 0), 'cap_preto': ((.04,.04,.045), .45, 0), 'cap_forro': ((.05,.05,.055), .95, 0), 'pala': ((1,1,1), .3, 0),
- 'oculos': ((.05,.05,.055), .4, 0), 'espuma': ((.02,.02,.022), .95, 0), 'lente': ((.62,.24,.05), .1, .8), 'fita': ((.93,.36,.03), .75, 0),
- 'fita_preta': ((.04,.04,.045), .8, 0), 'fato': ((1,1,1), .82, 0)}
+ 'fato': ((1,1,1), .82, 0)}
 raw = [l.split() for l in open(MH+'3dobjs/base.obj')]
 verts = np.array([[float(x) for x in l[1:4]] for l in raw if l and l[0]=='v'])
 faces = []; g = ''
@@ -106,13 +104,15 @@ def ik(raiz, alvo, l1, l2, polo):
     p = nz(polo - u*np.dot(polo,u))
     return raiz + u*a + p*h, raiz + u*L
 
-CEN_P, EIXO_P, PUNHO = {}, {}, {}      # meio, eixo e pulso de cada punho do guiador, na pose que esta a ser feita
-ANCA = V(0,1.075,.20)      # bacia; build_xf17.py muda-a, tal como PE e PALA
-PALA = True; PE = {'sentado': lambda x: (V(x*.195, .528, .19), V(x*.45, .3, -1), 0.0), 'chao': (V(-.40, .120, .02), V(-.5,.2,-1), 0.0)}      # pes nos poisa-pes e pe esquerdo no chao: (tornozelo, para onde aponta o joelho, inclinacao)
+CEN_P, EIXO_P, PUNHO, FR = {}, {}, {}, {}      # meio, eixo e pulso de cada punho do guiador, na pose que esta a ser feita
+ANCA = V(0,1.075,.20)      # bacia; build_xf17.py muda-a, tal como PE
+PE = {'sentado': lambda x: (V(x*.195, .528, .19), V(x*.45, .3, -1), 0.0), 'chao': (V(-.40, .120, .02), V(-.5,.2,-1), 0.0)}      # pes nos poisa-pes e pe esquerdo no chao: (tornozelo, para onde aponta o joelho, inclinacao)
 # o corpo a mexer-se com a mota: quanto a bacia sai do sitio (m), quanto as costas dobram para a frente (rad, negativo), quanto a cabeca compensa para olhar em frente, para onde apontam os cotovelos e os joelhos
-COTOVELO = V(1.0, .1, .25); QUIETO = dict(anca=V(0,0,0), dobra=0.0, olha=0.0, cot=None, joelho=None); CORPO = QUIETO
-CORPOS = {'frente': dict(anca=V(0,-.005,-.06), dobra=-.34, olha=.30, cot=V(1.0,.55,.10)), 'tras': dict(anca=V(0,.02,.19), dobra=-.24, olha=.22, cot=V(1.0,.25,.10)),
-          'de_pe': dict(anca=V(0,.21,-.045), dobra=-.42, olha=.40, cot=V(1.0,.50,.10)), 'tronco': dict(anca=V(.075,-.012,.0), dobra=-.10, olha=.08, joelho=V(1.0,.35,-.62))}
+COTOVELO = V(.50,-1,.15); QUIETO = dict(anca=V(0,0,0), dobra=0.0, olha=0.0, cot=None, joelho=None); CORPO = QUIETO
+CORPOS = {'frente': dict(anca=V(0,-.005,-.05), dobra=-.24, olha=.21, cot=V(.60,-1,.25)), 'tras': dict(anca=V(0,.01,.07), dobra=-.14, olha=.12, cot=V(.60,-1,.10)),
+          'de_pe': dict(anca=V(0,.21,-.10), dobra=-.42, olha=.40, cot=V(1.0,-.35,.25)), 'tronco': dict(anca=V(.06,-.012,.0), dobra=-.22, olha=.18, joelho=V(1.0,.35,-.62)),
+          'vira': dict(anca=V(0,0,0), dobra=-.14, olha=.12),      # guiador todo virado: o corpo vai atras da mao de fora
+          'deitado': dict(anca=V(0,.0,.12), dobra=-.76, olha=.66, cot=V(.42,-1,.30))}      # deitado: sobre o deposito, a alta velocidade; os guioes das motas acertam a bacia
 COSTAS = {'root':.12,'spine05':.28,'spine04':.27,'spine03':.20,'spine02':.13}; PESCOCO = {'neck01':.25,'neck02':.25,'neck03':.2,'head':.3}
 TRONCO = 0.0      # inclinacao do tronco para o lado, em radianos (positivo = direita)
 def posar(pes):  # pes: lado -> (tornozelo, direcao do joelho, inclinacao do pe)
@@ -153,11 +153,11 @@ def posar(pes):  # pes: lado -> (tornozelo, direcao do joelho, inclinacao do pe)
                 palma = nz(np.cross(dedos, larg))
                 if palma @ V(-head[b][0], 0, 0) < 0: palma = -palma   # em repouso a palma olha para dentro
                 def base(a, n): a = nz(a); n = nz(n - a*(n@a)); return np.column_stack([a, n, np.cross(a,n)])
-                ex = nz(EIXO_P[x]); fr = nz(V(0,-.10,-1) - ex*(V(0,-.10,-1)@ex))      # dedos perpendiculares ao punho do guiador
+                ex = nz(EIXO_P[x]); fr = nz(V(0,-.10,-1) - ex*(V(0,-.10,-1)@ex)); fr = nz(fr + V(0,-.10,-1)*.7); FR[x] = nz(np.cross(fr, V(0,1,0)))      # dedos quase perpendiculares ao punho do guiador, sem torcer o pulso para fora
                 Rb = base(fr, V(0,-1,.10)) @ base(dedos, palma).T
             elif b.startswith('finger') and b[6] in '2345':
                 seg = b[8]; ang = {'1':.75,'2':1.25,'3':.9}[seg]
-                eixo_d = np.array((1.0,0,0))
+                eixo_d = FR[x]
                 Rb = rot(eixo_d, -ang) @ Rp
             elif b.startswith('finger1-'):
                 Rb = rot((0,0,1), x*.35) @ Rp
@@ -453,141 +453,11 @@ def botas(parte, P, R):
             es = [np.interp(z+dz, E[:,0], E[:,j]) for dz in (0,) for j in (1,2,3)]
             loft(parte, 'bota_cor' if z < .06 else 'bota_preta', [secao((z+dz, es[0], es[1]-(dz)*.5, es[2]), base+.02, m, es[1]-dz*.6+m) for dz, m in ((-.013,-.001),(-.011,.004),(.011,.004),(.013,-.001))])
 
-# ------------------------------------------------------------------ capacete, pala e oculos (presos a cabeca)
+# ------------------------------------------------------------------ capacete: a malha e as imagens sao as do condutor dos carros, que o jogo ja tem em memoria
 texturados = []
-CC = V(0,1.672,-.050); EC = V(.121,.146,.150)
-def furos():      # os dois furos da casca: visor (frente) e pescoco (baixo), por transformacao conforme
-    est = lambda d: (d[...,0] + 1j*d[...,2])/(1 - d[...,1] + 1e-9)           # estereografica a partir do cimo... inverso em baixo
-    return est
-def direcao(lat, lon): return np.stack([np.cos(lat)*np.sin(lon), np.sin(lat), -np.cos(lat)*np.cos(lon)], -1)
-def latlon(d): return np.arcsin(np.clip(d[...,1], -1, 1)), np.arctan2(d[...,0], -d[...,2])
-def f_visor(d):   # <0 dentro da abertura
-    la, lo = latlon(d); return (np.abs(lo/1.08)**2.7 + np.abs((la-.085)/np.where(la > .085, .345, .36 - .08*np.clip(np.abs(lo),0,1)))**2.7) - 1
-def f_pescoco(d): la, lo = latlon(d); return (-.74 + .05*np.cos(lo)) - la      # >0 dentro do furo de baixo
-def raio(d):      # forma da casca: elipsoide + queixeira avancada + vincos
-    la, lo = latlon(d); p = d*EC
-    q = sm(-.12, -.42, la)*np.exp(-(lo/.80)**2)
-    p[...,2] -= .062*q; p[...,0] *= 1 - .10*q; p[...,1] -= .006*q
-    p[...,2] += .016*sm(-.1, .6, la)*sm(2.0, 2.9, np.abs(lo))            # nuca mais comprida
-    vin = .005*np.exp(-((np.abs(lo) - (.42 + .35*sm(.5,1.2,la)))/.07)**2)*sm(.50, .72, la)*sm(1.5,1.2,la)      # nervuras no alto
-    vin = vin + .004*np.exp(-((la + .05 - .10*np.cos(lo))/.05)**2)*sm(1.15, 1.5, np.abs(lo))
-    return p + d*vin[...,None]
-Hp = None
-def pala(C, R):
-    # pala: lamina curva com nervuras, por cima da testa
-    nx, nz2 = 33, 22; X = np.linspace(-1, 1, nx); Zs = np.linspace(0, 1, nz2); G = np.zeros((nz2, nx, 3))
-    for i, t in enumerate(Zs):
-        larg = .108 - .010*t - .030*max(t-.72, 0)**1.4*4
-        for j, x in enumerate(X):
-            arco = .034*(1-np.abs(x)**2.4)*(1-.25*t) + .007*np.exp(-((abs(x)-.42)/.10)**2)*sm(0,.25,t)*(1-.5*t) - .010*sm(.86,1,abs(x))
-            ponta = .022*(1-x*x)*t
-            G[i,j] = V(x*larg, 1.765 + arco + .030*t - .020*t*t - .012*(1-t), -.105 - .150*t - ponta - .022*(1-x*x)*(1-t))
-    v = G.reshape(-1,3); f = grelha(nz2, nx); n = normais(v, f)
-    if n[:,1].mean() < 0: f = f[:, ::-1]; n = -n
-    uvp = np.stack([np.tile(X*.5+.5, nz2), np.repeat(Zs, nx)], 1)
-    texturados.append((C, 'pala', Hp(v), n @ R['head'].T, uvp, f)); vb = v - n*.0035; add(C, 'cap_preto', Hp(vb), -n @ R['head'].T, f[:, ::-1])
-    contorno = [G[0,j] for j in range(nx)] + [G[i,-1] for i in range(1,nz2)] + [G[-1,j] for j in range(nx-2,-1,-1)] + [G[i,0] for i in range(nz2-2,-1,-1)]
-    tubo(C, 'cap_preto', [Hp(p - V(0,.0017,0)) for p in contorno], .0024, 6)
-    for s in (-1,1):   # apoios da pala
-        c = V(s*.107,1.752,-.088); bloco(C, 'cap_preto', Hp(c), (.016,.044,.070), .5, R['head'] @ rot((1,0,0), .35)); bloco(C, 'fivela', Hp(c + V(s*.008,.004,.010)), (.006,.015,.015), .9, R['head'])
-def capacete(R, P):
-    global Hp
-    Hp = lambda p: (np.asarray(p, float) - head['head']) @ R['head'].T + P['head']
-    C = 'capacete'; est = lambda d: (d[...,0] + 1j*d[...,1])/(1 + d[...,2] + 1e-12)
-    inv = lambda z: np.stack([2*z.real, 2*z.imag, 1-np.abs(z)**2], -1)/(1+np.abs(z)**2)[...,None]
-    # eixo de projecao rodado: polos no centro do visor e no centro do pescoco, por Mobius
-    b1 = direcao(np.array(.085), np.array(0.)); b2 = V(0,-1,.0)
-    Z_ = lambda d: est(d); za, zb = Z_(b1*1.0), Z_(b2*1.0)
-    nu, nv = 96, 40; us = np.linspace(0, 2*np.pi, nu, endpoint=False)
-    def D(u, v):   # u angulo, v = log|w|
-        np.seterr(all='ignore')
-        w = np.exp(v + 1j*u); z = (za - w*zb)/(1 - w); return inv(z)
-    vs = np.linspace(-5, 5, 2001); borda1, borda2 = [], []
-    for u in us:
-        d = D(np.full(2001, u), vs); fv = f_visor(d); fp = f_pescoco(d)
-        i = np.where(fv < 0)[0]; j = np.where(fp > 0)[0]; v1 = vs[i.max()] if len(i) else -5; j = j[j > (i.max() if len(i) else 0)]; borda1.append(v1); borda2.append(vs[j.min()])
-    b_1, b_2 = np.array(borda1), np.array(borda2)
-    al = lambda b: np.real(np.fft.ifft(np.fft.fft(b)*(np.abs(np.fft.fftfreq(nu, 1/nu)) < 20)))
-    b_1, b_2 = al(b_1), al(b_2)
-    G = np.array([D(us, b_1 + (b_2-b_1)*t) for t in np.linspace(0, 1, nv)])     # (nv, nu, 3)
-    S = CC + raio(G); cn = CC
-    v = S.reshape(-1,3); f = grelha(nv, nu, fecha_v=True); n = normais(v, f)
-    if ((v-cn)*n).sum() < 0: f = f[:, ::-1]; n = -n
-    la, lo = latlon(G.reshape(-1,3)); uv = np.stack([lo/(2*np.pi)+.5, .5-la/np.pi], 1)
-    # costura da textura atras
-    tri = f; du = np.ptp(uv[tri][:,:,0], axis=1) > .5; vv, nn, uu = v[tri[du].ravel()], n[tri[du].ravel()], uv[tri[du].ravel()].copy()
-    uu = uu.reshape(-1,3,2); uu[...,0] += (uu[...,0] < .5); uu = uu.reshape(-1,2)
-    fx = np.vstack([tri[~du], np.arange(len(vv)).reshape(-1,3)+len(v)])
-    texturados.append((C, 'capacete', Hp(np.vstack([v, vv])), np.vstack([n, nn]) @ R['head'].T, np.vstack([uv, uu]), fx))
-    # interior e debruns
-    vi = (v - n*.012).reshape(nv,nu,3)[::3, ::3]; fi = grelha(len(vi), nu//3, fecha_v=True); ni = normais(vi.reshape(-1,3), fi)
-    if ((vi.reshape(-1,3)-cn)*ni).sum() > 0: fi = fi[:, ::-1]; ni = -ni
-    add(C, 'cap_forro', Hp(vi.reshape(-1,3)), ni @ R['head'].T, fi)
-    for k, r in ((0,.0062),(nv-1,.0062)):
-        pts = [Hp(p) for p in S[k] - (n.reshape(nv,nu,3)[k])*.004]; tubo(C, 'cap_preto', pts + pts[:2], r, 6)
-    # entradas de ar: queixeira (centro e lados) e testa
-    def sup(la, lo, alt=0.):
-        d = direcao(np.asarray(la, float), np.asarray(lo, float)); e = 1e-3
-        p = raio(d); t1 = raio(direcao(np.asarray(la)+e, np.asarray(lo, float)))-p; t2 = raio(direcao(np.asarray(la, float), np.asarray(lo)+e))-p
-        n_ = nz(np.cross(t1, t2)); n_ = n_*np.sign((n_*d).sum(-1, keepdims=True)); return CC + p + n_*np.asarray(alt)[...,None]
-    def remendo(mat, la0, la1, lo0, lo1, alt, ce=.0, na=12, nb_=14, corte=0.):
-        u, w = np.meshgrid(np.linspace(0,1,na), np.linspace(0,1,nb_), indexing='ij'); b = np.minimum(np.minimum(u,1-u)*abs(la1-la0)*.15, np.minimum(w,1-w)*abs(lo1-lo0)*.15)/.004
-        L = lo0 + (lo1-lo0)*w + corte*(u-.5); g = sup(la0 + (la1-la0)*u + ce*(w-.5), L, alt*np.sqrt(np.clip(b,0,1)) - .001*(b <= 0))
-        v = g.reshape(-1,3); f = grelha(na, nb_); n_ = normais(v, f)
-        if ((v-CC)*n_).sum() < 0: f = f[:, ::-1]; n_ = -n_
-        add(C, mat, Hp(v), n_ @ R['head'].T, f)
-    remendo('cap_preto', -.50, -.37, -.20, .20, .003)
-    for q in (-.10, 0, .10): remendo('fita', -.49, -.38, q-.012, q+.012, .006, na=8, nb_=6)
-    for s in (-1,1):
-        remendo('cap_preto', -.47, -.36, s*.34, s*.72, .003, ce=s*.10*s, corte=s*.06)
-        remendo('cap_preto', .62, .74, s*.14, s*.34, .003, corte=-s*.05); remendo('cap_preto', .10, .30, s*2.35, s*2.60, .003, corte=s*.10)
-    if PALA: pala(C, R)
-    # oculos: aro, espuma e lente, dentro da abertura
-    EO = V(.104,.140,.143)
-    def oc(a, k, av):  # contorno superelipse; k escala; av avanco
-        s = lambda x, p: np.sign(x)*np.abs(x)**p
-        lo = .80*k*s(np.cos(a), .72); la = .045 + .235*k*s(np.sin(a), .75)
-        la = la + np.where(np.sin(a) < 0, .13*k*np.exp(-(lo/.16)**2)*np.abs(np.sin(a)), 0)      # recorte do nariz
-        d = direcao(la, lo); return CC + d*EO + nz(d*V(1,.3,1))*np.asarray(av)[...,None] if np.ndim(av) else CC + d*EO + nz(d*V(1,.3,1))*av
-    a_ = np.linspace(0, 2*np.pi, 72, endpoint=False)
-    def coroa(mat, cam):
-        S = np.array([oc(a_, k, av) for k, av in cam]); v = S.reshape(-1,3); f = grelha(len(cam), 72, fecha_v=True); n = normais(v, f)
-        m = len(cam)//2; c = v.reshape(len(cam),72,3)
-        if n.reshape(len(cam),72,3)[m][:, 2].mean() > 0: f = f[:, ::-1]; n = -n
-        add(C, mat, Hp(v), n @ R['head'].T, f)
-    coroa('espuma', [(1.14,-.030),(1.13,-.004),(1.08,.000)]); coroa('oculos', [(1.10,-.004),(1.10,.009),(1.06,.014),(.97,.0145),(.90,.012),(.885,.005)])
-    coroa('fita', [(1.045,.0135),(1.04,.0158),(1.00,.0162),(.995,.0138)])
-    S = np.array([oc(a_, k, .0065+.004*(1-k*k)) for k in np.linspace(.90, .02, 12)]); v = S.reshape(-1,3); f = grelha(12, 72, fecha_v=True); n = normais(v, f)
-    if n[:,2].mean() > 0: f = f[:, ::-1]; n = -n
-    add(C, 'lente', Hp(v), n @ R['head'].T, f)
-    # fita dos oculos a volta do casco
-    for mat, a0, a1, alt in (('fita_preta', -.135, .135, .0030), ('fita', -.075, .075, .0042)):
-        lo = np.concatenate([np.linspace(1.0, 2*np.pi-1.0, 60)]); g = []
-        for q, al_ in ((a0,-.001),(a0+.008,alt),(a1-.008,alt),(a1,-.001)): g.append(sup(.055 + q*(1-.12*np.cos(lo)), lo, np.full(60, al_)))
-        g = np.array(g); v = g.reshape(-1,3); f = grelha(4, 60); n = normais(v, f)
-        if ((v-CC)*n).sum() < 0: f = f[:, ::-1]; n = -n
-        add(C, mat, Hp(v), n @ R['head'].T, f)
-    for s in (-1,1): bloco(C, 'oculos', Hp(CC + direcao(np.array(.05), np.array(s*.98))*V(.112,.14,.146)), (.012,.050,.034), .5, R['head'] @ rot((0,1,0), -s*.75))
-    return CC
-
-def tex_capacete():
-    W_, H_ = 1024, 512; SS = 2; lo, la = np.meshgrid((np.arange(W_*SS)+.5)/(W_*SS)*2*np.pi-np.pi, np.pi/2-(np.arange(H_*SS)+.5)/(H_*SS)*np.pi)
-    al = np.abs(lo); c = np.tile(BRA, (H_*SS, W_*SS, 1)).astype(float)
-    def poe(m, cor): c[m] = cor
-    d = la - (.30 + .42*(al-1.2))                                 # corte lateral em seta
-    poe(d < 0, PRE); poe((d > 0) & (d < .10), LAR); poe((d > .15) & (d < .185), PRE)
-    d2 = la - (-.42 + .30*al); poe((d2 < 0) & (al < 1.6), LAR); poe((d2 > 0) & (d2 < .05) & (al < 1.62), BRA)
-    x = np.cos(la)*np.sin(lo); topo = la > .42
-    poe(topo & (np.abs(x) < .20) & (np.abs(x) > .06), LAR); poe(topo & (np.abs(x) <= .035), PRE)
-    poe((al > 2.55) & (la < .45) & (la > .28), LAR)
-    c *= (1 + .012*np.random.default_rng(1).normal(size=c.shape[:2]))[...,None]
-    c = cv2.resize(c.astype(np.float32), (W_, H_), interpolation=cv2.INTER_AREA)
-    return cv2.imencode('.jpg', np.clip(c[...,::-1]*255+.5, 0, 255).astype(np.uint8), [cv2.IMWRITE_JPEG_QUALITY, 92])[1].tobytes()
-def tex_pala():
-    n = 1024; x, t = np.meshgrid((np.arange(n)+.5)/n*2-1, (np.arange(n)+.5)/n); c = np.tile(LAR, (n,n,1)).astype(float); a = np.abs(x)
-    c[a > .62 + .25*t] = PRE; c[(a > .55 + .25*t) & (a < .62 + .25*t)] = BRA; c[(a < .16 - .10*t)] = PRE; c[(a > .16 - .10*t) & (a < .20 - .10*t)] = BRA
-    c = cv2.resize(c.astype(np.float32), (256,256), interpolation=cv2.INTER_AREA)
-    return cv2.imencode('.jpg', np.clip(c[...,::-1]*255+.5, 0, 255).astype(np.uint8), [cv2.IMWRITE_JPEG_QUALITY, 92])[1].tobytes()
+CASCO_K, CASCO_O = .955, V(0,1.059516,.457331)      # tamanho e osso da cabeca em jogo/carros/condutor/condutor.glb (build_condutor.py)
+def casco(R):      # matriz do capacete no referencial da cabeca, para o no 'casco' do .glb
+    M_ = np.eye(4); M_[:3,:3] = R['head']/CASCO_K; M_[:3,3] = -M_[:3,:3] @ CASCO_O; return M_.T.ravel().tolist()
 
 # ------------------------------------------------------------------ poses
 def lbs(P, R):
@@ -607,7 +477,7 @@ def recolhe():      # tudo o que foi emitido, como lista de (parte, material, v,
     texturados.clear(); partes.clear(); return r
 VIRA = {'guia_e1': .26, 'guia_e2': .62, 'guia_d1': -.26, 'guia_d2': -.62}      # rotacao da direcao em cada pose, em radianos
 def fazer(cen, eixos, coluna, eixo):
-    """devolve (superficies da pose base, {pose: [(v, n) por superficie]}, capacete no referencial da cabeca, {pose: posicao da cabeca; 'mexe': o que cada pose faz a cabeca, para dados.json}, texturas)"""
+    """devolve (superficies da pose base, {pose: [(v, n) por superficie]}, matriz do capacete no referencial da cabeca, {pose: posicao da cabeca; 'mexe': o que cada pose faz a cabeca, para dados.json}, texturas)"""
     pousado = PE['sentado']; sent = {-1: pousado(-1), 1: pousado(1)}; no_chao = {-1: PE['chao'], 1: pousado(1)}
     def pose(pes, vira=0.0, tronco=0.0, corpo=QUIETO):
         global TRONCO, CORPO
@@ -619,9 +489,8 @@ def fazer(cen, eixos, coluna, eixo):
                 x = int(lado[s]); buraco = np.mean([P['finger%d-%d.%s' % (d, k, s)] for d in (2,3,4,5) for k in (1,2,3)], axis=0) + V(0,-.004,.016)
                 erro[x] = float(np.linalg.norm(CEN_P[x]-buraco)); PUNHO[x] = PUNHO[x] + CEN_P[x] - buraco
         P, R = fato('piloto', pes); pescoco(P, R); assert max(erro.values()) < .003, 'maos fora dos punhos: %s' % erro; print('  pose: maos a %.1f e %.1f mm dos punhos' % (erro[-1]*1000, erro[1]*1000)); return P, R
-    P0, R0 = pose(sent); base = recolhe(); capacete(R0, P0); bloco('capacete', 'balaclava', Hp((0,1.655,-.045)), (.185,.25,.215), .9, R0['head'], (16,24))
-    cap = [(p, m, v - P0['head'], n, uv, f) for p, m, v, n, uv, f in recolhe()]; cab = {'base': P0['head'], 'mexe': {}}; poses = {}; lado_ = lambda x: {**QUIETO, **CORPOS['tronco'], 'anca': CORPOS['tronco']['anca']*V(x,1,1)}
-    for nome, a in {'parado': (no_chao,), **{k: (sent, x) for k, x in VIRA.items()}, 'tronco_e': (sent, 0.0, -.30, lado_(-1)), 'tronco_d': (sent, 0.0, .30, lado_(1)), **{k: (sent, 0.0, 0.0, CORPOS[k]) for k in ('frente', 'tras', 'de_pe')}}.items():
+    P0, R0 = pose(sent); base = recolhe(); cap = casco(R0); cab = {'base': P0['head'], 'mexe': {}}; poses = {}; lado_ = lambda x: {**QUIETO, **CORPOS['tronco'], 'anca': CORPOS['tronco']['anca']*V(x,1,1)}
+    for nome, a in {'parado': (no_chao, 0.0, 0.0, CORPOS.get('parado', QUIETO)), **{k: (sent, x, 0.0, CORPOS['vira'] if abs(x) > .5 else QUIETO) for k, x in VIRA.items()}, 'tronco_e': (sent, 0.0, -.30, lado_(-1)), 'tronco_d': (sent, 0.0, .30, lado_(1)), **{k: (sent, 0.0, 0.0, CORPOS[k]) for k in ('frente', 'tras', 'de_pe', 'deitado')}}.items():
         P, R = pose(*a); r = recolhe(); assert [(x[1], len(x[2])) for x in r] == [(x[1], len(x[2])) for x in base]; poses[nome] = [(x[2], x[3]) for x in r]; cab[nome] = P['head']
         D_ = R['head'] @ R0['head'].T; cab['mexe'][nome] = [round(float(q), 4) for q in (*(P['head']-P0['head']), np.arctan2(D_[2,1]-D_[1,2], D_[1,1]+D_[2,2]), np.arctan2(D_[1,0]-D_[0,1], D_[0,0]+D_[1,1]))]      # dx, dy, dz, para cima, para a esquerda
-    return base, poses, cap, cab, {'fato': textura_fato(), 'capacete': tex_capacete(), 'pala': tex_pala()}
+    return base, poses, cap, cab, {'fato': textura_fato()}

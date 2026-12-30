@@ -78,11 +78,12 @@ for x in (-1, 1):
         if len(t) > 5 and (np.abs(np.ptp(t[:, 1:], axis=0)-.041) < .006).all(): c.append((t.min(0)+t.max(0))/2)
     c = np.array(c); i, j = c[np.argmin(c[:, 0]*x)], c[np.argmax(c[:, 0]*x)]; e = pil.nz(j-i); eix[x] = e; cen[x] = j + e*((fim-abs(j[0]))-.064)
 print('punhos: altura %.3f e %.3f, afastamento %.3f e %.3f' % (cen[-1][1], cen[1][1], -cen[-1][0], cen[1][0])); assert abs(cen[-1][1]-cen[1][1]) < .004 and abs(cen[-1][0]+cen[1][0]) < .006, 'guiador torto'
-pil.COTOVELO = pil.V(1.0, .35, .20)      # cotovelos abertos, de quem anda no monte
+pil.ANCA = pil.V(0,1.075,.275); pil.CORPOS['deitado']['anca'] = pil.V(0,-.02,.20)
+pil.PE['chao'] = (pil.V(-.30,.185,.17), pil.V(-.5,.2,-1), -.42); pil.CORPOS['parado'] = dict(anca=pil.V(-.075,-.045,-.03), dobra=-.04, olha=.03)      # e alta: escorrega no banco e chega ao chao com a ponta do pe
 base, poses, cap, cabeca, tx = pil.fazer(cen, eix, COL, d)
-for i, k in enumerate(('fato', 'capacete', 'pala')): IMG[3+i] = tx[k]
+IMG[3] = tx['fato']
 def do_piloto(x, no):
-    parte, m, v, nn, uv, f = x; cor, rug, met = pil.MATS[m]; return dict(parte=no, mat=m if m == 'capacete' else 'pil_'+m, cor=cor, rug=rug, met=met, tex={'fato': 3, 'capacete': 4, 'pala': 5}.get(m), v=v, n=pil.nz(nn), uv=uv, f=f)
+    parte, m, v, nn, uv, f = x; cor, rug, met = pil.MATS[m]; return dict(parte=no, mat='pil_'+m, cor=cor, rug=rug, met=met, tex={'fato': 3}.get(m), v=v, n=pil.nz(nn), uv=uv, f=f)
 
 # ------------------------------------------------------------------ escrever o .glb
 blob = bytearray(); J = dict(asset=dict(version='2.0', generator='build_mota.py', copyright='Mota: KTM 450 EXC de Motocross 3D, CC BY 4.0, alterada. Piloto: feito para o jogo sobre a malha do MakeHuman (CC0)'), accessors=[], bufferViews=[], meshes=[], materials=[], nodes=[], images=[], textures=[], samplers=[dict(magFilter=9729, minFilter=9987)])
@@ -124,10 +125,10 @@ P_ = lambda k: [s for s in S if s['parte'] == k]; EF, ET = EIXOS['roda_f'], EIXO
 rf = no('roda_f', EF-COL, malha('roda_f', P_('roda_f'))); gf = no('garfo', None, malha('garfo', P_('garfo'), COL), [rf]); fr = no('frente', None, malha('frente', P_('frente'), COL)); di = no('direcao', COL, None, [fr, gf])
 rt = no('roda_t', ET-PIVO, malha('roda_t', P_('roda_t'))); br = no('braco', PIVO, malha('braco', P_('braco'), PIVO), [rt])
 def do_corpo(k): ix = [i for i, x in enumerate(base) if x[0] == k]; return no(k, None, malha(k, [do_piloto(base[i], k) for i in ix], alvos={n_: [a[i] for i in ix] for n_, a in poses.items()}))
-pi, me = do_corpo('piloto'), do_corpo('membros'); ca = no('capacete', cabeca['base'], malha('capacete', [do_piloto(x, 'capacete') for x in cap]))
+pi, me = do_corpo('piloto'), do_corpo('membros'); ca = no('capacete', cabeca['base'], None, [no('casco')]); J['nodes'][J['nodes'][ca]['children'][0]]['matrix'] = cap
 raiz = no('mota', None, None, [no('exterior', None, malha('exterior', P_('exterior'))), di, br, pi, me, ca] + [no(k) for k in ('interior', 'volante', 'roda', 'travao')])
 J.update(scenes=[dict(nodes=[raiz])], scene=0); blob.extend(b'\0'*(-len(blob) % 4)); J['buffers'] = [dict(byteLength=len(blob))]
 h = json.dumps(J, separators=(',', ':')).encode(); h += b' '*(-len(h) % 4); os.makedirs(os.path.dirname(OUT), exist_ok=True)
 open(OUT, 'wb').write(struct.pack('<III', 0x46546C67, 2, 20+len(h)+8+len(blob)) + struct.pack('<II', len(h), 0x4E4F534A) + h + struct.pack('<II', len(blob), 0x004E4942) + bytes(blob))
 r = lambda a: [round(float(x), 4) for x in a]
-print('para dados.json:', json.dumps(dict(raio=RAIO, eixo_f=r(EF), eixo_t=r(ET), coluna=r(COL), eixo_dir=r(d), pivo=r(PIVO), cabeca=r(cabeca['base']), cabeca_mexe={k: v for k, v in cabeca['mexe'].items() if k[:4] != 'guia'}))); print('%.1f MB' % (os.path.getsize(OUT)/1e6))
+print('para dados.json:', json.dumps(dict(raio=RAIO, eixo_f=r(EF), eixo_t=r(ET), coluna=r(COL), eixo_dir=r(d), pivo=r(PIVO), cabeca=r(cabeca['base']), cabeca_mexe=dict(cabeca['mexe'].items())))); print('%.1f MB' % (os.path.getsize(OUT)/1e6))

@@ -305,8 +305,8 @@ for (p, m), l in TX.items():
     S.append(dict(parte=p, mat=m, v=np.vstack([q[0] for q in l]), n=np.vstack([q[1] for q in l]), uv=np.vstack([q[2] for q in l]), f=np.vstack(F)))
 IMG = {'tanque': tex_tanque(), 'atlas': jpg(np.asarray(atlas).astype(float)/255, 92)}; mats = dict(MATS)
 
-# ------------------------------------------------------------------ piloto: calcas de ganga, blusao escuro, capacete branco liso e sem pala
-base, poses, cap, cabeca = [], {}, [], {'base': V(0,1.40,.13), 'tronco_d': V(.16,1.38,.13)}
+# ------------------------------------------------------------------ piloto: calcas de ganga, blusao escuro, capacete preto do condutor dos carros
+base, poses, cap, cabeca = [], {}, None, {'base': V(0,1.40,.13), 'tronco_d': V(.16,1.38,.13)}
 if not SEM_PILOTO:
     GANGA, BLUSAO, LUVA = V(.115,.165,.27), V(.085,.062,.050), V(.05,.045,.04)
     def pinta(p, n, z):
@@ -314,16 +314,13 @@ if not SEM_PILOTO:
         gasto = np.clip(.5+.5*pil.ruido(p, 14, 2), 0, 1)*pil.sm(-.02, -.09, p[:,2])*ca*np.exp(-((y-.62)/.20)**2); c = c*(1-gasto[:,None]*.55)+V(.36,.44,.56)*gasto[:,None]*.55; lat = ca & (np.abs(p[:,2]+.02) < .0022) & (ax > .13); c[lat] = c[lat]*.6
         t = (z == 'tronco') & (y > pil.BAINHA); c[t & (ax < .004) & (p[:,2] < 0)] = V(.55,.53,.48); c[t & (np.abs(y-pil.BAINHA-.028) < .003)] *= .5; c[t & (np.abs(y-1.36) < .0025)] *= .5; c[ca & (np.abs(y-.985) < .016)] = V(.10,.065,.04)
         sombra = np.clip(1+pil.pregas(p, z)*34, .68, 1.14); return np.clip(c*(sombra*(1+.05*pil.ruido(p, 420, 1)+.04*pil.ruido(p, 60, 2)))[:,None], 0, 1)
-    pil.pinta = pinta; pil.PALA = False; pil.ANCA = V(0,.888,.235)
-    preto = (.045,.042,.040); pil.MATS.update({'botas': (preto,.45,0), 'bota_cor': ((.055,.050,.047),.45,0), 'bota_preta': ((.035,.033,.032),.5,0), 'fivela': ((.20,.20,.20),.45,.6), 'punho': (tuple(BLUSAO*.7),.85,0), 'gola': (tuple(BLUSAO*.8),.9,0), 'fita': ((.05,.05,.05),.8,0), 'lente': ((.05,.055,.06),.08,.4)})
-    pil.PE = {'sentado': lambda x: (V(x*.205, .234+.098, .115), V(x*.42, .3, -1), 0.0), 'chao': (V(-.36,.095,.06), V(-.5,.2,-1), 0.0)}
-    def tex_capacete():
-        H, W = 512, 1024; lo, la = np.meshgrid((np.arange(W)+.5)/W*2*np.pi-np.pi, np.pi/2-(np.arange(H)+.5)/H*np.pi); c = np.tile(V(.84,.83,.79), (H,W,1)); x = np.cos(la)*np.sin(lo); t = la > -.25
-        c[t & (np.abs(x) < .17)] = V(.70,.04,.045); c[t & (np.abs(x) > .20) & (np.abs(x) < .235)] = V(.05,.05,.055); return jpg(c)
-    pil.tex_capacete = tex_capacete; cen = {s: FIM*V(s,1,1)-nz((FIM-gui[-1])*V(s,1,1))*.062 for s in (-1,1)}; eix = {s: nz((FIM-gui[-1])*V(s,1,1)) for s in (-1,1)}
-    base, poses, cap, cabeca, tx = pil.fazer(cen, eix, COL, D); IMG.update(fato=tx['fato'], capacete=tx['capacete'])
-    for k, (cor, r_, m_) in pil.MATS.items(): mats[k if k == 'capacete' else 'pil_'+k] = (cor, r_, m_, *([k] if k in ('fato','capacete') else []))
-do_piloto = lambda x: dict(parte=x[0], mat=x[1] if x[1] == 'capacete' else 'pil_'+x[1], v=x[2], n=nz(x[3]), uv=x[4], f=x[5])
+    pil.pinta = pinta; pil.ANCA = V(0,.872,.395); pil.CORPOS['deitado']['anca'] = V(0,-.02,.17)
+    preto = (.045,.042,.040); pil.MATS.update({'botas': (preto,.45,0), 'bota_cor': ((.055,.050,.047),.45,0), 'bota_preta': ((.035,.033,.032),.5,0), 'fivela': ((.20,.20,.20),.45,.6), 'punho': (tuple(BLUSAO*.7),.85,0), 'gola': (tuple(BLUSAO*.8),.9,0)})
+    pil.PE = {'sentado': lambda x: (V(x*.205, .234+.098, .115), V(x*.42, .3, -1), 0.0), 'chao': (V(-.36,.095,.20), V(-.5,.2,-1), 0.0)}
+    cen = {s: FIM*V(s,1,1)-nz((FIM-gui[-1])*V(s,1,1))*.062 for s in (-1,1)}; eix = {s: nz((FIM-gui[-1])*V(s,1,1)) for s in (-1,1)}
+    base, poses, cap, cabeca, tx = pil.fazer(cen, eix, COL, D); IMG.update(fato=tx['fato'])
+    for k, (cor, r_, m_) in pil.MATS.items(): mats['pil_'+k] = (cor, r_, m_, *([k] if k == 'fato' else []))
+do_piloto = lambda x: dict(parte=x[0], mat='pil_'+x[1], v=x[2], n=nz(x[3]), uv=x[4], f=x[5])
 
 # ------------------------------------------------------------------ escrever o .glb
 blob = bytearray(); J = dict(asset=dict(version='2.0', generator='build_xf17.py', copyright='Feita para o jogo. Piloto sobre a malha do MakeHuman (CC0)'), accessors=[], bufferViews=[], meshes=[], materials=[], nodes=[], images=[], textures=[], samplers=[dict(magFilter=9729, minFilter=9987)]); IX = {}
@@ -367,10 +364,10 @@ rt = no('roda_t', ET-PIVO, malha('roda_t', P_('roda_t'))); br = no('braco', PIVO
 filhos = [no('exterior', None, malha('exterior', P_('exterior'))), di, br, am, de]
 if base:
     for k in ('piloto', 'membros'): ix = [i for i, x in enumerate(base) if x[0] == k]; filhos.append(no(k, None, malha(k, [do_piloto(base[i]) for i in ix], alvos={n_: [a[i] for i in ix] for n_, a in poses.items()})))
-    filhos.append(no('capacete', cabeca['base'], malha('capacete', [do_piloto(x) for x in cap])))
+    filhos.append(no('capacete', cabeca['base'], None, [no('casco')])); J['nodes'][J['nodes'][filhos[-1]]['children'][0]]['matrix'] = cap
 raiz = no('mota', None, None, filhos + [no(k) for k in ('interior', 'volante', 'roda', 'travao')])
 J.update(scenes=[dict(nodes=[raiz])], scene=0); blob.extend(b'\0'*(-len(blob) % 4)); J['buffers'] = [dict(byteLength=len(blob))]
 h = json.dumps(J, separators=(',', ':')).encode(); h += b' '*(-len(h) % 4); os.makedirs(os.path.dirname(os.path.abspath(OUT)), exist_ok=True)
 open(OUT, 'wb').write(struct.pack('<III', 0x46546C67, 2, 20+len(h)+8+len(blob)) + struct.pack('<II', len(h), 0x4E4F534A) + h + struct.pack('<II', len(blob), 0x004E4942) + bytes(blob))
 r = lambda a: [round(float(x), 4) for x in a]
-print('para dados.json:', json.dumps(dict(raio=RAIO, eixo_f=r(EF), eixo_t=r(ET), coluna=r(COL), eixo_dir=r(D), amortecedor=[r(AC), r(AB)], cabeca=r(cabeca['base']), cabeca_mexe={k: v for k, v in cabeca.get('mexe', {}).items() if k[:4] != 'guia'}, farol=r(FO), farolim=r(FT), escape=r(ESC), quadrante=r(VO)))); print('%.1f MB' % (os.path.getsize(OUT)/1e6))
+print('para dados.json:', json.dumps(dict(raio=RAIO, eixo_f=r(EF), eixo_t=r(ET), coluna=r(COL), eixo_dir=r(D), amortecedor=[r(AC), r(AB)], cabeca=r(cabeca['base']), cabeca_mexe=dict(cabeca.get('mexe', {}).items()), farol=r(FO), farolim=r(FT), escape=r(ESC), quadrante=r(VO)))); print('%.1f MB' % (os.path.getsize(OUT)/1e6))
