@@ -38,6 +38,11 @@
 - Pancadas contra muros com a KTM: 0 vezes torta em 1585 lançamentos. As falhas que `mota muros` dava de vez em quando em "fica de pe depois de bater" eram do teste, que avaliava a moto ao fim de 2,5 s, às vezes ainda no ar ou a escorregar de um muro. Agora espera que ela pare. A Famel ainda pode ficar presa depois de bater, e "nunca atravessa o chao" pode falhar por poucos centímetros no talude em (60, -215).
 - Testado em Linux, sem placa gráfica: `mota pista mundo jogo` com as duas motos e `mota achado`. **Por experimentar por uma pessoa, com teclado e com comando.**
 
+## Bateria completa da 0.40 (30/12, em Linux, sem placa gráfica, com o mapa da 0.38, que não mudou)
+- 143 testes, com as missões. Passaram 141 à primeira, com o condutor refeito e a correção das paragens.
+- `estadio`: o A180 roça no portão ao sair, como nas anteriores.
+- `missoes fuga`: um condutor automático lento, que nunca para, pode andar mais de 5 minutos sem despistar a GNR nem ser apanhado. Varia de corrida para corrida e o código das perseguições não mudou desde a 0.28.
+
 ## Bateria completa da 0.39 (30/12, em Linux, sem placa gráfica, com o mapa da 0.38, que não mudou)
 - 143 testes, com as missões. Passaram 140 à primeira.
 - `estadio` (A180 roça no portão ao sair) e `missoes dealer_gnr` (o condutor automático não despista a GNR em 8 tentativas) já vinham de trás.
