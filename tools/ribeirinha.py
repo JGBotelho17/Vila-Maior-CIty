@@ -86,7 +86,7 @@ def relevo(m):
     f = (lado > 0) & ~molhado & (d < 26); c = p / np.maximum(p + sh, .1); margem = yr - .04 + (y + .12 - yr) * np.clip(c, 0, 1) ** 1.25; H = np.where(f, H + (margem - H) * k * np.clip((26 - d) / 10, 0, 1), H)
     H = np.where(e <= 0, H + (np.where(dl < .9, YD - .05, yr - .03) - H) * k, H); f = molhado & (e > .2) & (d < 40); H = np.where(f, np.minimum(H, y - np.clip(.35 + dn * .3, .35, 1.1)), H)
     # a outra margem, onde a Inha e estreita: encosta em vez de parede a pique
-    f = (lado > 0) & ~molhado & (d > 14) & (sh < 34); f = f * np.clip((74 - d) / 14, 0, 1) * np.clip(do / 8, 0, 1) * np.clip((-1640 + X((0, 0))[0][1] - Q[..., 1]) / 30, 0, 1); m.H[w] = H + (np.minimum(H, y + .2 + sh * .72) - H) * f
+    f = (lado > 0) & ~molhado & (d > 14) & (sh < 34); f = f * np.clip((74 - d) / 14, 0, 1) * np.clip((-1640 + X((0, 0))[0][1] - Q[..., 1]) / 30, 0, 1); m.H[w] = H + (np.minimum(H, y + .2 + np.maximum(sh * .72, (H - y) * sh / (sh + np.maximum(do - 1, 0) + .01))) - H) * f
 def casa(m, g, qual): pass
 NOMES = ()
 
@@ -154,4 +154,8 @@ def arvores(m):
         d = 5.6 + 34 * g.random() ** 1.25; p = _em(s, -d)[0]; k = g.random(); t = (2 if k < .5 else 4) if d < 10 else 0 if k < .45 else 2 if k < .72 else 1 if k < .84 else 4; poe(p, t, {0: g.uniform(.75, 1.15), 1: g.uniform(.7, 1.05), 2: g.uniform(.5, .95), 4: g.uniform(.9, 1.6)}[t])
     ja.clear(); n = shapely.points(g.uniform(*X((2660, -2860), (3170, -1700)), (9000, 2))); n = n[(shapely.distance(W, n) < 24) & (shapely.distance(W, n) > 1.2) & (shapely.distance(l, n) > 45)]; n = n[~shapely.contains(m.forest, n)]
     for q in n[:420]: d = q.distance(W); k = g.random(); poe((q.x, q.y), 2 if d < 7 or k < .5 else 0 if k < .85 else 4, g.uniform(.6, 1.05), 4.)
+    ja.clear(); b = W.buffer(1.4).boundary       # silvas e salgueiros na encosta estreita entre a Inha e a Rua da Ponte
+    for k in np.arange(0, b.length, 2.6):
+        q = b.interpolate(k); p = np.array(q.coords[0]) + g.uniform(-.8, .8, 2); z = p[1] - X((0, 0))[0][1]; s = l.project(q); c, _, r = _em(s)
+        if -1870 < z < -1690 and q.distance(l) > 14 and (p - c) @ r > 0: u = g.random() < .35; poe(tuple(p), 2 if u else 4, g.uniform(.45, .75) if u else g.uniform(1.2, 2.), 2.)
     m.STATS['ribeirinha_arvores'] = len(o); return o
