@@ -1,0 +1,27 @@
+{
+ "_origem": "Toyota Supra A80 1993, de Lexyc16 (Sketchfab), CC BY-NC 4.0: sketchfab.com/3d-models/toyota-supra-a80-1993-dd897d7823784bc5893c183c1328e8cb. Escala, eixos, materiais, luzes, travoes e matriculas adaptados ao jogo; matriculas do modelo retiradas; interior novo.",
+ "rodar": 180, "escala": [0.3205, 0.3205, 0.3205], "subir": -0.0096, "avancar": 0.093, "separar_piscas": true, "roda_largura": 0.250, "travao_feito": 0.150, "interior_feito": "supra", "matriculas": [[0.40, 1, 0], [0.52, -1, 0]],
+ "soltos": [["Object_18", "Pneu", [1.9, 3.0, -0.1, 3.0, 5.5, 2.3]], ["Object_19", "Jante", [1.9, 3.0, -0.1, 3.0, 5.5, 2.3]], ["Object_8", "Janelas", [-3, -2.5, 2.5, 3, 6, 4]],
+  ["Object_9", "Piscas_f", [-3, -6.5, 1.2, 3, -5, 1.6]], ["Object_9", "Travao_d", [1.70, 6, 2.3, 2.1, 7.5, 2.8]], ["Object_9", "Travao_e", [-2.1, 6, 2.3, -1.70, 7.5, 2.8]], ["Object_9", "Piscas_d", [1.05, 6, 2.3, 1.36, 7.5, 2.8]], ["Object_9", "Piscas_e", [-1.36, 6, 2.3, -1.05, 7.5, 2.8]], ["Object_9", "Marcha", [-1.04, 6, 2.3, 1.04, 7.5, 2.8]]],
+ "reduzir": [["^Object_1[01389]$", 0], ["^Object_3$", 1.0], ["", 1.0]],
+ "grupos": {"roda": ["^Pneu$", "^Jante$"], "travao": [], "volante": [], "interior": []},
+ "materiais": [
+  ["^carpaint", {"nome": "pintura", "cor": [0.42, 0.01, 0.012], "metal": 0.5, "rug": 0.3, "duas_faces": true}],
+  ["^rubber", {"nome": "pneu", "cor": [0.014, 0.014, 0.014], "rug": 0.85}],
+  ["^wheel_metal", {"nome": "jante", "cor": [0.55, 0.56, 0.58], "metal": 0.7, "rug": 0.28}],
+  ["^Janelas/", {"nome": "vidro", "cor": [0.012, 0.014, 0.016], "rug": 0.03}],
+  ["^glass\\.001", {"nome": "borracha", "cor": [0.006, 0.006, 0.007], "rug": 0.12}],
+  ["^Piscas_./", {"nome": "luz_pisca", "cor": [0.75, 0.22, 0.01], "rug": 0.15}],
+  ["^Travao_./", {"nome": "luz_travao", "cor": [0.42, 0.008, 0.008], "rug": 0.1}],
+  ["^Marcha/", {"nome": "luz_marcha_atras", "cor": [0.75, 0.75, 0.75], "rug": 0.12}],
+  ["^glass$", {"nome": "farol_vidro", "cor": [0.6, 0.63, 0.66], "rug": 0.03, "alfa": 0.14}],
+  ["^lights11", {"nome": "luz_medios", "cor": [0.85, 0.87, 0.9], "metal": 0.6, "rug": 0.12}],
+  ["^tail_lights", {"nome": "luz_presenca", "cor": [0.42, 0.008, 0.008], "rug": 0.1}],
+  ["^reflect\\.001", {"nome": "luz_travao", "cor": [0.42, 0.008, 0.008], "rug": 0.1}],
+  ["^reflect$", {"nome": "farol_fundo", "cor": [0.42, 0.42, 0.43], "metal": 0.8, "rug": 0.2}],
+  ["^chrome|^Material$", {"nome": "cromado", "cor": [0.8, 0.8, 0.82], "metal": 1, "rug": 0.08}],
+  ["^interior$", {"nome": "preto_brilhante", "cor": [0.02, 0.02, 0.022], "metal": 0.3, "rug": 0.4, "duas_faces": true}],
+  ["^misc_metal", {"nome": "escape", "cor": [0.35, 0.35, 0.36], "metal": 0.9, "rug": 0.3, "duas_faces": true}],
+  ["", {"nome": "preto", "cor": [0.012, 0.012, 0.013], "rug": 0.6, "duas_faces": true}]
+ ]
+}

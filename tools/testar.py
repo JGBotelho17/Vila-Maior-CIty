@@ -15,7 +15,7 @@ CONHECIDAS = {}      # nome do teste: texto da falha antiga que se aceita. Ver E
 COMPLETO += [*('emendas %d %d %d' % (n, s_, v) for n in range(6) for s_ in range(2) for v in ((15, 35) if n == 5 else (25, 90))), 'porto', 'canedo', 'estadio', *('autoestradas %d 4' % k for k in range(4)), 'autoestrada_a_fundo']
 TEMPO_REAL = {'pausa', 'som', 'radio'}      # sem --fixed-fps e sozinhos
 sys.stdout.reconfigure(errors='replace')
-COMPLETO += ['larvao', 'lombas']
+COMPLETO += ['larvao', 'lombas', 'capota', 'fumo']
 RAPIDOS.append('mota modelo jogo'); COMPLETO += ['mota modelo jogo', 'mota pista', 'mota mundo', 'ligacao', *('ligacao %d %d' % (k, v) for k in (0, 1) for v in (20, 70))]
 p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
 p.add_argument('testes', nargs='*'); p.add_argument('--carro', default='0'); p.add_argument('--paralelo', type=int, default=max(1, (os.cpu_count() or 2) // 2)); p.add_argument('--limite', type=int, default=1200); a = p.parse_args()

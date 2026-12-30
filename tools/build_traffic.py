@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 """Faz os veiculos leves do transito: utilitario (Vale 180 simplificado), carrinha comercial e roda. Uma so superficie por malha.
-A cor vem nos vertices e o canal alfa diz o que e: 1 normal, .85 pintura, .70 farol, .55 farolim, .40 pisca, .25 vidro.   Uso: build_traffic.py saida.glb"""
+A cor vem nos vertices e o canal alfa diz o que e: 1 normal, .85 pintura, .70 farol, .55 farolim, .40 pisca, .25 vidro.   Uso: build_traffic.py vale180.glb saida.glb   (o primeiro vem de build_car.py)"""
 import bpy, sys, math, os
 import numpy as np
 from mathutils import Matrix, Vector
-R = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); sai = sys.argv[1]
-bpy.ops.wm.read_factory_settings(use_empty=True); bpy.ops.import_scene.gltf(filepath=R + '/jogo/carros/vale180/vale180.glb'); O = bpy.data.objects; COL = bpy.context.scene.collection
+R = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); VALE, sai = sys.argv[1:3]
+bpy.ops.wm.read_factory_settings(use_empty=True); bpy.ops.import_scene.gltf(filepath=VALE); O = bpy.data.objects; COL = bpy.context.scene.collection
 C = {'pintura': (1, 1, 1, .85), 'vidro': (.012, .015, .018, .25), 'farol': (.35, .37, .4, .25), 'luz_dia': (.7, .75, .8, .70), 'luz_medios': (.7, .75, .8, .70), 'luz_presenca': (.30, .01, .01, .55), 'luz_travao': (.35, .01, .01, .55), 'luz_pisca_dir': (.5, .18, .02, .40), 'luz_pisca_esq': (.5, .18, .02, .40), 'cromado': (.55, .56, .58, 1), 'matricula': (.6, .6, .58, 1), 'jante': (.42, .43, .45, 1), 'jante_escura': (.10, .10, .11, 1), 'pneu': (.022, .022, .023, 1), 'luz_marcha_atras': (.5, .5, .5, 1)}
 M = bpy.data.materials.new('transito'); M.use_backface_culling = True
 def pintar(o):

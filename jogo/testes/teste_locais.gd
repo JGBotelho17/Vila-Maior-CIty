@@ -135,7 +135,7 @@ func clandestinas() -> void:
 	var d0 := Garagem.dados("vale"); var d3 := Garagem.dados("vale", {centralina = 3}); var r0 := Garagem.resumo(d0); var r3 := Garagem.resumo(d3); t.ok("a centralina da forca e gasta mais", r3.cv > r0.cv * 1.12 and d3.gasta > 1.3, "%.0f para %.0f cv" % [r0.cv, r3.cv])
 func stands() -> void:
 	tr.dinheiro = 90000; p.gar.xp = 99999; p.gar.meus = {vale = p.gar._novo(), clio = p.gar._novo()}; p.gar.garagens = []; p.gar.base = 3; p.gar.atual = "vale"; p.atualizar_carro()
-	var ca: Dictionary = tr.missoes.garagens[0]; await _ir(ca.paragens[0].p, ca.r); var c: Carro = p.carro; c.comb = c.d.deposito * .5; c.dano = .2; tr.aceitar(); await t.passos(2); t.ok("garagem inicial aberta a todos, so com os meus carros", p.menus.montra() and _botao("A 180") != null and _botao("Clio") != null and _botao("Punto") == null, _textos())
+	var ca: Dictionary = tr.missoes.garagens[0]; await _ir(ca.paragens[0].p, ca.r); var c: Carro = p.carro; c.comb = c.d.deposito * .5; c.dano = .2; tr.aceitar(); await t.passos(2); t.ok("garagem inicial aberta a todos, so com os meus carros", p.menus.montra() and _botao("Mercedes A180") != null and _botao("Clio") != null and _botao("Punto") == null, _textos())
 	p.menus._ver_carro("clio"); await t.passos(5); t.ok("troca de carro, cada um com o seu deposito e danos", p.gar.atual == "clio" and p.carro.dano == 0 and p.carro.comb > p.carro.d.deposito * .99); p.menus._ver_carro("vale"); await t.passos(5); t.ok("e volta como estava", absf(p.carro.comb / p.carro.d.deposito - .5) < .01 and absf(p.carro.dano - .2) < .001); p.menus.voltar()
 	var ids := []
 	for m in tr.servicos.filter(func(x): return x.t == "stand"):

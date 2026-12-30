@@ -2,17 +2,17 @@
 ## Executado, em Linux, sem placa gráfica
 | Carro | 0-100 km/h | Velocidade aos 45 s | 100-0 com ABS | Lateral |
 |---|---|---|---|---|
-| A 180 W176 | 10,1 s | 186 km/h | 40,6 m | 1,00 g |
+| Mercedes A180 1.5 dCi | 10,6 s | 181 km/h | 40,3 m | 0,96 g |
 | Renault Clio 1.2 16V | 13,2 s | 160 km/h | 41,2 m | 0,95 g |
 | Seat Leon FR 2.0 TDI | 7,7 s | 221 km/h | 39,1 m | 1,03 g |
-| Vale Turbo 4 | 5,6 s | 269 km/h | 37,8 m | 1,05 g |
-| Vale Deriva | 6,0 s | 248 km/h | 38,6 m | 1,01 g |
-| A 45 AMG W176 | 4,9 s | 285 km/h | 36,6 m | 1,09 g |
+| Mercedes A45 AMG | 4,9 s | 285 km/h | 36,6 m | 1,09 g |
 | BMW M2 | 4,8 s | 274 km/h | 35,0 m | 1,07 g |
-| Nissan Skyline GT-R R34 | 5,8 s | 252 km/h | 36,9 m | 1,06 g |
-| Estrela GT | 4,8 s | 295 km/h | 35,0 m | 1,14 g |
+| Nissan Skyline GT-R R34 | 5,43 s | 258 km/h | 36,7 m | 1,03 g |
+| Toyota Supra Mk4 | 5,83 s | 267 km/h | 36,3 m | 1,04 g |
+| Volkswagen Golf IV PD150 | 7,42 s | 222 km/h | 39,3 m | 0,97 g |
+| Volkswagen Golf 3 GT TDI | 9,22 s | 191 km/h | 40,6 m | 0,95 g |
+| Fiat Grande Punto 1.3 Multijet | 12,16 s | 164 km/h | 41,1 m | 0,94 g |
 | Lancia Delta Rali | 5,0 s | 211 km/h | 39,3 m | 0,95 g |
-| Estrela Corsa | 4,3 s | 321 km/h | 31,9 m | 1,23 g |
 | KTM 450 EXC (moto) | 4,2 s | 152 km/h | 33,2 m | deita-se até 46° |
 
 ## Depois da 0.36: ainda encrava ligeiramente

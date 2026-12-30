@@ -33,7 +33,9 @@ func _ready() -> void:
 ## cria o carro escolhido na garagem, na posicao do anterior
 func _trocar_carro() -> void:
 	if suspenso: _estado(false)
-	carro_atual = _assinatura(); var ant := carro; carro = Carro.new(); add_child(carro); carro.freeze = true; carro.preparar(gar.dados_atuais(), mundo); carro.por_pecas(gar.pecas()); som = Som.new(); carro.add_child(som); som.preparar(carro); efeitos.ligar(carro); carro.embateu.connect(_embate)
+	carro_atual = _assinatura(); var ant := carro; carro = Carro.new(); add_child(carro); carro.freeze = true; carro.preparar(gar.dados_atuais(), mundo); carro.por_pecas(gar.pecas());
+	if carro.capota: carro.capota.por(gar.meu().get("aberta", false) == true)
+	som = Som.new(); carro.add_child(som); som.preparar(carro); efeitos.ligar(carro); carro.embateu.connect(_embate)
 	for n in cabine: n.queue_free()
 	cabine.clear(); _cockpit(); hud.get_node("mini").alvo = carro
 	for c in hud.get_children():
@@ -123,14 +125,20 @@ func carregar(i: int) -> void:
 	var j := ler_espaco(i)
 	if j.is_empty(): return
 	var og: Array = j.get("origem", ORIGEM_08); j.p[0] += og[0] - mundo.info.origem_epsg3763[0]; j.p[2] -= og[1] - mundo.info.origem_epsg3763[1]      # o centro do mapa mudou depois da 0.8
-	_estado(false); var v := int(j.get("v", 1)); espaco = i; _ecra(menus, false); gar.ler(j.get("garagem", {meus = {vale = {}, estrela = {}}} if v == 2 else {meus = {vale = {}}})); atualizar_carro(); var ch: float = mundo.altura(j.p[0], j.p[2]); var al: float = ch + .1 if v < 4 and absf(j.p[1] - ch) < 4 else maxf(j.p[1], ch); carro.repor(Vector3(j.p[0], al + .2, j.p[2]), j.ry); carro.reparar(); efeitos.limpar(); carro.comb = clampf(j.comb, 0, carro.d.deposito); carro.dist = j.dist; carro.dano = j.dano; carro.zonas = [j.dano, j.dano, 0.0, 0.0] if not j.has("zonas") else j.zonas; hora = j.hora; trab.ler(j.get("trab", {}), v); await _carregar_zona(); transito.repovoar(); jogar()
+	_estado(false); var v := int(j.get("v", 1)); espaco = i; _ecra(menus, false); gar.ler(j.get("garagem", {meus = {vale = {}, estrela = {}}} if v == 2 else {meus = {vale = {}}})); atualizar_carro(); var ch: float = mundo.altura(j.p[0], j.p[2]); var al: float = ch + .1 if v < 4 and absf(j.p[1] - ch) < 4 else maxf(j.p[1], ch); carro.repor(Vector3(j.p[0], al + .2, j.p[2]), j.ry); carro.reparar(); efeitos.limpar(); carro.comb = clampf(j.comb, 0, carro.d.deposito); carro.dist = j.dist; carro.dano = j.dano; carro.zonas = [j.dano, j.dano, 0.0, 0.0] if not j.has("zonas") else j.zonas; hora = j.hora; trab.ler(j.get("trab", {}), v); await _carregar_zona(); transito.repovoar(); jogar(); _carros_saidos()
+## carros que deixaram de haver no jogo: entrega o dinheiro e explica o que aconteceu
+func _carros_saidos() -> void:
+	if gar.saidos.is_empty(): return
+	trab.dinheiro += gar.devolver_dinheiro; var t := []
+	for q in gar.saidos: t.append("%s passou a %s" % q if q[1] else "%s saiu do jogo" % q[0])
+	dizer(". ".join(t) + ". Recebeste %s €" % Trabalhos.num(gar.devolver_dinheiro), 9.0); gar.saidos = []; gar.devolver_dinheiro = 0
 func avancar_hora(h: float) -> void:
 	if h <= hora: trab.dia += 1; trab.novo_dia(); trab.missoes.novo_dia()
 	hora = h
 
 # ------------------------------------------------------------------ controlos
 func _teclas() -> void:
-	var T := {acel = [KEY_W, KEY_UP], trava = [KEY_S, KEY_DOWN], esq = [KEY_A, KEY_LEFT], dir = [KEY_D, KEY_RIGHT], mao = [KEY_SPACE], sobe = [KEY_E, KEY_SHIFT], desce = [KEY_Q, KEY_CTRL], camara = [KEY_C], luzes = [KEY_L], pisca_e = [KEY_COMMA], pisca_d = [KEY_PERIOD], quatro = [KEY_H], buzina = [KEY_B], repor = [KEY_R], mapa = [KEY_M], caixa = [KEY_G], hora = [KEY_T], fps = [KEY_F3], gravar = [KEY_F5], motor = [KEY_I], tras = [KEY_V], tracao = [KEY_K], nitro = [KEY_N], aceitar = [KEY_F]}
+	var T := {acel = [KEY_W, KEY_UP], trava = [KEY_S, KEY_DOWN], esq = [KEY_A, KEY_LEFT], dir = [KEY_D, KEY_RIGHT], mao = [KEY_SPACE], sobe = [KEY_E, KEY_SHIFT], desce = [KEY_Q, KEY_CTRL], camara = [KEY_C], luzes = [KEY_L], pisca_e = [KEY_COMMA], pisca_d = [KEY_PERIOD], quatro = [KEY_H], buzina = [KEY_B], repor = [KEY_R], mapa = [KEY_M], caixa = [KEY_G], hora = [KEY_T], fps = [KEY_F3], gravar = [KEY_F5], motor = [KEY_I], tras = [KEY_V], tracao = [KEY_K], nitro = [KEY_N], aceitar = [KEY_F], capota = [KEY_P]}
 	var B := {mao = JOY_BUTTON_A, sobe = JOY_BUTTON_RIGHT_SHOULDER, desce = JOY_BUTTON_LEFT_SHOULDER, camara = JOY_BUTTON_Y, luzes = JOY_BUTTON_DPAD_UP, pisca_e = JOY_BUTTON_DPAD_LEFT, pisca_d = JOY_BUTTON_DPAD_RIGHT, quatro = JOY_BUTTON_DPAD_DOWN, buzina = JOY_BUTTON_LEFT_STICK, repor = JOY_BUTTON_BACK, tras = JOY_BUTTON_RIGHT_STICK, aceitar = JOY_BUTTON_X}
 	for k in T:
 		InputMap.add_action(k, .05)
@@ -155,6 +163,7 @@ func _unhandled_input(e: InputEvent) -> void:
 	if e.is_action_pressed("quatro"): carro.pisca = 0 if carro.pisca == 2 else 2
 	if e.is_action_pressed("caixa"): d.auto = not d.auto; carro.auto = d.auto; dizer("Caixa automática" if d.auto else "Caixa manual: E sobe, Q desce"); guardar_def()
 	if e.is_action_pressed("tracao"): d.tc = not d.tc; ajudas(); guardar_def(); dizer("Controlo de tração ligado" if d.tc else "Controlo de tração desligado: carro livre")
+	if e.is_action_pressed("capota") and carro.capota: dizer(carro.capota.mudar()); if gar.emprestado.is_empty(): gar.meu().aberta = carro.capota.aberta
 	if e.is_action_pressed("motor"): carro.motor_ligado = not carro.motor_ligado
 	if e.is_action_pressed("hora"): avancar_hora(fmod(hora + 1.0, 24.0)); dizer("%02d:%02d" % [int(hora), int(fmod(hora, 1) * 60)])
 	if e.is_action_pressed("fps"): fps_v = not fps_v; fps_l.visible = fps_v
@@ -231,7 +240,7 @@ func _conduzir(dt: float) -> void:
 
 # ------------------------------------------------------------------ camaras
 func _cam(m: int, seco := false) -> void:
-	cam.usar(m); carro.interior.visible = m == 2; for c in hud.get_children(): if c is Velocimetro: c.visible = m != 2
+	cam.usar(m); carro.interior.visible = m == 2 or (carro.capota != null and carro.capota.x > 0); for c in hud.get_children(): if c is Velocimetro: c.visible = m != 2
 	vidro_esp.visible = d.qualidade > 0; espelho.render_target_update_mode = SubViewport.UPDATE_ALWAYS if m == 2 and d.qualidade > 0 else SubViewport.UPDATE_DISABLED
 	if not seco: dizer(["Câmara exterior", "Câmara exterior afastada", "Câmara interior", "Câmara no capô"][m])
 
@@ -376,7 +385,7 @@ func _physics_process(dt: float) -> void:
 # ------------------------------------------------------------------ interface
 ## escurece um instante o ecra, para os saltos de lugar nao parecerem um erro
 func corte() -> void: corta_t = 1.5
-func dizer(t: String) -> void: aviso.text = t; aviso.modulate.a = 1; var tw := create_tween(); tw.set_ignore_time_scale(); tw.tween_interval(1.4); tw.tween_property(aviso, "modulate:a", 0.0, .5)
+func dizer(t: String, tempo := 1.4) -> void: aviso.text = t; aviso.modulate.a = 1; var tw := create_tween(); tw.set_ignore_time_scale(); tw.tween_interval(tempo); tw.tween_property(aviso, "modulate:a", 0.0, .5)
 func _rot(t: String, s: int, c := Color.WHITE) -> Label: var l := Label.new(); l.text = t; l.add_theme_font_size_override("font_size", s); l.add_theme_color_override("font_color", c); l.add_theme_color_override("font_shadow_color", Color(0, 0, 0, .7)); return l
 func _interface() -> void:
 	ui = CanvasLayer.new(); add_child(ui); hud = Control.new(); hud.set_anchors_preset(Control.PRESET_FULL_RECT); hud.mouse_filter = Control.MOUSE_FILTER_IGNORE; hud.visible = false; ui.add_child(hud)

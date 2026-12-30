@@ -24,7 +24,7 @@ Não há instalação. Para remover o jogo, apaga a pasta.
 
 - Mapa de 7 × 7 km (Vila Maior, Sandim, Gião e Inha) com ruas, casas e relevo feitos a partir de dados reais
 - Semáforos, rotundas, radares e multas (as multas podem desligar-se)
-- Dezanove carros, cada um com o seu som, para comprar nos stands
+- Dezassete carros e uma moto, cada um com o seu som, para comprar nos stands
 - Oficinas com pinturas, peças, jantes, melhorias e nitro
 - Sete missões, incluindo uma fuga à GNR
 - Trabalhos das 07:00 às 20:00 e corridas noturnas das 21:00 às 05:00
@@ -51,6 +51,7 @@ Se correr lento, escolhe uma qualidade mais baixa em **Definições**. Num port�
 | C / V | Mudar de câmara / olhar para trás |
 | L, vírgula, ponto, H | Luzes, piscas, quatro piscas |
 | B / I | Buzina / motor |
+| P | Abrir e fechar a capota do Honda S2000, parado ou devagar |
 | F | Aceitar trabalho, prova ou serviço |
 | M | Mapa |
 | R | Repor o carro na estrada |
@@ -81,7 +82,7 @@ O código está à vista para quem ajuda no projeto, mas ainda não tem uma lice
 
 ## Licenças e créditos
 
-**O jogo é gratuito e só para uso não comercial.** Os modelos do Mercedes W176, do Seat Leon e do Volkswagen Polo têm licença CC BY-NC 4.0, por isso não o vendas nem o uses para ganhar dinheiro. É um projeto de fãs, sem ligação às marcas dos carros.
+**O jogo é gratuito e só para uso não comercial.** Os modelos dos Mercedes, do Toyota Supra, do Seat Leon e do Volkswagen Polo têm licença CC BY-NC 4.0, por isso não o vendas nem o uses para ganhar dinheiro. É um projeto de fãs, sem ligação às marcas dos carros.
 
 **Mapa:** © colaboradores do [OpenStreetMap](https://www.openstreetmap.org/copyright), via Overture Maps, com edifícios da Microsoft ML Buildings, sob a licença [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/). Os dados do mapa podem ser [sacados à parte](https://github.com/Loldarisu/Vila-Maior-CIty/tree/dados-do-mapa), no ramo `dados-do-mapa`. Medidas de ruas e telhados: Ortofotos 2021 da Direção-Geral do Território. Moradas: INE, via OpenAddresses (CC BY 4.0). Coberto do solo: ESA WorldCover (CC BY 4.0). Relevo: Copernicus DEM GLO-30, © DLR e.V. 2010-2014 e © Airbus Defence and Space GmbH 2014-2018, fornecido ao abrigo do programa COPERNICUS pela União Europeia e ESA; todos os direitos reservados.
 
@@ -97,7 +98,6 @@ O código está à vista para quem ajuda no projeto, mas ainda não tem uma lice
 | [1999 Honda S2000 AP1](https://sketchfab.com/3d-models/1999-honda-s2000-ap1-737fd0a261fd4f32b431c838dcc57c0f) | mc010699 | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
 | [Mini Cooper S](https://sketchfab.com/3d-models/mini-cooper-s-b262744901a04cda823f17289d1a4847) | cenobyte | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
 | [VW Polo 9N3 Facelift](https://sketchfab.com/3d-models/vw-polo-9n3-facelift-ec5c198cb59445329783559d8bdb3ba1) | Starchy | [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/) |
-| [Car Concept](https://github.com/KhronosGroup/glTF-Sample-Assets) | Khronos, a partir de Unity Fan | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
-| [Som do motor V8](https://archive.org/details/2008-bmw-m3-e92-s65-exhaust-sound-recordings) | Nate Lee | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| [Toyota Supra (A80) 1993](https://sketchfab.com/3d-models/toyota-supra-a80-1993-dd897d7823784bc5893c183c1328e8cb) | Lexyc16 | [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/) |
 
 Letra dos ecrãs: Barlow, The Barlow Project Authors ([SIL OFL 1.1](https://openfontlicense.org/)). Feito com o motor [Godot](https://godotengine.org) (MIT). O inventário completo está em [licencas/LICENCAS.md](licencas/LICENCAS.md).

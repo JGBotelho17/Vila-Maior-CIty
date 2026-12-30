@@ -7,7 +7,6 @@ const CAMADAS := [800, 1250, 1800, 2500, 3400, 4500, 5800, 7300, 8800]
 const TIPOS := {
 	i4 = {alto = 1.7, turbo = .10, valvula = .16, caixa = .10, estouros = 0},
 	i4s = {alto = 1.9, turbo = .26, valvula = .42, caixa = .2, estouros = 5},
-	v8 = {alto = 1.9, turbo = .18, valvula = .42, caixa = .2, estouros = 5},
 	d4 = {alto = 1.6, turbo = .16, valvula = 0.0, caixa = .10, estouros = 0},      # gasoleo: nao tem valvula de descarga nem estouros
 	serie1 = {alto = 1.65, turbo = .13, valvula = 0.0, caixa = .14, estouros = 0, tom_t = 1.15},      # BMW 118d, gasoleo
 	mini = {alto = 1.6, turbo = .17, valvula = 0.0, caixa = .12, estouros = 0, tom_t = 1.3},      # Mini Cooper D, gasoleo
@@ -15,16 +14,16 @@ const TIPOS := {
 	i6 = {alto = 1.9, turbo = .28, valvula = .50, caixa = .2, estouros = 5, tom_v = 1.12},
 	ktm = {alto = 1.8, turbo = 0.0, valvula = 0.0, caixa = .12, estouros = 4, tom_e = 1.3},      # KTM, um cilindro a quatro tempos
 	clio = {alto = 1.45, turbo = 0.0, valvula = 0.0, caixa = .12, estouros = 0},      # sem turbo
-	corsaa = {alto = 1.5, turbo = 0.0, valvula = 0.0, caixa = .15, estouros = 0},      # Opel Corsa A; 'corsa' e o Estrela Corsa
+	corsaa = {alto = 1.5, turbo = 0.0, valvula = 0.0, caixa = .15, estouros = 0},      # Opel Corsa A
 	canidio = {alto = 1.65, turbo = 0.0, valvula = 0.0, caixa = .13, estouros = 0},      # Honda Civic 1.4
-	punto = {alto = 1.8, turbo = 0.0, valvula = 0.0, caixa = .13, estouros = 0},
-	golf = {alto = 1.7, turbo = .22, valvula = .34, caixa = .12, estouros = 0, tom_t = .82, tom_v = .80},
-	turbo = {alto = 1.95, turbo = .20, valvula = .46, caixa = .2, estouros = 3, tom_t = .9, tom_v = .72, tom_e = .85},
-	deriva = {alto = 1.95, turbo = .24, valvula = .55, caixa = .22, estouros = 7, tom_t = 1.1, tom_v = 1.25, tom_e = 1.1},
+	punto = {alto = 1.55, turbo = .13, valvula = 0.0, caixa = .13, estouros = 0, tom_t = 1.45},      # Grande Punto 1.3 Multijet
 	s2000 = {alto = 2.1, turbo = 0.0, valvula = 0.0, caixa = .16, estouros = 0},
 	m2 = {alto = 1.85, turbo = .12, valvula = .20, caixa = .16, estouros = 4, tom_t = .9, tom_v = .9, tom_e = .75},
 	lancia = {alto = 2.0, turbo = .34, valvula = .60, caixa = .30, estouros = 9, tom_t = 1.15, tom_v = .95, tom_e = 1.2},
-	corsa = {alto = 2.05, turbo = .16, valvula = .30, caixa = .30, estouros = 6, tom_v = 1.1, tom_e = 1.3}}
+	golf = {alto = 1.7, turbo = .20, valvula = 0.0, caixa = .13, estouros = 0, tom_t = .95, limitador = 1.5},      # Golf IV PD150: gravacao do carro do dono do projeto
+	golf3 = {alto = 1.65, turbo = .15, valvula = 0.0, caixa = .14, estouros = 0, tom_t = 1.05},      # Golf 3 GT TDI
+	vale = {alto = 1.55, turbo = .10, valvula = 0.0, caixa = .10, estouros = 0, tom_t = 1.25},      # A180 1.5 dCi
+	supra = {alto = 1.95, turbo = .30, valvula = .52, caixa = .2, estouros = 5, tom_t = .88, tom_v = .84, tom_e = .85}}
 const LACOS := ["turbo", "marcha_atras", "chiar_frente", "chiar_tras", "rolar_asfalto", "rolar_paralelo", "rolar_terra", "rolar_erva", "derrapar_terra", "derrapar_asfalto", "travar", "vento_carro"]
 const TOQUES := ["valvula", "caixa", "abs", "travao_mao", "arranque", "estouro_0", "estouro_1", "estouro_2", "suspensao_0", "suspensao_1", "suspensao_2", "embate_leve_0", "embate_leve_1", "embate_leve_2", "embate_forte_0", "embate_forte_1", "embate_forte_2"]
 const ROLAR := {rolar_asfalto = [1, 6], rolar_paralelo = [2], rolar_terra = [3], rolar_erva = [0, 4, 5]}
@@ -53,13 +52,14 @@ func _leitor(s: AudioStream, canal: String, toca: bool) -> AudioStreamPlayer:
 static func tipo_de(d: Dictionary) -> String:
 	var t := String(d.get("som", "")); if TIPOS.has(t) and ResourceLoader.exists("res://sons/motor_%s_800_ac.wav" % t): return t
 	var m := 0.0; for q in d.binario: m = maxf(m, q[1])
-	return "v8" if String(d.modelo).contains("estrela") else "i4s" if m > 290 else "i4"
+	return "i4s" if m > 290 else "i4"
 func preparar(c: Carro) -> void:
 	carro = c; pai = c.get_parent(); canais(); tipo = tipo_de(c.d); _ligado = c.motor_ligado
 	for r in CAMADAS:      # todas arrancam no mesmo instante e tem ciclos inteiros: ficam em fase quando se misturam
 		if ResourceLoader.exists("res://sons/motor_%s_%d_ac.wav" % [tipo, r]): cam.append([float(r), _leitor(laco("motor_%s_%d_ac" % [tipo, r]), "Carro", true), _leitor(laco("motor_%s_%d_sol" % [tipo, r]), "Carro", true)]); for j in 2: cam[-1][1 + j].set_meta("rot", float(r))
 	for n in LACOS: p[n] = _leitor(laco(n), "Carro", true)
 	p.buzina = _leitor(laco("buzina"), "Carro", true)
+	if TIPOS[tipo].has("limitador"): p.limitador = _leitor(laco("limitador_" + tipo), "Carro", true)
 	for n in TOQUES: p[n] = _leitor(load("res://sons/%s.wav" % n), "Carro", false); p[n].max_polyphony = 3
 	for n in ["pisca", "passagem", "premio"]: p[n] = _leitor(load("res://sons/%s.wav" % n), "Master", false)
 	c.embateu.connect(_embate)
@@ -104,7 +104,7 @@ const CADA := .016
 var _junta := 0.0; var _junta_r := 0.0
 func _tudo(dentro: bool) -> void:
 	var c := carro; var dt := minf(_junta, .05); var vel := absf(c.vel); var jogo: bool = pai.get("jogando") if pai and "jogando" in pai else true; var lento: float = pai.tr_v if pai and "tr_v" in pai and not pai.parado() else 0.0; var dr := _junta_r      # na pausa dt e 0
-	_r = lerpf(_r, c.rpm, 1 - exp(-dt / .035)); _c = lerpf(_c, c.carga, 1 - exp(-dt / .09)); _den = move_toward(_den, float(dentro), dt * 5); _amb = lerpf(_amb, 1.0 if jogo else .3, 1 - exp(-dr / .25)); _lento = lento
+	_r = lerpf(_r, c.rpm, 1 - exp(-dt / .035)); _c = lerpf(_c, c.carga, 1 - exp(-dt / .09)); _den = move_toward(_den, float(dentro) * (.3 if c.capota and c.capota.aberta else 1.0), dt * 5); _amb = lerpf(_amb, 1.0 if jogo else .3, 1 - exp(-dr / .25)); _lento = lento
 	var df: Dictionary = pai.d if pai and "d" in pai and pai.d is Dictionary else {}
 	for q in [["Carro", 2600.0, -2.5, "vol_carro"], ["Rua", 1300.0, -9.0, "vol_rua"]]: var i := AudioServer.get_bus_index(q[0]); (AudioServer.get_bus_effect(i, 0) as AudioEffectFilter).cutoff_hz = 20000 * pow(q[1] / 20000, _den) * pow(.06, lento); AudioServer.set_bus_volume_db(i, q[2] * _den + linear_to_db(maxf(_amb * float(df.get(q[3], 1.0)), .0001)))
 	_motor(dt); _pneus(dt, vel); _pontuais(dt, vel)
@@ -118,7 +118,9 @@ func _motor(dt: float) -> void:
 	while k < n - 2 and _r > cam[k + 1][0]: k += 1
 	var x := clampf(log(maxf(_r, 200) / cam[k][0]) / log(cam[k + 1][0] / cam[k][0]), 0, 1); var corte := 1.0
 	if _r > rmax - 90 and c.acel > .6: corte = .92 + .08 * signf(sin(c.fase * TAU * 16))      # no limitador vibra um pouco, sem parecer que o motor falha
-	var alto: float = TIPOS[tipo].alto * lerpf(.42, 1.0, smoothstep(700, 3200, _r + 1500 * g)); var com := pow(g, .7) * corte; var sem := pow(1 - g, .7) * 1.25
+	var alto: float = TIPOS[tipo].alto * lerpf(.42, 1.0, smoothstep(700, 3200, _r + 1500 * g)); var lim := 0.0
+	if p.has("limitador"): lim = _s("lim", float(_r > rmax - 110 and c.acel > .6 and c.motor_ligado), dt, .04, .07); v("limitador", lim * TIPOS[tipo].limitador * viva); alto *= 1 - .8 * lim      # som gravado do corte de rotacao
+	var com := pow(g, .7) * corte; var sem := pow(1 - g, .7) * 1.25
 	for i in n:
 		var w := pow(1 - x, .7) if i == k else pow(x, .7) if i == k + 1 else 0.0; var l: Array = cam[i]; var tom := clampf(_r / l[0] * (1 - .28 * _lento), .12, 4)
 		for j in 2: l[1 + j].pitch_scale = tom; volume(l[1 + j], linear_to_db(clampf(w * viva * alto * (com if j == 0 else sem), .0001, 2.5)))
