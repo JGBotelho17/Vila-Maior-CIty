@@ -39,8 +39,9 @@ def edificios(m, bld): pass
 def relevo(m):
     """Cortes da estrada: a terra sobe logo a seguir a berma, fica alta e volta ao natural uns metros atras. Nao mexe junto a outras ruas; os trocos foram escolhidos longe das casas."""
     e = _eixo(m, m.roads) if feito(m) else None
-    if e is None: return
-    for s0, s1, l, h in TALUDES:
+    if e is not None: taludes(m, e, TALUDES)
+def taludes(m, e, lista):
+    for s0, s1, l, h in lista:
         w = _r(e, (s0 + s1) / 2).w / 2; k = shapely.LineString([_p(e, s, 0) for s in np.arange(s0, s1 + 1, 3)]); x0, z0, x1, z1 = k.buffer(24).bounds
         q = np.s_[int((z0 - m.Z0) // m.G):int((z1 - m.Z0) // m.G) + 2, int((x0 - m.X0) // m.G):int((x1 - m.X0) // m.G) + 2]; P = shapely.points(m.X[q], m.Z[q]); u = shapely.line_locate_point(e.g, P); d = shapely.distance(e.g, P)
         c = np.array([_p(e, float(v), l) - _p(e, float(v), 0) if s0 - 1 < v < s1 + 1 else (0, 0) for v in u.ravel()]).reshape(*u.shape, 2); b = shapely.get_coordinates(shapely.line_interpolate_point(e.g, u)).reshape(*u.shape, 2); dentro_ = ((m.X[q] - b[..., 0]) * c[..., 0] + (m.Z[q] - b[..., 1]) * c[..., 1]) > 0
@@ -59,21 +60,23 @@ def arvores(m):
                 p = _p(e, s + g.uniform(-2, 2), l * (k + g.uniform(-1.4, 1.8)))
                 if not mau.contains(Point(p)) and g.random() > .12: o.append((*map(float, p), 0, float(g.uniform(.72, 1.05))))
     return o
+def guarda_azul(m, r):
+    """Ponte sobre a A32: guardas azuis de quatro barras, dos dois lados."""
+    t = np.array
+    AZ = (.07, .14, .36, .5)
+    s = r.t[r.deck]; s = np.arange(s.min() - 1.5, s.max() + 1.6, 2.); x = np.c_[np.interp(s, r.t, r.xz[:, 0]), np.interp(s, r.t, r.xz[:, 1])]; y = np.interp(s, r.t, r.h) + .035; _, n = m.frame(x)
+    for l in (1, -1):
+        c = x + n * l * (r.w / 2 + .8)
+        for i in range(len(c) - 1):
+            B = m.chunks[m.cid(*c[i])]; q = lambda k, v: (c[k][0], y[k] + v, c[k][1])
+            for a, b in ((0., .16), (.36, .46), (.60, .70), (.84, .94), (1.06, 1.20)): [face(B['rail'], (q(i, a), q(i + 1, a), q(i + 1, b), q(i, b)), t([n[i][0] * j, 0, n[i][1] * j]), AZ) for j in (1, -1)]
+            caixa(B['detalhe'], Ref(c[i] - t([n[i][1], -n[i][0]]) * .05, c[i] + t([n[i][1], -n[i][0]]) * .05, y[i]), 0, .1, 0, 1.2, -.06, .06, AZ[:3], .5, 'fted')
 def exteriores(m, CHAO=None):
     e = _eixo(m, m.roads) if feito(m) else None
     if e is None: return
     mau = shapely.union_all([m.BB, m.RALL.buffer(.5)]); shapely.prepare(mau); livre = lambda q: not mau.contains(Point(q)); t = np.array
-    # ponte sobre a A32: guardas azuis de quatro barras
-    AZ = (.07, .14, .36, .5)
     for r in {id(r): r for _, r in e.trocos}.values():
-        if r.name != 'Rua do Lobel' or not r.deck.any(): continue
-        s = r.t[r.deck]; s = np.arange(s.min() - 1.5, s.max() + 1.6, 2.); x = np.c_[np.interp(s, r.t, r.xz[:, 0]), np.interp(s, r.t, r.xz[:, 1])]; y = np.interp(s, r.t, r.h) + .035; _, n = m.frame(x)
-        for l in (1, -1):
-            c = x + n * l * (r.w / 2 + .8)
-            for i in range(len(c) - 1):
-                B = m.chunks[m.cid(*c[i])]; q = lambda k, v: (c[k][0], y[k] + v, c[k][1])
-                for a, b in ((0., .16), (.36, .46), (.60, .70), (.84, .94), (1.06, 1.20)): [face(B['rail'], (q(i, a), q(i + 1, a), q(i + 1, b), q(i, b)), t([n[i][0] * j, 0, n[i][1] * j]), AZ) for j in (1, -1)]
-                caixa(B['detalhe'], Ref(c[i] - t([n[i][1], -n[i][0]]) * .05, c[i] + t([n[i][1], -n[i][0]]) * .05, y[i]), 0, .1, 0, 1.2, -.06, .06, AZ[:3], .5, 'fted')
+        if r.name == 'Rua do Lobel' and r.deck.any(): guarda_azul(m, r)
     for s0, s1, l in GUARDAS:
         s = np.arange(s0, s1 + 1, 2.); c = t([_p(e, v, l * (_r(e, v).w / 2 + .95)) for v in s]); n = t([(_p(e, v, 0) - _p(e, v, l)) for v in s])
         k = ~shapely.contains(m.RALL.buffer(.3), shapely.points(c)) & (shapely.distance(m.DECKS, shapely.points(c)) > .8)

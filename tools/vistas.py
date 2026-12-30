@@ -1,6 +1,6 @@
 """Casas e muros da frente como sao na realidade, nas ruas de Vila Maior que ainda tinham aspeto sorteado. Pedido pelo dono do projeto a 27/12/2026. Chamado por build_map.py.
 Real: sitio e planta (Ortofotos 2021 da DGT). Visto no Street View, so como referencia e sem copiar nada: numero de pisos, cor, material, tipo de muro, grade e portao. Estimado: alturas, tons e o sitio exato onde um muro muda.
-Os dados estao em dados/medidas/vistas.json: 'casas' [x, z, {cor, mat, pisos, garagem, porta, varanda, ...}] e 'muros' [[x, z], [x, z], {tipo, h, cor, topo, ferro}]. Uma casa e escolhida pelo ponto la dentro; um muro segue a linha da frente da rua entre os dois pontos ('nada' tira o muro sorteado). 'recua' [x, z, d] afasta a fachada d metros da berma, onde a planta da fonte trazia o jardim. 'passeios' [rua, lado, [x0, z0, x1, z1]]: lado 1 e a direita de quem segue a rua pela ordem dos dados. 'novas' [poligono, cor do telhado]: casas que faltavam. 'sem_mata': poligonos de quintais onde nao ha pinheiros nem eucaliptos."""
+Os dados estao em dados/medidas/vistas.json: 'casas' [x, z, {cor, mat, pisos, garagem, porta, varanda, ...}] e 'muros' [[x, z], [x, z], {tipo, h, cor, topo, ferro}]. Uma casa e escolhida pelo ponto la dentro; um muro segue a linha da frente da rua entre os dois pontos ('nada' tira o muro sorteado). 'recua' [x, z, d] afasta a fachada d metros da berma, onde a planta da fonte trazia o jardim. 'passeios' [rua, lado, [x0, z0, x1, z1]]: lado 1 e a direita de quem segue a rua pela ordem dos dados. 'novas' [poligono, cor do telhado, {class: industrial} se for pavilhao]: casas que faltavam. 'sem_mata': poligonos de quintais onde nao ha pinheiros nem eucaliptos."""
 import glob, math, random
 import numpy as np, shapely
 from shapely.geometry import LineString, Point
@@ -25,7 +25,7 @@ def dados(m):
 def recua(m, bld):
     d = dados(m)
     if not d: return
-    bld += [[shapely.geometry.polygon.orient(shapely.Polygon(q), -1), {'medida': True, 'telha': c}] for q, c in d.get('novas', []) if m.cabe(q, 30)]       # casas da fotografia que faltavam: no fim, para nao mexer nas outras
+    bld += [[shapely.geometry.polygon.orient(shapely.Polygon(q), -1), {'medida': True, 'telha': c, **(k[0] if k else {})}] for q, c, *k in d.get('novas', []) if m.cabe(q, 30)]       # casas da fotografia que faltavam: no fim, para nao mexer nas outras
     d = d.get('recua', [])
     T = shapely.STRtree([b[0] for b in bld]); n = 0
     for x, z, k in d:
