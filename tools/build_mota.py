@@ -78,6 +78,7 @@ for x in (-1, 1):
         if len(t) > 5 and (np.abs(np.ptp(t[:, 1:], axis=0)-.041) < .006).all(): c.append((t.min(0)+t.max(0))/2)
     c = np.array(c); i, j = c[np.argmin(c[:, 0]*x)], c[np.argmax(c[:, 0]*x)]; e = pil.nz(j-i); eix[x] = e; cen[x] = j + e*((fim-abs(j[0]))-.064)
 print('punhos: altura %.3f e %.3f, afastamento %.3f e %.3f' % (cen[-1][1], cen[1][1], -cen[-1][0], cen[1][0])); assert abs(cen[-1][1]-cen[1][1]) < .004 and abs(cen[-1][0]+cen[1][0]) < .006, 'guiador torto'
+pil.COTOVELO = pil.V(1.0, .35, .20)      # cotovelos abertos, de quem anda no monte
 base, poses, cap, cabeca, tx = pil.fazer(cen, eix, COL, d)
 for i, k in enumerate(('fato', 'capacete', 'pala')): IMG[3+i] = tx[k]
 def do_piloto(x, no):
@@ -129,4 +130,4 @@ J.update(scenes=[dict(nodes=[raiz])], scene=0); blob.extend(b'\0'*(-len(blob) % 
 h = json.dumps(J, separators=(',', ':')).encode(); h += b' '*(-len(h) % 4); os.makedirs(os.path.dirname(OUT), exist_ok=True)
 open(OUT, 'wb').write(struct.pack('<III', 0x46546C67, 2, 20+len(h)+8+len(blob)) + struct.pack('<II', len(h), 0x4E4F534A) + h + struct.pack('<II', len(blob), 0x004E4942) + bytes(blob))
 r = lambda a: [round(float(x), 4) for x in a]
-print('para dados.json:', json.dumps(dict(raio=RAIO, eixo_f=r(EF), eixo_t=r(ET), coluna=r(COL), eixo_dir=r(d), pivo=r(PIVO), cabeca=r(cabeca['base']), cabeca_dentro=r(cabeca['tronco_d']-cabeca['base'])))); print('%.1f MB' % (os.path.getsize(OUT)/1e6))
+print('para dados.json:', json.dumps(dict(raio=RAIO, eixo_f=r(EF), eixo_t=r(ET), coluna=r(COL), eixo_dir=r(d), pivo=r(PIVO), cabeca=r(cabeca['base']), cabeca_mexe={k: v for k, v in cabeca['mexe'].items() if k[:4] != 'guia'}))); print('%.1f MB' % (os.path.getsize(OUT)/1e6))

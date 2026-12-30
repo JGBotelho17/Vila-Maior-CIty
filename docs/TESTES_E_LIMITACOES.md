@@ -16,6 +16,11 @@
 | KTM 450 EXC (moto) | 4,2 s | 152 km/h | 33,2 m | deita-se até 46° |
 | Famel XF-17 Super (moto) | não chega lá | 88 km/h | 38,5 m | deita-se até 43° |
 
+## Piloto das motas com movimento
+- O piloto deixou de estar sempre na mesma posição: inclina-se para a frente a acelerar e a alta velocidade, segura-se atrás a travar, entra com o corpo e o joelho na curva, põe-se de pé em terra e nos saltos e amortece ao cair. Parado, respira, mexe o peso e olha em volta.
+- Na primeira pessoa a vista acompanha parte desse movimento.
+- Testado em Linux, sem placa gráfica: `mota pista modelo jogo` com as duas motos. **FPS por medir numa placa gráfica.** Mais 2 MB por mota.
+
 ## Depois da 0.38: travar e curvar com as motos
 - Travar a fundo a mais de 41 km/h, a direito, levanta a roda de trás (égua): até 29° na KTM a 100 km/h e 24° na Famel a 82. Pousa ao aliviar o travão ou quase a parar, e nunca capota. Em terra, a virar ou devagar não levanta.
 - Com égua, a KTM para dos 100 km/h em 38,7 m; a travar a 85 % não levanta e para em 34,3 m.
