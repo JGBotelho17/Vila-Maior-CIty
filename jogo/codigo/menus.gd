@@ -191,6 +191,7 @@ func _garagem() -> void:
 			var rol := ScrollContainer.new(); rol.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED; rol.follow_focus = true; coluna.add_child(rol); var lis := VBoxContainer.new(); lis.size_flags_horizontal = SIZE_EXPAND_FILL; lis.add_theme_constant_override("separation", 8); rol.add_child(lis); var escolhido: Button      # a lista rola: o botao de comprar fica sempre no ecra
 			for c in Garagem.CARROS:
 				var tenho := g.meus.has(c.id)
+				if not tenho and c.get("achado", false): continue      # nao esta a venda
 				if (not tenho) if aba == "carros" else local.size() and not c.id in local.f.carros and not (local.f.get("id") == "st_canedo" and c.id in g.fora): continue
 				var r := Garagem.resumo_de(c.id, g.meus.get(c.id, {})); var b := _ct(lis, c.n, "%.0f cv · tração %s" % [r.cv, r.tracao], "em uso" if c.id == antes else "na garagem" if tenho and aba == "carros" else "já é teu" if tenho else _preco(c.preco, c.nivel), func(): _ver_carro(c.id), 70); b.size_flags_horizontal = SIZE_EXPAND_FILL
 				if tenho: b.etq_cor = Tema.REALCE if c.id == antes else FichaCarro.VERDE

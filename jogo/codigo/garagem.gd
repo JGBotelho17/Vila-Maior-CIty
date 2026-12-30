@@ -1,6 +1,6 @@
 class_name Garagem extends RefCounted
 ## Carros a venda, carros do jogador, melhorias, pintura e nivel de reputacao. Nao desenha nada: o menu e a fisica leem daqui.
-const W176 := "res://carros/w176"; const SUPRA := "res://carros/supra"; const GOLF3 := "res://carros/golf3"; const LEON := "res://carros/leon"; const R34 := "res://carros/r34"; const M2 := "res://carros/m2"; const CLIO := "res://carros/clio"; const LANCIA := "res://carros/lancia"; const PUNTO := "res://carros/punto"; const GOLF := "res://carros/golf"; const S2000 := "res://carros/s2000"; const CORSAA := "res://carros/corsaa"; const SERIE1 := "res://carros/serie1"; const CANIDIO := "res://carros/canidio"; const MINI := "res://carros/mini"; const POLO := "res://carros/polo"; const KTM := "res://carros/ktm"
+const W176 := "res://carros/w176"; const SUPRA := "res://carros/supra"; const GOLF3 := "res://carros/golf3"; const LEON := "res://carros/leon"; const R34 := "res://carros/r34"; const M2 := "res://carros/m2"; const CLIO := "res://carros/clio"; const LANCIA := "res://carros/lancia"; const PUNTO := "res://carros/punto"; const GOLF := "res://carros/golf"; const S2000 := "res://carros/s2000"; const CORSAA := "res://carros/corsaa"; const SERIE1 := "res://carros/serie1"; const CANIDIO := "res://carros/canidio"; const MINI := "res://carros/mini"; const POLO := "res://carros/polo"; const KTM := "res://carros/ktm"; const XF17 := "res://carros/xf17"
 ## 'fixa' e a cor de base de um carro com pintura unica, que nao se pode mudar. 'muda' substitui valores de dados.json; 'fator' multiplica-os. Assim cada carro novo sao so alguns numeros.
 const CARROS := [
 	{id = "vale", n = "Mercedes A180 1.5 dCi", pasta = W176, preco = 8000, nivel = 2, txt = "Tração dianteira, 122 cv a gasóleo. Dócil e económico: o carro de todos os dias."},
@@ -20,7 +20,8 @@ const CARROS := [
 	{id = "canidio", n = "Honda Civic Canidio", pasta = CANIDIO, preco = 0, nivel = 1, fixa = Color(.80, .775, .69), txt = "Civic de três portas, 90 cv, com a pintura branca, laranja e verde só dele. É o teu primeiro carro: leve, simples e com um motor que gosta de rotações."},
 	{id = "mini", n = "Mini Cooper D", pasta = MINI, preco = 6200, nivel = 2, cor = 1, txt = "Mini de 2009, 110 cv a gasóleo, com riscas pretas no capô. Pequeno, baixo e agarrado: gasta pouco e curva como um kart."},
 	{id = "polo", n = "Volkswagen Polo 1.4 TDI", pasta = POLO, preco = 3200, nivel = 1, cor = 0, txt = "Polo de 2006 com cinco portas, 80 cv a gasóleo e três cilindros. Calmo e poupado, com força logo em baixo."},
-	{id = "ktm", n = "KTM 450 EXC", pasta = KTM, preco = 0, nivel = 1, fixa = Color(.85, .2, .005), txt = "Moto de enduro, um cilindro a quatro tempos, com lugar só dela na garagem. Deita-se nas curvas e gosta de terra. X com gás: empina. Modelo de Motocross 3D (CC BY 4.0), alterado."}]
+	{id = "ktm", n = "KTM 450 EXC", pasta = KTM, preco = 0, nivel = 1, mota = true, fixa = Color(.85, .2, .005), txt = "Moto de enduro, um cilindro a quatro tempos, com lugar só dela na garagem. Deita-se nas curvas e gosta de terra. X com gás: empina. Modelo de Motocross 3D (CC BY 4.0), alterado."},
+	{id = "xf17", n = "Famel XF-17 Super", pasta = XF17, preco = 0, nivel = 1, mota = true, achado = true, fixa = Color(.72, .035, .04), txt = "Motorizada portuguesa com motor Zündapp de 50 cc a dois tempos, 6 cv e cinco mudanças. Leve e barulhenta, anda bem lá em cima nas rotações. Encontrada no cais da Ribeirinha, junto ao Inha."}]
 ## garagens: cada uma da lugar a mais carros. A primeira e de todos e ja conta em LUGARES; a segunda ganha-se nos servicos do Mario das Casas; as outras compram-se la.
 ## p = centro do lugar em frente ao portao e rotacao do carro ali parado (ver locais.gd)
 const LUGARES := 3
@@ -57,6 +58,7 @@ static func gasto(f: Dictionary, m: Dictionary) -> int:
 static func ficha(id: String) -> Dictionary:
 	for c in CARROS: if c.id == id: return c
 	return CARROS[0]
+static func e_mota(id: String) -> bool: return ficha(id).get("mota", false)
 static func xp_do_nivel(n: int) -> int: return 50 * n * (n - 1)
 func nivel() -> int: return int((1 + sqrt(1 + xp / 12.5)) / 2)
 func progresso() -> float: var n := nivel(); return clampf(float(xp - xp_do_nivel(n)) / (xp_do_nivel(n + 1) - xp_do_nivel(n)), 0, 1)
@@ -65,7 +67,7 @@ func emprestar(id: String) -> void: devolver(); proprio = atual; atual = id; emp
 func devolver() -> void: if emprestado.size(): atual = proprio; emprestado = {}
 func tem_garagem(id: String) -> bool: return id == "casa" or id in garagens
 func lugares() -> int:
-	var n := base + int(meus.has(MOTA))      # a mota traz o seu lugar
+	var n := base + meus.keys().filter(e_mota).size()      # cada mota traz o seu lugar
 	for g in GARAGENS: if g.id in garagens: n += g.lugares
 	return n
 func comprar_garagem(id: String, dinheiro: int) -> int:
@@ -126,8 +128,9 @@ var razao := ""
 func _pode(preco: int, niv: int, dinheiro: int) -> bool:
 	razao = "Precisas do nível %d" % niv if nivel() < niv else "Falta dinheiro" if dinheiro < preco else ""; return razao == ""
 func pode_carro(f: Dictionary, dinheiro: int) -> bool:
+	if f.get("achado", false): razao = "Não se compra: anda por aí à tua espera"; return false
 	if not _pode(f.preco, f.nivel, dinheiro): return false
-	if f.id != MOTA and meus.size() >= lugares(): razao = "Não tens lugar para mais carros. Fala com o Mário das Casas"; return false
+	if not e_mota(f.id) and meus.size() >= lugares(): razao = "Não tens lugar para mais carros. Fala com o Mário das Casas"; return false
 	return true
 func comprar_carro(id: String, dinheiro: int) -> int:
 	var f := ficha(id)
@@ -162,7 +165,7 @@ func preco_jante(m: int, c: int) -> int:
 	if not tem_jante(m): return Jantes.MODELOS[m].preco
 	return 0 if c == 0 or int(meu().jantes[str(m)]) == c else int(Jantes.CORES[c][5])
 func por_jante(m: int, c: int, dinheiro: int) -> int:
-	if atual == MOTA: razao = "A moto não leva jantes de carro"; return -1
+	if e_mota(atual): razao = "A moto não leva jantes de carro"; return -1
 	var pr := preco_jante(m, c)
 	if not _pode(pr, 1 if tem_jante(m) else int(Jantes.MODELOS[m].nivel), dinheiro): return -1
 	meu().jante = m; meu().jantes[str(m)] = c; return pr
@@ -179,7 +182,7 @@ func preco_peca(t: int, m: int, a: int) -> int:
 	if not tem_peca(t, m): return f.preco
 	return 0 if not f.has("ac") or int(meu().pecas[Pecas.TIPOS[t].id].t.get(str(m), 0)) == a else int(Pecas.ACAB[a][1])
 func por_peca(t: int, m: int, a: int, dinheiro: int) -> int:
-	if atual == MOTA: razao = "A moto não leva peças de carro"; return -1
+	if e_mota(atual): razao = "A moto não leva peças de carro"; return -1
 	var pr := preco_peca(t, m, a)
 	if not _pode(pr, 1 if tem_peca(t, m) else int(Pecas.TIPOS[t].itens[m].nivel), dinheiro): return -1
 	var q: Dictionary = meu().pecas[Pecas.TIPOS[t].id]; q.m = m; q.t[str(m)] = a; return pr

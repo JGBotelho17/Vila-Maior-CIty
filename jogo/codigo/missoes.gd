@@ -83,7 +83,7 @@ func _reboque(r: RandomNumberGenerator) -> Dictionary:
 	return {}
 func _teste(r: RandomNumberGenerator) -> Dictionary:
 	var of: Array = tr.servicos.filter(func(q): return q.t == "stand").map(func(q): return q.paragens[0].p); var nomes := ["Fagilde", "Framil", "Póvoas", "Gião", "Vila Maior", "Canedinho", "Corga de Lobão"]
-	var ids := Garagem.CARROS.map(func(c): return c.id).filter(func(i): return not i in ["vale", Garagem.INICIAL, Garagem.MOTA]); var id: String = ids[r.randi() % ids.size()]
+	var ids := Garagem.CARROS.map(func(c): return c.id).filter(func(i): return not i in ["vale", Garagem.INICIAL] and not Garagem.e_mota(i)); var id: String = ids[r.randi() % ids.size()]
 	for _k in 80:
 		var o: Vector3 = of[r.randi() % of.size()]; var st := _ponto(o.x + r.randf_range(-70, 70), o.z + r.randf_range(-70, 70), "Stand")      # na rua do stand, sem tapar a marca dele
 		if st.is_empty() or _perto_de_marca(st.p, 25): continue

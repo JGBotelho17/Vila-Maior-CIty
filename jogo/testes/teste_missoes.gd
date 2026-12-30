@@ -61,9 +61,9 @@ func mario(de := 0) -> void:
 	await _garagem_de_noite(); return
 func _garagem_de_noite() -> void:
 	p.hora = 23.0; p.carro.dano = .3; await _ir(ms.garagens[2].paragens[0].p); var pt := tr.perto(); tr.aceitar(); t.ok("garagem abre e nao repara", pt.get("t") == "garagem" and p.carro.dano > .29 and tr.dinheiro == 1000 and p.menus.atual == "garagem", pt.get("titulo")); p.menus.voltar(); t.ok("sair da garagem", p.jogando)
-	var meus: Dictionary = p.gar.meus; p.gar.meus = {vale = p.gar._novo()}; p.gar.meus[Garagem.MOTA] = p.gar._novo(); p.gar.garagens = []; p.gar.base = 3; p.gar.xp = 99999; var n := 0; for f in Garagem.CARROS: if p.gar.comprar_carro(f.id, 999999) >= 0: n += 1
+	var meus: Dictionary = p.gar.meus; p.gar.meus = {vale = p.gar._novo()}; p.gar.meus[Garagem.MOTA] = p.gar._novo(); p.gar.garagens = []; p.gar.base = 3; p.gar.xp = 99999; var n := 0; for f in Garagem.CARROS: if not f.get("achado", false) and p.gar.comprar_carro(f.id, 999999) >= 0: n += 1
 	t.ok("sem garagem ha 3 lugares", n == 2 and p.gar.razao.begins_with("Não tens lugar"), n); p.gar.garagens = ["vm", "fagilde", "giao"]; for f in Garagem.CARROS: p.gar.comprar_carro(f.id, 999999)
-	t.ok("com as tres cabem todos", p.gar.meus.size() == Garagem.CARROS.size()); p.gar.meus = meus; p.gar.atual = meus.keys()[0]; p.atualizar_carro()
+	t.ok("com as tres cabem todos", p.gar.meus.size() == Garagem.CARROS.filter(func(q): return not q.get("achado", false)).size()); p.gar.meus = meus; p.gar.atual = meus.keys()[0]; p.atualizar_carro()
 func reboque() -> void:
 	p.hora = 10.0; var m := _m("reboque"); await _ir(m.paragens[0].p, m.dir); await t.passos(80); t.ok("carro avariado a vista", ms.avariado != null); tr.aceitar(); t.ok("engatado", tr.ativo.get("t") == "reboque" and ms.avariado.carro == p.carro); var d := [99.0, 0.0, 0.0, 0.0]; var c: Carro = p.carro; var fundo := [0.0]
 	var seg := await _conduz(.8, 15.0, func():

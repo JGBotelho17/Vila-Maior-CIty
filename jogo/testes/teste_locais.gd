@@ -83,7 +83,7 @@ func lista() -> void:
 		var e: Array = (tr.provas + tr.missoes.lista).filter(func(x): return x.paragens[0].p.distance_to(q) < 15).map(func(x): return x.titulo); t.ok("%s: sem partidas em cima" % m.id, e.is_empty(), e)
 		await _ir(q, m.r); t.ok("%s: o carro fica parado e direito" % m.id, p.carro.linear_velocity.length() < .4 and p.carro.global_transform.basis.y.y > .97 and p.carro.global_position.distance_to(q) < 1.5, "%.2f m/s, %.2f m" % [p.carro.linear_velocity.length(), p.carro.global_position.distance_to(q)])
 	var ids := []; for s in Locais.STANDS: ids.append_array(s.carros)
-	t.ok("cada carro vende-se num so stand", Garagem.CARROS.all(func(c): return ids.count(c.id) == (0 if c.id in [Garagem.INICIAL, Garagem.MOTA] else 1)) and ids.size() == Garagem.CARROS.size() - 2)
+	t.ok("cada carro vende-se num so stand", Garagem.CARROS.all(func(c): return ids.count(c.id) == (0 if c.id in [Garagem.INICIAL, Garagem.MOTA, "xf17"] else 1)) and ids.size() == Garagem.CARROS.size() - 3)
 	var fz := []; for o in Locais.OFICINAS: fz.append_array(o.get("faz", []))
 	t.ok("pneus e jantes so em Giao, tudo o resto em duas oficinas", ["motor", "travoes", "suspensao", "pneus", "jantes", "pintura", "pecas", "vidros", "centralina", "nitro", "detetor"].all(func(k): return fz.count(k) == (1 if k in ["pneus", "jantes"] else 2)) and fz.size() == 20)
 func bombas() -> void:

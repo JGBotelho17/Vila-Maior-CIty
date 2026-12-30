@@ -5,18 +5,21 @@ const POSES := ["parado", "guia_e1", "guia_e2", "guia_d1", "guia_d2", "tronco_e"
 const VIRA := [.26, .62]      # angulo do guiador em cada par de poses, igual ao de tools/piloto_motocross.py
 var c: Carro; var fis := MotaFisica.new()
 var direcao: Node3D; var garfo: Node3D; var braco: Node3D; var roda_f: Node3D; var roda_t: Node3D; var piloto: MeshInstance3D; var membros: MeshInstance3D; var capacete: Node3D
+var amort: Node3D; var ponteiro: Node3D; var _am := [Vector3.ZERO, Vector3.ZERO]      # so na XF-17: mola de tras a vista e conta-quilometros de agulha
 var _pose := PackedInt32Array(); var _pe := 1.0; var _tronco := 0.0; var _olhar := 0.0; var _cab := Vector3.ZERO; var _dentro := Vector3.ZERO; var _braco0 := Vector3.ZERO; var _garfo0 := Vector3.ZERO; var _eixo := Vector3.UP
 var _vira := [0.0, 0.0]; var _molas := [[0.0, 0.0], [0.0, 0.0]]
 
 func preparar(carro: Carro, cena: Node3D) -> void:
 	c = carro; name = "Mota"; fis.preparar(c); var acha := func(n: String): return cena.find_child(n, true, false)
 	direcao = acha.call("direcao"); garfo = acha.call("garfo"); braco = acha.call("braco"); roda_f = acha.call("roda_f"); roda_t = acha.call("roda_t"); piloto = acha.call("piloto"); membros = acha.call("membros"); capacete = acha.call("capacete")
+	amort = acha.call("amortecedor"); ponteiro = acha.call("ponteiro"); var desc: Node3D = acha.call("descanso"); if desc: desc.visible = false      # o descanso so esta em baixo com ela estacionada (achados.gd)
+	if amort: _am = c.d.amortecedor.map(func(q): return Vector3(q[0], q[1], q[2])); amort.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 	for n in POSES: _pose.append(piloto.find_blend_shape_by_name(n))
 	_eixo = c.v3("eixo_dir", Vector3.UP).normalized(); _cab = capacete.position; _dentro = c.v3("cabeca_dentro", Vector3.ZERO); _garfo0 = garfo.position; _braco0 = c.v3("eixo_t", Vector3.ZERO) - braco.position
 	for n in [direcao, garfo, braco, roda_f, roda_t, capacete, piloto, membros]: n.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 	for n in [piloto, membros]: n.custom_aabb = AABB(Vector3(-.7, 0, -.7), Vector3(1.4, 2.1, 1.4))
 	for k in c.mats:      # plasticos e capacete envernizados
-		if k in ["ktm_Orange_Plastics", "capacete", "pil_pala"]: c.mats[k].clearcoat_enabled = true; c.mats[k].clearcoat = .5; c.mats[k].clearcoat_roughness = .1
+		if k in ["ktm_Orange_Plastics", "capacete", "pil_pala", "xf_tanque", "xf_vermelho"]: c.mats[k].clearcoat_enabled = true; c.mats[k].clearcoat = .5; c.mats[k].clearcoat_roughness = .1
 	for l in c.farois: l.light_energy = 0
 func repor() -> void: fis.repor(); _molas = [[MotaFisica.AFUNDA, MotaFisica.AFUNDA], [MotaFisica.AFUNDA, MotaFisica.AFUNDA]]; _vira = [0.0, 0.0]
 
@@ -36,12 +39,17 @@ func _quer_empinar() -> bool:
 func vista(b: Basis) -> Basis:
 	var f := -b.z; var d := f.cross(Vector3.UP).normalized(); var a := atan2(b.y.dot(d), b.y.dot(d.cross(f))); return b.rotated(f.normalized(), -a * .62)
 
+## escala so ao longo de um eixo
+static func _estica(e: Vector3, k: float) -> Basis: return Basis(Vector3.RIGHT + e * (e.x * (k - 1)), Vector3.UP + e * (e.y * (k - 1)), Vector3.BACK + e * (e.z * (k - 1)))
 func _process(dt: float) -> void:
 	if c == null or c.rodas.size() < 4: return
 	var f := 1.0 if c.freeze else Engine.get_physics_interpolation_fraction(); var vira := lerpf(_vira[0], _vira[1], f); var mf := lerpf(_molas[0][0], _molas[0][1], f) - MotaFisica.AFUNDA; var mt := lerpf(_molas[1][0], _molas[1][1], f) - MotaFisica.AFUNDA
 	direcao.basis = Basis(_eixo, -vira); garfo.position = _garfo0 + _eixo * (mf / _eixo.y)
 	braco.rotation.x = -(asin(clampf((_braco0.y + mt) / _braco0.length(), -1, 1)) - asin(_braco0.y / _braco0.length()))
 	roda_f.rotation.x = -lerp_angle(c.rodas[0].ang_ant, c.rodas[0].ang, f); roda_t.rotation.x = -lerp_angle(c.rodas[2].ang_ant, c.rodas[2].ang, f) - braco.rotation.x
+	if amort:      # a mola aponta sempre ao apoio de baixo, no braco, e encolhe com ele
+		var v0: Vector3 = _am[1] - _am[0]; var v1: Vector3 = braco.transform * (_am[1] - braco.position) - _am[0]; var e0 := v0.normalized(); amort.basis = Basis(Vector3.RIGHT, Vector2(-v0.y, v0.z).angle_to(Vector2(-v1.y, v1.z)) * -1.0) * _estica(e0, v1.length() / v0.length())
+	if ponteiro: ponteiro.rotation.y = -deg_to_rad(270.0) * clampf(absf(c.vel) * 3.6 / float(c.d.vel_mostrador), 0, 1.03)
 	# piloto: pe no chao quando para, maos no guiador e tronco para dentro da curva
 	_pe = move_toward(_pe, float(absf(c.vel) < 1.0 and fis.tras.toca), dt * (2.6 if absf(c.vel) < 1.0 else 3.4)); _tronco = lerpf(_tronco, clampf(fis.inclina / .75, -1, 1) * (1 - _pe), 1 - exp(-dt * 6)); _olhar = lerpf(_olhar, clampf(fis.guina * .30 + fis.vira * .25, -.45, .45), 1 - exp(-dt * 5))
 	var a := absf(vira); var g1 := clampf(a / VIRA[0], 0, 1) if a <= VIRA[0] else clampf(1 - (a - VIRA[0]) / (VIRA[1] - VIRA[0]), 0, 1); var g2 := clampf((a - VIRA[0]) / (VIRA[1] - VIRA[0]), 0, 1); var e := vira < 0
