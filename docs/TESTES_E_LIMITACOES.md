@@ -1,4 +1,4 @@
-# Testes e limitações, versão 0.36 (29/12/2026)
+# Testes e limitações, versão 0.37 (30/12/2026)
 ## Executado, em Linux, sem placa gráfica
 | Carro | 0-100 km/h | Velocidade aos 45 s | 100-0 com ABS | Lateral |
 |---|---|---|---|---|
@@ -15,12 +15,12 @@
 | Estrela Corsa | 4,3 s | 321 km/h | 31,9 m | 1,23 g |
 | KTM 450 EXC (moto) | 4,2 s | 152 km/h | 33,2 m | deita-se até 46° |
 
-## Depois da 0.36: verde à volta do mapa
+## Novo na 0.37: verde à volta do mapa
 - O preto à volta do mapa, no ecrã do mapa e no mapa pequeno, deu lugar ao relevo, às matas e ao Douro verdadeiros (`tools/volta.py`, `jogo/codigo/volta.gd`). As ruas que saem do mapa apagam-se em 1 km (140 m no mapa pequeno). É só desenho: o GPS e o mundo não o conhecem.
 - **Precisa de `mapa_volta.png` e `volta.json`.** Saem de `build_map.py`; num mapa já feito, basta `python tools/volta.py mapas/vila_maior.json` (meio minuto) e `--import`. Sem eles fica o fundo escuro de antes.
 - Testado em Linux, com o mapa da 0.34: `ecras`, `jogo`, `guia`, `fluxo`, `saltar` e `volta`, e imagens do ecrã do mapa. **Por ver:** com o mapa gerado de novo, numa placa gráfica a sério, e a chamada no fim do `build_map.py`. Memória de vídeo: mais 12,6 MB.
 
-## Depois da 0.36: ainda encrava ligeiramente
+## Novo na 0.37: ainda encrava ligeiramente
 - Lido no registo da 0.36 do PC do dono do projeto (RTX 4060 portátil, 2560x1440, 240 Hz, VSync desligado): as imagens mais demoradas (30 a 150 ms) ficaram quase todas presas em "desenhar a imagem", também com o carro parado. A espera pelo som já não aparece entre as causas.
 - Na mesma noite a 0.26 andou aos mesmos 130 FPS no mesmo sítio, quando a 0.35 fazia cerca de 165 uma hora antes: nessa altura o PC estava mais lento com qualquer versão. A causa **não está provada**; suspeita: a placa sem folga e dividida com outro programa.
 - O limite de ritmo passa a valer também com o VSync desligado (120 FPS num ecrã de 240 Hz), com a opção "Ritmo certo" nas Definições. O registo passa a dizer a hora de cada paragem acima de 25 ms e quanto dela foi do processador e da placa.
@@ -31,7 +31,7 @@
 - Em Ultra e Alta, entrar numa zona nova ainda demora 10 a 35 ms numa imagem ("montar zona" e "arvores"). Causa por apurar: o registo passa a separar árvores ao longe, postes e sombras.
 - "Movimento da câmara" passou para a página da condução, porque a dos gráficos já não cabia no ecrã.
 
-## Depois da 0.36: menus novos
+## Novo na 0.37: menus novos
 - Carregamento, menu inicial, pausa, definições, garagem e lojas com cores novas. A pausa mostra hora, rua, dinheiro, nível e estado do carro. O mostrador, o telemóvel e o mapa só mudam da cor laranja para o cor-de-rosa.
 - Testado em Linux, sem placa gráfica, com o mapa da 0.34: `ecras fluxo garagem ficha gravacao_antiga jogo guia pausa radio`, `mota modelo jogo`, `missoes telemovel` e `missoes telemovel_peso`. Passaram.
 - Peso, medido nos menus sem o mundo 3D, antes e depois: +1 a 2 MB de memória da placa e, na pausa, 171 chamadas de desenho em vez de 90. A conduzir os menus estão escondidos. FPS no PC dele por medir.
@@ -43,21 +43,21 @@
 - Portagens de Gião e Canedo (A32) e de Sandim (A41): Via Verde sem parar e vias de pagamento com barreira. Real, pela fotografia aérea e pelos dados abertos: sítio, cinco vias, sentidos e tamanho da cobertura. Aproximado: alturas, cores, letreiros, cabinas e preço (1 €). Substitui a decisão antiga de não ter cancelas; em provas e fugas ficam abertas.
 - Testes novos: `autoestradas`, `autoestrada_a_fundo` e `portagens`. Bateria completa com tudo junto, em Linux, sem placa gráfica e sem as missões: 70 de 71 sem falhas. Falhou `choques`, por acaso como antes (2 de 80 carros batidos subiram demais), e passou nas duas repetições. FPS junto às praças por medir numa placa gráfica a sério.
 
-## Depois da 0.36, ainda sem versão: Rua da Cruz e estrada da outra ponte da A32
+## Novo na 0.37: Rua da Cruz e estrada da outra ponte da A32
 - **O mapa mudou:** é preciso gerá-lo.
 - Visto num vídeo do dono do projeto, só como referência: guardas azuis da ponte, passeios, setas da curva, vedações, pavilhão verde, casa velha de pedra, muros de blocos e de betão, cores e pisos de casas. As imagens do vídeo não estão no repositório.
 - Estimado: alturas e o sítio exato de cada coisa (pode falhar uns metros). A casa de pedra é uma ruína no vídeo e no jogo está inteira. Faltam a placa de boas-vindas a Canedo e as palmeiras. As casas do lado direito, perto da Rua do Lobel, ficaram como estavam, por não se perceber no vídeo qual é qual.
 - Peso, nas mesmas 20 vistas, no mapa completo e sem placa gráfica: até 5 % mais triângulos junto à ponte e 2 % na vista mais pesada. **FPS por medir numa placa gráfica.**
 - Testes, em Linux, sem placa gráfica, no mapa completo e já com o limite de FPS por degraus: 34 escolhidos entre os que dependem do mapa e os rápidos, todos passaram. A bateria completa e as missões não foram corridas.
 
-## Depois da 0.36, ainda sem versão: Rua do Lobel e Rua de Cedofeita
+## Novo na 0.37: Rua do Lobel e Rua de Cedofeita
 - **O mapa mudou:** é preciso gerá-lo.
 - Visto nos vídeos do dono do projeto, só como referência: guardas azuis da ponte sobre a A32, guardas metálicas, taludes, setas, linhas, eucaliptos à beira da estrada, abrigo de autocarro, cores de casas e muros. As imagens dos vídeos não estão no repositório.
 - Estimado: alturas e o sítio exato de cada guarda, talude, árvore e mudança de muro (pode falhar uns metros). Junto à curva a seguir à mata, o mapa tem casas dos dois lados onde o vídeo mostra árvores; ficaram como estavam.
 - Peso, nas mesmas vistas, no mapa completo e sem placa gráfica: até 5 % mais triângulos na mata nova do que antes desta mudança; a vista mais pesada das duas ruas ficou igual (3,28 milhões). **FPS por medir numa placa gráfica.**
 - Testes, em Linux, sem placa gráfica, no mapa completo: 33 escolhidos entre os que dependem do mapa e os rápidos, todos passaram. A bateria completa e as missões não foram corridas.
 
-## Depois da 0.36, ainda sem versão: Rua da Fonte Fria, Avenida do Padrão e Rua Doutor Ferreira Pinto
+## Novo na 0.37: Rua da Fonte Fria, Avenida do Padrão e Rua Doutor Ferreira Pinto
 - **O mapa mudou:** é preciso gerá-lo.
 - Visto nos vídeos do dono do projeto, só como referência: cores, telhas e pisos de casas, muros, redes, postes, palmeiras, ciprestes, setas da curva, passeios, passadeiras, candeeiros de aço e prédios. As imagens dos vídeos não estão no repositório.
 - Estimado: alturas e o sítio exato de cada poste, árvore, passadeira e mudança de muro (pode falhar uns metros). Os prédios da Rua Doutor Ferreira Pinto têm a altura certa, mas não as varandas redondas.

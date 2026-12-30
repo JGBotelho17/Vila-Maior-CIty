@@ -7,7 +7,7 @@ var tex: Texture2D; var area := Rect2(); var cor := Color(.055, .07, .085); var 
 static func ler(pasta: String) -> Volta:
 	if not feito.has(pasta): var v := Volta.new(); v._ler(pasta); feito[pasta] = v
 	return feito[pasta]
-## um mapa feito antes da 0.36 nao tem estes ficheiros: fica o fundo escuro de antes
+## um mapa feito antes da 0.37 nao tem estes ficheiros: fica o fundo escuro de antes
 func _ler(pasta: String) -> void:
 	if not FileAccess.file_exists(pasta + "/volta.json") or not ResourceLoader.exists(pasta + "/mapa_volta.png"): return
 	var d: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(pasta + "/volta.json")); tex = load(pasta + "/mapa_volta.png"); var m := float(d.raio); area = Rect2(-m, -m, m * 2, m * 2); cor = Color(d.fundo[0], d.fundo[1], d.fundo[2])
