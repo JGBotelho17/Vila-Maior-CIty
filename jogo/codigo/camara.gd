@@ -34,6 +34,7 @@ func passo(dt: float) -> void:
 	else:
 		var o := c.v3("olhos", Vector3(-.36, 1.17, .16)) if modo == 2 else c.v3("capo", Vector3(0, 1.13, -.72))
 		if modo == 2: _in = _in.lerp(Vector3(-g.x * .024, -g.y * .010, -g.z * .030).limit_length(.06) * ab, 1 - exp(-dt * 6)); o += _in
+		if modo == 2 and c.mota: o += c.mota.desvio * .45      # a cabeca vai com o corpo, mas menos do que por fora, para nao enjoar
 		_olha = lerpf(_olha, (-c.direc * .16 + clampf(c.beta, -.5, .5) * -.45) * minf(sp / 8, 1), 1 - exp(-dt * 4)); global_transform = Transform3D(b * Basis(Vector3.UP, orb.x + tras + (_olha if tras == 0.0 else 0.0)) * Basis(Vector3.RIGHT, orb.y - float(c.d.get("olhar", .035))), t * (o + tr * .35)); fov = p.d.fov + 4 + _abre * .5
 	_seco = false
 

@@ -1,5 +1,5 @@
 extends RefCounted
-## Mota: godot --headless --path jogo --fixed-fps 120 -- --teste=mota [modelo pista mundo jogo]; com ecra: filme, filme_egua, custo, garagem   (usa a KTM; com xf17 no fim, a Famel). achado: encontrar a XF-17 no cais
+## Mota: godot --headless --path jogo --fixed-fps 120 -- --teste=mota [modelo pista mundo jogo]; com ecra: filme, filme_egua, filme_piloto, custo, garagem   (usa a KTM; com xf17 no fim, a Famel). achado: encontrar a XF-17 no cais
 var VM := 99.0      # a mais que isto a mota do teste nao anda
 var t; var p; var c: Carro; var f: MotaFisica; var m: Mundo
 const DT := 1.0 / 120.0
@@ -21,6 +21,25 @@ func modelo() -> void:
 		for v in vs: var a := int((atan2(v.y, v.z) + PI) / TAU * 35.99); ext[a] = maxf(ext[a], Vector2(v.y, v.z).length()); meio[a] = maxf(meio[a], v.x); baixo[a] = minf(baixo[a], v.x)
 		var es := Array(ext); var ms := range(36).map(func(i): return (meio[i] + baixo[i]) * .5); pior = es.max() - es.min()
 		t.ok("%s redonda e centrada" % n, pior < .012, "%.1f mm entre o maior e o menor raio" % (pior * 1000)); t.ok("%s nao abana de lado" % n, ms.max() - ms.min() < .006, "%.1f mm" % ((ms.max() - ms.min()) * 1000))
+
+## o corpo de quem conduz: para onde vai em cada situacao, e se se mexe sem saltos
+func _piloto() -> void:
+	var M := c.mota; var F := []; var A := []; var L := []; var H := []; var ver := func() -> void: F.append(M.cf.x); A.append(M.cv.x); L.append(M.cl.x); H.append(M.desvio)
+	var limpa := func() -> void: for q in [F, A, L, H]: q.clear()
+	await _lanca(0.0); await _espera(120); limpa.call(); for i in 240: await _espera(1); ver.call()
+	t.ok("piloto parado: sentado e quase quieto", absf(F[-1]) < .05 and absf(A[-1]) < .05 and H.all(func(q): return q.length() < .06), "%.3f, %.3f" % [F[-1], A[-1]])
+	limpa.call(); for i in 240: c.alvo_acel = 1.0; c.guiar(0, DT, false); await _espera(1); ver.call()
+	var arr: float = F.slice(60).max(); t.ok("a arrancar leva o peso para a frente", arr > (.25 if VM > 90 else .1), "%.2f" % arr)
+	c.alvo_acel = 0; await _lanca(minf(20.0, VM)); limpa.call(); for i in 70: c.alvo_trav = .8; c.guiar(0, DT, false); await _espera(1); ver.call()
+	t.ok("a travar segura-se com o peso atras", F[-1] < -.25, "%.2f" % F[-1]); c.alvo_trav = 0
+	for s in [1.0, -1.0]:
+		await _lanca(14.0); limpa.call(); for i in 200: _segura(14.0); c.guiar(s, DT, false); await _espera(1); ver.call()
+		t.ok("em curva vai para dentro", L[-1] * s > .7 and H[-1].x * s > .1, "%.2f, cabeca %.2f m" % [L[-1], H[-1].x])
+	c.repor(Vector3(0, 504.0, 0), 0); c.linear_velocity = Vector3(0, 0, -14); limpa.call(); for i in 240: c.guiar(0, DT, false); await _espera(1); ver.call()
+	t.ok("num salto poe-se de pe e amortece ao cair", A.slice(20, 110).max() > .4 and A.slice(100).min() < .15, "ate %.2f, ao cair %.2f" % [A.max(), A.slice(100).min()])
+	await _lanca(16.0); limpa.call(); for i in 480: _segura(16.0); c.guiar(1.0 if fmod(i * DT, 1.6) < .8 else -1.0, DT, false); await _espera(1); ver.call()
+	var salto := 0.0; for i in range(1, H.size()): salto = maxf(salto, (H[i] - H[i - 1]).length())
+	t.ok("ziguezague sem solavancos", salto < .025 and L.max() > .5 and L.min() < -.5, "cabeca anda no maximo %.1f mm por passo" % (salto * 1000))
 
 ## travao a fundo e depressa: a roda de tras levanta, o piloto segura-a e pousa sem cair. Tambem em cima de um piso com corpo de colisao, como o das pontes
 func _egua() -> void:
@@ -71,6 +90,7 @@ func pista() -> void:
 	await _lanca(16.0); r = await _telemetria(720, func(k): _segura(16.0); c.guiar(1.0 if fmod(k, 2.0) < 1.0 else -1.0, DT, false)); t.ok("ziguezague a 58 km/h", r.inc.max() > .35 and r.inc.min() < -.35 and tremor(r.inc) < .003 and c.global_basis.y.y > .5 and r.ar < 5, "de %.0f a %.0f graus, no ar %d" % [graus(r.inc.min()), graus(r.inc.max()), r.ar])
 	await _lanca(minf(27.8, VM)); var o := c.global_position; r = await _telemetria(600, func(_k): c.alvo_trav = .85; c.guiar(0, DT, false)); t.ok("travagem 100-0 sem chegar ao fundo", c.vel < .2 and o.distance_to(c.global_position) < 52 and r.arfa.min() > -.30, "%.1f m, frente baixa %.1f graus" % [o.distance_to(c.global_position), -graus(r.arfa.min())]); c.alvo_trav = 0
 	await _egua()
+	await _piloto()
 	await _lanca(16.0); await _telemetria(200, func(_k): _segura(16.0); c.guiar(1, DT, false)); var v0 := c.vel; r = await _telemetria(60, func(_k): c.alvo_acel = 0; c.alvo_trav = 1.0; c.guiar(1, DT, false)); t.ok("travar em curva trava a serio e endireita um pouco", v0 - c.vel > 2.2 and absf(f.inclina) < .72 and absf(f.inclina) > .3, "perde %.0f km/h em meio segundo, fica a %.0f graus" % [(v0 - c.vel) * 3.6, graus(f.inclina)]); r = await _telemetria(360, func(_k): c.alvo_acel = 0; c.alvo_trav = 1.0; c.guiar(1, DT, false)); t.ok("travar a fundo a meio da curva", c.global_basis.y.y > .9 and tremor(r.inc) < .003, "acaba a %.0f graus" % graus(f.inclina)); c.alvo_trav = 0
 	await _lanca(5.0); r = await _telemetria(500, func(_k): c.alvo_acel = 1.0; c.mota.pede_empinar = true; c.guiar(0, DT, false)); t.ok("empina e segura", graus(r.arfa.max()) > 25 and graus(r.arfa.max()) < 62, "ate %.0f graus" % graus(r.arfa.max())); r = await _telemetria(240, func(_k): c.alvo_acel = .2; c.mota.pede_empinar = false; c.guiar(0, DT, false)); t.ok("  e volta a pousar", f.frente.toca and absf(f.arfa) < .08, "%.1f graus" % graus(f.arfa))
 	await _lanca(0.0); r = await _telemetria(400, func(_k): c.alvo_acel = 1.0; c.guiar(0, DT, false)); t.ok("arranque a fundo sem levantar demais", graus(r.arfa.max()) < 14, "%.1f graus, %.0f km/h aos 3,3 s" % [graus(r.arfa.max()), c.vel * 3.6])
@@ -195,6 +215,19 @@ func filme_egua() -> void:
 		if k % int(a[2]) or DisplayServer.get_name() == "headless": continue
 		t.get_viewport().disable_3d = false; RenderingServer.force_draw(false); t.get_viewport().get_texture().get_image().save_jpg("/tmp/egua_%s/%04d.jpg" % [a[1], n], .92); t.get_viewport().disable_3d = true
 		print("IMG %d v %.0f arfa %.0f inc %.0f dano %.2f" % [n, c.vel * 3.6, graus(f.arfa), graus(f.inclina), c.dano]); n += 1
+## com ecra: o corpo do piloto a mexer-se na Avenida do Padrao: arranca, ziguezagueia e trava a fundo. PILOTO="passos por imagem,primeira imagem,ultima". Guarda em /tmp/piloto/, para se poder repartir por varios processos
+func filme_piloto() -> void:
+	var a := (OS.get_environment("PILOTO") if OS.has_environment("PILOTO") else "8,0,999").split(","); p.transito.ligar(false); p.hora = 16.0; p.carrega.visible = false; p.hud.modulate.a = 0; t.get_viewport().disable_3d = true; RenderingServer.render_loop_enabled = false
+	var prc := CarroIA.medir(p.trab.rede.tracar(Vector3(-1746, m.altura(-1746, 80), 80), Vector3(-1790, m.altura(-1790, -700), -700)), 5.0, PackedFloat32Array([25.0]), 3.0); var s := 30.0; var i0: int = prc.acum.bsearch(s); var d: Vector3 = (prc.pts[i0 + 1] - prc.pts[i0]).normalized()
+	await t._carregado(prc.pts[i0]); c.repor(prc.pts[i0] + Vector3(0, .1, 0), atan2(-d.x, -d.z)); c.mudanca = 1; await _espera(120); var cam := Camera3D.new(); cam.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF; p.add_child(cam); cam.fov = 40; cam.make_current(); DirAccess.make_dir_recursive_absolute("/tmp/piloto"); var rumo := d; var n := 0
+	for k in 1080:
+		var x := k * DT; s = t._piloto(c, prc, s, 1.0); var q := f.q; if x > 3.0 and x < 5.45: f.q = lerpf(q, .5 * (1.0 if fmod(x - 3.0 + .35, 1.4) < .7 else -1.0), .8)
+		c.alvo_acel = 0.0 if x < .6 or x > 6.0 else 1.0 if x < 3.0 else .25; c.alvo_trav = 1.0 if x > 6.2 else 0.0; await t.get_tree().process_frame
+		var fr := -c.global_basis.z; fr.y = 0; rumo = rumo.lerp(fr.normalized(), .03).normalized(); var ld := rumo.cross(Vector3.UP); var pos := c.get_global_transform_interpolated().origin; var volta := smoothstep(2.4, 3.2, x) - smoothstep(5.7, 6.3, x); cam.global_position = pos + (-ld * 4.0 - rumo * .4).lerp(-rumo * 4.3 - ld * .5, volta) + Vector3(0, 1.15, 0); cam.look_at(pos + Vector3(0, .95, 0))
+		if k % int(a[0]): continue
+		n += 1; if n <= int(a[1]) or n > int(a[2]) or DisplayServer.get_name() == "headless": continue
+		t.get_viewport().disable_3d = false; RenderingServer.force_draw(false); t.get_viewport().get_texture().get_image().save_jpg("/tmp/piloto/%04d.jpg" % n, .92); t.get_viewport().disable_3d = true
+		print("IMG %d t %.1f v %.0f inc %.0f arfa %.0f frente %.2f alto %.2f lado %.2f dano %.2f" % [n, x, c.vel * 3.6, graus(f.inclina), graus(f.arfa), c.mota.cf.x, c.mota.cv.x, c.mota.cl.x, c.dano])
 ## com ecra: a mota na garagem, em /tmp/mota_garagem_*.jpg
 func garagem() -> void:
 	p.d.qualidade = 1; p.trab.dinheiro = 5000; p.gar.meus = {canidio = p.gar._novo(), golf = p.gar._novo(), ktm = p.gar._novo()}; t.get_viewport().disable_3d = false; var g: Dictionary = p.trab.missoes.garagens[0]; var l: Vector3 = g.paragens[0].p; await t._carregado(l); c.repor(l + Vector3(0, .1, 0), g.r); await _espera(8); p.abrir_local(g)

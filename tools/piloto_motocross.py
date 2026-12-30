@@ -109,11 +109,16 @@ def ik(raiz, alvo, l1, l2, polo):
 CEN_P, EIXO_P, PUNHO = {}, {}, {}      # meio, eixo e pulso de cada punho do guiador, na pose que esta a ser feita
 ANCA = V(0,1.075,.20)      # bacia; build_xf17.py muda-a, tal como PE e PALA
 PALA = True; PE = {'sentado': lambda x: (V(x*.195, .528, .19), V(x*.45, .3, -1), 0.0), 'chao': (V(-.40, .120, .02), V(-.5,.2,-1), 0.0)}      # pes nos poisa-pes e pe esquerdo no chao: (tornozelo, para onde aponta o joelho, inclinacao)
+# o corpo a mexer-se com a mota: quanto a bacia sai do sitio (m), quanto as costas dobram para a frente (rad, negativo), quanto a cabeca compensa para olhar em frente, para onde apontam os cotovelos e os joelhos
+COTOVELO = V(1.0, .1, .25); QUIETO = dict(anca=V(0,0,0), dobra=0.0, olha=0.0, cot=None, joelho=None); CORPO = QUIETO
+CORPOS = {'frente': dict(anca=V(0,-.005,-.06), dobra=-.34, olha=.30, cot=V(1.0,.55,.10)), 'tras': dict(anca=V(0,.02,.19), dobra=-.24, olha=.22, cot=V(1.0,.25,.10)),
+          'de_pe': dict(anca=V(0,.21,-.045), dobra=-.42, olha=.40, cot=V(1.0,.50,.10)), 'tronco': dict(anca=V(.075,-.012,.0), dobra=-.10, olha=.08, joelho=V(1.0,.35,-.62))}
+COSTAS = {'root':.12,'spine05':.28,'spine04':.27,'spine03':.20,'spine02':.13}; PESCOCO = {'neck01':.25,'neck02':.25,'neck03':.2,'head':.3}
 TRONCO = 0.0      # inclinacao do tronco para o lado, em radianos (positivo = direita)
 def posar(pes):  # pes: lado -> (tornozelo, direcao do joelho, inclinacao do pe)
     lado = {s: 1 if head['upperleg01.'+s][0] > 0 else -1 for s in 'LR'}
     anca_rest = (head['upperleg01.L'] + head['upperleg01.R'])/2
-    anca = ANCA
+    anca = ANCA + CORPO['anca']; dentro = np.sign(TRONCO)
     R = {}; P = {}; pedidos = {}
     inc = {'root':-.10,'spine05':-.14,'spine04':-.14,'spine03':-.10,'spine02':-.05,'spine01':-.02,'neck01':.12,'neck02':.14,'neck03':.08,'head':.10}
     for b in ordem:
@@ -121,13 +126,13 @@ def posar(pes):  # pes: lado -> (tornozelo, direcao do joelho, inclinacao do pe)
         Rp = R[p] if p else np.eye(3)
         P[b] = P[p] + Rp @ (head[b]-head[p]) if p else anca + (head[b]-anca_rest)
         Rb = Rp
-        if b in inc: Rb = rot((0,0,-1), TRONCO*{'spine05':.4,'spine04':.35,'spine03':.25,'neck02':-.35,'head':-.35}.get(b, 0)) @ rot((1,0,0), inc[b]) @ Rp
+        if b in inc: Rb = rot((0,0,-1), TRONCO*{'spine05':.4,'spine04':.35,'spine03':.25,'neck02':-.35,'head':-.35}.get(b, 0)) @ rot((1,0,0), inc[b] + CORPO['dobra']*COSTAS.get(b, 0) + CORPO['olha']*PESCOCO.get(b, 0)) @ Rp
         s = b[-1] if b[-2:] in ('.L','.R') else None
         if s:
             x = lado[s]; pe = pes[x]
             if b == 'upperleg01.'+s:
                 h_ = head['upperleg01.'+s]; k_ = head['lowerleg01.'+s]; a_ = head['foot.'+s]
-                joelho, torn = ik(P[b], pe[0], np.linalg.norm(k_-h_), np.linalg.norm(a_-k_), pe[1])
+                joelho, torn = ik(P[b], pe[0], np.linalg.norm(k_-h_), np.linalg.norm(a_-k_), pe[1] if CORPO.get('joelho') is None or x != dentro else CORPO['joelho']*V(x,1,1))
                 pedidos[s] = (joelho, torn)
                 Rb = rot_entre(Rp@(k_-h_), joelho-P[b]) @ Rp
             elif b == 'lowerleg01.'+s:
@@ -137,7 +142,7 @@ def posar(pes):  # pes: lado -> (tornozelo, direcao do joelho, inclinacao do pe)
             elif b == 'upperarm01.'+s:
                 sh = head[b]; el = head['lowerarm01.'+s]; wr = head['wrist.'+s]
                 punho = PUNHO[x]
-                cot, wri = ik(P[b], punho, np.linalg.norm(el-sh), np.linalg.norm(wr-el), V(x*1.0, .1, .25))
+                cot, wri = ik(P[b], punho, np.linalg.norm(el-sh), np.linalg.norm(wr-el), (COTOVELO if CORPO.get('cot') is None else CORPO['cot'])*V(x,1,1))
                 pedidos['b'+s] = (cot, wri)
                 Rb = rot_entre(Rp@(el-sh), cot-P[b]) @ Rp
             elif b == 'lowerarm01.'+s:
@@ -602,21 +607,21 @@ def recolhe():      # tudo o que foi emitido, como lista de (parte, material, v,
     texturados.clear(); partes.clear(); return r
 VIRA = {'guia_e1': .26, 'guia_e2': .62, 'guia_d1': -.26, 'guia_d2': -.62}      # rotacao da direcao em cada pose, em radianos
 def fazer(cen, eixos, coluna, eixo):
-    """devolve (superficies da pose base, {pose: [(v, n) por superficie]}, capacete no referencial da cabeca, {pose: posicao da cabeca}, texturas)"""
-    global TRONCO
+    """devolve (superficies da pose base, {pose: [(v, n) por superficie]}, capacete no referencial da cabeca, {pose: posicao da cabeca; 'mexe': o que cada pose faz a cabeca, para dados.json}, texturas)"""
     pousado = PE['sentado']; sent = {-1: pousado(-1), 1: pousado(1)}; no_chao = {-1: PE['chao'], 1: pousado(1)}
-    def pose(pes, vira=0.0, tronco=0.0):
-        global TRONCO
-        TRONCO = tronco; M_ = rot(eixo, vira)
+    def pose(pes, vira=0.0, tronco=0.0, corpo=QUIETO):
+        global TRONCO, CORPO
+        TRONCO = tronco; CORPO = corpo; M_ = rot(eixo, vira)
         for x in (-1, 1): CEN_P[x] = coluna + M_ @ (cen[x]-coluna); EIXO_P[x] = M_ @ eixos[x]; PUNHO[x] = CEN_P[x] + V(0,.02,.085)
         for _ in range(8):      # acertar o pulso ate o punho do guiador passar pelo meio da mao fechada
             _, P, R = posar(pes); erro = {}
             for s in 'LR':
                 x = int(lado[s]); buraco = np.mean([P['finger%d-%d.%s' % (d, k, s)] for d in (2,3,4,5) for k in (1,2,3)], axis=0) + V(0,-.004,.016)
                 erro[x] = float(np.linalg.norm(CEN_P[x]-buraco)); PUNHO[x] = PUNHO[x] + CEN_P[x] - buraco
-        P, R = fato('piloto', pes); pescoco(P, R); print('  pose: maos a %.1f e %.1f mm dos punhos' % (erro[-1]*1000, erro[1]*1000)); return P, R
+        P, R = fato('piloto', pes); pescoco(P, R); assert max(erro.values()) < .003, 'maos fora dos punhos: %s' % erro; print('  pose: maos a %.1f e %.1f mm dos punhos' % (erro[-1]*1000, erro[1]*1000)); return P, R
     P0, R0 = pose(sent); base = recolhe(); capacete(R0, P0); bloco('capacete', 'balaclava', Hp((0,1.655,-.045)), (.185,.25,.215), .9, R0['head'], (16,24))
-    cap = [(p, m, v - P0['head'], n, uv, f) for p, m, v, n, uv, f in recolhe()]; cab = {'base': P0['head']}; poses = {}
-    for nome, a in {'parado': (no_chao,), **{k: (sent, x) for k, x in VIRA.items()}, 'tronco_e': (sent, 0.0, -.30), 'tronco_d': (sent, 0.0, .30)}.items():
-        P, _ = pose(*a); r = recolhe(); assert [(x[1], len(x[2])) for x in r] == [(x[1], len(x[2])) for x in base]; poses[nome] = [(x[2], x[3]) for x in r]; cab[nome] = P['head']
+    cap = [(p, m, v - P0['head'], n, uv, f) for p, m, v, n, uv, f in recolhe()]; cab = {'base': P0['head'], 'mexe': {}}; poses = {}; lado_ = lambda x: {**QUIETO, **CORPOS['tronco'], 'anca': CORPOS['tronco']['anca']*V(x,1,1)}
+    for nome, a in {'parado': (no_chao,), **{k: (sent, x) for k, x in VIRA.items()}, 'tronco_e': (sent, 0.0, -.30, lado_(-1)), 'tronco_d': (sent, 0.0, .30, lado_(1)), **{k: (sent, 0.0, 0.0, CORPOS[k]) for k in ('frente', 'tras', 'de_pe')}}.items():
+        P, R = pose(*a); r = recolhe(); assert [(x[1], len(x[2])) for x in r] == [(x[1], len(x[2])) for x in base]; poses[nome] = [(x[2], x[3]) for x in r]; cab[nome] = P['head']
+        D_ = R['head'] @ R0['head'].T; cab['mexe'][nome] = [round(float(q), 4) for q in (*(P['head']-P0['head']), np.arctan2(D_[2,1]-D_[1,2], D_[1,1]+D_[2,2]), np.arctan2(D_[1,0]-D_[0,1], D_[0,0]+D_[1,1]))]      # dx, dy, dz, para cima, para a esquerda
     return base, poses, cap, cab, {'fato': textura_fato(), 'capacete': tex_capacete(), 'pala': tex_pala()}

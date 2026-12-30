@@ -373,4 +373,4 @@ J.update(scenes=[dict(nodes=[raiz])], scene=0); blob.extend(b'\0'*(-len(blob) % 
 h = json.dumps(J, separators=(',', ':')).encode(); h += b' '*(-len(h) % 4); os.makedirs(os.path.dirname(os.path.abspath(OUT)), exist_ok=True)
 open(OUT, 'wb').write(struct.pack('<III', 0x46546C67, 2, 20+len(h)+8+len(blob)) + struct.pack('<II', len(h), 0x4E4F534A) + h + struct.pack('<II', len(blob), 0x004E4942) + bytes(blob))
 r = lambda a: [round(float(x), 4) for x in a]
-print('para dados.json:', json.dumps(dict(raio=RAIO, eixo_f=r(EF), eixo_t=r(ET), coluna=r(COL), eixo_dir=r(D), amortecedor=[r(AC), r(AB)], cabeca=r(cabeca['base']), cabeca_dentro=r(cabeca['tronco_d']-cabeca['base']), farol=r(FO), farolim=r(FT), escape=r(ESC), quadrante=r(VO)))); print('%.1f MB' % (os.path.getsize(OUT)/1e6))
+print('para dados.json:', json.dumps(dict(raio=RAIO, eixo_f=r(EF), eixo_t=r(ET), coluna=r(COL), eixo_dir=r(D), amortecedor=[r(AC), r(AB)], cabeca=r(cabeca['base']), cabeca_mexe={k: v for k, v in cabeca.get('mexe', {}).items() if k[:4] != 'guia'}, farol=r(FO), farolim=r(FT), escape=r(ESC), quadrante=r(VO)))); print('%.1f MB' % (os.path.getsize(OUT)/1e6))
