@@ -151,7 +151,7 @@ func _def() -> void:
 	var pc := func(x): return "%d%%" % roundi(x * 100)
 	match aba_d:
 		"graficos":
-			_escolha("Qualidade", "Sombras, reflexos, erva e distância a que se vê. Mais alta pede mais à placa gráfica.", "qualidade", ["Baixa", "Média", "Alta", "Ultra"])
+			_escolha("Qualidade", "Sombras, reflexos, erva e distância a que se vê. Cada nível tira FPS; a Ultra é só para placas muito fortes.", "qualidade", ["Baixa", "Média", "Alta", "Ultra"])
 			_escolha("Fluidez com FSR 2", "Desenha a imagem mais pequena e aumenta-a. O jogo fica mais fluido e um pouco menos nítido.", "escala", ["Desligado", "Qualidade", "Rápido"])
 			_liga("Ajuste automático", "Baixa a qualidade sozinho quando o jogo fica lento. Desliga-se quando escolhes tu a qualidade.", "ajuste")
 			_liga("Sincronizar com o ecrã (VSync)", "Evita cortes na imagem quando a câmara roda depressa.", "vsync")
