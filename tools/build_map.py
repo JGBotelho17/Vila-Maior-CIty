@@ -580,9 +580,9 @@ for r in roads:
         if not r.oneway:
             s_ = a
             while s_ < b:
-                tight = np.interp(s_ + 2, r.t, ndimage.uniform_filter1d(cur, 5)) > .012
+                tight = np.interp(s_ + 2, r.t, ndimage.uniform_filter1d(cur, 5)) > .012 and getattr(r, 'marca', False) != 'eixo'
                 e_ = min(s_ + (6 if tight else 3), b); strip(r, s_, e_, 0, .12, col=GASTA[r.cls == 'residential']); s_ += 6 if tight else 8
-        if r.cls != 'tertiary':
+        if r.cls != 'tertiary' and getattr(r, 'marca', False) != 'eixo':
             for s_ in np.arange(a, b, 30): [strip(r, s_, min(s_ + 30, b), o_, .12, col=GASTA[r.cls == 'residential']) for o_ in (r.w / 2 - .3, -(r.w / 2 - .3))]
 infra = load('infrastructure'); rt = STRtree([r.g for r in roads]); props = []
 def snap(pt, maxd=12, car=True):
