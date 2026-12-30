@@ -89,6 +89,7 @@ func passo(s: PhysicsDirectBodyState3D) -> void:
 	var pega := lerpf(ral, float(d.get("pega", 5200.0)), c.acel); var alvo_r := (maxf(nrot, pega if nrot < float(d.get("pega", 5200.0)) and c.t_muda <= 0 else ral) if c.mudanca != 0 else lerpf(ral, rmax, c.acel)) if lig else nrot * float(c.mudanca != 0)
 	c.rpm = lerpf(c.rpm, clampf(alvo_r, 0, rmax + 100), 1 - exp(-dt * 20)); c.we = c.rpm * TAU / 60; c.carga = c.acel if lig else 0.0; var puxa := 0.0
 	if lig and c.mudanca != 0: puxa = c.binario(minf(c.rpm, rmax - 60)) * c.acel * rel / raio * .92 * clampf((rmax + 40 - nrot) / 140, 0, 1) * (.55 if c.t_muda > 0 else 1.0) * (1 - .15 * smoothstep(.4, 1.0, c.zonas[0]))
+	if lig and c.mudanca != 0 and va < 2 and chao: puxa += signf(c.mudanca) * float(d.get("pes", 0.0)) * c.acel * (1 - smoothstep(1.0, 2.0, va))      # mota fraca: quem conduz ajuda com os pes a arrancar
 	if c.mudanca < 0 and vf < -1.7: puxa = 0      # para tras empurra-se com os pes
 	# quanto falta de aderencia para a curva: o que se gasta de lado nao da para acelerar nem travar
 	var lateral := clampf(va * absf(guina) / (mu * G), 0, .94); var sobra := sqrt(1 - lateral * lateral)

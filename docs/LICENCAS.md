@@ -32,7 +32,7 @@
 | Moto KTM 450 EXC (modelo 3D) | "KTM 450 EXC" de Motocross 3D, sketchfab.com/3d-models/ktm-450-exc-d4a99a39c0ff48378ba47af8f8b74dea . Alterado: endireitado (vinha encostado ao descanso, com o guiador torto), escala, rodas, forquilha e braço separados, malha com níveis de detalhe. A licença cobre o modelo, não a marca KTM; os logótipos ficaram por decisão do dono do projeto | CC BY 4.0 (crédito obrigatório) |
 | Piloto da moto | Corpo de MakeHuman, só os dados base; fato, capacete, botas e poses feitos por `tools/piloto_motocross.py`, sem marcas nem a cara de ninguém | CC0 1.0 (corpo); do projeto (resto) |
 | Famel XF-17 Super (modelo 3D) | Desenhada de raiz para o jogo por `tools/build_xf17.py`, a olhar para fotografias do dono do projeto, que não estão no repositório. Os letreiros foram desenhados de novo; Famel e Zündapp são marcas dos seus donos e aparecem só para identificar o modelo | Do projeto |
-| Motor da Famel | Gerado para o jogo por `tools/build_sounds.py`, sem gravações | Do projeto |
+| Motor da Famel | Gerado para o jogo por `tools/build_sounds.py`, sem gravações. O ritmo e o timbre foram acertados por medição contra o som de um vídeo público, que não está incluído | Do projeto |
 | Motor da moto | Gerado para o jogo, como os outros motores | Do projeto |
 | Texturas `pavement_06` e `granite_tile_04` | Poly Haven | CC0 |
 | Azulejo e desenho dos sinais | Criados para este projeto | Do projeto |
