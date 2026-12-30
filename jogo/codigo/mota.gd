@@ -35,9 +35,9 @@ func _quer_empinar() -> bool:
 	var p := c.get_parent(); if p == null or not p.get("jogando") or p.get("teste") and p.teste.manda: return false
 	return Input.is_physical_key_pressed(KEY_X) or (c.auto and float(c.d.get("nitro", 0.0)) <= 0 and Input.is_action_pressed("sobe") and not Input.is_physical_key_pressed(KEY_E)) or Input.get_joy_axis(0, JOY_AXIS_LEFT_Y) > .75
 
-## na primeira pessoa a cabeca acompanha so parte da inclinacao: quem conduz mantem os olhos no horizonte
+## na primeira pessoa a cabeca acompanha so parte da inclinacao: quem conduz mantem os olhos no horizonte. Numa egua levanta-a, para nao ficar a olhar para o chao
 func vista(b: Basis) -> Basis:
-	var f := -b.z; var d := f.cross(Vector3.UP).normalized(); var a := atan2(b.y.dot(d), b.y.dot(d.cross(f))); return b.rotated(f.normalized(), -a * .62)
+	var f := -b.z; var d := f.cross(Vector3.UP).normalized(); var a := atan2(b.y.dot(d), b.y.dot(d.cross(f))); return b.rotated(f.normalized(), -a * .62).rotated(d, maxf(fis.ladeira - asin(clampf(f.y, -1, 1)) - .05, 0) * .6 * fis.eg_p)
 
 ## escala so ao longo de um eixo
 static func _estica(e: Vector3, k: float) -> Basis: return Basis(Vector3.RIGHT + e * (e.x * (k - 1)), Vector3.UP + e * (e.y * (k - 1)), Vector3.BACK + e * (e.z * (k - 1)))
@@ -55,7 +55,7 @@ func _process(dt: float) -> void:
 	var a := absf(vira); var g1 := clampf(a / VIRA[0], 0, 1) if a <= VIRA[0] else clampf(1 - (a - VIRA[0]) / (VIRA[1] - VIRA[0]), 0, 1); var g2 := clampf((a - VIRA[0]) / (VIRA[1] - VIRA[0]), 0, 1); var e := vira < 0
 	var pe := smoothstep(0.0, 1.0, _pe); var pesos := [pe, g1 if e else 0.0, g2 if e else 0.0, 0.0 if e else g1, 0.0 if e else g2, maxf(-_tronco, 0), maxf(_tronco, 0)]
 	for i in POSES.size(): piloto.set_blend_shape_value(_pose[i], pesos[i]); membros.set_blend_shape_value(_pose[i], pesos[i])
-	capacete.position = _cab + Vector3(_dentro.x * _tronco, _dentro.y * absf(_tronco), _dentro.z * absf(_tronco)); capacete.basis = Basis(Vector3.UP, -_olhar) * Basis(Vector3.BACK, _tronco * .10) * Basis(Vector3.RIGHT, -clampf(fis.arfa, 0, 1) * .5)
+	capacete.position = _cab + Vector3(_dentro.x * _tronco, _dentro.y * absf(_tronco), _dentro.z * absf(_tronco)); capacete.basis = Basis(Vector3.UP, -_olhar) * Basis(Vector3.BACK, _tronco * .10) * Basis(Vector3.RIGHT, -clampf(fis.arfa, -.6, 1) * .5)
 	# na primeira pessoa nao se ve o capacete nem o tronco, so os bracos e as pernas; e a mota nao tem retrovisor
 	var cam := get_viewport().get_camera_3d(); capacete.visible = cam == null or cam.global_position.distance_to(capacete.global_position) > .6; piloto.visible = capacete.visible
 	var p := c.get_parent()

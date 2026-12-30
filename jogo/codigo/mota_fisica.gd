@@ -9,6 +9,7 @@ const CURSO := .27           # curso ate ao batente
 const TOPO := .30            # daqui para cima a roda nao entra mais no quadro: levanta-se a mota
 const SONDAS := [0.0, -.20, .20]      # onde cada pneu procura degraus: por baixo, a frente e atras do eixo
 const EMPINA := .60          # angulo do cavalinho a meio gas
+const EGUA_V := 11.5         # m/s (41 km/h): daqui para cima, travar a fundo a direito levanta a roda de tras
 
 class Pe:      # uma roda no chao
 	var z := 0.0; var comp := AFUNDA; var toca := false; var n := 0.0; var nrm := Vector3.UP; var p := Vector3.ZERO; var sup := 1; var ar := 0.0
@@ -21,6 +22,10 @@ var inclina := 0.0; var arfa := 0.0; var guina := 0.0
 var vira := 0.0              # angulo do guiador, em radianos (positivo = direita)
 var gira := 0.0              # m/s que a roda de tras leva a mais do que o chao: patinar
 var empina := false          # pedido de cavalinho
+var egua := false            # egua: travao a fundo, a roda de tras no ar e o piloto a segurar o angulo
+var eg_a := 0.0              # angulo que segura agora; entra e sai com suavidade
+var eg_max := 0.0            # ate onde sobe: quanto mais depressa se vinha, mais alto
+var eg_p := 0.0; var ladeira := 0.0      # para a camara de primeira pessoa: 0 a 1 se esta numa egua, e a inclinacao da rua
 var presa := 0.0             # 0 a 1: roda de tras bloqueada pelo travao
 var cx := 0.0; var cz := 0.0
 
@@ -28,7 +33,7 @@ func preparar(carro: Carro) -> void:
 	c = carro; frente.z = c.d.eixo_f[2]; tras.z = c.d.eixo_t[2]
 	cz = lerpf(tras.z, frente.z, float(c.d.peso_frente)); cx = float(c.d.cg_altura); c.center_of_mass = Vector3(0, cx, cz)
 func repor() -> void:
-	q = 0; curva = 0; inclina = 0; arfa = 0; guina = 0; vira = 0; gira = 0; presa = 0; empina = false
+	q = 0; curva = 0; inclina = 0; arfa = 0; guina = 0; vira = 0; gira = 0; presa = 0; empina = false; egua = false; eg_a = 0; eg_max = 0; eg_p = 0; ladeira = 0
 	for r in [frente, tras]: r.comp = AFUNDA; r.toca = false; r.n = 0; r.ar = 0
 
 ## a mao entra depressa mas sem esticao, e larga mais depressa do que pede
@@ -72,7 +77,7 @@ func passo(s: PhysicsDirectBodyState3D) -> void:
 	c._nitro(dt); c.acel = move_toward(c.acel, c.alvo_acel, dt * (4.5 if c.alvo_acel > c.acel else 9.0)); c.trav = move_toward(c.trav, c.alvo_trav, dt * (4.0 if c.alvo_trav > c.trav else 10.0)); c.turbo = 0
 	var esp := c.get_world_3d().direct_space_state; var enterra := maxf(_apoiar(frente, t, fh, va, dt, esp), 0.0); enterra = maxf(enterra, _apoiar(tras, t, fh, va, dt, esp))
 	var chao := frente.toca or tras.toca; var ne := (frente.nrm * float(frente.toca) + tras.nrm * float(tras.toca)); ne = ne.normalized() if chao else Vector3.UP
-	var tf := (fh - ne * fh.dot(ne)).normalized(); var ladeira := asin(clampf(tf.y, -1, 1)); var sup := tras.sup if tras.toca else frente.sup
+	var tf := (fh - ne * fh.dot(ne)).normalized(); ladeira = asin(clampf(tf.y, -1, 1)); var sup := tras.sup if tras.toca else frente.sup
 	var mu: float = c.agarra(sup) * float(d.aderencia); var forca := Vector3.ZERO; var bin := 0.0; var peso := m * G
 
 	# ---- molas: cada roda empurra ao longo da forquilha; o chao recebe a parte que lhe e perpendicular
@@ -97,26 +102,28 @@ func passo(s: PhysicsDirectBodyState3D) -> void:
 	var levanta := peso * absf(tras.z - cz) / h_cg      # forca que tira a roda da frente do chao
 	if not quer and not c.livre: puxa = clampf(puxa, -levanta, levanta * .82)
 	if c.mudanca < 0 and va < 2 and chao: cap_t = maxf(cap_t, peso * .55)      # e os pes nao patinam: assim sai de uma encosta contra um muro
-	var fx := clampf(puxa, -cap_t, cap_t); c.tc_act = false; var a_mais := absf(puxa) - cap_t
+	_egua(vf, dt); var fx := clampf(puxa, -cap_t, cap_t); c.tc_act = false; var a_mais := absf(puxa) - cap_t
 	if a_mais > 0 and tras.toca and c.tc_on and va > 2 and Carro.SUP[sup][0] > .7: a_mais = 0; c.tc_act = true
 	var segura := c.alvo_trav > .3 and c.acel > .5 and va < 1.5 and c.mudanca > 0      # queimar pneu: a frente presa e a de tras a patinar
 	if segura: a_mais = maxf(a_mais, 900.0 * c.acel); fx = 0
 	gira = clampf(gira + (a_mais / 90.0 if a_mais > 0 else -18.0 - va) * dt, 0, (rmax / maxf(absf(rel), 1) * TAU / 60 * raio) * .9 - minf(va, 8) if rel != 0 else 0.0); c.queima = segura
 
-	# ---- travoes. O da frente faz quase tudo e nunca chega a virar a mota; o de tras (travao de mao) bloqueia a roda e solta a traseira
+	# ---- travoes. O da frente faz quase tudo: a fundo e depressa levanta a traseira (_egua), mas nunca chega a virar a mota; o de tras (travao de mao) bloqueia a roda e solta a traseira
 	var fmax: float = d.travao_max * float(d.get("travao_ader", 1.0)) / raio * (1 - .35 * smoothstep(.55, 1.0, c.calor)); c.calor = clampf(c.calor + (c.trav * fmax * va / 6.0e5 * d.get("travao_calor", 1.0) - c.calor * (.03 + va * .002)) * dt, 0, 1)
 	var cap := mu * (frente.n + tras.n) * sobra * (.98 if c.abs_on else .86); var tomba := peso * absf(frente.z - cz) / h_cg * .90; var pede := c.trav * fmax; c.abs_act = c.abs_on and pede > cap and va > 2.5
-	presa = move_toward(presa, float(c.mao > .5 and tras.toca), dt * 8); var trava := minf(pede, minf(cap, tomba)) * float(chao) + presa * mu * tras.n * .8
+	presa = move_toward(presa, float(c.mao > .5 and tras.toca), dt * 8); var trava := minf(pede, minf(cap, tomba)) * float(chao) * (.92 if egua else 1.0) + presa * mu * tras.n * .8
 	trava += c._rola(sup) * (frente.n + tras.n) * lerpf(1.0, .5, float(d.get("terra", 0.0))) + (float(d.get("trava_motor", 260.0)) * (1 - c.acel) * smoothstep(1.5, 5, va) * float(c.mudanca != 0 and tras.toca))
 	var trav_f := minf(trava, va * m / dt * .5) if va > .05 or trava > absf(fx) else 0.0; var solo := fx - signf(vf) * trav_f
 	if va < .25 and trava > absf(fx) + peso * absf(tf.y) and chao and not quer: solo = -vf * m / dt * .5 + peso * tf.y      # parada, tambem numa ladeira
 	forca += tf * solo; bin += solo * h_cg * (.75 if chao else 0.0)
+	if egua: bin = 0      # o peso esta todo na roda da frente e quem decide o angulo e o piloto
 	forca -= v * v.length() * .6 * float(d.cx) * float(d.area)
 
 	# ---- curva: o que se pede, o que os pneus aguentam a esta velocidade, e a inclinacao que isso obriga
-	var larg: float = absf(frente.z - tras.z); var kmax := tan(float(d.viragem_max)) / larg; var ay := mu * G * lerpf(.45, .93, smoothstep(3, 11, va)); var kv := minf(kmax, ay / maxf(va * va, .5))
+	var larg: float = absf(frente.z - tras.z); var kmax := tan(float(d.viragem_max)) / larg; var ay := mu * G * lerpf(.45, .93, smoothstep(3, 11, va)); # travar gasta aderencia: a meio da curva a mota endireita-se um pouco, abre a trajetoria e trava a serio. Com gas tambem abre, e fecha ao largar o punho
+	ay *= sqrt(1 - pow(.74 * c.trav * smoothstep(3, 9, va), 2)) * (1 + .03 * smoothstep(3, 9, va) - .10 * c.acel * smoothstep(8, 16, va)); var kv := minf(kmax, ay / maxf(va * va, .5))
 	var ped: float = q * kv if c.guiado else clampf(tan(c.alvo_dir * float(d.viragem_max)) / larg, -kv, kv)
-	if quer or arfa - ladeira > .15 and not frente.toca: ped *= .45
+	if quer or egua or arfa - ladeira > .15 and not frente.toca: ped *= .45
 	var alvo := clampf(atan(va * va * ped / G), -.92, .92); if va < .8: alvo = lerpf(-.055, alvo, smoothstep(.3, .8, va))      # parada, encosta-se ao pe esquerdo
 	if not chao: alvo = clampf(inclina, -.5, .5) * .9
 	curva = lerpf(curva, ped, 1 - exp(-dt * 7)); w_inc = _equilibrio(alvo, w_inc, va, chao, dt)
@@ -130,6 +137,7 @@ func passo(s: PhysicsDirectBodyState3D) -> void:
 	w_arfa += bin / float(d.inercia[0]) * dt; var sobre := arfa - ladeira
 	if quer:
 		var a_alvo := clampf(EMPINA + (c.acel - .6) * .5, .3, .9) * (1 - smoothstep(em_v * .77, em_v, vf)); w_arfa += (30.0 * (a_alvo - sobre) - 8.0 * w_arfa) * dt + 14.0 * dt * float(sobre < a_alvo)
+	elif egua: w_arfa += (110.0 * (-eg_a - sobre) - 21.0 * w_arfa) * dt
 	elif not frente.toca and tras.toca and sobre > .1: w_arfa -= (w_arfa * 1.5 + c.trav * 8 + c.mao * 8) * dt
 	elif not chao: var cai := clampf(atan2(v.y, maxf(va, 4)) * .6, -.45, .45); w_arfa += (7.0 * (cai - arfa) - 3.2 * w_arfa) * dt
 	else: w_arfa -= w_arfa * 2.0 * dt
@@ -147,12 +155,28 @@ func passo(s: PhysicsDirectBodyState3D) -> void:
 	if enterra > 0: s.transform.origin += Vector3.UP * enterra; var vn := v.dot(ne); if vn < 0: s.linear_velocity = v - ne * vn
 	s.apply_central_force(forca)
 
-	# ---- guiador: o angulo que da esta curva, menos o que a mota ja vai de lado
-	var k_ := lerpf(curva, guina / maxf(va, 1) * signf(vf), smoothstep(2.5, 6.5, va)); var g_ := clampf(atan(larg * k_) * cos(inclina) - clampf(c.beta, -.4, .4) * presa, -float(d.viragem_max), float(d.viragem_max)); vira = lerpf(vira, g_ if va > .3 else q * float(d.viragem_max) * .9, 1 - exp(-dt * 9)); c.direc = vira / float(d.viragem_max)
+	# ---- guiador: o angulo que da esta curva, menos o que a mota ja vai de lado. Para se deitar depressa, a mao empurra primeiro para o lado contrario
+	var k_ := lerpf(curva, guina / maxf(va, 1) * signf(vf), smoothstep(2.5, 6.5, va)); var g_ := clampf(atan(larg * k_) * cos(inclina) - clampf(c.beta, -.4, .4) * presa - w_inc * .045 * smoothstep(6, 13, va) * float(chao), -float(d.viragem_max), float(d.viragem_max)); vira = lerpf(vira, g_ if va > .3 else q * float(d.viragem_max) * .9, 1 - exp(-dt * 9)); c.direc = vira / float(d.viragem_max)
 
 ## mola que leva a inclinacao ao alvo sem passar dele; a velocidade a que se deita tem limite. Parte da inclinacao verdadeira do corpo: um choque abana-a e ela endireita-se
 func _equilibrio(alvo: float, w: float, va: float, chao: bool, dt: float) -> float:
-	var k := lerpf(7.5, 6.0, smoothstep(8, 35, va)) if chao else 3.0; w += (k * k * (alvo - inclina) - 2 * k * w) * dt; return clampf(w, -2.8, 2.8) if absf(inclina) < 1.0 else clampf(w, -5, 5)
+	var k := lerpf(7.5, 8.2, smoothstep(3, 8, va)) - 2.8 * smoothstep(8, 35, va) if chao else 3.0; w += (k * k * (alvo - inclina) - 2 * k * w) * dt; return clampf(w, -2.8, 2.8) if absf(inclina) < 1.0 else clampf(w, -5, 5)
+
+## a egua comeca com o travao a fundo, a direito, depressa e em piso que agarre; aguenta-se com o travao apertado e desce ao aliviar, ao deitar a mota, ao usar o travao de tras ou quase a parar
+func _egua(vf: float, dt: float) -> void:
+	var piso: bool = Carro.SUP[frente.sup][0] > .75; var tr := c.trav
+	if egua: egua = tr > .55 and vf > 2.0 and absf(inclina) < .5 and c.mao < .5 and c.acel < .5 and frente.ar < .15 and piso and c.get_contact_count() == 0 and not _vai_bater(vf)
+	elif c.alvo_trav > .9 and tr > .85 and vf > EGUA_V and absf(inclina) < .2 and c.mao < .3 and c.acel < .3 and frente.toca and piso and c.get_contact_count() == 0 and not _vai_bater(vf):
+		egua = true; eg_a = maxf(ladeira - arfa, 0); eg_max = float(c.d.get("egua", .45)) * lerpf(.55, 1.0, smoothstep(EGUA_V, 23, vf))
+	eg_a = move_toward(eg_a, eg_max * smoothstep(.5, .9, tr) * smoothstep(1.5, 7, vf) if egua else 0.0, dt * 1.3); eg_p = move_toward(eg_p, float(egua), dt * 3.5)
+
+## ha um muro ou um carro tao perto que ja nao para a tempo? Entao baixa a traseira: bater com ela no ar deixava a mota deitada ou em cima do muro
+func _vai_bater(vf: float) -> bool:
+	var t := c.global_transform; var fr := -t.basis.z; fr.y = 0; fr = fr.normalized(); fr.y = tan(ladeira); var esp := c.get_world_3d().direct_space_state
+	for a in [.4, 1.0]:      # um muro baixo tambem conta
+		var de := t * Vector3(0, .75, 0); de.y = t.origin.y + a; var h := esp.intersect_ray(PhysicsRayQueryParameters3D.create(de, de + fr * (1.2 + minf(vf * vf / 17, vf * .6)), c.collision_mask, [c.get_rid()]))
+		if h and h.normal.y < .5: return true
+	return false
 
 ## caixa automatica com rotacoes de mota: sobe tarde com o punho aberto e cedo a passear; em plena curva nao troca, para a corrente nao dar um puxao
 func _caixa(dt: float, va: float) -> void:
@@ -173,4 +197,4 @@ func _rodas(vl: float, _s: int) -> void:
 		elif c.queima: gira_ = 0.0
 		r.w = gira_; r.desliza = 0.0
 		if o.toca and i > 1: r.desliza = clampf(smoothstep(.6, 3.0, absf(vl)) * .8 + smoothstep(1.0, 7.0, gira) * (.9 if lisa else .6) + presa * smoothstep(2, 6, absf(c.vel)) * .8, 0, 1)
-		elif o.toca: r.desliza = clampf(smoothstep(1.2, 4.0, absf(vl)) * .5 + float(not c.abs_on) * smoothstep(.85, 1.0, c.trav) * smoothstep(6, 12, absf(c.vel)) * .5, 0, 1)
+		elif o.toca: r.desliza = clampf(smoothstep(1.2, 4.0, absf(vl)) * .5 + float(not c.abs_on) * smoothstep(.85, 1.0, c.trav) * smoothstep(6, 12, absf(c.vel)) * .5 + float(egua) * smoothstep(4, 10, absf(c.vel)) * .5, 0, 1)
