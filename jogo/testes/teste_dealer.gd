@@ -181,7 +181,7 @@ func matricula() -> void:
 		p.gar.meus[q.id] = p.gar._novo(); p.gar.atual = q.id; p.gar.por_matricula("TESTE" + str(sem.size())); p.atualizar_carro(); if q.id == c0: p.carro.por_matricula(p.gar.matricula())
 		if p.carro.chapas.is_empty(): sem.append(q.id)
 		elif p.carro.chapas.any(func(l): return l.letras.text != Chapa.texto(p.gar.matricula()) or absf(l.scale.x - 1) > .06 or l.transform.basis.z.z * l.position.z < .8): t.ok("matricula no carro " + q.id, false, [p.carro.chapas[0].letras.text, p.carro.chapas.map(func(l): return l.transform)])
-	t.ok("todos tem matricula, menos a mota", sem == [Garagem.MOTA], sem); p.gar.atual = Garagem.MOTA; p.atualizar_carro(); _tecla(KEY_TAB); f.ir("matricula"); t.ok("na mota explica que nao ha", f._linhas.size() == 1 and not f._a_escrever() and _eventos() < n0 + 1); f.fechar_ja()
+	t.ok("todos tem matricula, menos a mota", sem == [Garagem.MOTA, "xf17"], sem); p.gar.atual = Garagem.MOTA; p.atualizar_carro(); _tecla(KEY_TAB); f.ir("matricula"); t.ok("na mota explica que nao ha", f._linhas.size() == 1 and not f._a_escrever() and _eventos() < n0 + 1); f.fechar_ja()
 	p.gar.atual = c0; p.atualizar_carro(); p.gar.emprestar("clio"); p.atualizar_carro(); _tecla(KEY_TAB); f.ir("matricula"); t.ok("num carro emprestado nao se muda", not p.gar.por_matricula("X") and f._linhas.size() == 1); f.fechar_ja(); p.gar.devolver(); p.atualizar_carro()
 ## o carro visto de tras e de frente com a matricula mudada, com ecra. Vao para /tmp/matricula_*.png
 func matricula_fotos() -> void:

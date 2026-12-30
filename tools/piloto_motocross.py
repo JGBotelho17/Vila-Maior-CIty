@@ -107,11 +107,13 @@ def ik(raiz, alvo, l1, l2, polo):
     return raiz + u*a + p*h, raiz + u*L
 
 CEN_P, EIXO_P, PUNHO = {}, {}, {}      # meio, eixo e pulso de cada punho do guiador, na pose que esta a ser feita
+ANCA = V(0,1.075,.20)      # bacia; build_xf17.py muda-a, tal como PE e PALA
+PALA = True; PE = {'sentado': lambda x: (V(x*.195, .528, .19), V(x*.45, .3, -1), 0.0), 'chao': (V(-.40, .120, .02), V(-.5,.2,-1), 0.0)}      # pes nos poisa-pes e pe esquerdo no chao: (tornozelo, para onde aponta o joelho, inclinacao)
 TRONCO = 0.0      # inclinacao do tronco para o lado, em radianos (positivo = direita)
 def posar(pes):  # pes: lado -> (tornozelo, direcao do joelho, inclinacao do pe)
     lado = {s: 1 if head['upperleg01.'+s][0] > 0 else -1 for s in 'LR'}
     anca_rest = (head['upperleg01.L'] + head['upperleg01.R'])/2
-    anca = V(0,1.075,.20)
+    anca = ANCA
     R = {}; P = {}; pedidos = {}
     inc = {'root':-.10,'spine05':-.14,'spine04':-.14,'spine03':-.10,'spine02':-.05,'spine01':-.02,'neck01':.12,'neck02':.14,'neck03':.08,'head':.10}
     for b in ordem:
@@ -466,6 +468,23 @@ def raio(d):      # forma da casca: elipsoide + queixeira avancada + vincos
     vin = vin + .004*np.exp(-((la + .05 - .10*np.cos(lo))/.05)**2)*sm(1.15, 1.5, np.abs(lo))
     return p + d*vin[...,None]
 Hp = None
+def pala(C, R):
+    # pala: lamina curva com nervuras, por cima da testa
+    nx, nz2 = 33, 22; X = np.linspace(-1, 1, nx); Zs = np.linspace(0, 1, nz2); G = np.zeros((nz2, nx, 3))
+    for i, t in enumerate(Zs):
+        larg = .108 - .010*t - .030*max(t-.72, 0)**1.4*4
+        for j, x in enumerate(X):
+            arco = .034*(1-np.abs(x)**2.4)*(1-.25*t) + .007*np.exp(-((abs(x)-.42)/.10)**2)*sm(0,.25,t)*(1-.5*t) - .010*sm(.86,1,abs(x))
+            ponta = .022*(1-x*x)*t
+            G[i,j] = V(x*larg, 1.765 + arco + .030*t - .020*t*t - .012*(1-t), -.105 - .150*t - ponta - .022*(1-x*x)*(1-t))
+    v = G.reshape(-1,3); f = grelha(nz2, nx); n = normais(v, f)
+    if n[:,1].mean() < 0: f = f[:, ::-1]; n = -n
+    uvp = np.stack([np.tile(X*.5+.5, nz2), np.repeat(Zs, nx)], 1)
+    texturados.append((C, 'pala', Hp(v), n @ R['head'].T, uvp, f)); vb = v - n*.0035; add(C, 'cap_preto', Hp(vb), -n @ R['head'].T, f[:, ::-1])
+    contorno = [G[0,j] for j in range(nx)] + [G[i,-1] for i in range(1,nz2)] + [G[-1,j] for j in range(nx-2,-1,-1)] + [G[i,0] for i in range(nz2-2,-1,-1)]
+    tubo(C, 'cap_preto', [Hp(p - V(0,.0017,0)) for p in contorno], .0024, 6)
+    for s in (-1,1):   # apoios da pala
+        c = V(s*.107,1.752,-.088); bloco(C, 'cap_preto', Hp(c), (.016,.044,.070), .5, R['head'] @ rot((1,0,0), .35)); bloco(C, 'fivela', Hp(c + V(s*.008,.004,.010)), (.006,.015,.015), .9, R['head'])
 def capacete(R, P):
     global Hp
     Hp = lambda p: (np.asarray(p, float) - head['head']) @ R['head'].T + P['head']
@@ -517,22 +536,7 @@ def capacete(R, P):
     for s in (-1,1):
         remendo('cap_preto', -.47, -.36, s*.34, s*.72, .003, ce=s*.10*s, corte=s*.06)
         remendo('cap_preto', .62, .74, s*.14, s*.34, .003, corte=-s*.05); remendo('cap_preto', .10, .30, s*2.35, s*2.60, .003, corte=s*.10)
-    # pala: lamina curva com nervuras, por cima da testa
-    nx, nz2 = 33, 22; X = np.linspace(-1, 1, nx); Zs = np.linspace(0, 1, nz2); G = np.zeros((nz2, nx, 3))
-    for i, t in enumerate(Zs):
-        larg = .108 - .010*t - .030*max(t-.72, 0)**1.4*4
-        for j, x in enumerate(X):
-            arco = .034*(1-np.abs(x)**2.4)*(1-.25*t) + .007*np.exp(-((abs(x)-.42)/.10)**2)*sm(0,.25,t)*(1-.5*t) - .010*sm(.86,1,abs(x))
-            ponta = .022*(1-x*x)*t
-            G[i,j] = V(x*larg, 1.765 + arco + .030*t - .020*t*t - .012*(1-t), -.105 - .150*t - ponta - .022*(1-x*x)*(1-t))
-    v = G.reshape(-1,3); f = grelha(nz2, nx); n = normais(v, f)
-    if n[:,1].mean() < 0: f = f[:, ::-1]; n = -n
-    uvp = np.stack([np.tile(X*.5+.5, nz2), np.repeat(Zs, nx)], 1)
-    texturados.append((C, 'pala', Hp(v), n @ R['head'].T, uvp, f)); vb = v - n*.0035; add(C, 'cap_preto', Hp(vb), -n @ R['head'].T, f[:, ::-1])
-    contorno = [G[0,j] for j in range(nx)] + [G[i,-1] for i in range(1,nz2)] + [G[-1,j] for j in range(nx-2,-1,-1)] + [G[i,0] for i in range(nz2-2,-1,-1)]
-    tubo(C, 'cap_preto', [Hp(p - V(0,.0017,0)) for p in contorno], .0024, 6)
-    for s in (-1,1):   # apoios da pala
-        c = V(s*.107,1.752,-.088); bloco(C, 'cap_preto', Hp(c), (.016,.044,.070), .5, R['head'] @ rot((1,0,0), .35)); bloco(C, 'fivela', Hp(c + V(s*.008,.004,.010)), (.006,.015,.015), .9, R['head'])
+    if PALA: pala(C, R)
     # oculos: aro, espuma e lente, dentro da abertura
     EO = V(.104,.140,.143)
     def oc(a, k, av):  # contorno superelipse; k escala; av avanco
@@ -600,7 +604,7 @@ VIRA = {'guia_e1': .26, 'guia_e2': .62, 'guia_d1': -.26, 'guia_d2': -.62}      #
 def fazer(cen, eixos, coluna, eixo):
     """devolve (superficies da pose base, {pose: [(v, n) por superficie]}, capacete no referencial da cabeca, {pose: posicao da cabeca}, texturas)"""
     global TRONCO
-    pousado = lambda x: (V(x*.195, .528, .19), V(x*.45, .3, -1), 0.0); sent = {-1: pousado(-1), 1: pousado(1)}; no_chao = {-1: (V(-.40, .120, .02), V(-.5,.2,-1), 0.0), 1: pousado(1)}
+    pousado = PE['sentado']; sent = {-1: pousado(-1), 1: pousado(1)}; no_chao = {-1: PE['chao'], 1: pousado(1)}
     def pose(pes, vira=0.0, tronco=0.0):
         global TRONCO
         TRONCO = tronco; M_ = rot(eixo, vira)

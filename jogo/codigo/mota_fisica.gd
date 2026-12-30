@@ -86,13 +86,13 @@ func passo(s: PhysicsDirectBodyState3D) -> void:
 
 	# ---- motor e caixa
 	_caixa(dt, va); var rel := c._relacao_viva(); var nrot := (va + gira) / raio * absf(rel) * 60 / TAU; var lig := c.motor_ligado and c.comb > 0; var rmax: float = d.rpm_max; var ral: float = d.rpm_ralenti
-	var pega := lerpf(ral, 5200.0, c.acel); var alvo_r := (maxf(nrot, pega if nrot < 5200 and c.t_muda <= 0 else ral) if c.mudanca != 0 else lerpf(ral, rmax, c.acel)) if lig else nrot * float(c.mudanca != 0)
+	var pega := lerpf(ral, float(d.get("pega", 5200.0)), c.acel); var alvo_r := (maxf(nrot, pega if nrot < float(d.get("pega", 5200.0)) and c.t_muda <= 0 else ral) if c.mudanca != 0 else lerpf(ral, rmax, c.acel)) if lig else nrot * float(c.mudanca != 0)
 	c.rpm = lerpf(c.rpm, clampf(alvo_r, 0, rmax + 100), 1 - exp(-dt * 20)); c.we = c.rpm * TAU / 60; c.carga = c.acel if lig else 0.0; var puxa := 0.0
 	if lig and c.mudanca != 0: puxa = c.binario(minf(c.rpm, rmax - 60)) * c.acel * rel / raio * .92 * clampf((rmax + 40 - nrot) / 140, 0, 1) * (.55 if c.t_muda > 0 else 1.0) * (1 - .15 * smoothstep(.4, 1.0, c.zonas[0]))
 	if c.mudanca < 0 and vf < -1.7: puxa = 0      # para tras empurra-se com os pes
 	# quanto falta de aderencia para a curva: o que se gasta de lado nao da para acelerar nem travar
 	var lateral := clampf(va * absf(guina) / (mu * G), 0, .94); var sobra := sqrt(1 - lateral * lateral)
-	var cap_t: float = mu * maxf(tras.n, peso * .3 * float(tras.toca)) * sobra; var h_cg := cx * cos(inclina); var quer := empina and lig and c.acel > .25 and c.trav < .1 and c.mao < .5 and vf > .5 and vf < 31 and tras.toca
+	var cap_t: float = mu * maxf(tras.n, peso * .3 * float(tras.toca)) * sobra; var h_cg := cx * cos(inclina); var em_v := float(d.get("empina", 31.0)); var quer := empina and lig and c.acel > .25 and c.trav < .1 and c.mao < .5 and vf > .5 and vf < em_v and tras.toca
 	var levanta := peso * absf(tras.z - cz) / h_cg      # forca que tira a roda da frente do chao
 	if not quer and not c.livre: puxa = clampf(puxa, -levanta, levanta * .82)
 	if c.mudanca < 0 and va < 2 and chao: cap_t = maxf(cap_t, peso * .55)      # e os pes nao patinam: assim sai de uma encosta contra um muro
@@ -106,7 +106,7 @@ func passo(s: PhysicsDirectBodyState3D) -> void:
 	var fmax: float = d.travao_max * float(d.get("travao_ader", 1.0)) / raio * (1 - .35 * smoothstep(.55, 1.0, c.calor)); c.calor = clampf(c.calor + (c.trav * fmax * va / 6.0e5 * d.get("travao_calor", 1.0) - c.calor * (.03 + va * .002)) * dt, 0, 1)
 	var cap := mu * (frente.n + tras.n) * sobra * (.98 if c.abs_on else .86); var tomba := peso * absf(frente.z - cz) / h_cg * .90; var pede := c.trav * fmax; c.abs_act = c.abs_on and pede > cap and va > 2.5
 	presa = move_toward(presa, float(c.mao > .5 and tras.toca), dt * 8); var trava := minf(pede, minf(cap, tomba)) * float(chao) + presa * mu * tras.n * .8
-	trava += c._rola(sup) * (frente.n + tras.n) * lerpf(1.0, .5, float(d.get("terra", 0.0))) + (260.0 * (1 - c.acel) * smoothstep(1.5, 5, va) * float(c.mudanca != 0 and tras.toca))
+	trava += c._rola(sup) * (frente.n + tras.n) * lerpf(1.0, .5, float(d.get("terra", 0.0))) + (float(d.get("trava_motor", 260.0)) * (1 - c.acel) * smoothstep(1.5, 5, va) * float(c.mudanca != 0 and tras.toca))
 	var trav_f := minf(trava, va * m / dt * .5) if va > .05 or trava > absf(fx) else 0.0; var solo := fx - signf(vf) * trav_f
 	if va < .25 and trava > absf(fx) + peso * absf(tf.y) and chao and not quer: solo = -vf * m / dt * .5 + peso * tf.y      # parada, tambem numa ladeira
 	forca += tf * solo; bin += solo * h_cg * (.75 if chao else 0.0)
@@ -128,7 +128,7 @@ func passo(s: PhysicsDirectBodyState3D) -> void:
 	# ---- arfagem: as molas e o peso mandam; no cavalinho e o piloto que segura o angulo
 	w_arfa += bin / float(d.inercia[0]) * dt; var sobre := arfa - ladeira
 	if quer:
-		var a_alvo := clampf(EMPINA + (c.acel - .6) * .5, .3, .9) * (1 - smoothstep(24, 31, vf)); w_arfa += (30.0 * (a_alvo - sobre) - 8.0 * w_arfa) * dt + 14.0 * dt * float(sobre < a_alvo)
+		var a_alvo := clampf(EMPINA + (c.acel - .6) * .5, .3, .9) * (1 - smoothstep(em_v * .77, em_v, vf)); w_arfa += (30.0 * (a_alvo - sobre) - 8.0 * w_arfa) * dt + 14.0 * dt * float(sobre < a_alvo)
 	elif not frente.toca and tras.toca and sobre > .1: w_arfa -= (w_arfa * 1.5 + c.trav * 8 + c.mao * 8) * dt
 	elif not chao: var cai := clampf(atan2(v.y, maxf(va, 4)) * .6, -.45, .45); w_arfa += (7.0 * (cai - arfa) - 3.2 * w_arfa) * dt
 	else: w_arfa -= w_arfa * 2.0 * dt
@@ -157,7 +157,7 @@ func _equilibrio(alvo: float, w: float, va: float, chao: bool, dt: float) -> flo
 func _caixa(dt: float, va: float) -> void:
 	c.t_muda = maxf(0, c.t_muda - dt); c.fase += dt; c.t_na += dt; c.ped = lerpf(c.ped, c.acel, 1 - exp(-dt / (.12 if c.acel > c.ped else 1.0)))
 	if not c.auto or c.mudanca < 1 or c.t_muda > 0: return
-	var cx_: Array = c.d.caixa; var rr := va / float(c.d.raio) * 60 / TAU * float(c.d.final); var r := rr * float(cx_[c.mudanca - 1]); var topo := float(c.d.rpm_max) - 500; var sobe := lerpf(4600, topo, pow(c.ped, 1.2)); var desce := lerpf(2700, 5600, c.ped * c.ped)
+	var cx_: Array = c.d.caixa; var rr := va / float(c.d.raio) * 60 / TAU * float(c.d.final); var r := rr * float(cx_[c.mudanca - 1]); var topo := float(c.d.rpm_max) - 500; var sobe := lerpf(4600, topo, pow(c.ped, 1.2)); var desce := lerpf(2700, float(c.d.get("caixa_desce", 5600.0)), c.ped * c.ped)
 	if c.mudanca < cx_.size() and r > sobe and rr * float(cx_[c.mudanca]) > desce * 1.06 and (r > topo or c.t_na > .55 and absf(inclina) < .45 and c.trav < .1) and gira < 2: c.mudar(c.mudanca + 1)
 	elif c.mudanca > 1 and r < desce and rr * float(cx_[c.mudanca - 2]) < sobe * .94 and c.t_na > .35: c.mudar(c.mudanca - 1)
 

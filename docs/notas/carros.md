@@ -1,5 +1,5 @@
 # Carros
-17 carros e uma moto. O índice é o de `--carro N` nos testes (variável `CARRO`), pela ordem de `CARROS` em `jogo/codigo/garagem.gd`:
+17 carros e duas motos. O índice é o de `--carro N` nos testes (variável `CARRO`), pela ordem de `CARROS` em `jogo/codigo/garagem.gd`:
 
 | Índice | id | Carro | Preço | Nível |
 |---|---|---|---|---|
@@ -21,6 +21,7 @@
 | 15 | `mini` | Mini Cooper D | 6200 € | 2 |
 | 16 | `polo` | Volkswagen Polo 1.4 TDI | 3200 € | 1 |
 | 17 | `ktm` | KTM 450 EXC | já é de todos | 1 |
+| 18 | `xf17` | Famel XF-17 Super | não se compra: está no cais da Ribeirinha | 1 |
 
 O Mini sai de `tools/build_mini.py modelo.glb jogo/carros/mini/mini.glb` (o modelo do Sketchfab não está no repositório; as riscas são chapa preta e não mudam com a cor). O Polo sai de `tools/build_polo.py jogo/carros/polo/polo.glb`, sem precisar do modelo.
 
@@ -37,6 +38,13 @@ O Mini sai de `tools/build_mini.py modelo.glb jogo/carros/mini/mini.glb` (o mode
 - O original vinha encostado ao descanso, 3,5° deitado e com o guiador virado. Era por isso que as rodas abanavam: rodavam em volta de um eixo que não era o delas. O guião para com erro se uma roda ficar descentrada.
 - O piloto tem 7 poses que se misturam (`parado`, `guia_*`, `tronco_*`). As mãos seguem os punhos em todas. Na primeira pessoa só se veem os braços e as pernas (`membros`).
 - `"mota": true` em `dados.json` liga a física própria. `olhos`, `olhar` e `camara` afinam as câmaras. Não leva jantes, peças nem pintura.
+- **Famel XF-17 Super:** `tools/build_xf17.py jogo/carros/xf17/xf17.glb` desenha-a toda de raiz, com o piloto de `piloto_motocross.py` em roupa de rua (precisa da pasta do MakeHuman em `MH`). O guião escreve no fim os números que vão para `dados.json`. Tem mais três peças que a KTM não tem: `amortecedor` (encolhe com o braço), `descanso` (só se vê com ela estacionada) e `ponteiro` (o conta-quilómetros é de agulha; `sem_quadrante` apaga o digital).
+- **Diferenças de condução por moto**, em `dados.json`, com o valor da KTM quando faltam: `pega` (rotação do arranque), `caixa_desce`, `trava_motor` e `empina` (velocidade até à qual levanta a roda, em m/s).
+- **Som a dois tempos:** `tempos=2` e `panela` em `MOTORES`. Uma explosão por volta, falhas com pouco gás e notas fixas do escape. `"fumo_azul"` liga o fumo claro.
+- **`Garagem.e_mota(id)`** diz se é moto; cada uma traz o seu lugar na garagem.
+
+## Achados
+`achados.gd`: carros e motos que não se compram e estão parados num sítio do mapa. Quem lá chega e aceita fica com eles, e o carro em que veio vai para a garagem com a gasolina e os danos que tinha. Precisa de `achado = true` em `CARROS` e de uma linha em `LISTA`; o sítio pode vir do mapa, em `locais_jogo`. Teste `mota achado`; com ecrã, `mota parada` tira imagens.
 
 ## Juntar um carro
 1. **Licença primeiro.** Confirma a licença, a descrição, a página do autor e os comentários do modelo, e vê se não foi tirado de outro jogo. Foram recusados modelos de Ddiaz Design, Merc_TV, szymonpasterczyk, niev, lsshikoku, DRIVER-FIRE e SidewalkNZ; Max-7215 pede autorização por escrito.

@@ -32,6 +32,7 @@ static func zonas_livres(info: Dictionary) -> PackedVector3Array:
 	for f in Garagem.GARAGENS + OFICINAS + STANDS + BOMBAS:
 		var o := lugar(info, f); r.append(Vector3(o[0], o[1], 4.5))
 		if f in Garagem.GARAGENS: for d in [-7.0, 5.0]: r.append(Vector3(o[0] + sin(o[2]) * d, o[1] + cos(o[2]) * d, 4.5))
+	for f in Achados.LISTA: var o := lugar(info, f); r.append(Vector3(o[0], o[1], 4.0))
 	for q in Entregas.PONTOS: r.append(Vector3(q.p.x, q.p.y, 11))      # a carrinha do dealer
 	return r
 ## 'a' tem seis valores por arvore, com a posicao relativa ao centro 'o' do bloco. Corre numa thread: so faz contas
