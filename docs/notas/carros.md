@@ -27,6 +27,7 @@ O Mini sai de `tools/build_mini.py modelo.glb jogo/carros/mini/mini.glb` (o mode
 - **Golf IV, Golf 3 e Grande Punto** são feitos de raiz (`build_golf.py`, `build_golf3.py`, `build_punto.py`) com as ferramentas comuns de `carroca.py`, a olhar para fotografias do dono do projeto que não estão no repositório. O interior encolhe sozinho onde furava a chapa.
 - **Supra:** `import_car.py` com `carro_supra.json`; o interior é o do Skyline espelhado para volante à esquerda (`supra()` em `interiores.py`). O modelo original não está no repositório.
 - **Carros que saíram na 0.37** (`SAIDOS` em `garagem.gd`): Vale Turbo 4 passa a Golf 3 e Estrela GT a Supra, com melhorias, cor e a diferença de preço; Vale Deriva e Estrela Corsa são pagos de volta com as melhorias. Não reutilizes esses ids.
+- **Civic e moto fora da garagem:** `fora` no jogo gravado diz quais dos dois este jogo já não tem. Sem isso voltam sempre, porque são de todos. Quem os tem em `fora` vê-os de graça no stand de Canedo; a moto traz o lugar dela. Teste `canidio`.
 - **Capota do S2000** (`capota.gd`, tecla P): o vidro de trás faz parte do material `capota`; aberta, somem `capota` e `vidro` e o interior fica à vista também de fora. Fica gravada no carro. Teste `capota`.
 - **Som do Golf IV:** `tools/som_golf.py VIDEO` tira os laços da gravação do dono do projeto, que não está no repositório; inclui o corte de rotações (`limitador_golf`).
 - **Fumo preto:** `"fumo_preto": 1` em `dados.json` (só o Golf IV). Um emissor de 26 bolas, parado fora da linha vermelha e em qualidade Baixa. Teste `fumo`.

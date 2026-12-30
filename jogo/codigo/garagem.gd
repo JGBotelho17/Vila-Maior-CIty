@@ -36,7 +36,7 @@ const PRECOS := [900, 2200, 4800]; const NIVEIS := [1, 3, 5]
 const CORES := [["Preto cosmos", Color(.012, .012, .014), 0], ["Branco cirrus", Color(.78, .78, .77), 0], ["Cinzento montanha", Color(.13, .14, .15), 0], ["Prata polar", Color(.50, .51, .52), 0], ["Vermelho júpiter", Color(.42, .01, .012), 0], ["Azul universo", Color(.012, .035, .13), 0], ["Verde pinhal", Color(.01, .10, .045), 250], ["Laranja fogo", Color(.72, .13, .01), 250], ["Amarelo mimosa", Color(.78, .48, .01), 250], ["Azul Atlântico", Color(.01, .20, .52), 250], ["Violeta noite", Color(.11, .015, .22), 400], ["Bronze", Color(.27, .13, .05), 400], ["Amarelo giesta", Color(.80, .70, .02), 250]]
 const MOTA := "ktm"      # e de todos, em qualquer jogo novo ou ja gravado
 const INICIAL := "canidio"      # o carro com que se comeca um jogo novo
-var meus := {}; var atual := INICIAL; var xp := 0; var garagens: Array = []; var base := LUGARES; var emprestado := {}; var proprio := ""      # emprestado: carro de uma missao, que nao fica na garagem
+var meus := {}; var atual := INICIAL; var xp := 0; var garagens: Array = []; var base := LUGARES; var emprestado := {}; var proprio := ""; var fora: Array = []      # emprestado: carro de uma missao, que nao fica na garagem. fora: dos que sao de todos (INICIAL e MOTA), os que este jogo ja nao tem; ficam de graca no stand de Canedo
 
 func _init() -> void: ler({})
 ## carros que sairam na 0.37. Quem os tinha num jogo gravado fica com o que esta em 'por', com as melhorias e a pintura, e recebe a diferenca de preco; sem 'por', recebe tudo o que gastou
@@ -127,12 +127,12 @@ func _pode(preco: int, niv: int, dinheiro: int) -> bool:
 	razao = "Precisas do nível %d" % niv if nivel() < niv else "Falta dinheiro" if dinheiro < preco else ""; return razao == ""
 func pode_carro(f: Dictionary, dinheiro: int) -> bool:
 	if not _pode(f.preco, f.nivel, dinheiro): return false
-	if meus.size() >= lugares(): razao = "Não tens lugar para mais carros. Fala com o Mário das Casas"; return false
+	if f.id != MOTA and meus.size() >= lugares(): razao = "Não tens lugar para mais carros. Fala com o Mário das Casas"; return false
 	return true
 func comprar_carro(id: String, dinheiro: int) -> int:
 	var f := ficha(id)
 	if meus.has(id) or not pode_carro(f, dinheiro): return -1
-	meus[id] = _novo(); meus[id].cor = f.get("cor", 0); return f.preco
+	meus[id] = _novo(); meus[id].cor = f.get("cor", 0); fora.erase(id); return f.preco
 static func maximo(k: String) -> int: return SO_LA[k][0].size() if SO_LA.has(k) else 3
 static func nivel_melhoria(k: String, n: int) -> int: var v: Array = SO_LA[k][1] if SO_LA.has(k) else NIVEIS; return v[mini(n, v.size() - 1)]
 func preco_melhoria(k: String) -> int:
@@ -188,9 +188,9 @@ func _novo() -> Dictionary:
 	var ps := {}
 	for t in Pecas.TIPOS: ps[t.id] = {m = 0, t = {"0": 0}}
 	return {motor = 0, travoes = 0, suspensao = 0, pneus = 0, centralina = 0, nitro = 0, detetor = 0, cor = 0, cores = [], jante = 0, jantes = {"0": 0}, pecas = ps, uso = [1.0, 0.0, 0.0, 0.0, 0.0, 0.0]}      # uso: como ficou guardado (deposito de 0 a 1, dano e as quatro zonas)
-func guardar() -> Dictionary: return {meus = meus, atual = atual if emprestado.is_empty() else proprio, xp = xp, garagens = garagens, base = base}
+func guardar() -> Dictionary: return {meus = meus, atual = atual if emprestado.is_empty() else proprio, xp = xp, garagens = garagens, base = base, fora = fora}
 func ler(j: Dictionary) -> void:
-	meus = {INICIAL: _novo()}; xp = int(j.get("xp", 0)); var g: Dictionary = j.get("meus", {}).duplicate(); var usado: String = j.get("atual", "vale"); devolver_dinheiro = 0; saidos = []; var lugar := int(g.size() > 0 and not g.has(INICIAL)); var eram := g.size()
+	var fo: Variant = j.get("fora"); fora = [INICIAL, MOTA].filter(func(q): return fo is Array and q in fo and not j.get("meus", {}).has(q)); meus = {} if INICIAL in fora else {INICIAL: _novo()}; xp = int(j.get("xp", 0)); var g: Dictionary = j.get("meus", {}).duplicate(); var usado: String = j.get("atual", "vale"); devolver_dinheiro = 0; saidos = []; var lugar := int(g.size() > 0 and not g.has(INICIAL) and not INICIAL in fora); var eram := g.size()
 	for id in SAIDOS:
 		if not g.has(id): continue
 		var s: Dictionary = SAIDOS[id]; var e: Dictionary = g[id]; g.erase(id)
@@ -215,7 +215,8 @@ func ler(j: Dictionary) -> void:
 			var n: Dictionary = meus[id].pecas[t.id]
 			for m in q.t: if int(m) >= 0 and int(m) < t.itens.size(): n.t[str(int(m))] = clampi(int(q.t[m]), 0, Pecas.ACAB.size() - 1) if t.itens[int(m)].has("ac") else 0
 			var pm := int(q.get("m", 0)); n.m = pm if n.t.has(str(pm)) else 0
-	if not meus.has(MOTA): meus[MOTA] = _novo()
-	atual = usado; if not meus.has(atual): atual = "vale" if meus.has("vale") else INICIAL
+	if meus.is_empty(): meus[INICIAL] = _novo(); fora.erase(INICIAL)      # ha sempre um carro
+	if not meus.has(MOTA) and not MOTA in fora: meus[MOTA] = _novo()
+	atual = usado; if not meus.has(atual): atual = "vale" if meus.has("vale") else INICIAL if meus.has(INICIAL) else meus.keys()[0]
 	emprestado = {}; garagens = GARAGENS.map(func(q): return q.id).filter(func(q): return q != "casa" and q in j.get("garagens", []))
 	base = int(j.base) + lugar if j.has("base") else maxi(LUGARES, maxi(meus.size(), eram))      # quem ja tinha muitos carros antes de haver garagens fica com eles e com um lugar livre

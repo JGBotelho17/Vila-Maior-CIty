@@ -38,7 +38,7 @@ func guiar(s: float, dt: float, analogico: bool) -> void:
 
 ## altura e normal do chao debaixo de um ponto. O terreno sao triangulos de 2 m: le-se uma media curta ao longo da marcha, para as arestas nao darem pancadas
 func _terreno(x: float, z: float, f: Vector3) -> float:
-	var m := c.mundo; return m.altura(x, z) * .5 + (m.altura(x - f.x * .45, z - f.z * .45) + m.altura(x + f.x * .45, z + f.z * .45)) * .25
+	var m := c.mundo; return m.altura(x, z) * .5 + (m.altura(x - f.x * .45, z - f.z * .45) + m.altura(x + f.x * .45, z + f.z * .45)) * .25 + Lombas.em(x, z)
 ## ondulacao do piso, com ondas de mais de 1 m: mais curtas do que isso eram lidas aos saltos e punham a mota a tremer
 func _ondas(s: int, x: float, z: float, v: float) -> float:
 	var a: float = Carro.SUP[s][2]; return a * lerpf(1.0, .45, smoothstep(8, 28, v)) * (sin(x * 2.1 + z * 1.3) * sin(z * 2.3 - x * .7) + .35 * sin(x * 4.3 + z) * sin(z * 3.9 - x))
@@ -166,7 +166,7 @@ func _rodas(vl: float, _s: int) -> void:
 	var raio: float = c.d.raio
 	for i in 4:
 		var r := c.rodas[i]; var o := frente if i < 2 else tras; var lisa: bool = Carro.SUP[o.sup][0] > .7
-		r.toca = o.toca; r.comp = o.comp; r.fz = o.n * .5; r.sup = o.sup; r.nrm = o.nrm; r.contacto = o.p; r.puxa = i > 1; r.kappa = 0; r.dir = vira if i < 2 else 0.0; r.fw = Vector3.ZERO
+		r.toca = o.toca; r.lomba = Lombas.em(o.p.x, o.p.z) if o.toca else 0.0; r.comp = o.comp; r.fz = o.n * .5; r.sup = o.sup; r.nrm = o.nrm; r.contacto = o.p; r.puxa = i > 1; r.kappa = 0; r.dir = vira if i < 2 else 0.0; r.fw = Vector3.ZERO
 		var gira_ := c.vel / raio; if i > 1: gira_ = lerpf(gira_, 0.0, presa) + gira * signf(c.mudanca) / raio
 		elif not o.toca: gira_ = r.w * .998
 		elif c.queima: gira_ = 0.0

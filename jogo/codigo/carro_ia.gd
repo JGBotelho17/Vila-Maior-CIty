@@ -49,7 +49,8 @@ func _integrate_forces(st: PhysicsDirectBodyState3D) -> void:
 		forte = maxf(forte, pancada); solto = maxf(solto, livre_min + minf(pancada * .3, 2)); bateu.emit(pancada, quem)
 	if solto > 0: _a_solta(st, dt); return
 	var v0 := v; v = move_toward(v, alvo_v, dt * (ac if alvo_v > v else tr)); acel_v = lerpf(acel_v, (v - v0) / dt, .1); s = minf(s + v * dt, acum[-1]); lat = move_toward(lat, lado, dt * vlat * minf(v / 3, 1)); var d0 := dir; dir = dir.slerp(_dir(s + 1.2), 1 - exp(-dt * 10)).normalized() if dir.dot(_dir(s + 1.2)) > -.9 else _dir(s + 1.2)
-	var erro := caminho(0) - st.transform.origin; var corr := (erro / dt).limit_length(.25 + v * .4) if erro.length() > .3 else erro / dt; corr = corr.limit_length(6); st.linear_velocity = corr if erro.length() <= .3 else dir * v + corr
+	var alvo := caminho(0); alvo.y += (Lombas.em(alvo.x + dir.x * 1.3, alvo.z + dir.z * 1.3) + Lombas.em(alvo.x - dir.x * 1.3, alvo.z - dir.z * 1.3)) * .5
+	var erro := alvo - st.transform.origin; var corr := (erro / dt).limit_length(.25 + v * .4) if erro.length() > .3 else erro / dt; corr = corr.limit_length(6); st.linear_velocity = corr if erro.length() <= .3 else dir * v + corr
 	var frente := dir; if erro.length() > .3 and v > .5: frente = (dir * v + corr).normalized()
 	elif v > 2: frente = (dir + dir.cross(Vector3.UP) * clampf((lado - lat) * .12, -.10, .10)).normalized()
 	var qd := (Basis.looking_at(frente, Vector3.UP) * st.transform.basis.orthonormalized().inverse()).get_rotation_quaternion(); if qd.w < 0: qd = -qd

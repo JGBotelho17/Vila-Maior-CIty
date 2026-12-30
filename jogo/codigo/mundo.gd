@@ -75,7 +75,7 @@ func abrir(p: String) -> void:
 	RenderingServer.global_shader_parameter_set("alturas", ImageTexture.create_from_image(Image.create_from_data(n, nz, false, Image.FORMAT_RF, b)))
 	RenderingServer.global_shader_parameter_set("rebaixo", ImageTexture.create_from_image(Image.create_from_data(n, nz, false, Image.FORMAT_RG8, reb)))
 	RenderingServer.global_shader_parameter_set("coberto", load(p + "/coberto.png"))
-	_ler_quintais(); _materiais(); _malhas_terreno(); _horizonte(); _arvores(); _adereços(); _indice_estradas()
+	_ler_quintais(); _materiais(); _malhas_terreno(); Lombas.desenhar(self); _horizonte(); _arvores(); _adereços(); _indice_estradas()
 
 ## o quadrado do mapa e as faixas coladas a ele. A mesma conta esta em tools/faixas.py (estica)
 func _zonas() -> void:
