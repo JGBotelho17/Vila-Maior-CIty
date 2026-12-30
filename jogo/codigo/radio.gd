@@ -1,22 +1,9 @@
 class_name Radio extends Node
 ## Radio do carro: ouve emissoras pela internet, em direto, sem gravar nada. O liga e desliga, J e U mudam de emissora, Page Up e Page Down mexem no volume.
 ## E criado por som.gd, uma vez so, e nao precisa de ligacoes noutros ficheiros. Para o retirar do jogo: apagar este ficheiro e o teste, e a linha dele em Som.preparar().
-## O jogo so guarda o nome e o endereco de cada emissora; o que cada uma permite esta em docs/LICENCAS.md. O jogador pode juntar as que quiser no ficheiro user://radios.txt.
+## O jogo nao traz emissoras: o jogador junta as que quiser no ficheiro user://radios.txt. Uma emissora so entra em EMISSORAS com autorizacao escrita, registada em docs/LICENCAS.md.
 ## So toca MP3, que e o que o Godot sabe ler; AAC e HLS nao.
-const EMISSORAS := [
-	{n = "Rádio Clube da Feira", url = "https://centova.radio.com.pt/proxy/544?mp=/stream"},
-	{n = "Rádio Sintonia Feirense", url = "https://radios2.justweb.pt/8084/stream"},
-	{n = "Rádio Nova Era", url = "https://centova.radio.com.pt/proxy/478?mp=/stream"},
-	{n = "Rádio Nova", url = "https://centova.radio.com.pt/proxy/528?mp=/stream"},
-	{n = "Orbital", url = "https://centova.radio.com.pt/proxy/401?mp=/stream"},
-	{n = "Rádio Amália", url = "https://centova.radio.com.pt/proxy/496?mp=/stream"},
-	{n = "Marginal", url = "https://centova.radio.com.pt/proxy/499?mp=/stream"},
-	{n = "Rádio Voz da Ria", url = "https://centova.radio.com.pt/proxy/541?mp=/stream"},
-	{n = "RUC, Universidade de Coimbra", url = "https://stream.ruc.pt/high"},
-	{n = "RUM, Universitária do Minho", url = "https://centova.radio.com.pt/proxy/558?mp=/stream"},
-	{n = "RUA FM, Algarve", url = "https://centova.radio.com.pt/proxy/037?mp=/stream"},
-	{n = "Futura, Rádio de Autor", url = "https://s4.radio.co/s7e7b6c165/listen"},
-	{n = "Radio Metal On", url = "https://radiometalon.com/listen/radio_metal_on_the_heavy/radio.mp3"}]
+const EMISSORAS := []      # vazia de proposito: nenhuma emissora autorizou por escrito, e o jogo e publico. Ver docs/LICENCAS.md
 const SEM_NOME := ["unknown - unknown", "unknown", "-", "realname"]      # o que algumas emissoras mandam em vez do nome da musica
 const LISTA := "user://radios.txt"; const DEF := "user://radio.cfg"
 const AJUDA := "# Emissoras do rádio do carro. Uma por linha: Nome = endereço\n# O endereço é o da emissão em direto e tem de ser em MP3.\n# Exemplo (tira o # do início para a usares):\n# A minha rádio = https://exemplo.pt/radio.mp3\n"
@@ -64,7 +51,7 @@ func _unhandled_input(e: InputEvent) -> void:
 func ha_radio() -> bool: return p.carro != null and String(p.carro.d.get("som", "")) != "ktm"
 func ligar(v: bool) -> void:
 	if v and not ha_radio(): p.dizer("A moto não tem rádio"); return
-	if v and lista.is_empty(): p.dizer("Ainda não há emissoras no rádio"); return
+	if v and lista.is_empty(): p.dizer("O rádio não tem emissoras. Junta as tuas no ficheiro radios.txt, na pasta dos jogos gravados"); return
 	ligado = v; tentativas = 0; _parar(); quadro.mostrar()
 	if v: _sintonizar()
 	else: estado = "Desligado"
