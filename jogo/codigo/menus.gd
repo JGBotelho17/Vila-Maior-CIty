@@ -191,14 +191,14 @@ func _garagem() -> void:
 			var rol := ScrollContainer.new(); rol.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED; rol.follow_focus = true; coluna.add_child(rol); var lis := VBoxContainer.new(); lis.size_flags_horizontal = SIZE_EXPAND_FILL; lis.add_theme_constant_override("separation", 8); rol.add_child(lis); var escolhido: Button      # a lista rola: o botao de comprar fica sempre no ecra
 			for c in Garagem.CARROS:
 				var tenho := g.meus.has(c.id)
-				if (not tenho) if aba == "carros" else local.size() and not c.id in local.f.carros: continue
+				if (not tenho) if aba == "carros" else local.size() and not c.id in local.f.carros and not (local.f.get("id") == "st_canedo" and c.id in g.fora): continue
 				var r := Garagem.resumo_de(c.id, g.meus.get(c.id, {})); var b := _ct(lis, c.n, "%.0f cv · tração %s" % [r.cv, r.tracao], "em uso" if c.id == antes else "na garagem" if tenho and aba == "carros" else "já é teu" if tenho else _preco(c.preco, c.nivel), func(): _ver_carro(c.id), 70); b.size_flags_horizontal = SIZE_EXPAND_FILL
 				if tenho: b.etq_cor = Tema.REALCE if c.id == antes else FichaCarro.VERDE
 				else: _cor_preco(b, c.preco, c.nivel)
 				if c.id == g.atual: b.escolhido = true; escolhido = b
 			rol.custom_minimum_size = Vector2(540, minf(lis.get_child_count() * 78.0, 620)); _mostrar_escolhido.call_deferred(rol, escolhido)
 			if aba == "carros" and local.size(): _texto("Os carros novos compram-se nos stands. As peças montam-se nas oficinas.", 15, Tema.SUAVE)
-			if not meu: _compra("Comprar por " + Trabalhos.eur(f.preco), func(): _comprar(g.atual), g.pode_carro(f, di))
+			if not meu: _compra("Comprar por " + Trabalhos.eur(f.preco) if f.preco > 0 else "Comprar de graça", func(): _comprar(g.atual), g.pode_carro(f, di))
 		"melhorias":
 			var i := 0
 			for m in Garagem.MELHORIAS:
@@ -246,7 +246,7 @@ func _ficha() -> void:
 		var n := m.duplicate(); n[mira] = int(m[mira]) + 1; var d := Garagem.resumo_de(g.atual, n); var igual := FichaCarro.BARRAS.all(func(b): return FichaCarro._valor(b, r[b[0]]) == FichaCarro._valor(b, d[b[0]])); var no: String = Garagem.MELHORIAS.filter(func(x): return x[0] == mira)[0][1]
 		lado.por(f.n, l, "Com %s no nível %d:" % [no.to_lower(), n[mira]] if not igual else {nitro = "O nitro só dá força enquanto carregas no N, por isso não muda estas barras.", detetor = "O detetor avisa dos radares e não muda o andamento do carro."}.get(mira, "Esta melhoria sente-se nas curvas e nas travagens longas mais do que nestas barras."), r, d)
 	else: lado.por("", "", "", {})      # cor, jantes e pecas so mudam o aspeto: sem ficha, ve-se o carro todo
-func _preco(x: int, niv := 1) -> String: return Trabalhos.eur(x) if p.gar.nivel() >= niv else "nível %d · %s" % [niv, Trabalhos.eur(x)]
+func _preco(x: int, niv := 1) -> String: return "grátis" if x == 0 else Trabalhos.eur(x) if p.gar.nivel() >= niv else "nível %d · %s" % [niv, Trabalhos.eur(x)]
 func _cor_preco(b: Cartao, x: int, niv: int) -> void: b.etq_cor = Tema.SUAVE if p.gar.nivel() < niv else Color(1, .6, .45) if x > p.trab.dinheiro else Color.WHITE
 func _grelha() -> GridContainer: var g := GridContainer.new(); g.columns = 2; g.add_theme_constant_override("h_separation", 8); g.add_theme_constant_override("v_separation", 8); coluna.add_child(g); return g
 ## botao cheio de pagar, com o motivo por baixo quando nao da
