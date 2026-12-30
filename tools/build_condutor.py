@@ -26,7 +26,7 @@ def pinta(p, n, z):
     m = z == 'mao'      # costuras das luvas, que se veem de perto na primeira pessoa
     if m.any(): c[m] *= (1+.25*np.clip(pil.ruido(p[m], 90, 2), -1, 1))[:,None]
     sombra = np.clip(1+pil.pregas(p, z)*34, .68, 1.14); return np.clip(c*(sombra*(1+.05*pil.ruido(p, 420, 1)+.04*pil.ruido(p, 60, 2)))[:,None], 0, 1)
-pil.pinta = pinta; pil.PALA = False; pil.FOLGA['mao'] = .003
+pil.pinta = pinta; pil.FOLGA['mao'] = .003
 CORES = {k: V(*v[0]) for k, v in pil.MATS.items()}; CORES.update(botas=V(.085,.07,.06), bota_cor=V(.10,.085,.075), bota_preta=V(.05,.045,.042), fivela=V(.20,.20,.20), punho=BLUSAO*.7, gola=BLUSAO*.8, fita=V(.05,.05,.05), lente=V(.03,.035,.045), balaclava=V(.03,.03,.033))
 
 # ------------------------------------------------------------------ pose de base: sentado, maos nas 9 e um quarto (medidas do S2000, divididas pelo tamanho)
