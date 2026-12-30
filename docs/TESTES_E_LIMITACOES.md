@@ -16,6 +16,14 @@
 | KTM 450 EXC (moto) | 4,2 s | 152 km/h | 33,2 m | deita-se até 46° |
 | Famel XF-17 Super (moto) | não chega lá | 88 km/h | 38,5 m | deita-se até 43° |
 
+## Bateria completa da 0.38 (30/12, em Linux, sem placa gráfica, no mapa final)
+- 137 testes diferentes, com as missões. Passaram 134 à primeira. Os 27 que não dependem do mapa correram enquanto ele era gerado; os que mexem com motos foram repetidos depois de juntar o som novo da Famel.
+- `missoes mario`: o jogo estava certo (7 lugares) e o teste contava só uma moto, quando agora há duas. Corrigido o teste e repetido: passa.
+- `estadio`: só com o A180, o piloto automático roça no portão ao sair. Já vinha da 0.37.
+- `missoes dealer_gnr`: o condutor automático não despistou a GNR em 8 tentativas. Já vinha da 0.36; pode ser difícil de mais também para o jogador: **por experimentar por uma pessoa.**
+- `mota mundo xf17` e `mota muros` variam de corrida para corrida: a mota pode ficar presa depois de bater.
+- Peso do mapa, em 22 vistas das ruas mudadas face à 0.37: quase igual, com uma diferença máxima de 2 %. Uma 23.ª, no Fontenário, deu mais 10 %, mas foi tirada logo a seguir a outra ali perto e não serve para comparar. **FPS por medir numa placa gráfica.**
+
 ## Novo na 0.38: ruas pequenas e pormenores
 - **O mapa mudou:** é preciso gerá-lo, e correr o `--import`.
 - Casas, muros, vedações e taludes nas ruas do Marco, Pinhal, Corredoura, Moutais, Doutor Carlos Alberto Almeida, Seara, Relva d'Além, Loural, Fajouco e Redonda, no Travessão do Pinhal e nas travessas de Lobel e do Tojal. Piso de terra na Doutor Carlos Alberto Almeida e na Travessa do Loural de Cima; cubos na Ponte de Carro e na Travessa das Devesas.
