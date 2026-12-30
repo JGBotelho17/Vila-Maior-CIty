@@ -15,6 +15,15 @@
 | Lancia Delta Rali | 5,0 s | 211 km/h | 39,3 m | 0,95 g |
 | KTM 450 EXC (moto) | 4,2 s | 152 km/h | 33,2 m | deita-se até 46° |
 
+## Carros da 0.37 (30/12, em Linux, sem placa gráfica)
+- Novos: Golf IV PD150 (200 cv, gasóleo), Golf 3 GT TDI, Grande Punto 1.3 Multijet e Toyota Supra. Saem Vale Turbo 4, Vale Deriva, Estrela GT e Estrela Corsa. São agora 17 carros e uma moto, e os índices CARRO= mudaram: ver `docs/notas/carros.md`.
+- Jogos gravados: Turbo 4 passa a Golf 3 e Estrela GT a Supra, com melhorias e cor, e devolve-se a diferença de preço; Deriva e Corsa são pagos de volta com as melhorias. Testado no `garagem`, com uma gravação simulada.
+- Testes novos: `capota` (S2000, tecla P) e `fumo` (fumo preto do Golf IV).
+- Bateria completa com o mapa 0.34: 105 de 110. `locais`, `canedo` e `lombas` falham igual sem estas mudanças, neste mapa. `montagem` passou do tempo com o computador ocupado; sem estas mudanças e com ele livre passa. `estadio` falha só com o A180: o piloto automático roça ao sair pelo portão, a 11 km/h; passa com o Clio e os dois Golf.
+- Condução nos sete carros mexidos (`fisica visual arranque balanco solta viragem tracao nitro choques`): só falha `choques`, em cinco carros, e o código sem estas mudanças falha igual nesses lugares da lista. No Punto e nos dois Golf não houve pancadas más, mas o piloto do teste falhou 8 ou 9 dos 80 alvos (aceita 7). Com o R34 e o S2000, a 220 km/h e nos dois sítios já conhecidos, o carro batido sobe 3 a 5 m.
+- Missões: `missoes` passa em 60 pontos e falha em um ("primeira garagem ganha"), porque o teste não contava com o lugar da mota. `missoes` dealer_a, dealer_b, dealer_falhar, dealer_gravar, dealer_lista, garagens, matricula e telemovel passam. `dealer_gnr` não foi repetido aqui.
+- Imagens vistas dentro do jogo, desenhadas sem placa gráfica: os quatro carros, o S2000 aberto e o fumo. Não foi medido o ritmo de imagens no PC do dono, e ninguém ouviu os sons novos: foram só medidos.
+
 ## Depois da 0.36: ainda encrava ligeiramente
 - Lido no registo da 0.36 do PC do dono do projeto (RTX 4060 portátil, 2560x1440, 240 Hz, VSync desligado): as imagens mais demoradas (30 a 150 ms) ficaram quase todas presas em "desenhar a imagem", também com o carro parado. A espera pelo som já não aparece entre as causas.
 - Na mesma noite a 0.26 andou aos mesmos 130 FPS no mesmo sítio, quando a 0.35 fazia cerca de 165 uma hora antes: nessa altura o PC estava mais lento com qualquer versão. A causa **não está provada**; suspeita: a placa sem folga e dividida com outro programa.
