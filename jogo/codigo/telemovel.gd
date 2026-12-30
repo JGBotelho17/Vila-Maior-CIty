@@ -26,7 +26,7 @@ var escrita := ""; var tracos := true; var _letras: Array = []      # matricula 
 func preparar(principal, trab: Trabalhos) -> void:
 	p = principal; tr = trab; set_anchors_and_offsets_preset(PRESET_FULL_RECT); mouse_filter = MOUSE_FILTER_IGNORE; add_child(corpo); corpo.size = Vector2(L, A); corpo.visible = false; corpo.mouse_filter = MOUSE_FILTER_STOP; corpo.gui_input.connect(_rato)
 	for c in [papel, janela, topo]: corpo.add_child(c); c.mouse_filter = MOUSE_FILTER_IGNORE; c.size = corpo.size
-	janela.add_child(pag); pag.mouse_filter = MOUSE_FILTER_IGNORE; janela.clip_contents = true; papel.draw.connect(_papel); pag.draw.connect(_pagina); topo.draw.connect(_topo); tr.premio.connect(func(_e, _x, t): _motivo = t)
+	janela.add_child(pag); pag.mouse_filter = MOUSE_FILTER_IGNORE; janela.clip_contents = true; papel.draw.connect(_papel); pag.draw.connect(_pagina); pag.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS; topo.draw.connect(_topo); tr.premio.connect(func(_e, _x, t): _motivo = t)
 func _exit_tree() -> void: _teclas_de_escrever(false); _teclas_de_conduzir(true)
 func _hora() -> String: return "%02d:%02d" % [int(p.hora), int(fmod(p.hora, 1) * 60)]
 func por_ler() -> int: return mensagens.filter(func(m): return not m.lida).size()
@@ -191,7 +191,7 @@ func _tecla_mat(i: int) -> void:
 	if i == n + 1: escrita = escrita.left(-1)
 	if i == n + 2:
 		if not p.gar.por_matricula(_escrita()): p.dizer("Escreve pelo menos uma letra ou um número"); return
-		p.carro.por_matricula(p.gar.matricula()); p.gravar(); p.som.toque("premio"); p.dizer("Matrícula nova: " + p.gar.matricula()); voltar()
+		p.carro.por_matricula(p.gar.matricula()); p.gravar(); p.som.toque("premio"); p.dizer("Matrícula nova: " + Chapa.texto(p.gar.matricula())); voltar()
 	pag.queue_redraw()
 static func _fila(i: int) -> Vector2i:      # x: fila, y: lugar na fila
 	for f in FILAS.size():
@@ -207,15 +207,13 @@ func _mexer_teclas(d: Vector2i) -> void:
 	var x := _rect_tecla(sel).get_center().x; var f := posmod(q.x + d.y, FILAS.size()); var a: int = ini.call(f); sel = a
 	for i in range(a, a + FILAS[f]): if absf(_rect_tecla(i).get_center().x - x) < absf(_rect_tecla(sel).get_center().x - x): sel = i
 func _desenhar_matricula(c: CanvasItem) -> void:
-	var w := JANELA.size.x - 28; var ch := Rect2(14, 8, w, 84); _caixa(c, ch, Color(.86, .86, .84), 12, Color(.10, .11, .13), 3); var t := _escrita(); var s := 58
-	while s > 20 and Tema.letra(2).get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, s).x > w - 36: s -= 2
-	_tx(c, Vector2(ch.get_center().x, ch.get_center().y + s * .35), t, s, Color(.04, .04, .05), 2, 1); _tx(c, Vector2(L / 2 - JANELA.position.x, 122), p.carro.d.nome, 20, CLARO, 2, 1, w)
-	_tx(c, Vector2(L / 2 - JANELA.position.x, 150), "Até 8 letras ou números. Com 6 há traços.", 17, SUAVE, 1, 1, w)
+	var w := JANELA.size.x - 28; Chapa.desenhar(c, Rect2(14, 14, w, 0), _escrita()); _tx(c, Vector2(L / 2 - JANELA.position.x, 122), p.carro.d.nome, 20, CLARO, 2, 1, w)
+	_tx(c, Vector2(L / 2 - JANELA.position.x, 150), "Até 8 letras ou números", 17, SUAVE, 1, 1, w)
 	for i in _quantos():
 		var r := _rect_tecla(i); var e := i == sel; var n := TECLAS.length(); _zonas.append([Rect2(r.position + JANELA.position, r.size), i]); var apag := i == n and escrita.length() != 6
 		if i == n + 2: _caixa(c, r, Tema.REALCE.darkened(0.0 if e else .28), 16, CLARO, 2 if e else 0)
 		else: _caixa(c, r, CARTAO.lerp(Tema.REALCE, .3) if e else CARTAO, 10 if i < n else 16, Tema.REALCE, 2 if e else 0)
-		_tx(c, Vector2(r.get_center().x, r.get_center().y + 8), TECLAS[i] if i < n else ["Traços: " + ("sim" if tracos else "não"), "Apagar", "Guardar"][i - n], 22 if i < n else 20, Color(CLARO, .4) if apag else CLARO, 2, 1)
+		_tx(c, Vector2(r.get_center().x, r.get_center().y + 8), TECLAS[i] if i < n else ["Pontos: " + ("sim" if tracos else "não"), "Apagar", "Guardar"][i - n], 22 if i < n else 20, Color(CLARO, .4) if apag else CLARO, 2, 1)
 
 # ------------------------------------------------------------------ chamadas
 func _ligar(nome: String, o: String) -> void:

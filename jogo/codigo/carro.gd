@@ -72,7 +72,7 @@ func _materiais(cena: Node) -> void:
 				if m.emission_enabled: m.emission = {luz_dia = Color(.85, .93, 1), luz_medios = Color(1, .97, .9), luz_travao = Color(1, .02, .01), luz_presenca = Color(1, .015, .01), luz_marcha_atras = Color.WHITE}.get(nm, Color(1, .4, .02))
 				if nm.begins_with("pintura"): m.clearcoat_enabled = true; m.clearcoat = 1; m.clearcoat_roughness = .03; m.metallic = .6 if not d.get("pintura_lisa", false) else .04; m.roughness = .34      # as outras cores de uma pintura unica (pintura_laranja...) ficam como vem no modelo
 				if nm == "pintura": m.albedo_color = Color(d.cor[0], d.cor[1], d.cor[2])
-				if nm == "matricula": m.albedo_color = Color(.55, .55, .53); m.roughness = .5
+				if nm == "matricula": m.albedo_color = Color(.02, .02, .022); m.roughness = .5
 				if nm in ["vidro", "farol", "preto_brilhante"]: m.roughness = .04; m.metallic_specular = .8
 				if nm == "jante" and d.has("jante"): m.albedo_color = Color(d.jante[0], d.jante[1], d.jante[2])
 			mi.set_surface_override_material(i, mats[nm])
@@ -83,25 +83,26 @@ func _asa() -> void:
 	var y: float = d.asa[0]; var z: float = d.asa[1]; var l: float = d.asa[2]; var m: Material = mats.get("preto_brilhante")
 	for q in [[Vector3(0, y, z), Vector3(l, .022, .24), -.12], [Vector3(-l * .5, y, z), Vector3(.012, .13, .28), 0.0], [Vector3(l * .5, y, z), Vector3(.012, .13, .28), 0.0], [Vector3(-l * .3, y - .1, z - .02), Vector3(.02, .2, .1), .2], [Vector3(l * .3, y - .1, z - .02), Vector3(.02, .2, .1), .2]]: var mi := MeshInstance3D.new(); var b := BoxMesh.new(); b.size = q[1]; mi.mesh = b; mi.material_override = m; mi.position = q[0]; mi.rotation.x = q[2]; add_child(mi); asas.append(mi)
 
-## escreve a matricula sobre as superficies com o material 'matricula'
+## poe uma chapa portuguesa (chapa.gd) por cima das superficies com o material 'matricula', com a inclinacao que elas tem
 func _matriculas(malha: MeshInstance3D) -> void:
 	for i in malha.mesh.get_surface_count():
 		var o := malha.mesh.surface_get_material(i)
 		if o == null or o.resource_name != "matricula": continue
-		var a := malha.mesh.surface_get_arrays(i)[Mesh.ARRAY_VERTEX] as PackedVector3Array
+		var ar := malha.mesh.surface_get_arrays(i); var a := ar[Mesh.ARRAY_VERTEX] as PackedVector3Array; var ns := ar[Mesh.ARRAY_NORMAL] as PackedVector3Array
 		for lado in [-1.0, 1.0]:
-			var cx := AABB(); var n := 0
-			for q in a:
-				if signf(q.z) == lado: cx = AABB(q, Vector3.ZERO) if n == 0 else cx.expand(q); n += 1
+			var cx := AABB(); var n := 0; var fora := Vector3.ZERO
+			for k in a.size():
+				if signf(a[k].z) != lado: continue
+				cx = AABB(a[k], Vector3.ZERO) if n == 0 else cx.expand(a[k]); n += 1
+				if ns[k].z * lado > .6: fora += ns[k]
 			if n == 0: continue
-			var l := Label3D.new(); l.font_size = 96; l.pixel_size = cx.size.x / 560.0; l.set_meta("px", l.pixel_size); l.outline_size = 0; l.modulate = Color(.02, .02, .025); l.shaded = true; l.position = cx.get_center() + Vector3(0, 0, lado * (cx.size.z * .5 + .004)); l.rotation.y = 0.0 if lado > 0 else PI; l.layers = 2; add_child(l); chapas.append(l)
+			fora.x = 0; fora = fora.normalized() if fora.length() > .1 else Vector3(0, 0, lado); var c := cx.get_center(); var alem := 0.0
+			for q in a: if signf(q.z) == lado: alem = maxf(alem, (q - c).dot(fora))
+			var ch := Chapa.nova(c + fora * alem, fora, cx.size.x); add_child(ch); chapas.append(ch)
 	por_matricula(d.get("matricula", Garagem.MATRICULA))
 var capota: Capota      # so no S2000
-var chapas: Array[Label3D] = []
-## as letras encolhem se a matricula for mais larga do que a de origem, para nao sairem da chapa
-func por_matricula(t: String) -> void:
-	for l in chapas:
-		var f := ThemeDB.fallback_font; l.text = t; l.pixel_size = float(l.get_meta("px")) * minf(1.0, f.get_string_size(Garagem.MATRICULA, HORIZONTAL_ALIGNMENT_LEFT, -1, 96).x / maxf(f.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, 96).x, 1))
+var chapas: Array[Chapa] = []
+func por_matricula(t: String) -> void: for l in chapas: l.escrever(t)
 
 ## quanto as molas cedem com o carro parado, a frente e atras; a suspensao fica presa essa diferenca acima, para a roda assentar no sitio do modelo
 const ASSENTA := [.068, .056]
