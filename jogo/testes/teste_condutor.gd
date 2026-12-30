@@ -1,10 +1,11 @@
 extends RefCounted
 ## condutor sentado: ha sempre uma mao no aro, elas trocam de sitio quando ele roda muito, o corpo mexe-se, e so se ve quando faz falta.
-## Com ecra: condutor fotos [id...] guarda /tmp/cond_ID_N.jpg; condutor filme ID VISTA (0 lado, 1 frente, 2 dentro, 3 jogo) guarda /tmp/filme/N.jpg, a 15 por segundo
+## Com ecra: condutor fotos [id...] guarda /tmp/cond_ID_N.jpg; condutor preparado (com AQUECE=1) conta o que a placa ainda tem de preparar; condutor filme ID VISTA (0 lado, 1 frente, 2 dentro, 3 jogo) guarda /tmp/filme/N.jpg, a 15 por segundo
 func correr(t, op) -> void:
 	var p = t.principal
 	if op.size() and op[0] in ["fotos", "filme"]: await _imagens(t, op); return
 	if op.size() and op[0] == "custo": await _custo(t); return
+	if op.size() and op[0] == "preparado": await _preparado(t); return
 	for q in Garagem.CARROS:
 		p.gar.atual = q.id; p.atualizar_carro(); var c: Carro = p.carro; await t.passos(5)
 		if c.mota: t.ok(q.id + ": a mota nao tem condutor de carro", c.condutor == null); continue
@@ -33,6 +34,13 @@ func correr(t, op) -> void:
 func _custo(t) -> void:
 	var p = t.principal; p.gar.atual = "s2000"; p.atualizar_carro(); var d: Condutor = p.carro.condutor; var t0 := Time.get_ticks_usec(); for i in 5000: d.passo(.016, Vector3.ZERO, true); d.posar()
 	var us := Time.get_ticks_usec() - t0; print("  condutor: %.3f ms por imagem no processador" % (us / 5e6)); t.ok("custa menos de 0,3 ms", us < 1500000)
+## com ecra e AQUECE=1: abrir a capota do S2000 com o condutor a vista nao pode obrigar a placa a preparar nada
+func _preparado(t) -> void:
+	var p = t.principal; p.gar.atual = "s2000"; p.atualizar_carro(); var c: Carro = p.carro; p.hora = 12.0; p.jogar(); p.set_process(false); c.freeze = true; await t._carregado(c.global_position); c.capota.por(false)
+	p.cam.global_transform = Transform3D(Basis(), c.global_transform * Vector3(-1.45, 1.40, 0)); p.cam.look_at(c.global_transform * Vector3(-.3, .83, .25)); for i in 8: await t.get_tree().process_frame
+	var cc: Node3D = c.condutor; cc.visible = false; c.capota.por(true); for i in 8: await t.get_tree().process_frame
+	var a: Array = t._prep(); cc.visible = true; for i in 8: await t.get_tree().process_frame
+	var b: Array = t._prep(); print("  preparacoes antes e depois: ", a, " ", b); t.ok("o condutor ve-se", cc.is_visible_in_tree()); t.ok("nada por preparar quando o condutor aparece", a.slice(0, 4) == b.slice(0, 4))      # a quinta conta, a afinacao, faz-se em segundo plano e nao para a imagem
 func _imagens(t, op) -> void:
 	var p = t.principal; p.hud.visible = false; p.painel.visible = false; p.jogando = false; p.hora = 15; var filme: bool = op[0] == "filme"; var W := t.get_viewport() as Viewport; DirAccess.make_dir_absolute("/tmp/filme")
 	for id in (op.slice(1, 2) if filme else op.slice(1)):
