@@ -10,7 +10,7 @@ func preparar(principal) -> void:
 	for i in 4:
 		var e := GPUParticles3D.new(); var pm := ParticleProcessMaterial.new(); pm.direction = Vector3(0, .8, 1); pm.spread = 35; pm.initial_velocity_min = .4; pm.initial_velocity_max = 1.6; pm.gravity = Vector3(0, .5, 0); pm.damping_min = .6; pm.damping_max = 1.4; pm.angle_max = 360; pm.scale_min = .5; pm.scale_max = 1.0; var cv := Curve.new(); cv.max_value = 3; cv.add_point(Vector2(0, .5)); cv.add_point(Vector2(1, 3)); var ct := CurveTexture.new(); ct.curve = cv; pm.scale_curve = ct; var gr := Gradient.new(); gr.colors = PackedColorArray([Color(1, 1, 1, .85), Color(1, 1, 1, .5), Color(1, 1, 1, 0)]); gr.offsets = PackedFloat32Array([0, .4, 1]); var gt := GradientTexture1D.new(); gt.gradient = gr; pm.color_ramp = gt
 		e.process_material = pm; e.draw_pass_1 = qm; e.amount = 44; e.lifetime = 1.5; e.local_coords = false; e.emitting = false; e.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; e.visibility_aabb = AABB(Vector3(-14, -4, -14), Vector3(28, 12, 28)); add_child(e); fumo.append(e)
-	# fumo preto do escape de um gasoleo puxado: um so emissor, 26 bolas pequenas, ligado apenas nos carros com 'fumo_preto' e parado o resto do tempo
+	# fumo preto do escape de um gasoleo puxado: um so emissor, ligado apenas nos carros com 'fumo_preto' e parado o resto do tempo. O tamanho escolhe-se em _nuvem
 	preto = GPUParticles3D.new(); var pp: ParticleProcessMaterial = fumo[0].process_material.duplicate(); pp.direction = Vector3(0, .25, 1); pp.spread = 14; pp.initial_velocity_min = 1.0; pp.initial_velocity_max = 2.6; pp.gravity = Vector3(0, .9, 0); pp.scale_min = .28; pp.scale_max = .55; pp.color = Color(.022, .021, .020, .95)
 	preto.process_material = pp; preto.draw_pass_1 = qm; preto.amount = 26; preto.lifetime = 1.3; preto.local_coords = false; preto.emitting = false; preto.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; preto.visibility_aabb = AABB(Vector3(-14, -4, -14), Vector3(28, 12, 28)); add_child(preto)
 func limpar() -> void:
@@ -18,9 +18,15 @@ func limpar() -> void:
 	ant = [null, null, null, null]
 ## chamado ao trocar de carro
 func ligar(c: Carro) -> void:
-	(preto.process_material as ParticleProcessMaterial).color = Color(.60, .64, .72, .34) if c.d.has("fumo_azul") else Color(.022, .021, .020, .95)
+	_nuvem(c)
 	_esperar(); fila.clear(); dados = []; chapa = null; malha = c.find_child("exterior", true, false); orig = malha.mesh; c.embateu.connect(_embate); _ler_malha(); _ler_pecas()
 
+## 'fumo_preto' 1 (Golf 3): 26 bolas pequenas. 2 (Golf IV): 72 bolas maiores, mais opacas e que duram mais, ainda menos de metade do fumo dos quatro pneus
+func _nuvem(c: Carro) -> void:
+	var m: ParticleProcessMaterial = preto.process_material; var forte: bool = c.d.get("fumo_preto", 0.0) > 1; var n := 72 if forte else 26
+	m.color = Color(.60, .64, .72, .34) if c.d.has("fumo_azul") else Color(.012, .011, .010, 1) if forte else Color(.022, .021, .020, .95)
+	m.scale_min = .42 if forte else .28; m.scale_max = .85 if forte else .55; m.initial_velocity_max = 3.4 if forte else 2.6; preto.lifetime = 1.7 if forte else 1.3
+	if preto.amount != n: preto.amount = n
 func passo(dt: float) -> void:
 	var c: Carro = p.carro; var q: int = p.d.qualidade
 	for i in 2:      # uma sacudidela por eixo ao subir a uma lomba
@@ -46,7 +52,8 @@ func passo(dt: float) -> void:
 ## quanto fuma: nada ate perto da linha vermelha, muito no corte; ao pisar a fundo em baixa rotacao larga so uma baforada
 func _preto(c: Carro, dt: float, q: int) -> void:
 	var f: float = c.d.get("fumo_preto", 0.0); var az: float = c.d.get("fumo_azul", 0.0); var k := 0.0
-	if f > 0 and q > 0 and c.motor_ligado: k = f * smoothstep(.55, .95, c.acel) * maxf(smoothstep(c.d.rpm_max * .84, c.d.rpm_max * .97, c.rpm), .35 * (1 - c.turbo) * smoothstep(1100, 1600, c.rpm))
+	var forte := f > 1; f = minf(f, 1)      # o forte comeca mais cedo e larga uma baforada maior
+	if f > 0 and q > 0 and c.motor_ligado: k = f * smoothstep(.55, .95, c.acel) * maxf(smoothstep(c.d.rpm_max * (.74 if forte else .84), c.d.rpm_max * (.92 if forte else .97), c.rpm), (.7 if forte else .35) * (1 - c.turbo) * smoothstep(1100, 1600, c.rpm))
 	if f > 0 and q > 0 and c.motor_ligado and c.pede_fumo: k = f      # tecla F
 	if az > 0 and q > 0 and c.motor_ligado: k = az * (.12 + .5 * c.acel * (1 - .6 * smoothstep(8, 20, absf(c.vel))))      # motor a dois tempos: queima oleo com a gasolina
 	preto_k = lerpf(preto_k, k, 1 - exp(-dt / (.06 if k > preto_k else .18))); preto.emitting = preto_k > .06

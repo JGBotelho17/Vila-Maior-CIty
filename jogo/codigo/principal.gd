@@ -168,7 +168,7 @@ func _unhandled_input(e: InputEvent) -> void:
 	if e.is_action_pressed("hora"): avancar_hora(fmod(hora + 1.0, 24.0)); dizer("%02d:%02d" % [int(hora), int(fmod(hora, 1) * 60)])
 	if e.is_action_pressed("fps"): fps_v = not fps_v; fps_l.visible = fps_v
 	if e.is_action_pressed("gravar"): gravar(); dizer("Progresso gravado")
-	if e.is_action_pressed("aceitar"):      # F: primeiro o que houver para aceitar; sem nada, faz fumo no Golf IV enquanto estiver carregada
+	if e.is_action_pressed("aceitar"):      # F: primeiro o que houver para aceitar; sem nada, faz fumo nos carros com fumo_preto enquanto estiver carregada
 		if trab.ha_que_aceitar() or carro.d.get("fumo_preto", 0.0) <= 0: trab.aceitar()
 		elif d.qualidade == 0: dizer("Na qualidade Baixa não há fumo")
 		else: carro.pede_fumo = true
@@ -390,7 +390,7 @@ func _physics_process(dt: float) -> void:
 		virado = virado + dt if carro.global_transform.basis.y.y < .45 and carro.linear_velocity.length() < 2 else 0.0
 		if virado > 2.5 and not trab.fase in ["contagem", "luzes"]: virado = 0; corte(); _repor_estrada()
 		if mundo.no_rio(carro.global_position):
-			if not trab.fase in ["contagem", "luzes"]: corte(); _repor_estrada(_seco); dizer("O carro caiu ao rio e voltou à estrada")
+			if not trab.fase in ["contagem", "luzes"]: corte(); _repor_estrada(_seco); dizer("O veículo caiu ao rio e voltou à estrada")
 		elif mundo.superficie(int(carro.global_position.x), int(carro.global_position.z)) in [1, 2]: _seco = carro.global_position
 		if carro.global_position.y < mundo.altura(carro.global_position.x, carro.global_position.z) - 3 or not mundo.no_mapa(carro.global_position.x, carro.global_position.z, 12): dizer("Limite do mapa"); var dentro := mundo.para_dentro(Vector2(carro.global_position.x, carro.global_position.z), 28); carro.global_position = Vector3(dentro.x, carro.global_position.y, dentro.y); _repor_estrada()
 
