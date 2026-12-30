@@ -62,6 +62,7 @@ Não são precisos conectores, chaves nem contas pagas.
 O código tem linhas compridas e poucos comentários, em português. Segue o estilo do ficheiro.
 
 ## 4. Ponto de situação
+A 0.39 traz o condutor dentro dos carros, o piloto das motas com movimento, a égua, o Grande Punto redesenhado, o fumo do Golf IV na tecla F e o aviso das paragens (causa por provar).
 A 0.38 traz a Famel XF-17 no cais da Rua da Ribeirinha, mais ruas pequenas de Vila Maior, o cruzeiro à escala, a matrícula portuguesa e o rádio sem emissoras incluídas.
 
 A 0.37 refaz mais ruas a partir dos vídeos (Fonte Fria, Avenida do Padrão, Doutor Ferreira Pinto, Lobel, Cedofeita, Cruz, a estrada da outra ponte da A32, Agras, Quintã, Fontenário, Serrão e Marzido), traz o Golf IV PD150, o Golf 3, o Grande Punto e o Supra no lugar de quatro carros antigos, menus novos, o verde à volta do mapa e um limite de FPS que volta a subir. **O mapa da 0.37 ainda não está no ramo `dados-do-mapa`: é preciso gerá-lo.**
