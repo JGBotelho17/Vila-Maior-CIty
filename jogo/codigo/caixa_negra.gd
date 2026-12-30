@@ -22,7 +22,7 @@ func _process(_dt: float) -> void:
 	if t > 0 or p == null or p.carro == null: return
 	t = 2.0; if seguro: onde = p.estado(); espaco = p.espaco
 	var c: Carro = p.carro; var o := c.global_position
-	resumo = "%s em (%.0f, %.0f, %.0f) a %.0f km/h, dano %.2f, hora %.1f, camara %d, %d FPS, memoria %d MB, video %d MB, zonas %d + %d a preparar, prova %s, materiais %d%s" % [p.gar.atual, o.x, o.y, o.z, c.vel * 3.6, c.dano, p.hora, p.cam.modo, Engine.get_frames_per_second(), OS.get_static_memory_usage() / 1048576, Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED) / 1048576, p.mundo.blocos.size(), p.mundo.pedidos.size(), p.trab.fase, Aquecer.contas(), _resumo_soluços()]
+	resumo = "%s em (%.0f, %.0f, %.0f) a %.0f km/h, dano %.2f, hora %.1f, camara %d, %d FPS, memoria %d MB, video %d MB, zonas %d + %d a preparar, prova %s, materiais %d, limite %d, placa %.1f ms%s" % [p.gar.atual, o.x, o.y, o.z, c.vel * 3.6, c.dano, p.hora, p.cam.modo, Engine.get_frames_per_second(), OS.get_static_memory_usage() / 1048576, Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED) / 1048576, p.mundo.blocos.size(), p.mundo.pedidos.size(), p.trab.fase, Aquecer.contas(), Engine.max_fps, RenderingServer.viewport_get_measured_render_time_gpu(p.get_viewport().get_viewport_rid()), _resumo_soluços()]
 	print("%.0f s: %s" % [Time.get_ticks_msec() / 1000.0, resumo])
 ## a imagem mais demorada de cada 2 s e a parte do jogo que a demorou: diz de onde vem um soluco sem ser preciso o PC de quem o sentiu
 var _ult := 0; var _media := 8.0; var _pior := 0.0; var _de := ""; var _longas := 0; var _paragens: Array = []; var _segue := 0

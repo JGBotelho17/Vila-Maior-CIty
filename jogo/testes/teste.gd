@@ -386,7 +386,18 @@ func engasgos(op) -> void:
 		var mx := {}; for q in pior: for z in q[2]: if z[0] > mx.get(z[1], [0])[0]: mx[z[1]] = [z[0], q[1]]
 		for k in mx: print("    maximo de %s: %.1f ms no quadro %d" % [k, mx[k][0], mx[k][1]])
 	pior.sort_custom(func(a, b): return a[0] > b[0]); for q in pior.slice(0, 25): print("    %.1f ms no quadro %d: %s" % [q[0], q[1], ", ".join(q[2].slice(0, 4).map(func(z): return "%s %.1f" % [z[1], z[0]]))])
-	print("    transito: %d carros" % p.transito.carros.filter(func(z): return z.visible).size()); t.sort(); var n := t.size(); print("  %d quadros em %.0f m: medio %.1f ms, 99%% %.1f ms, 99,9%% %.1f ms, pior %.1f ms" % [n, s, t[n / 2], t[int(n * .99)], t[int(n * .999)], t[-1]]); ok("ritmo das imagens", [p.cadencia(240, 174, 0), p.cadencia(165, 160, 0), p.cadencia(165, 110, 0), p.cadencia(60, 50, 0), p.cadencia(240, 119, 120), p.cadencia(-1, 90, 0), p.cadencia(240, 90, 120), p.cadencia(240, 61, 80), p.cadencia(240, 80, 80, 9.9), p.cadencia(240, 80, 80, 5.0), p.cadencia(240, 120, 120, 2.5), p.cadencia(240, 60, 0)] == [120, 0, 83, 0, 120, 0, 80, 80, 80, 120, 0, 0]); ok("sem paragens acima de 20 ms", t[-1] < 20, "%.1f ms" % t[-1])
+	print("    transito: %d carros" % p.transito.carros.filter(func(z): return z.visible).size()); t.sort(); var n := t.size(); print("  %d quadros em %.0f m: medio %.1f ms, 99%% %.1f ms, 99,9%% %.1f ms, pior %.1f ms" % [n, s, t[n / 2], t[int(n * .99)], t[int(n * .999)], t[-1]]); ok("ritmo das imagens", [p.cadencia(240, 174, 0), p.cadencia(165, 160, 0), p.cadencia(165, 110, 0), p.cadencia(60, 50, 0), p.cadencia(240, 119, 120), p.cadencia(-1, 90, 0), p.cadencia(240, 90, 120), p.cadencia(240, 61, 80), p.cadencia(240, 80, 80, 9.9), p.cadencia(240, 80, 80, 5.0), p.cadencia(240, 120, 120, 2.5), p.cadencia(240, 60, 0), p.cadencia(240, 101, 0), p.cadencia(240, 100, 120)] == [120, 0, 83, 0, 120, 0, 80, 80, 80, 120, 0, 0, 120, 120]); _ritmo(p); ok("sem paragens acima de 20 ms", t[-1] < 20, "%.1f ms" % t[-1])
+
+## o limite de FPS ao longo do tempo: consegue = o que o PC daria sem limite em cada 5 s, num ecra de 240 Hz
+func _ritmo(p) -> void:
+	var corre := func(consegue: Array, custo: float) -> Array:
+		p.j_cad = 0; p.calma = 1; var a := 0; var l := []
+		for c in consegue: a = p.passo_cad(240.0, minf(c, a if a > 0 else 240), a, custo); l.append(a)
+		return l
+	var dono: Array = corre.call([135, 140, 101, 115, 118, 108, 96, 125, 130, 130], 7.8); ok("uma descida curta nao baixa o limite", dono.all(func(x): return x == 120), dono)
+	var volta: Array = corre.call([135, 85, 85, 85] + range(16).map(func(_i): return 140), 11.0); ok("depois de uma zona pesada volta aos 120", 80 in volta and volta[-1] == 120, volta)
+	var pesado: Array = corre.call(range(120).map(func(_i): return 88), 11.0); var trocas := 0; for i in range(1, pesado.size()): trocas += int(pesado[i] != pesado[i - 1])
+	ok("numa zona sempre pesada nao anda a saltar", trocas <= 8, "%d trocas em 10 minutos" % trocas)
 
 ## pancadas: conduz a primeira prova e escreve o movimento vertical entre dois pontos do percurso
 func pancadas(op) -> void:

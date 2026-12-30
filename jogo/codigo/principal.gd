@@ -270,7 +270,7 @@ func aplicar() -> void:
 	v.msaa_3d = [Viewport.MSAA_DISABLED, Viewport.MSAA_DISABLED, Viewport.MSAA_2X, Viewport.MSAA_4X][q]; v.scaling_3d_mode = Viewport.SCALING_3D_MODE_FSR2 if q < 2 or d.escala > 0 else Viewport.SCALING_3D_MODE_BILINEAR; q_ativa = q; esc_ativa = d.escala; alivio = 0; pendente = false; _escala(); v.use_taa = q >= 2 and d.escala == 0; if v.scaling_3d_mode == Viewport.SCALING_3D_MODE_FSR2: v.msaa_3d = Viewport.MSAA_DISABLED
 	mundo.raio = [700, 1000, 1400, 2000][q]; mundo.densidade_erva([0, 95, 150, 190][q]); mundo.mat_imp.set_shader_parameter("fim", [700.0, 1000.0, 1500.0, 2200.0][q]); sol.directional_shadow_max_distance = [110, 170, 260, 340][q]; sol.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS if q == 0 else DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS; RenderingServer.directional_shadow_atlas_set_size([2048, 3072, 4096, 6144][q], true); carro.sonda.visible = q >= 2; for l in carro.farois: l.shadow_enabled = q >= 1
 	var vs := DisplayServer.VSYNC_ENABLED if d.vsync else DisplayServer.VSYNC_DISABLED; if DisplayServer.window_get_vsync_mode() != vs: DisplayServer.window_set_vsync_mode(vs)
-	Engine.max_fps = 0; t_cad = -4; n_cad = 0; g_cad = 0; folgas = 0; print("Graficos: qualidade %d, escala %d, automatico %s, vsync %s, ritmo %s" % [q, d.escala, d.ajuste, d.vsync, d.ritmo]); volumes(); ajudas(); transito.maximo = [0, 7, 14, 20][d.transito]; if q == 0: transito.maximo = mini(transito.maximo, 9)
+	Engine.max_fps = 0; t_cad = -4; n_cad = 0; g_cad = 0; j_cad = 0; calma = 1; print("Graficos: qualidade %d, escala %d, automatico %s, vsync %s, ritmo %s" % [q, d.escala, d.ajuste, d.vsync, d.ritmo]); volumes(); ajudas(); transito.maximo = [0, 7, 14, 20][d.transito]; if q == 0: transito.maximo = mini(transito.maximo, 9)
 ## os canais do carro e da rua leem d.vol_carro e d.vol_rua em som.gd, a cada imagem
 func volumes() -> void: AudioServer.lock(); AudioServer.set_bus_volume_db(0, linear_to_db(maxf(d.vol, .001))); AudioServer.unlock()
 ## ajudas a conducao: 0 completas, 1 desportivas (deixam derrapar e amparam), 2 desligadas
@@ -319,22 +319,29 @@ func aliviar() -> void:
 	pendente = true; guardar_def()
 ## Num ecra de 240 Hz com o jogo a 174 FPS, umas imagens ficam um ciclo do ecra e outras dois: ve-se como solucos, mesmo com a media alta.
 ## E sem limite a placa grafica fica sempre a 100 %: qualquer outro programa a usa-la prende uma imagem. Quando nao se chega ao ritmo do ecra passa-se para metade ou um terco dele, desde que fique em 80 ou mais
-## No registo de 30/12 o limite saltava entre 80 e nenhum: agora, depois de posto, so muda quando o passo seguinte tambem serve; e sobe se a placa tiver folga em 10 s seguidos
-var t_cad := 0.0; var n_cad := 0; var g_cad := 0.0; var folgas := 0
+## No registo de 30/12 uma descida curta a 96 FPS punha o limite em 80 e ele nunca mais subia. Agora so desce abaixo de 80 % do limite, e volta a subir:
+## ao fim de 10 s se a placa tiver folga, ou de 60 s para experimentar. Se tiver de descer outra vez, espera o dobro ate tentar de novo
+var t_cad := 0.0; var n_cad := 0; var g_cad := 0.0; var j_cad := 0; var calma := 1
 func _cadencia(dt: float) -> void:
 	if not d.ritmo or teste or dt > .5: return
 	t_cad += dt; if t_cad > 0: var v := get_viewport().get_viewport_rid(); n_cad += 1; g_cad += maxf(RenderingServer.viewport_get_measured_render_time_gpu(v), RenderingServer.viewport_get_measured_render_time_cpu(v) + RenderingServer.get_frame_setup_time_cpu() + 2.0)
 	if t_cad < 5: return
-	var f := n_cad / t_cad; var g := g_cad / maxi(n_cad, 1); t_cad = 0; n_cad = 0; g_cad = 0; var n := cadencia(DisplayServer.screen_get_refresh_rate(DisplayServer.window_get_current_screen()), f, Engine.max_fps, g)
-	folgas = folgas + 1 if Engine.max_fps > 0 and (n == 0 or n > Engine.max_fps) else 0; if folgas == 1: return
-	if n != Engine.max_fps: Engine.max_fps = n; t_cad = -2; folgas = 0; print("Ritmo das imagens: %d por segundo" % n)
-## f: FPS medidos; atual: limite posto (0 nenhum); g: ms que cada imagem custa. Devolve o limite novo
+	var f := n_cad / t_cad; var g := g_cad / maxi(n_cad, 1); t_cad = 0; n_cad = 0; g_cad = 0; var n := passo_cad(DisplayServer.screen_get_refresh_rate(DisplayServer.window_get_current_screen()), f, Engine.max_fps, g)
+	if n != Engine.max_fps: print("Ritmo das imagens: %d por segundo, estava a %.0f FPS e %.1f ms por imagem" % [n, f, g]); Engine.max_fps = n; t_cad = -2
+## uma medida de 5 s: devolve o limite a usar a seguir
+func passo_cad(ecra: float, f: float, atual: int, g: float) -> int:
+	j_cad += 1; var n := cadencia(ecra, f, atual, g); if n == atual and atual > 0 and ecra / atual > 2.5 and j_cad >= 3 * calma: n = cadencia(ecra, f, atual, 0.0)
+	if atual > 0 and (n == 0 or n > atual) and j_cad * 2 < calma: return atual
+	if n > 0 and (atual == 0 or n < atual): calma = mini(calma * 2, 16)
+	if n != atual: j_cad = 0
+	return n
+## f: FPS medidos; atual: limite posto (0 nenhum); g: ms que cada imagem custa. Devolve o limite que serve
 static func cadencia(ecra: float, f: float, atual: int, g := 99.0) -> int:
 	if ecra < 100: return atual
-	if atual == 0: var n := roundi(ecra / ceilf(ecra / (f * 1.08))); return n if f < ecra * .9 and n >= 80 else 0
+	if atual == 0: var n := roundi(ecra / ceilf(ecra * .8 / f)); return n if f < ecra * .8 and n >= 80 else 0
 	var k := roundi(ecra / atual); var menos := roundi(ecra / (k + 1))
-	if f < atual * .9: return menos if menos >= 80 else atual
-	if k > 1 and f > atual * .97 and g < .7 * 1000.0 * (k - 1) / ecra: return roundi(ecra / (k - 1)) if k > 2 else 0
+	if f < atual * .8: return menos if menos >= 80 else atual
+	if k > 1 and f > atual * .97 and g < .9 * 1000.0 * (k - 1) / ecra: return roundi(ecra / (k - 1)) if k > 2 else 0
 	return atual
 func _escala() -> void: get_viewport().scaling_3d_scale = [.67, .85, 1.0, 1.0][q_ativa] * [1.0, .77, .67][esc_ativa] * [1.0, .85, .72][alivio]
 
