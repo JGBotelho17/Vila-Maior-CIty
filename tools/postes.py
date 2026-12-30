@@ -5,9 +5,10 @@ import math
 import numpy as np, shapely
 from shapely.geometry import LineString, Point
 LARGA = 8.6; VAO = 58; LUZ, FIO = 8.05, 7.7       # largura a partir da qual o candeeiro e de aco, vao maximo, altura dos cabos no poste de betao e no de madeira
+ACO = ('Rua Doutor Ferreira Pinto',)       # mais estreitas do que LARGA, mas com candeeiros de aco no video
 def betao(m, r):
     """Pormenores do candeeiro: betao nas ruas de casas do mapa principal, aco nas largas e nas faixas."""
-    if not m.locais.ativo(m) or r.cls not in ('residential', 'tertiary') or r.w >= LARGA: return {}
+    if not m.locais.ativo(m) or r.cls not in ('residential', 'tertiary') or r.w >= LARGA or r.name in ACO: return {}
     return dict(b=1, rua=id(r))
 def vao(m, a, b, ha, hb, lados=(0,), casas=None):
     """Um vao de cabos entre dois postes (x, y, z), com a barriga do peso. Nao passa por dentro das casas."""

@@ -31,6 +31,20 @@
 - Portagens de Gião e Canedo (A32) e de Sandim (A41): Via Verde sem parar e vias de pagamento com barreira. Real, pela fotografia aérea e pelos dados abertos: sítio, cinco vias, sentidos e tamanho da cobertura. Aproximado: alturas, cores, letreiros, cabinas e preço (1 €). Substitui a decisão antiga de não ter cancelas; em provas e fugas ficam abertas.
 - Testes novos: `autoestradas`, `autoestrada_a_fundo` e `portagens`. Bateria completa com tudo junto, em Linux, sem placa gráfica e sem as missões: 70 de 71 sem falhas. Falhou `choques`, por acaso como antes (2 de 80 carros batidos subiram demais), e passou nas duas repetições. FPS junto às praças por medir numa placa gráfica a sério.
 
+## Depois da 0.36, ainda sem versão: Rua do Lobel e Rua de Cedofeita
+- **O mapa mudou:** é preciso gerá-lo.
+- Visto nos vídeos do dono do projeto, só como referência: guardas azuis da ponte sobre a A32, guardas metálicas, taludes, setas, linhas, eucaliptos à beira da estrada, abrigo de autocarro, cores de casas e muros. As imagens dos vídeos não estão no repositório.
+- Estimado: alturas e o sítio exato de cada guarda, talude, árvore e mudança de muro (pode falhar uns metros). Junto à curva a seguir à mata, o mapa tem casas dos dois lados onde o vídeo mostra árvores; ficaram como estavam.
+- Peso, nas mesmas vistas, no mapa completo e sem placa gráfica: até 5 % mais triângulos na mata nova do que antes desta mudança; a vista mais pesada das duas ruas ficou igual (3,28 milhões). **FPS por medir numa placa gráfica.**
+- Testes, em Linux, sem placa gráfica, no mapa completo: 33 escolhidos entre os que dependem do mapa e os rápidos, todos passaram. A bateria completa e as missões não foram corridas.
+
+## Depois da 0.36, ainda sem versão: Rua da Fonte Fria, Avenida do Padrão e Rua Doutor Ferreira Pinto
+- **O mapa mudou:** é preciso gerá-lo.
+- Visto nos vídeos do dono do projeto, só como referência: cores, telhas e pisos de casas, muros, redes, postes, palmeiras, ciprestes, setas da curva, passeios, passadeiras, candeeiros de aço e prédios. As imagens dos vídeos não estão no repositório.
+- Estimado: alturas e o sítio exato de cada poste, árvore, passadeira e mudança de muro (pode falhar uns metros). Os prédios da Rua Doutor Ferreira Pinto têm a altura certa, mas não as varandas redondas.
+- Peso, nas mesmas vistas, em mapa de ensaio e sem placa gráfica: até 1,5 % mais triângulos do que na 0.36 e até 22 chamadas de desenho a mais. **FPS por medir numa placa gráfica.**
+- Testes, em Linux, sem placa gráfica, no mapa completo: 32 escolhidos entre os que dependem do mapa e os rápidos, todos passaram. A bateria completa e as missões não foram corridas.
+
 ## Novo na 0.36: Rua do Larvão a partir do vídeo
 - **O mapa mudou:** é preciso gerá-lo.
 - Visto no vídeo do dono do projeto, só como referência: cores e forma das casas, muros, portões, redes, mata, postes, linhas e remendos do alcatrão. As imagens do vídeo não estão no repositório.
