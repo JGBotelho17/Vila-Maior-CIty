@@ -27,10 +27,46 @@ def pinta(p, n, z):
     if m.any(): c[m] *= (1+.25*np.clip(pil.ruido(p[m], 90, 2), -1, 1))[:,None]
     sombra = np.clip(1+pil.pregas(p, z)*34, .68, 1.14); return np.clip(c*(sombra*(1+.05*pil.ruido(p, 420, 1)+.04*pil.ruido(p, 60, 2)))[:,None], 0, 1)
 pil.pinta = pinta; pil.PALA = False; pil.FOLGA['mao'] = .003
+# capacete integral moderno: uma casca por direcoes a partir do centro, a viseira por cima e o forro por baixo. Desenho proprio, sem marcas
+CAP = V(0,1.655,-.060)
+def sml(a, b, x): t = np.clip((x-a)/(b-a), 0, 1); return t*t*(3-2*t)
+def visor(la, lo):      # > 0 dentro da viseira: alta a frente, a afilar ate ao eixo, ao lado da cabeca
+    a = np.abs(lo)/1.50; ci = .50-.30*a**2.2; ba = -.235+.10*a**2; return np.minimum(np.minimum(ci-la, la-ba), (1-a)*.9)
+def casca(la, lo):
+    d = np.stack([np.cos(la)*np.sin(lo), np.sin(la), -np.cos(la)*np.cos(lo)], -1); fr = np.cos(lo); ex = np.where(d[...,2:] < 0, V(.128,.150,.158), V(.128,.150,.150)); ex[...,1] = np.where(d[...,1] < 0, .175, .150)
+    r = (np.abs(d/ex)**2.25).sum(-1)**(-1/2.25)
+    r = r+.016*sml(-.25,-.48,la)*np.exp(-(lo/.62)**2)-.007*sml(-.25,-.7,la)*np.exp(-((np.abs(lo)-1.35)/.5)**2)      # queixeira a frente, faces mais metidas
+    r = r+.007*sml(-.27,-.33,la)*sml(-.62,-.52,la)*np.exp(-(lo/.95)**6)      # labio por baixo da viseira
+    ab = np.abs(np.abs(lo)-np.pi); r = r+.017*sml(.22,.50,la)*sml(.86,.60,la)*sml(1.05,.55,ab)      # aba atras
+    for x0 in (-.30,.30): r = r+.007*np.exp(-((d[...,0]/np.maximum(np.cos(.95),.1)-x0)/.13)**4)*sml(.72,.82,la)*sml(1.18,1.02,la)*(fr > 0)      # entradas de ar no alto
+    v = visor(la, lo); r = r-.0035*sml(-.02,.012,v)
+    return d, r
+def pinta_capacete(la, lo):
+    c = np.tile(V(.80,.81,.82), la.shape+(1,)); a = np.abs(lo); GR, VM, PR = V(.050,.053,.060), V(.62,.035,.04), V(.018,.019,.022); m = lambda x, e=.006: sml(-e, e, x)[...,None]
+    def poe(k, cor): nonlocal c; c = c*(1-k)+cor*k
+    corte = -.56+.70*sml(.35,2.7,a); poe(m(corte-la), GR); poe(m(la-corte)*m(corte+.075-la), VM)      # de baixo ate atras, com risca vermelha
+    x = np.cos(la)*np.sin(lo); alto = m(la-.52); poe(alto*m(.215-np.abs(x)), GR); poe(alto*m(np.abs(x)-.215)*m(.245-np.abs(x)), VM)      # faixa no alto
+    fr = np.cos(lo) > 0
+    for x0 in (-.18,.18): poe(m(.055-np.abs(x-x0))*m(la-.86)*m(.96-la)*fr[...,None], PR)      # bocas das entradas de ar
+    poe(m(visor(la, lo)+.030), PR)      # borracha da viseira
+    return c
 def tex_capacete():
-    h, w = 512, 1024; lo, la = np.meshgrid((np.arange(w)+.5)/w*2*np.pi-np.pi, np.pi/2-(np.arange(h)+.5)/h*np.pi); c = np.tile(V(.84,.83,.79), (h,w,1)); x = np.cos(la)*np.sin(lo); t = la > -.25
-    c[t & (np.abs(x) < .17)] = V(.70,.04,.045); c[t & (np.abs(x) > .20) & (np.abs(x) < .235)] = V(.05,.05,.055); return c
-CORES = {k: V(*v[0]) for k, v in pil.MATS.items()}; CORES.update(botas=V(.085,.07,.06), bota_cor=V(.10,.085,.075), bota_preta=V(.05,.045,.042), fivela=V(.20,.20,.20), punho=BLUSAO*.7, gola=BLUSAO*.8, fita=V(.05,.05,.05), lente=V(.03,.035,.045), balaclava=V(.03,.03,.033))
+    h, w = 512, 1024; lo, la = np.meshgrid((np.arange(w)+.5)/w*2*np.pi-np.pi, np.pi/2-(np.arange(h)+.5)/h*np.pi); return pinta_capacete(la, lo)
+def faz_capacete(P, R):      # (material, vertices, uv ou None, triangulos)
+    Hc = lambda p: (np.asarray(p, float).reshape(-1,3)-H['head'])@R['head'].T+P['head']; nu, nv = 144, 84; lo = np.linspace(-np.pi, np.pi, nu+1)
+    fundo = np.arctan2(-.118+.018*sml(.6,2.6,np.abs(lo)), np.where(np.abs(lo) < 1.57, .150, .125))      # corte de baixo, mais curto atras
+    t = np.linspace(0, 1, nv)[:,None]; la = np.pi/2-.004+(fundo-np.pi/2+.004)*t; LO = np.tile(lo, (nv,1)); d, r = casca(la, LO); S = CAP+d*r[...,None]; tri = np.array(pil.grelha(nv, nu+1)); out = []
+    uv = np.stack([LO/(2*np.pi)+.5, .5-la/np.pi], -1); fora = lambda v, f: f if ((v[f].mean(1)-CAP)*np.cross(v[f[:,1]]-v[f[:,0]], v[f[:,2]]-v[f[:,0]])).sum() > 0 else f[:, ::-1]
+    v = S.reshape(-1,3); out.append(('capacete', Hc(v), uv.reshape(-1,2), fora(v, tri)))
+    e = S[-1]; meio = V(0,e[:,1].mean(),CAP[2]+.004); anel = [e, e+V(0,-.005,0)+(meio-e)*V(.03,0,.03), e+V(0,-.004,0)+(meio-e)*V(.12,0,.12), e+(meio-e)*V(.20,0,.20)+V(0,.012,0), e+(meio-e)*V(.55,0,.55)+V(0,.03,0)]      # debrum e forro
+    v = np.vstack(anel); f = np.array(pil.grelha(len(anel), nu+1)); q = np.cross(v[f[:,1]]-v[f[:,0]], v[f[:,2]]-v[f[:,0]]); out.append(('cap_debrum', Hc(v), None, f if q[:,1].sum() < 0 else f[:, ::-1]))
+    a = np.linspace(-1.47, 1.47, 49); k = np.abs(a)/1.50; ci = .50-.30*k**2.2-.006; ba = -.235+.10*k**2+.006; b = np.linspace(0, 1, 15)[:,None]; la = ba+(ci-ba)*b; LO = np.tile(a, (15,1)); d, r = casca(la, LO)
+    borda = np.minimum(np.minimum(b, 1-b)/.09, (1-np.abs(np.linspace(-1,1,49)))/.05).clip(0, 1); r = r+.0035*sml(-.02,.012,visor(la, LO))+.0005+.0042*borda**.5; v = (CAP+d*r[...,None]).reshape(-1,3); out.append(('viseira', Hc(v), None, fora(v, np.array(pil.grelha(15,49)))))
+    for x in (-1,1):      # eixo da viseira
+        an = np.linspace(0, 2*np.pi, 25)[:-1]; ds, rs = casca(np.array(.045), np.array(x*1.40)); n = nz(ds*V(1,.6,.7)); u = nz(np.cross(n, V(0,1,0))); w = np.cross(u, n); c = CAP+ds*rs
+        v = np.vstack([c+(u*np.cos(an)[:,None]+w*np.sin(an)[:,None])*ra+n*al for ra, al in ((.024,-.006),(.023,.005),(.019,.0075),(.0,.0075))]); out.append(('cap_eixo', Hc(v), None, fora(v, np.array(pil.grelha(4, 24, fecha_v=True)))))
+    return out
+CORES = {k: V(*v[0]) for k, v in pil.MATS.items()}; CORES.update(botas=V(.085,.07,.06), bota_cor=V(.10,.085,.075), bota_preta=V(.05,.045,.042), fivela=V(.20,.20,.20), punho=BLUSAO*.7, gola=BLUSAO*.8, fita=V(.05,.05,.05), lente=V(.03,.035,.045), balaclava=V(.03,.03,.033), viseira=V(.020,.026,.036), cap_debrum=V(.02,.02,.022), cap_eixo=V(.05,.053,.06))
 
 # ------------------------------------------------------------------ pose de base: sentado, maos nas 9 e um quarto (medidas do S2000, divididas pelo tamanho)
 VOL = V(0,.77,.066); INCL = .384; RAIO = .172; ANCA = V(0,.400,.400); NV = V(0,np.sin(INCL),np.cos(INCL)); TV = V(0,np.cos(INCL),-np.sin(INCL)); PE = lambda x: V(x*.105,.262,-.300)
@@ -68,7 +104,7 @@ for s in 'LR': PUNHO[s] = (VOL+V(LAD[s]*RAIO,0,0)+NV*.08)/K
 for _ in range(12):      # acertar o pulso ate o aro passar pelo meio da mao fechada
     _, P, R = posar()
     for s in 'LR': PUNHO[s] = PUNHO[s]+(VOL+V(LAD[s]*RAIO,0,0))/K-np.mean([P['finger%d-%d.%s' % (d, k, s)] for d in (2,3,4,5) for k in (1,2,3)], axis=0)-R['wrist.'+s]@nz(H['finger3-1.'+s]-H['wrist.'+s])*-.004
-pil.posar = posar; pos0, P, R = posar(); pil.fato('piloto', None); pil.pescoco(P, R); roupa = pil.recolhe(); pil.capacete(R, P); pil.bloco('capacete', 'balaclava', pil.Hp((0,1.655,-.045)), (.185,.25,.215), .9, R['head'], (16,24)); cap = pil.recolhe()
+pil.posar = posar; pos0, P, R = posar(); pil.fato('piloto', None); pil.pescoco(P, R); roupa = pil.recolhe(); cap = [('capacete', m, v, None, uv, f) for m, v, uv, f in faz_capacete(P, R)]; pil.recolhe()
 
 # ------------------------------------------------------------------ esqueleto do jogo
 LS = {s: '_e' if LAD[s] < 0 else '_d' for s in 'LR'}
@@ -134,7 +170,7 @@ for _, m, v, n, uv, f in roupa:
     f = np.asarray(f); v, t, u = reduz(v, f, np.tile(COR[m], (len(v),1)), int(len(f)*RED.get(m, .25))); w = pesos(v)
     corta(v, t, u, w)
 for _, m, v, n, uv, f in cap:
-    f = np.asarray(f); u0 = np.asarray(uv)*V(1,1/3)+V(0,2/3) if m == 'capacete' else np.tile(COR[m], (len(v),1)); v, t, u = reduz(v, f, u0, int(len(f)*(.55 if m in ('capacete','lente') else 1.0 if m in ('fita','fita_preta') and len(f) < 1500 else .16))); junta('capacete', v, t, u, rig(len(v), 'cabeca'))
+    f = np.asarray(f); u0 = np.asarray(uv)*V(1,1/3)+V(0,2/3) if uv is not None else np.tile(COR[m], (len(v),1)); v, t, u = reduz(v, f, u0, 4600 if m == 'capacete' else 10**6); junta('capacete', v, t, u, rig(len(v), 'cabeca'))
 
 # ------------------------------------------------------------------ escrever o .glb
 blob = bytearray(); G = dict(asset=dict(version='2.0', generator='build_condutor.py', copyright='Feito para o jogo sobre a malha do MakeHuman (CC0)'), accessors=[], bufferViews=[], meshes=[], nodes=[], samplers=[dict(magFilter=9729, minFilter=9987)], textures=[dict(source=0, sampler=0)], images=[dict(mimeType='image/jpeg', name='roupa')],
