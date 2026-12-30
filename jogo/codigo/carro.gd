@@ -411,7 +411,7 @@ func _process(_dt: float) -> void:
 	var f := 1.0 if freeze else Engine.get_physics_interpolation_fraction()
 	for r in rodas:
 		r.no.position = r.ponto + Vector3(0, d.raio - .12 + lerpf(r.vis_ant, r.vis, f), 0); r.no.rotation.y = lerpf(r.dir_ant, r.vis_dir, f) if r.frente else 0.0; r.no.get_meta("gira").rotation.x = -lerp_angle(r.ang_ant, r.ang, f)
-	if volante: volante.rotation = Vector3(volante.rotation.x, 0, 0); volante.basis = Basis(Vector3.RIGHT, .384) * Basis(Vector3.BACK, -direc * 4.2)
+	if volante: volante.basis = Basis(Vector3.RIGHT, -.384) * Basis(Vector3.BACK, -direc * 4.2)
 	var on := fmod(fase, .7) < .35; var E := func(n: String, e: float): if mats.has(n): mats[n].emission_energy_multiplier = e
 	E.call("luz_dia", 5.0); E.call("luz_medios", 14.0 if luz > 0 else 0.0); E.call("luz_travao", 9.0 if trav > .03 else (1.2 if luz else 0.0)); E.call("luz_presenca", 9.0 if trav > .03 and not mats.has("luz_travao") else (1.6 if luz else 0.0)); E.call("luz_pisca", 8.0 if on and pisca != 0 else 0.0); E.call("luz_marcha_atras", 5.0 if mudanca == -1 else 0.0); E.call("luz_pisca_esq", 8.0 if on and pisca in [-1, 2] else 0.0); E.call("luz_pisca_dir", 8.0 if on and pisca in [1, 2] else 0.0)
 	for l in farois: l.light_energy = [0, 9, 20][luz]; l.visible = luz > 0; l.spot_range = 75 if luz < 2 else 140; l.rotation.x = -.045 if luz < 2 else -.008
