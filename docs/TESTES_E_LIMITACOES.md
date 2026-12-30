@@ -35,7 +35,7 @@
 ## Novo na 0.38: Famel XF-17 Super
 - Moto nova, desenhada de raiz a partir de fotografias do dono do projeto, que não estão no repositório. Está no cais da Rua da Ribeirinha; chega-se lá, aceita-se e sai-se a conduzi-la. Não se compra nem aparece nos stands. Precisa de `--import`.
 - Testado em Linux, sem placa gráfica: `mota modelo pista mundo jogo` com a Famel e `modelo pista` com a KTM, `mota achado`, `garagem`, `canidio`, `ficha`, `ecras`, `fluxo`, `locais`, `som` (com a Famel), `gravacao_antiga` e `gravacao_036`.
-- `mota muros` varia de corrida para corrida e falha às vezes nas duas motos, e também com a KTM sem estas mudanças: fica uma ou duas vezes presa em 40 pancadas.
+- `mota muros` varia de corrida para corrida e falha às vezes nas duas motos, e também com a KTM sem estas mudanças: fica uma ou duas vezes presa em 40 pancadas. A Famel ficava mais (9 em quatro corridas); com a ajuda dos pés ficou 4.
 - **Som:** sintetizado e só medido, ninguém o ouviu ainda. A subir 30 % arranca, mas devagar: são 6 cavalos.
 
 ## Bateria completa da 0.37 (30/12, em Linux, sem placa gráfica, no mapa final)
