@@ -43,6 +43,12 @@
 - Portagens de Gião e Canedo (A32) e de Sandim (A41): Via Verde sem parar e vias de pagamento com barreira. Real, pela fotografia aérea e pelos dados abertos: sítio, cinco vias, sentidos e tamanho da cobertura. Aproximado: alturas, cores, letreiros, cabinas e preço (1 €). Substitui a decisão antiga de não ter cancelas; em provas e fugas ficam abertas.
 - Testes novos: `autoestradas`, `autoestrada_a_fundo` e `portagens`. Bateria completa com tudo junto, em Linux, sem placa gráfica e sem as missões: 70 de 71 sem falhas. Falhou `choques`, por acaso como antes (2 de 80 carros batidos subiram demais), e passou nas duas repetições. FPS junto às praças por medir numa placa gráfica a sério.
 
+## Novo na 0.37: Agras, Quintã, Fontenário, Serrão e Marzido
+- **O mapa mudou:** é preciso gerá-lo.
+- Visto em dois vídeos do dono do projeto, só como referência: cores e pisos de casas, muros de pedra, de blocos e de reboco, linha tracejada no Fontenário e na Quintã, taludes de terra. As imagens dos vídeos não estão no repositório.
+- Estimado: alturas e o sítio exato de cada muro (pode falhar uns metros). Faltam dois troços de muro no Fontenário, a casa da entrada da Quinta Dona Aurora, as escadas do Parque das Capelas e as palmeiras.
+- `tools/rua_fontenario.py`, `dados/medidas/vistas_fontenario.json` e muros em `vistas.json`. O gerador só pinta linhas em ruas com 5,4 m ou mais, por isso o Fontenário passou de 5,2 para 5,4 m.
+
 ## Novo na 0.37: Rua da Cruz e estrada da outra ponte da A32
 - **O mapa mudou:** é preciso gerá-lo.
 - Visto num vídeo do dono do projeto, só como referência: guardas azuis da ponte, passeios, setas da curva, vedações, pavilhão verde, casa velha de pedra, muros de blocos e de betão, cores e pisos de casas. As imagens do vídeo não estão no repositório.

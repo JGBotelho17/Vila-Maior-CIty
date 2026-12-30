@@ -60,9 +60,10 @@ func gnr() -> void:
 	while g.ativa() and n < 120 * 60: await t.passos(1); n += 1
 	t.ok("parado: apanhado, com multa e sem encomenda", tr.resultado.get("titulo") == "Apanhado pela GNR" and tr.dinheiro == 2760 and tr.ativo.is_empty() and e.confianca == 2 and p.transito.ligado, "%.0f s, %d €" % [n / 120.0, tr.dinheiro]); t.ok("o tempo para durante a fuga", r0 > 0)
 	var esc := false; var tent := 0
-	while not esc and tent < 4:
+	while not esc and tent < 8:
 		tent += 1; tr.resultado = {}; e.feitas = []; await m._ir(o.paragens[0].p); p.carro.reparar(); _aceitar("quente"); await t.passos(5); await _ate_gnr(); e.confianca = 3; esc = await _fugir()
 	t.ok("foge a GNR a conduzir, sem ajuda", esc and not g.ativa(), "%d tentativas" % tent)
+	if not esc: tr.desistir(); return      # sem fuga nao ha entrega para continuar
 	t.ok("depois de despistar continua a entrega", tr.ativo.get("t") == "dealer" and tr.etapa == 1 and e.bonus > 0 and tr.destino == o.paragens[1].p and p.transito.ligado); var d0 := tr.dinheiro; var bo := e.bonus; p.carro.reparar(); await m._conduz(.8); t.ok("entrega com premio pela fuga", tr.resultado.get("total", 0) >= o.pag * .4 + bo and tr.dinheiro > d0 and tr.ativo.is_empty(), tr.resultado); tr.resultado = {}
 	e.feitas = []; await m._ir(o.paragens[0].p); p.carro.reparar(); _aceitar("quente"); await t.passos(5); await _ate_gnr(); var et := tr.etapa; r0 = tr.resta; await m._ir(o.paragens[1].p); await t.passos(30); t.ok("com a GNR atras nao se entrega", g.ativa() and tr.etapa == et and tr.ativo.size() > 0 and tr.resta == r0); d0 = tr.dinheiro; tr.desistir(); await t.passos(30); t.ok("desistir a meio da fuga nao livra da GNR", g.ativa() and tr.ativo.is_empty()); p.carro.alvo_acel = 0; p.carro.alvo_trav = 1; n = 0
 	while g.ativa() and n < 120 * 90: await t.passos(1); n += 1

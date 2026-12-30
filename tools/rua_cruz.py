@@ -16,15 +16,17 @@ TALUDES = ((74, 214, -1, 1.7), (36, 92, 1, 2.2)); SETAS = ((134, -5.7), (166, -5
 BETAO = ((44, 1), (80, 1), (128, 1), (164, 1), (198, 1), (232, 1), (266, 1), (412, 1), (446, 1)); VEDA = ((232, 282, -1), (252, 290, 1), (392, 452, -1), (392, 448, 1))
 
 def feito(m): return dentro(m, LineString(PONTOS).buffer(20))
-def _eixo(m, roads):
-    if not hasattr(m, 'CRUZ'):
-        P = []; w = []; m.CRUZ = None
-        for a, b in zip(PONTOS, PONTOS[1:]):
+def percurso(m, roads, nome, pontos):
+    """Varios trocos seguidos numa so linha, para se medir tudo a partir do mesmo sitio. Guarda o resultado em m."""
+    if not hasattr(m, nome):
+        P = []; w = []; setattr(m, nome, None)
+        for a, b in zip(pontos, pontos[1:]):
             r = next((r for r in roads if len(r.xz) > 1 and min(math.dist(r.xz[0], a) + math.dist(r.xz[-1], b), math.dist(r.xz[0], b) + math.dist(r.xz[-1], a)) < 6), None)
-            if r is None: m.log('rua_cruz: falta o troco', a, b); return None
+            if r is None: m.log('percurso ' + nome + ': falta o troco', a, b); return None
             q = [tuple(map(float, p)) for p in r.xz]; q = q if math.dist(q[0], a) < math.dist(q[-1], a) else q[::-1]; P += q[1:] if P else q; w.append((LineString(P).length, r))
-        m.CRUZ = SimpleNamespace(g=LineString(P), trocos=w)
-    return m.CRUZ
+        setattr(m, nome, SimpleNamespace(g=LineString(P), trocos=w))
+    return getattr(m, nome)
+def _eixo(m, roads): return percurso(m, roads, 'CRUZ', PONTOS)
 def estradas(m, roads):
     e = _eixo(m, roads) if feito(m) else None
     if e is not None: r = e.trocos[0][1]; r.passeio = .95; r.postes_a_mao = True      # a guarda e a azul, feita em exteriores
