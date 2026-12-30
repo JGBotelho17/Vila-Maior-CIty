@@ -1,10 +1,11 @@
 extends RefCounted
-## Mota: godot --headless --path jogo --fixed-fps 120 -- --teste=mota [modelo pista mundo jogo]; com ecra: filme, custo, garagem   (usa sempre a KTM)
+## Mota: godot --headless --path jogo --fixed-fps 120 -- --teste=mota [modelo pista mundo jogo]; com ecra: filme, custo, garagem   (usa a KTM; com xf17 no fim, a Famel). achado: encontrar a XF-17 no cais
+var VM := 99.0      # a mais que isto a mota do teste nao anda
 var t; var p; var c: Carro; var f: MotaFisica; var m: Mundo
 const DT := 1.0 / 120.0
 func correr(tt, op: PackedStringArray) -> void:
-	t = tt; p = t.principal; p.gar.atual = "ktm"
-	if OS.has_environment("MAXIMO"): p.gar.meus.ktm.merge({motor = 3, travoes = 3, suspensao = 3, pneus = 3, centralina = 3, nitro = 3}, true)      # com tudo o que a oficina vende
+	t = tt; p = t.principal; var fam := "xf17" in op; op = PackedStringArray(Array(op).filter(func(q): return q != "xf17")); p.gar.atual = "xf17" if fam else "ktm"; if fam: VM = 23.0; p.gar.meus.xf17 = p.gar._novo()
+	if OS.has_environment("MAXIMO"): p.gar.meus[p.gar.atual].merge({motor = 3, travoes = 3, suspensao = 3, pneus = 3, centralina = 3, nitro = 3}, true)      # com tudo o que a oficina vende
 	p.atualizar_carro(); c = p.carro; f = c.mota.fis; m = p.mundo; await t.passos(50); p.jogar()
 	for k in (op if op.size() else PackedStringArray(["modelo", "pista", "mundo", "jogo"])): await call(k)
 func _espera(n: int) -> void: await t.passos(n)
@@ -15,7 +16,7 @@ func modelo() -> void:
 	print("Modelo")
 	for n in ["roda_f", "roda_t"]:
 		var mi: MeshInstance3D = c.mota.get(n); var pior := 0.0; var larg := Vector2(9, -9); var k := -1
-		for i in mi.mesh.get_surface_count(): if mi.mesh.surface_get_material(i).resource_name == "ktm_Tyres": k = i
+		for i in mi.mesh.get_surface_count(): if mi.mesh.surface_get_material(i).resource_name in ["ktm_Tyres", "xf_pneu"]: k = i
 		var vs: PackedVector3Array = mi.mesh.surface_get_arrays(k)[Mesh.ARRAY_VERTEX]; var ext := PackedFloat32Array(); ext.resize(36); var meio := PackedFloat32Array(); meio.resize(36); meio.fill(-9); var baixo := meio.duplicate(); baixo.fill(9)
 		for v in vs: var a := int((atan2(v.y, v.z) + PI) / TAU * 35.99); ext[a] = maxf(ext[a], Vector2(v.y, v.z).length()); meio[a] = maxf(meio[a], v.x); baixo[a] = minf(baixo[a], v.x)
 		var es := Array(ext); var ms := range(36).map(func(i): return (meio[i] + baixo[i]) * .5); pior = es.max() - es.min()
@@ -35,7 +36,7 @@ static func tremor(a: Array) -> float:
 	return x
 func _lanca(v: float) -> void:
 	c.repor(Vector3(0, 500.02, 1500), 0); c.alvo_acel = 0; c.alvo_trav = 0; c.mao = 0; c.mota.pede_empinar = false; await _espera(60); c.linear_velocity = Vector3(0, 0, -v); c.mudanca = 1
-	while c.mudanca < 6 and v / float(c.d.raio) * 60 / TAU * c.d.final * c.d.caixa[c.mudanca - 1] > 8000: c.mudanca += 1
+	while c.mudanca < c.d.caixa.size() and v / float(c.d.raio) * 60 / TAU * c.d.final * c.d.caixa[c.mudanca - 1] > 8000: c.mudanca += 1
 	await _espera(30)
 func _segura(v: float) -> void: c.alvo_acel = clampf((v - c.vel) * .4 + .12, 0, 1)
 
@@ -44,17 +45,17 @@ func pista() -> void:
 	for b in m.blocos.values(): if b.perto: m._perto(b, false)
 	c.repor(Vector3(0, 500.35, 1500), 0); c.alvo_trav = .35; await _espera(240)
 	var r: Dictionary = await _telemetria(240, func(_k): c.guiar(0, DT, false)); t.ok("parada nao treme", amplitude(r.inc) < .002 and amplitude(r.y) < .001 and amplitude(r.vira) < .002, "inclina %.3f graus, altura %.2f mm" % [graus(amplitude(r.inc)), amplitude(r.y) * 1000]); t.ok("rodas assentes a altura do modelo", absf(f.frente.comp - .1) < .012 and absf(f.tras.comp - .1) < .012, "%.3f e %.3f m" % [f.frente.comp, f.tras.comp])
-	for v in [2.0, 8.0, 38.0]:
+	for v in [2.0, 8.0, minf(38.0, VM)]:
 		await _lanca(v); await _telemetria(240, func(_k): _segura(v); c.guiar(0, DT, false)); var x0 := c.global_position.x; r = await _telemetria(360, func(_k): _segura(v); c.guiar(0, DT, false))
 		t.ok("a direito a %d km/h nao abana" % (v * 3.6), amplitude(r.inc) < .004 and amplitude(r.vira) < .004 and tremor(r.y) < .0004, "inclina %.3f graus, guiador %.3f graus, desvio %.3f m" % [graus(amplitude(r.inc)), graus(amplitude(r.vira)), c.global_position.x - x0])
-	for v in [4.0, 8.0, 14.0, 22.0, 33.0]:
+	for v in [4.0, 8.0, 14.0, 22.0, 33.0].filter(func(q): return q <= VM):
 		await _lanca(v); var pos0 := c.global_position; r = await _telemetria(420, func(_k): _segura(v); c.guiar(1.0, DT, false)); var fim: Array = r.inc.slice(300); var inc := graus(fim.max()); var g: float = r.gui[-1]; var raio := c.vel / maxf(g, .001)
 		var teoria := graus(atan(c.vel * g / 9.81)); var passa: float = graus(r.inc.max()) - inc; var ate := 0; while ate < r.inc.size() and r.inc[ate] < r.inc[-1] * .9: ate += 1
 		t.ok("curva a %d km/h" % (v * 3.6), absf(graus(r.inc[-1]) - teoria) < 2.5 and passa < 2.0 and tremor(r.inc) < .002 and amplitude(fim) < .03 and r.ar == 0, "inclina %.0f graus (equilibrio %.0f), raio %.1f m, 90%% em %.2f s, passa %.1f graus, no ar %d" % [graus(r.inc[-1]), teoria, raio, ate * DT, passa, r.ar])
 		r = await _telemetria(200, func(_k): _segura(v); c.guiar(0.0, DT, false)); var s := 0; while s < 199 and absf(r.inc[s]) > .05: s += 1
 		t.ok("  e endireita-se", s * DT < 1.4 and absf(r.inc[-1]) < .02 and r.inc.min() > -.05, "em %.2f s" % (s * DT))
 	await _lanca(16.0); r = await _telemetria(720, func(k): _segura(16.0); c.guiar(1.0 if fmod(k, 2.0) < 1.0 else -1.0, DT, false)); t.ok("ziguezague a 58 km/h", r.inc.max() > .35 and r.inc.min() < -.35 and tremor(r.inc) < .003 and c.global_basis.y.y > .5 and r.ar < 5, "de %.0f a %.0f graus, no ar %d" % [graus(r.inc.min()), graus(r.inc.max()), r.ar])
-	await _lanca(27.8); var o := c.global_position; r = await _telemetria(600, func(_k): c.alvo_trav = 1.0; c.guiar(0, DT, false)); t.ok("travagem 100-0", c.vel < .2 and o.distance_to(c.global_position) < 52 and r.arfa.min() > -.30, "%.1f m, frente baixa %.1f graus" % [o.distance_to(c.global_position), -graus(r.arfa.min())]); c.alvo_trav = 0
+	await _lanca(minf(27.8, VM)); var o := c.global_position; r = await _telemetria(600, func(_k): c.alvo_trav = 1.0; c.guiar(0, DT, false)); t.ok("travagem 100-0", c.vel < .2 and o.distance_to(c.global_position) < 52 and r.arfa.min() > -.30, "%.1f m, frente baixa %.1f graus" % [o.distance_to(c.global_position), -graus(r.arfa.min())]); c.alvo_trav = 0
 	await _lanca(16.0); await _telemetria(200, func(_k): _segura(16.0); c.guiar(1, DT, false)); r = await _telemetria(360, func(_k): c.alvo_acel = 0; c.alvo_trav = 1.0; c.guiar(1, DT, false)); t.ok("travar a fundo a meio da curva", c.global_basis.y.y > .9 and tremor(r.inc) < .003, "acaba a %.0f graus" % graus(f.inclina)); c.alvo_trav = 0
 	await _lanca(5.0); r = await _telemetria(500, func(_k): c.alvo_acel = 1.0; c.mota.pede_empinar = true; c.guiar(0, DT, false)); t.ok("empina e segura", graus(r.arfa.max()) > 25 and graus(r.arfa.max()) < 62, "ate %.0f graus" % graus(r.arfa.max())); r = await _telemetria(240, func(_k): c.alvo_acel = .2; c.mota.pede_empinar = false; c.guiar(0, DT, false)); t.ok("  e volta a pousar", f.frente.toca and absf(f.arfa) < .08, "%.1f graus" % graus(f.arfa))
 	await _lanca(0.0); r = await _telemetria(400, func(_k): c.alvo_acel = 1.0; c.guiar(0, DT, false)); t.ok("arranque a fundo sem levantar demais", graus(r.arfa.max()) < 14, "%.1f graus, %.0f km/h aos 3,3 s" % [graus(r.arfa.max()), c.vel * 3.6])
@@ -67,8 +68,19 @@ func pista() -> void:
 	for v in [6.0, 14.0]: await _lanca(v); r = await _telemetria(500, func(_k): _segura(v); c.guiar(0, DT, false)); t.ok("lombas a %d km/h" % (v * 3.6), c.global_basis.y.y > .95 and r.y.max() < 500.9 and amplitude(r.gui.slice(200)) < .02, "sobe %.2f m, arfa %.0f graus, roda para o lado %.2f graus/s, passos no ar %d" % [r.y.max() - 500, graus(amplitude(r.arfa)), graus(amplitude(r.gui.slice(200))), r.ar])
 	m.sup.fill(3); m.alt.fill(500.0); await _lanca(12.0); r = await _telemetria(420, func(_k): _segura(12.0); c.guiar(1, DT, false)); t.ok("curva em terra", graus(r.inc[-1]) > 20 and graus(r.inc[-1]) < 46 and amplitude(r.inc.slice(300)) < .08, "%.0f graus, raio %.0f m" % [graus(r.inc[-1]), c.vel / maxf(r.gui[-1], .01)])
 	for i in range(0, m.nz): for j in range(0, m.n): m.alt[i * m.n + j] = 500 + (m.nz - i) * 2 * .30      # 30% a subir para -z
-	m.sup.fill(1); c.repor(Vector3(0, m.altura(0, 1500) + .1, 1500), 0); c.alvo_trav = .35; c.alvo_acel = 0; await _espera(240); var y0 := c.global_position; await _espera(240); t.ok("parada numa subida de 30%", y0.distance_to(c.global_position) < .05, "desceu %.3f m" % y0.distance_to(c.global_position)); c.alvo_trav = 0; r = await _telemetria(480, func(_k): c.alvo_acel = 1; c.guiar(0, DT, false)); t.ok("arranca numa subida de 30%", c.vel > 8 and absf(f.arfa - atan(.3)) < .25, "%.0f km/h aos 4 s" % (c.vel * 3.6))
+	m.sup.fill(1); c.repor(Vector3(0, m.altura(0, 1500) + .1, 1500), 0); c.alvo_trav = .35; c.alvo_acel = 0; await _espera(240); var y0 := c.global_position; await _espera(240); t.ok("parada numa subida de 30%", y0.distance_to(c.global_position) < .05, "desceu %.3f m" % y0.distance_to(c.global_position)); c.alvo_trav = 0; r = await _telemetria(480, func(_k): c.alvo_acel = 1; c.guiar(0, DT, false)); t.ok("arranca numa subida de 30%", c.vel > (8.0 if VM > 90 else 1.5) and absf(f.arfa - atan(.3)) < .25, "%.0f km/h aos 4 s" % (c.vel * 3.6))
 	m.alt = alt; m.sup = sup; m.process_mode = Node.PROCESS_MODE_INHERIT; c.alvo_acel = 0
+
+## ---- a XF-17 parada no cais: aparece ao perto, leva-se com a tecla de aceitar, fica gravada e nao volta a aparecer
+func achado() -> void:
+	print("Achar a XF-17"); p.gar.meus = {golf3 = p.gar._novo()}; p.gar.fora = ["canidio", "ktm"]; p.gar.atual = "golf3"; p.gar.base = 3; p.gar.garagens = []; p.atualizar_carro(); c = p.carro; p.transito.ligar(false); var a: Achados = p.achados
+	var o := Locais.lugar(m.info, Achados.LISTA[0]); var pl: int = p.gar.lugares(); a.ver(); t.ok("longe nao ocupa memoria", a.nos.is_empty() or c.global_position.distance_to(Vector3(o[0], c.global_position.y, o[1])) < Achados.LONGE)
+	t.ok("nao se compra", p.gar.comprar_carro("xf17", 999999) == -1 and not p.gar.meus.has("xf17"), p.gar.razao); var d := Vector3(6, 0, 0); var l := Vector3(o[0], m.altura(o[0], o[1]), o[1]); await t._carregado(l); c.repor(l + Vector3(6, .3, 0), 0); await _espera(60)
+	for i in 600: await t.get_tree().process_frame; if a.nos.has("xf17"): break
+	t.ok("esta la, no descanso e sem ninguem em cima", a.nos.has("xf17") and a.nos.xf17.find_child("descanso", true, false).visible and Achados.DE_PASSEIO.all(func(q): return not a.nos.xf17.find_child(q, true, false).visible)); var no: Node3D = a.nos.xf17; t.ok("assente no chao", absf(no.global_position.y - a.chao(o[0], o[1], no.get_rid())) < .01, no.global_position)
+	c.comb = 7.0; c.dano = .2; c.linear_velocity = Vector3.ZERO; var q: Dictionary = p.trab.perto(); t.ok("ao pe dela aparece o convite", q.get("t") == "achado" and q.preco == 0, q); p.trab.aceitar(); await _espera(4); c = p.carro; t.ok("passa a ser dele e sai a conduzi-la", p.gar.atual == "xf17" and p.gar.meus.has("xf17") and c.mota != null and c.dano == 0 and p.gar.emprestado.is_empty())
+	t.ok("traz o lugar dela", p.gar.lugares() == pl + 1 and p.gar.meus.size() == 2, p.gar.lugares()); t.ok("o carro foi para a garagem como estava", absf(p.gar.meus.golf3.uso[0] * Garagem.dados("golf3").deposito - 7.0) < .05 and absf(p.gar.meus.golf3.uso[1] - .2) < .001, p.gar.meus.golf3.uso); a.ver(); await _espera(90); t.ok("ja nao esta outra parada", a.nos.is_empty()); t.ok("fica de pe", c.global_basis.y.y > .97 and c.mota.fis.frente.toca and c.mota.fis.tras.toca and not c.mota.no.find_child("descanso", true, false).visible if c.mota.get("no") else c.global_basis.y.y > .97)
+	var g := Garagem.new(); g.ler(JSON.parse_string(JSON.stringify(p.gar.guardar()))); t.ok("fica gravada", g.meus.has("xf17") and g.atual == "xf17" and g.meus.size() == 2, g.meus.keys()); p.transito.ligar(true)
 
 ## ---- nas ruas do mapa: percursos do GPS a conduzir, e pancadas em muros, casas e transito
 func mundo() -> void:
@@ -110,11 +122,11 @@ func _botao(b: JoyButton, v: bool) -> void: var e := InputEventJoypadButton.new(
 func _reta() -> void: var q: Array = m.info.partida; c.repor(Vector3(q[0], q[1] + .1, q[2]), q[3]); c.auto = true; await _espera(60)
 func jogo() -> void:
 	print("A jogar"); await t._carregado(Vector3(m.info.partida[0], m.info.partida[1], m.info.partida[2])); p.transito.ligar(false); p.jogar(); t.manda = false; await _reta()
-	_tecla(KEY_W, true); await _espera(130); var v := c.vel; t.ok("teclado: acelera", v > 6, "%.0f km/h" % (v * 3.6)); _tecla(KEY_D, true); await _espera(40); var i1 := f.inclina; _tecla(KEY_D, false); _tecla(KEY_A, true); await _espera(70); t.ok("teclado: D deita para a direita e A para a esquerda", i1 > .1 and f.inclina < -.05, "%.0f e %.0f graus" % [graus(i1), graus(f.inclina)]); _tecla(KEY_A, false); _tecla(KEY_W, false); _tecla(KEY_S, true); await _espera(200); _tecla(KEY_S, false); t.ok("teclado: S trava", absf(c.vel) < 2.5, "%.1f km/h" % (c.vel * 3.6))
+	_tecla(KEY_W, true); await _espera(130 if VM > 90 else 300); var v := c.vel; t.ok("teclado: acelera", v > 6, "%.0f km/h" % (v * 3.6)); _tecla(KEY_D, true); await _espera(40); var i1 := f.inclina; _tecla(KEY_D, false); _tecla(KEY_A, true); await _espera(70); t.ok("teclado: D deita para a direita e A para a esquerda", i1 > .1 and f.inclina < -.05, "%.0f e %.0f graus" % [graus(i1), graus(f.inclina)]); _tecla(KEY_A, false); _tecla(KEY_W, false); _tecla(KEY_S, true); await _espera(200); _tecla(KEY_S, false); t.ok("teclado: S trava", absf(c.vel) < 2.5, "%.1f km/h" % (c.vel * 3.6))
 	await _reta(); _tecla(KEY_W, true); _tecla(KEY_X, true); var top := 0.0
 	for i in 260: await _espera(1); top = maxf(top, f.arfa)
 	t.ok("teclado: X empina", graus(top) > 20, "%.0f graus" % graus(top)); _tecla(KEY_X, false); _tecla(KEY_W, false); await _espera(200)
-	await _reta(); _eixo(JOY_AXIS_TRIGGER_RIGHT, .7); await _espera(130); v = c.vel; _eixo(JOY_AXIS_LEFT_X, .5); await _espera(50); i1 = f.inclina; _eixo(JOY_AXIS_LEFT_X, 1.0); await _espera(50); var i2 := f.inclina; t.ok("comando: gatilho acelera e o manipulo doseia a curva", v > 5 and i1 > .04 and i2 > i1 + .08, "%.0f km/h, meio manipulo %.0f graus, todo %.0f" % [v * 3.6, graus(i1), graus(i2)]); _eixo(JOY_AXIS_LEFT_X, 0.0); _eixo(JOY_AXIS_TRIGGER_RIGHT, 0.0); _eixo(JOY_AXIS_TRIGGER_LEFT, 1.0); await _espera(150); _eixo(JOY_AXIS_TRIGGER_LEFT, 0.0); t.ok("comando: gatilho esquerdo trava", absf(c.vel) < 2.5, "%.1f km/h" % (c.vel * 3.6))
+	await _reta(); _eixo(JOY_AXIS_TRIGGER_RIGHT, .7); await _espera(130 if VM > 90 else 400); v = c.vel; _eixo(JOY_AXIS_LEFT_X, .5); await _espera(50); i1 = f.inclina; _eixo(JOY_AXIS_LEFT_X, 1.0); await _espera(50); var i2 := f.inclina; t.ok("comando: gatilho acelera e o manipulo doseia a curva", v > 5 and i1 > .04 and i2 > i1 + .08, "%.0f km/h, meio manipulo %.0f graus, todo %.0f" % [v * 3.6, graus(i1), graus(i2)]); _eixo(JOY_AXIS_LEFT_X, 0.0); _eixo(JOY_AXIS_TRIGGER_RIGHT, 0.0); _eixo(JOY_AXIS_TRIGGER_LEFT, 1.0); await _espera(150); _eixo(JOY_AXIS_TRIGGER_LEFT, 0.0); t.ok("comando: gatilho esquerdo trava", absf(c.vel) < 2.5, "%.1f km/h" % (c.vel * 3.6))
 	_tecla(KEY_L, true); _tecla(KEY_L, false); await _espera(20); await t.get_tree().process_frame; t.ok("luzes", c.luz == 1 and c.farois[0].light_energy > 0 and c.mats.luz_medios.emission_energy_multiplier > 1 and c.mats.luz_presenca.emission_energy_multiplier > 1, "farol %.0f" % c.farois[0].light_energy); c.luz = 0
 	for k in 4: p._cam(k, true); await _espera(6); await t.get_tree().process_frame; await t.get_tree().process_frame; t.ok("camara %d" % k, f.arfa < .3 and p.cam.global_position.distance_to(c.global_position) < 9 and p.cam.global_position.y > m.altura(p.cam.global_position.x, p.cam.global_position.z) + .3 and c.mota.piloto.visible == (k < 2) and not p.vidro_esp.visible, "a %.1f m" % p.cam.global_position.distance_to(c.global_position))
 	p._cam(0, true); t.manda = true
@@ -163,3 +175,15 @@ func custo() -> void:
 		p.gar.atual = id; p.atualizar_carro(); t.get_viewport().disable_3d = true; await t.passos(60); t.get_viewport().disable_3d = false; for k in 4: await RenderingServer.frame_post_draw
 		var q := []; for k in 7: var u := Time.get_ticks_usec(); await RenderingServer.frame_post_draw; q.append((Time.get_ticks_usec() - u) / 1000.0)
 		q.sort(); print("CUSTO %s: %.0f ms por imagem, %.2f Mtri, %d chamadas, %d MB de video" % [id, q[3], Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME) / 1e6, Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME), Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED) / 1048576])
+## com ecra: a XF-17 parada no sitio dela e o que se ve em cima dela, em /tmp/xf17_*.jpg
+func parada() -> void:
+	t.get_viewport().disable_3d = true; p.gar.meus = {golf3 = p.gar._novo()}; p.gar.atual = "golf3"; p.atualizar_carro(); c = p.carro; p.transito.ligar(false); p.hora = 17.0; p.carrega.visible = false; var a: Achados = p.achados; var o := Locais.lugar(m.info, Achados.LISTA[0]); var l := Vector3(o[0], m.altura(o[0], o[1]), o[1])
+	await t._carregado(l); var e := m.estrada_proxima(l, 90); c.repor((e.p if e.size() else l + Vector3(9, 0, 0)) + Vector3(0, .3, 0), o[2]); await _espera(60)
+	for i in 900: await t.get_tree().process_frame; if a.nos.has("xf17"): break
+	var no: Node3D = a.nos.xf17; var cam := Camera3D.new(); p.add_child(cam); cam.fov = 48; cam.make_current(); var alvo := no.global_position + Vector3(0, .55, 0); print("altura da mota ", no.global_position)
+	for q in [["direita", Vector3(2.3, .75, -1.0)], ["esquerda", Vector3(-2.3, .6, -.9)], ["longe", Vector3(6, 3.0, 4)]]: cam.global_position = alvo + no.global_basis * q[1]; cam.look_at(alvo); await _tira("parada_" + q[0])
+	cam.queue_free(); p.achados.levar("xf17"); c = p.carro; f = c.mota.fis; await _espera(30); p.hud.visible = true; await _tira("levar"); await _reta(); await t._carregado(c.global_position); _lanca_aqui(14.0); p._cam(2, true); for i in 40: _segura(14.0); c.guiar(0, DT, false); await _espera(1)
+	await _tira("em_cima")
+func _tira(n: String) -> void:
+	t.get_viewport().disable_3d = false; for i in 5: await RenderingServer.frame_post_draw
+	t.get_viewport().get_texture().get_image().save_jpg("/tmp/xf17_%s.jpg" % n, .93); t.get_viewport().disable_3d = true

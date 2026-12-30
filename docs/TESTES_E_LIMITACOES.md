@@ -14,11 +14,18 @@
 | Fiat Grande Punto 1.3 Multijet | 12,16 s | 164 km/h | 41,1 m | 0,94 g |
 | Lancia Delta Rali | 5,0 s | 211 km/h | 39,3 m | 0,95 g |
 | KTM 450 EXC (moto) | 4,2 s | 152 km/h | 33,2 m | deita-se até 46° |
+| Famel XF-17 Super (moto) | não chega lá | 88 km/h | 38,5 m | deita-se até 43° |
 
 ## Depois da 0.37, ainda sem versão: chapa de matrícula portuguesa
 - Todos os carros com chapa levam a portuguesa, à frente e atrás: faixa azul com as 12 estrelas e o P, fundo branco, moldura preta e pontos entre os grupos (12·AA·34). O telemóvel mostra a mesma antes de guardar. As matrículas já gravadas ficam iguais, só muda o desenho. Não precisa de gerar o mapa, mas precisa do `--import`.
 - Desenhada de raiz (`tools/build_matricula.py`), com a letra Barlow, que é parecida com a verdadeira mas não é a mesma. Os carros do trânsito e da GNR não mudaram.
 - Visto com imagem, em Linux e sem placa gráfica, nos 16 modelos, à frente e atrás, e no telemóvel em 1920x1080 e em 1280x720.
+
+## Depois da 0.37, ainda sem versão: Famel XF-17 Super
+- Moto nova, desenhada de raiz a partir de fotografias do dono do projeto, que não estão no repositório. Está no cais da Rua da Ribeirinha; chega-se lá, aceita-se e sai-se a conduzi-la. Não se compra nem aparece nos stands. Precisa de `--import`.
+- Testado em Linux, sem placa gráfica: `mota modelo pista mundo jogo` com a Famel e `modelo pista` com a KTM, `mota achado`, `garagem`, `canidio`, `ficha`, `ecras`, `fluxo`, `locais`, `som` (com a Famel), `gravacao_antiga` e `gravacao_036`.
+- `mota muros` varia de corrida para corrida e falha às vezes nas duas motos, e também com a KTM sem estas mudanças: fica uma ou duas vezes presa em 40 pancadas.
+- **Som:** sintetizado e só medido, ninguém o ouviu ainda. A subir 30 % arranca, mas devagar: são 6 cavalos.
 
 ## Bateria completa da 0.37 (30/12, em Linux, sem placa gráfica, no mapa final)
 - 129 testes, com as missões: 125 passaram à primeira. Um dos quatro que falharam (`faixas 1 4`) era um erro novo, no Fontenário: corrigido, o mapa foi gerado outra vez e repetiram-se nele os 12 testes que mais dependem do mapa, todos com sucesso. **Os outros não foram repetidos depois dessa correção.**

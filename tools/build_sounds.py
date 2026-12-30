@@ -68,8 +68,12 @@ MOTORES = dict(
     golf=dict(cil=4, comp=3.4, refl=.52, abafa=1500, aspereza=1.0, duro=1.7, desigual=.07, metal=.13, turbo=1, adm=.6, bate=.42, seco=1.2, coxo=1.2, corta=45, max=5000, seg=1.9, forma=[(95, 1.8, 1.0), (180, 2.6, 1.2), (390, 2.6, .8), (800, 2.2, .5), (1500, 2, .3)], semente=127),      # Golf IV PD150: tools/som_golf.py junta-lhe a gravacao do carro
     s2000=dict(cil=4, comp=2.7, refl=.62, abafa=1350, aspereza=.30, duro=1.0, desigual=.015, metal=.20, turbo=0, adm=1.7, vtec=(5500, 1.9, 2.1), carretos=3.2, corta=60, max=9000, seg=1.9, forma=[(135, 2.4, .5), (300, 3.0, .7), (700, 4.0, 1.5), (1450, 3.6, 1.6), (2900, 2.4, .7)], semente=163),
     m2=dict(cil=6, comp=3.9, refl=.55, abafa=620, aspereza=.55, duro=1.2, desigual=.04, metal=.07, turbo=1, atraso=(0, .05, .10, .10, .05, 0), adm=.7, max=7500, seg=1.9, forma=[(68, 1.6, 1.6), (140, 2.4, 1.5), (290, 2.6, .7), (640, 2.2, .22), (1500, 1.9, .08)], semente=173),
+    xf17=dict(cil=2, tempos=2, comp=.95, refl=.70, abafa=2300, aspereza=1.15, duro=2.2, desigual=0, metal=.05, turbo=0, adm=1.5, coxo=2.0, corta=95, max=9000, seg=1.9, panela=[(235, 5., 1.3), (470, 6., .9), (960, 5., .8), (1750, 4., .55), (3100, 3.5, .30)], forma=[(190, 2.6, 1.0), (520, 3.2, 1.2), (1150, 3.0, .9), (2400, 2.2, .45), (4200, 2, .18)], semente=317),      # Famel XF-17: Zundapp de 50 cc, um cilindro a dois tempos. cil=2 porque explode em cada volta da cambota
     lancia=dict(cil=4, comp=1.7, refl=.74, abafa=2600, aspereza=1.5, duro=2.8, desigual=.24, metal=.16, turbo=1, coxo=2.6, carretos=4.5, max=7500, seg=1.9, forma=[(100, 1.5, .8), (215, 2.2, 1.1), (450, 2.4, 1.1), (1000, 2.0, .9), (2200, 1.7, .5), (3800, 2, .2)], semente=181))
 CAMADAS = [800, 1250, 1800, 2500, 3400, 4500, 5800, 7300, 8800]      # so o S2000 chega a ultima
+def falha2t(k, rpm, carga, g):
+    """dois tempos com pouco gas: a mistura fica suja e so arde bem volta sim, volta nao, e de vez em quando salta uma. E o 'tem-tem-tem' ao ralenti e o borbulhar ao largar o punho"""
+    s = (1 - carga) * np.clip(1.15 - rpm / 9000, .35, 1) + carga * .30 * np.clip((3200 - rpm) / 2200, 0, 1); return (1 - .62 * s * (k % 2)) * (1 - .75 * s * (g.random() < .10)) * (1 + .30 * s * g.normal())
 def motor(m, rpm, carga, seg=2.6):
     c = m['cil']; ciclos = max(4, round(m.get('seg', seg) * rpm / 120)); vt = m.get('vtec'); vt = vt[1:] if vt and rpm > vt[0] else (1, 1); n = round(ciclos * 120 / rpm * SR); g = rng(m['semente'] + int(rpm)); tot = ciclos * 720.0      # tudo em graus de cambota
     des = rng(m['semente']).uniform(-1, 1, c) * m['desigual']; des_t = rng(m['semente'] + 1).uniform(-1, 1, c) * 1.6
@@ -84,6 +88,7 @@ def motor(m, rpm, carga, seg=2.6):
         i0 = int(np.ceil(a0 / grau)); q = np.arange(i0, i0 + int(larg_ / grau)); return q % n, q * grau - a0
     for k in range(ciclos * c):
         ci = k % c; a0 = k * passo + des_t[ci] + g.normal(0, .5 + 60 * nerv * .03); amp = forca * (1 + des[ci] + g.normal(0, nerv))
+        if m.get('tempos') == 2: amp *= falha2t(k, rpm, carga, g)
         j, x = troco(a0, 330); p = amp * ((1 - np.exp(-x / 7)) * np.exp(-x / larg) * 1.5 + .33 * np.exp(-((x - 120) / 52) ** 2) - .30 * np.exp(-((x - 225) / 48) ** 2)); esc[j] += p; env[j] += np.maximum(p, 0)
         j, x = troco(a0 + 200, 240); adm[j] -= np.sin(np.pi * x / 240) ** 1.6 * (.35 + .65 * carga) * (1 + .6 * des[ci])
         for v_ in (37, 215, 260): j, x = troco(a0 + v_, 80); val[j] += np.exp(-x / 9) * (1 + .5 * des[ci]) * g.uniform(.7, 1.1)      # valvulas a assentar e injetores
@@ -103,6 +108,8 @@ def motor(m, rpm, carga, seg=2.6):
         b = np.zeros(n)
         for k in range(ciclos * c): j, x = troco(k * passo + des_t[k % c] + g.normal(0, 1.2), 110); b[j] += np.exp(-x / (6 + rpm * .003) * m.get('seco', 1)) * (1 + 2 * des[k % c]) * g.uniform(.65, 1.2)
         b = filtro(ruido(n, banda(400, 2800, 1), m['semente'] + 10) * b, lambda f: formantes([(q * m.get('seco', 1), a, g_) for q, a, g_ in ((620, 3, 1.), (1150, 4, .8), (1900, 4, .4), (2900, 4, .15))])(f)); z = z + b / b.std() * m['bate'] * lerp(1.0, .55, np.clip((rpm - 800) / 3000, 0, 1)) * (.62 + .38 * carga)
+    if m.get('tempos') == 2:                                                  # a panela de escape toca sempre as mesmas notas, seja qual for a rotacao, e as alhetas do cilindro zunem
+        sopro = np.maximum(np.diff(env, append=env[0]), 0); sopro /= sopro.std() + 1e-9; r2 = filtro(sopro + ruido(n, banda(300, 5000, 1), m['semente'] + 11) * env ** 1.5 * .9, formantes(m['panela'])); aleta = filtro(ruido(n, banda(2500, 8000, 1), m['semente'] + 12) * env ** 2, formantes([(3650, 14, 1.), (5200, 16, .7), (6900, 14, .4)])); z = z + r2 / r2.std() * (.75 + .45 * carga) + aleta / aleta.std() * (.06 + .09 * carga) * min(rpm / 5000, 1); z = filtro(z, lambda f: (.38 + (f / 330) ** 2) / (1 + (f / 330) ** 2))      # cano fino: pouco grave
     if carga < .5:                                                            # sem gas: o escape borbulha, mais grave e irregular
         lento = ruido(n, pb(9, 2), m['semente'] + 9); z = z * (1 + .10 * lento) + filtro(ruido(n, banda(60, 420, 1), m['semente'] + 8) * np.maximum(env - env.mean(), 0), pb(600)) * .35 * min(rpm / 3500, 1)
     return z * lerp(.62, 1.0, np.clip((rpm - 800) / 5000, 0, 1)) * (.62 + .38 * carga)

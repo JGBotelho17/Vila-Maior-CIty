@@ -61,7 +61,7 @@ func _unhandled_input(e: InputEvent) -> void:
 	if e.is_action_pressed("radio_ant"): mudar(-1)
 	if e.is_action_pressed("radio_mais"): volume(.1)
 	if e.is_action_pressed("radio_menos"): volume(-.1)
-func ha_radio() -> bool: return p.carro != null and String(p.carro.d.get("som", "")) != "ktm"
+func ha_radio() -> bool: return p.carro != null and not p.carro.d.get("mota", false)
 func ligar(v: bool) -> void:
 	if v and not ha_radio(): p.dizer("A moto não tem rádio"); return
 	if v and lista.is_empty(): p.dizer("Ainda não há emissoras no rádio"); return

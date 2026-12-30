@@ -13,6 +13,7 @@ const TIPOS := {
 	polo = {alto = 1.6, turbo = .11, valvula = 0.0, caixa = .13, estouros = 0, tom_t = 1.4},      # Polo 1.4 TDI, tres cilindros a gasoleo
 	i6 = {alto = 1.9, turbo = .28, valvula = .50, caixa = .2, estouros = 5, tom_v = 1.12},
 	ktm = {alto = 1.8, turbo = 0.0, valvula = 0.0, caixa = .12, estouros = 4, tom_e = 1.3},      # KTM, um cilindro a quatro tempos
+	xf17 = {alto = 1.9, turbo = 0.0, valvula = 0.0, caixa = .10, estouros = 0},      # Famel XF-17: Zundapp de 50 cc a dois tempos
 	clio = {alto = 1.45, turbo = 0.0, valvula = 0.0, caixa = .12, estouros = 0},      # sem turbo
 	corsaa = {alto = 1.5, turbo = 0.0, valvula = 0.0, caixa = .15, estouros = 0},      # Opel Corsa A
 	canidio = {alto = 1.65, turbo = 0.0, valvula = 0.0, caixa = .13, estouros = 0},      # Honda Civic 1.4
