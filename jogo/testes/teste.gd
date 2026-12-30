@@ -387,7 +387,14 @@ func engasgos(op) -> void:
 		var mx := {}; for q in pior: for z in q[2]: if z[0] > mx.get(z[1], [0])[0]: mx[z[1]] = [z[0], q[1]]
 		for k in mx: print("    maximo de %s: %.1f ms no quadro %d" % [k, mx[k][0], mx[k][1]])
 	pior.sort_custom(func(a, b): return a[0] > b[0]); for q in pior.slice(0, 25): print("    %.1f ms no quadro %d: %s" % [q[0], q[1], ", ".join(q[2].slice(0, 4).map(func(z): return "%s %.1f" % [z[1], z[0]]))])
-	print("    transito: %d carros" % p.transito.carros.filter(func(z): return z.visible).size()); t.sort(); var n := t.size(); print("  %d quadros em %.0f m: medio %.1f ms, 99%% %.1f ms, 99,9%% %.1f ms, pior %.1f ms" % [n, s, t[n / 2], t[int(n * .99)], t[int(n * .999)], t[-1]]); ok("ritmo das imagens", [p.cadencia(240, 174, 0), p.cadencia(165, 160, 0), p.cadencia(165, 110, 0), p.cadencia(60, 50, 0), p.cadencia(240, 119, 120), p.cadencia(-1, 90, 0), p.cadencia(240, 90, 120), p.cadencia(240, 61, 80), p.cadencia(240, 80, 80, 9.9), p.cadencia(240, 80, 80, 5.0), p.cadencia(240, 120, 120, 2.5), p.cadencia(240, 60, 0), p.cadencia(240, 101, 0), p.cadencia(240, 100, 120)] == [120, 0, 83, 0, 120, 0, 80, 80, 80, 120, 0, 0, 120, 120]); _ritmo(p); ok("sem paragens acima de 20 ms", t[-1] < 20, "%.1f ms" % t[-1])
+	print("    transito: %d carros" % p.transito.carros.filter(func(z): return z.visible).size()); t.sort(); var n := t.size(); print("  %d quadros em %.0f m: medio %.1f ms, 99%% %.1f ms, 99,9%% %.1f ms, pior %.1f ms" % [n, s, t[n / 2], t[int(n * .99)], t[int(n * .999)], t[-1]]); ok("ritmo das imagens", [p.cadencia(240, 174, 0), p.cadencia(165, 160, 0), p.cadencia(165, 110, 0), p.cadencia(60, 50, 0), p.cadencia(240, 119, 120), p.cadencia(-1, 90, 0), p.cadencia(240, 90, 120), p.cadencia(240, 61, 80), p.cadencia(240, 80, 80, 9.9), p.cadencia(240, 80, 80, 5.0), p.cadencia(240, 120, 120, 2.5), p.cadencia(240, 60, 0), p.cadencia(240, 101, 0), p.cadencia(240, 100, 120)] == [120, 0, 83, 0, 120, 0, 80, 80, 80, 120, 0, 0, 120, 120]); _ritmo(p); _presas(); ok("sem paragens acima de 20 ms", t[-1] < 20, "%.1f ms" % t[-1])
+
+## numeros do registo do PC do dono: a 0.38 na primeira abertura e a 0.37, que correu bem. [segundo, ms, preparar, placa]
+func _presas() -> void:
+	var mau := [[56.85, 189.0, 173.7, 5.1], [57.81, 144.0, 130.4, 5.0], [59.23, 66.0, 53.1, 5.5], [60.66, 99.0, 84.9, 5.3], [64.2, 157.0, 142.9, 5.4], [65.19, 179.0, 165.7, 5.4], [65.53, 105.0, 94.1, 6.1], [66.19, 201.0, 187.6, 5.7]]
+	var bom := [[18.22, 81.0, 3.2, 7.1], [18.35, 136.0, 3.2, 6.7], [18.4, 53.0, 1.6, 5.9], [18.46, 52.0, 1.8, 5.9], [18.64, 144.0, 1.5, 5.9], [20.33, 93.0, 1.7, 7.0], [296.1, 51.0, 1.2, 6.6], [313.0, 59.0, 1.5, 6.3], [326.36, 59.0, 1.3, 6.6]]
+	var espacadas := mau.map(func(q): return [q[0] * 30, q[1], q[2], q[3]])
+	ok("reconhece as paragens da primeira abertura", CaixaNegra.presas(mau, []) == 8 and CaixaNegra.presas(bom, []) == 0 and CaixaNegra.presas(espacadas, []) < 8)
 
 ## o limite de FPS ao longo do tempo: consegue = o que o PC daria sem limite em cada 5 s, num ecra de 240 Hz
 func _ritmo(p) -> void:

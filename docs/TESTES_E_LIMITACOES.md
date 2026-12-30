@@ -32,6 +32,13 @@
 - `mota mundo xf17` e `mota muros` variam de corrida para corrida: a mota pode ficar presa depois de bater.
 - Peso do mapa, em 22 vistas das ruas mudadas face à 0.37: quase igual, com uma diferença máxima de 2 %. Uma 23.ª, no Fontenário, deu mais 10 %, mas foi tirada logo a seguir a outra ali perto e não serve para comparar. **FPS por medir numa placa gráfica.**
 
+## Por resolver na 0.38 e na 0.39: encrava em algumas primeiras aberturas
+- Medido no PC do dono do projeto (RTX 4060 portátil, DirectX 12): na sessão de 30/12 a 0.38 parou 50 a 200 ms cerca de uma vez por segundo, até parada. Não é o rádio, nem o limite de FPS, nem a placa cheia (5 a 9 ms por imagem).
+- Jogo normal, parado, cerca de 5 minutos: 0.38 na primeira abertura 102 paragens; na segunda 1; na terceira 0. Desligar mostradores, trânsito, FSR ou sombras não as tirou.
+- **Causa por provar.** Noutra primeira abertura da 0.38 (interrompida) não apareceram, e na 0.37 nunca apareceram. Suspeita: o controlador da placa a preparar os efeitos em segundo plano. Em Vulkan, duas corridas sem paragens destas, mas o Vulkan já parou a imagem neste PC.
+- O jogo passa a reconhecer estas paragens (8 num minuto), escreve no registo e avisa uma vez que costuma passar ao fechar e abrir. É um remendo, não a correção.
+- Para medir outra vez: `tools/medir`.
+
 ## Novo na 0.38: ruas pequenas e pormenores
 - **O mapa mudou:** é preciso gerá-lo, e correr o `--import`.
 - Casas, muros, vedações e taludes nas ruas do Marco, Pinhal, Corredoura, Moutais, Doutor Carlos Alberto Almeida, Seara, Relva d'Além, Loural, Fajouco e Redonda, no Travessão do Pinhal e nas travessas de Lobel e do Tojal. Piso de terra na Doutor Carlos Alberto Almeida e na Travessa do Loural de Cima; cubos na Ponte de Carro e na Travessa das Devesas.
