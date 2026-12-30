@@ -31,7 +31,8 @@ Pedidos pelo dono do projeto. Personagens, alcunhas e falas inventadas; desenho 
 - Testes: `missoes dealer_lista`, `dealer_a`, `dealer_b`, `dealer_falhar`, `dealer_gnr`, `dealer_gravar`, `telemovel` e `telemovel_peso`, cada um com `missoes` antes. Imagens, com ecrã: `missoes telemovel_fotos` e `missoes dealer_fotos`.
 
 ## Ecrãs (`menus.gd`, `mapa.gd`, `painel.gd`, `velocimetro.gd`, `minimapa.gd`, `guia.gd`)
-- Estilo aprovado: caixas escuras (`Painel.CAIXA`), laranja `Tema.REALCE`, letra Barlow por `Tema.letra()`, botões em cartão (`Cartao`), barras de antes e depois (`FichaCarro`). Mantém-no.
+- Estilo, **à espera da aprovação do dono do projeto** (30/12/2026): fim de tarde, roxo escuro com degradê cor-de-rosa a laranja (`Tema.REALCE`, `Tema.SOL`, `Tema.NOITE`, `Tema.faixa()`), letra Barlow por `Tema.letra()`, linhas soltas com sinal no menu inicial e na pausa (`Cartao.linha()`), cartões no resto, barras de antes e depois (`FichaCarro`). O ambiente é o do GTA 6; nada de lá é copiado (logótipo, letra, imagens).
+- O ecrã de carregamento (`paisagem.gd`) é desenhado por código uma só vez. O quadro da pausa (`ficha_pausa.gd`) só se desenha quando a página muda. Não ponhas desfoques nem animações permanentes nos menus: o jogo não pode ficar mais pesado.
 - Pausa suave, pedida: Esc e mapa abrandam o tempo até parar. Suspenso quer dizer `time_scale` 0 e física desligada; o Godot continua a chamar `_physics_process` com dt 0, por isso não dividas por ele. Tempo real em `principal.dt_real`. `parado()` diz se o jogo está mesmo parado. Abre e fecha ecrãs com `_ecra()`.
 - O texto dos cartões fica em `.text`: é o que os testes procuram.
 - `ecras` confirma que os menus cabem.

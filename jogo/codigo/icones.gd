@@ -39,3 +39,18 @@ static func desenhar(c: CanvasItem, t: String, p: Vector2, r: float, forte := tr
 		"dealer":      # alguem de capuz
 			c.draw_circle(p + Vector2(0, -u * .2), u * .82, e, true, -1, true); c.draw_colored_polygon(PackedVector2Array([p + Vector2(-u * .82, -u * .2), p + Vector2(u * .82, -u * .2), p + Vector2(u * 1.1, u), p + Vector2(-u * 1.1, u)]), e); c.draw_circle(p + Vector2(0, -u * .1), u * .46, cor, true, -1, true)
 		_: c.draw_circle(p, r * .38, e, true, -1, true)
+## sinais das linhas dos menus, so a traco, com r de raio
+static func sinal(c: CanvasItem, t: String, p: Vector2, r: float, cor: Color) -> void:
+	var w := maxf(r * .17, 1.6); var li := func(v: Array, fecha := false): c.draw_polyline(PackedVector2Array((v + v.slice(0, 2) if fecha else v).map(func(x): return p + x * r)), cor, w, true)
+	match t:
+		"continuar": c.draw_colored_polygon(PackedVector2Array([p + Vector2(-.55, -.8) * r, p + Vector2(.85, 0) * r, p + Vector2(-.55, .8) * r]), cor)
+		"novo": li.call([Vector2(0, -.8), Vector2(0, .8)]); li.call([Vector2(-.8, 0), Vector2(.8, 0)])
+		"carregar": li.call([Vector2(-.9, .7), Vector2(-.9, -.65), Vector2(-.25, -.65), Vector2(0, -.35), Vector2(.9, -.35), Vector2(.9, .7)], true)
+		"guardar": li.call([Vector2(-.8, -.8), Vector2(.5, -.8), Vector2(.8, -.5), Vector2(.8, .8), Vector2(-.8, .8)], true); li.call([Vector2(-.4, -.8), Vector2(-.4, -.3), Vector2(.3, -.3), Vector2(.3, -.8)]); li.call([Vector2(-.45, .8), Vector2(-.45, .15), Vector2(.45, .15), Vector2(.45, .8)])
+		"mapa": li.call([Vector2(-.95, -.55), Vector2(-.32, -.8), Vector2(.32, -.55), Vector2(.95, -.8), Vector2(.95, .55), Vector2(.32, .8), Vector2(-.32, .55), Vector2(-.95, .8)], true); li.call([Vector2(-.32, -.8), Vector2(-.32, .55)]); li.call([Vector2(.32, -.55), Vector2(.32, .8)])
+		"def":
+			for k in 3: var y := (k - 1) * .62; var x: float = [.35, -.4, .1][k]; li.call([Vector2(-.9, y), Vector2(.9, y)]); c.draw_circle(p + Vector2(x, y) * r, r * .22, cor, true, -1, true)
+		"controlos": c.draw_arc(p, r * .85, 0, TAU, 36, cor, w, true); c.draw_circle(p, r * .22, cor, true, -1, true); for a in [PI * .5, PI * 1.1, -PI * .1]: li.call([Vector2.from_angle(a) * .22, Vector2.from_angle(a) * .85])
+		"creditos": li.call(range(10).map(func(k): return Vector2.from_angle(-PI * .5 + k * PI / 5) * (.95 if k % 2 == 0 else .42)), true)
+		"inicio": li.call([Vector2(-.95, 0), Vector2(0, -.85), Vector2(.95, 0)]); li.call([Vector2(-.65, -.2), Vector2(-.65, .8), Vector2(.65, .8), Vector2(.65, -.2)])
+		"sair": li.call([Vector2(.1, -.8), Vector2(-.75, -.8), Vector2(-.75, .8), Vector2(.1, .8)]); li.call([Vector2(-.2, 0), Vector2(.9, 0)]); li.call([Vector2(.5, -.4), Vector2(.9, 0), Vector2(.5, .4)])
