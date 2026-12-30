@@ -18,7 +18,7 @@ GRAN, LANCIL, CAL, VIDRO, CAIX = (.66, .63, .57), (.72, .71, .67), (.93, .93, .9
 
 # ---- talho e cruzeiro da Rua do Padrao
 _a = X((-1751.6, 83.3))[0]; _t = np.array([.788, .616]); _n = np.array([-.616, .788])
-TALHO = Polygon([_a, _a + _t * 14.6, _a + _t * 14.6 + _n * 9.4, _a + _n * 9.4]); CRUZ, CRUZ_E = X((-1729.9, 83.8))[0], .65      # cruzeiro: ao centro da zona pintada (ilhas.py) e a 65 % do tamanho medido, a pedido do dono do projeto
+TALHO = Polygon([_a, _a + _t * 14.6, _a + _t * 14.6 + _n * 9.4, _a + _n * 9.4]); CRUZ, CRUZ_E = X((-1729.9, 83.8))[0], .825      # cruzeiro: ao centro da zona pintada (ilhas.py) e a 82,5 % do tamanho medido, a pedido do dono do projeto
 # ---- Alameda Central
 ZONA = Polygon([*A((60, 520), (300, 480), (800, 620)), *Q((0, 560), (700, 760), (1420, 985), (1432, 1030), (1335, 1300), (1040, 1190), (620, 1095), (0, 890)), *A((1080, 1045), (865, 1075), (770, 930), (760, 800), (380, 690), (375, 600), (270, 565), (30, 635))])
 RELVA = [Polygon([*A((1105, 775), (1180, 745)), *Q((0, 600), (365, 690), (365, 805), (290, 845), (90, 775)), *A((1200, 965), (1085, 925))]), Polygon(Q((430, 700), (560, 740), (660, 800), (640, 860), (590, 900), (480, 855), (420, 810)))]
