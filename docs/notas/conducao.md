@@ -14,6 +14,8 @@ Se mexeres em `carro.gd`, corre estes testes antes e depois. `resposta` e `virag
 | A câmara desfazia todas as voltas dadas com o rato ao regressar | `passo()` em `camara.gd` guarda só a direção, entre -180° e 180° | `camara` |
 
 - **Moto** (`mota_fisica.gd`): não usa nada da física do carro. São duas rodas com mola própria; quem conduz pede uma curva, a moto deita-se até ao ângulo que a equilibra e é a inclinação que a faz virar. O equilíbrio (`_equilibrio`) é uma mola que nunca passa do alvo: não mexas nos ganhos sem correr `mota pista`. Testes: `mota modelo pista mundo jogo`; com `xf17` no fim usam a Famel em vez da KTM.
+- **Égua da moto** (`_egua`): travão acima de 90 %, a direito, a mais de `EGUA_V`, em alcatrão ou cubos. O ângulo máximo é a chave `egua` de `dados.json` (em radianos); acima disso a caixa de colisão da frente toca no chão das pontes. É o piloto que segura o ângulo, por isso nunca capota. `_vai_bater` pousa a roda quando já não há distância para parar. Imagens: `mota filme_egua`.
+- **Travar em curva na moto**: o travão tira aderência à curva (`ay` em `passo()`), a moto endireita-se um pouco e abre a trajetória. O guiador vai primeiro para o lado contrário ao deitar (contra-guiar); é só desenho, não muda a curva.
 - Com `custom_integrator = true` o Jolt não aplica `apply_central_force`, `apply_torque` nem a gravidade: em `_integrate_forces` somam-se as velocidades à mão.
 - `repor()` apaga os toques pendentes; sem isso um toque do sítio antigo contava como dano no novo.
 - Pisos em `superficie.u8`: 3 é terra; 0, 4 e 5 também são soltos.

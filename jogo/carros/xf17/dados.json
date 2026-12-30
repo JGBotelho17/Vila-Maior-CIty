@@ -24,6 +24,7 @@
  "trava_motor": 85,
  "pes": 380,
  "empina": 9,
+ "egua": 0.42,
  "tempo_mudanca": 0.18,
  "inercia_roda": 0.4,
  "mola": [7000, 7600],

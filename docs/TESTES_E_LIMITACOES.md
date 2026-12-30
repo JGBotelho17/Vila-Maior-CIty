@@ -16,6 +16,14 @@
 | KTM 450 EXC (moto) | 4,2 s | 152 km/h | 33,2 m | deita-se até 46° |
 | Famel XF-17 Super (moto) | não chega lá | 88 km/h | 38,5 m | deita-se até 43° |
 
+## Depois da 0.38: travar e curvar com as motos
+- Travar a fundo a mais de 41 km/h, a direito, levanta a roda de trás (égua): até 29° na KTM a 100 km/h e 24° na Famel a 82. Pousa ao aliviar o travão ou quase a parar, e nunca capota. Em terra, a virar ou devagar não levanta.
+- Com égua, a KTM para dos 100 km/h em 38,7 m; a travar a 85 % não levanta e para em 34,3 m.
+- Travar a meio da curva passou a travar a sério: a moto endireita-se um pouco e abre a trajetória. Deita-se mais depressa devagar e mais pesada a alta velocidade.
+- Com um muro ou um carro à frente e já sem distância para parar, a roda de trás pousa antes de bater.
+- Pancadas contra muros com a KTM, antes e depois: 2 vezes torta em 1224 lançamentos e 2 em 1016. A mota pode ainda ficar presa ou torta depois de bater; não ficou resolvido.
+- Testado em Linux, sem placa gráfica: `mota pista mundo jogo` com as duas motos e `mota achado`. **Por experimentar por uma pessoa, com teclado e com comando.**
+
 ## Bateria completa da 0.38 (30/12, em Linux, sem placa gráfica, no mapa final)
 - 137 testes diferentes, com as missões. Passaram 134 à primeira. Os 27 que não dependem do mapa correram enquanto ele era gerado; os que mexem com motos foram repetidos depois de juntar o som novo da Famel.
 - `missoes mario`: o jogo estava certo (7 lugares) e o teste contava só uma moto, quando agora há duas. Corrigido o teste e repetido: passa.
