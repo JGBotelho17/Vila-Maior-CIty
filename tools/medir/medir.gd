@@ -19,6 +19,9 @@ func _ready() -> void:
 	await get_tree().create_timer(6).timeout; ligado = true
 	var v := get_viewport(); var modo := v.scaling_3d_mode
 	await medir("normal")
+	if FileAccess.file_exists("user://primeira.txt"):      # so primeiras aberturas: o carro gravado, o S2000 aberto e uma mota, sem desligar nada
+		await medir("normal 2"); await outro("s2000"); if p.carro.capota: p.carro.capota.por(true)
+		await medir("S2000 aberto"); await outro("ktm"); await medir("mota KTM"); await medir("mota KTM 2"); diz("FIM"); f.close(); get_tree().quit(); return
 	p.hud.visible = false; await medir("sem mostradores"); p.hud.visible = true
 	p.transito.process_mode = Node.PROCESS_MODE_DISABLED; p.transito.visible = false; await medir("sem transito"); p.transito.process_mode = Node.PROCESS_MODE_INHERIT; p.transito.visible = true
 	v.scaling_3d_mode = Viewport.SCALING_3D_MODE_BILINEAR; await medir("sem FSR"); v.scaling_3d_mode = modo
@@ -26,6 +29,9 @@ func _ready() -> void:
 	if p.get("achados"): p.achados.process_mode = Node.PROCESS_MODE_DISABLED; await medir("sem achados"); p.achados.process_mode = Node.PROCESS_MODE_INHERIT
 	await medir("normal outra vez")
 	diz("FIM"); f.close(); get_tree().quit()
+func outro(id: String) -> void:
+	if not p.gar.meus.has(id): p.gar.meus[id] = p.gar._novo()
+	p.gar.atual = id; p.atualizar_carro(); await get_tree().create_timer(3).timeout; p.carro.freeze = false; diz("carro %s" % p.gar.atual)
 func medir(n: String) -> void:
 	await get_tree().create_timer(1.5).timeout; tempos.clear(); longas = 0; cpu_max = 0; fase = n; await get_tree().create_timer(DUR).timeout; fase = ""
 	var s := tempos.duplicate(); s.sort(); if s.is_empty(): return
