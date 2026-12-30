@@ -41,7 +41,7 @@
 ## Bateria completa da 0.40 (30/12, em Linux, sem placa gráfica, com o mapa da 0.38, que não mudou)
 - 143 testes, com as missões. Passaram 141 à primeira, com o condutor refeito e a correção das paragens.
 - `estadio`: o A180 roça no portão ao sair, como nas anteriores.
-- `missoes fuga`: um condutor automático lento, que nunca para, pode andar mais de 5 minutos sem despistar a GNR nem ser apanhado. Varia de corrida para corrida e o código das perseguições não mudou desde a 0.28.
+- `missoes fuga`: um condutor automático lento, que nunca para, pode andar mais de 5 minutos sem despistar a GNR nem ser apanhado. Falha quase sempre: na 0.40 em 2 de 2 e, com o código da 0.38 na mesma máquina, também em 2 de 2. Não é novo da 0.40; o que decide o fim das perseguições não mudou desde a 0.28.
 
 ## Bateria completa da 0.39 (30/12, em Linux, sem placa gráfica, com o mapa da 0.38, que não mudou)
 - 143 testes, com as missões. Passaram 140 à primeira.
