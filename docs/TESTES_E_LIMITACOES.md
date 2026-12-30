@@ -16,11 +16,14 @@
 | KTM 450 EXC (moto) | 4,2 s | 152 km/h | 33,2 m | deita-se até 46° |
 | Famel XF-17 Super (moto) | não chega lá | 88 km/h | 38,5 m | deita-se até 43° |
 
-## Condutor dentro dos carros
-- O S2000 de capota aberta já não anda vazio: leva um condutor de boné e óculos escuros, com as mãos no volante, que se inclina nas curvas, reage às travagens, olha para onde vira e leva a mão à alavanca nas mudanças.
-- Na câmara de dentro de todos os carros veem-se os braços e as pernas. Por fora, nos carros fechados, não se vê ninguém: os vidros são escuros e o interior não se desenha.
-- Peso: um só modelo, 10 279 triângulos (6129 na câmara de dentro), sem texturas, 0,4 MB, medido na mesma imagem com e sem ele: mais 0,7 % de triângulos e 3 a 6 chamadas de desenho nas câmaras normal e de dentro, até 2,1 % com a câmara encostada; 0,018 ms por imagem no processador. Quando não se vê não custa nada. Trânsito e rivais não têm condutor.
-- Testado em Linux, sem placa gráfica: `condutor` em todos os carros e imagens da câmara de dentro de todos. **FPS por medir numa placa gráfica, e por experimentar por uma pessoa.**
+## Condutor dentro dos carros (refeito para a 0.40)
+- O condutor passou a ser o piloto da Famel sentado: blusão castanho, calças de ganga, luvas e capacete branco com risca. No S2000 de capota aberta vê-se inteiro, por fora.
+- Os braços têm ombro, cotovelo, pulso e dedos: cada mão agarra o aro e vai com ele, larga quando o braço chega ao fim e volta a agarrar, uma de cada vez. A de dentro mete as mudanças. O corpo cede nas curvas e nas travagens, a cabeça vira-se para a curva.
+- O volante estava inclinado ao contrário em todos os carros, com o topo para o condutor. Corrigido.
+- Câmara de dentro: veem-se as mãos, os braços até acima do cotovelo e as pernas, em todos os carros. Nos carros fechados, por fora, não se vê ninguém: os vidros são escuros. No S2000 a câmara olha um pouco mais para baixo, para se verem as mãos.
+- Peso: 22 225 triângulos (9748 na câmara de dentro) e uma imagem de 1024x1536; o modelo passou de 0,4 para 1 MB. Na mesma imagem com e sem ele, no S2000: mais 1,2 % de triângulos e 3 chamadas de desenho por dentro, 1,9 % e 9 chamadas na câmara normal, até 4,5 % com a câmara encostada; 0,06 ms por imagem no processador, medido com a máquina ocupada. Por fora, nos carros fechados, não custa nada.
+- Trânsito e rivais não têm condutor. No Canidio e no S2000 o aro tapa parte dos mostradores.
+- Testado em Linux, sem placa gráfica: `condutor` em 17 carros (157 verificações), `condutor custo`, `capota`, `pecas`, `montagem` (falhou uma vez por tempo com a máquina cheia, passou três vezes sozinho), os rápidos, `visual`, `camara`, `canidio`, `fumo` e `gravacao_036`; imagens da câmara de dentro de todos os carros durante o trabalho e, na versão final, do S2000, Leon, Série 1, Mini e Canidio. Com ecrã, a preparação dos materiais correu sem erros, mas o ensaio foi cortado pelo limite de tempo antes da última verificação. **FPS por medir numa placa gráfica, e por experimentar por uma pessoa.**
 
 ## Piloto das motas com movimento
 - O piloto deixou de estar sempre na mesma posição: inclina-se para a frente a acelerar e a alta velocidade, segura-se atrás a travar, entra com o corpo e o joelho na curva, põe-se de pé em terra e nos saltos e amortece ao cair. Parado, respira, mexe o peso e olha em volta.
