@@ -118,7 +118,7 @@ def _rocha(m, s0, s1, cor, sem):
 def _cais(m):
     """Estrado de tabuas ao comprido da margem, sobre estacas, com dois bancos de costas para a rua e a entrada ao meio."""
     y = _agua(m); r = Ref(P(-LU / 2, 0), P(LU / 2, 0), YD); s = 1 if r.n @ V_ > 0 else -1; B = m.chunks[m.cid(*P(0, LV / 2))]; D = B['mobil']; cx = lambda D, u0, u1, v0, v1, a, b, c, f='fctbed': caixa(D, r, u0, u1, v0, v1, min(a * s, b * s), max(a * s, b * s), c, .1, f); g = np.random.default_rng(17); n = round(LV / .146); w = LV / n
-    cx(D, 0, LU, -.05, 0, 0, LV, (.05, .035, .02)); [cx(D, a, b, -.32, -.05, c, d, PINHO2) for a, b, c, d in ((0, LU, LV - .09, LV), (0, LU, 0, .09), (0, .09, 0, LV), (LU - .09, LU, 0, LV))]
+    cx(D, 0, LU, -.05, 0, 0, LV, (.22, .185, .135)); [cx(D, a, b, -.32, -.05, c, d, PINHO2) for a, b, c, d in ((0, LU, LV - .09, LV), (0, LU, 0, .09), (0, .09, 0, LV), (LU - .09, LU, 0, LV))]
     for i in range(n):       # uma tabua a uma, com a junta escura por baixo
         k = g.uniform(.86, 1.1); j = g.uniform(.35, .65) * LU
         for a, b in ((0, j - .004), (j + .004, LU)): cx(B['detalhe'], a, b, 0, .014, i * w + .005, (i + 1) * w - .005, tuple(c * k for c in (.47, .41, .31)), 'c')
