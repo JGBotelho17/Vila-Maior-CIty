@@ -7,3 +7,5 @@ Usa uma pasta de gravações à parte, para não tocar nas verdadeiras.
 3. Abre o exe da cópia. Fecha-se sozinho ao fim de uns 6 minutos.
 
 O `override.cfg` nunca vai no ZIP do jogo.
+
+Para medir primeiras aberturas põe também um ficheiro vazio `primeira.txt` na pasta de gravações, e usa uma pasta nova de cada vez, sem `shader_cache`. Mede o carro gravado, o S2000 aberto e a KTM.
