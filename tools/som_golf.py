@@ -22,6 +22,10 @@ def igualar(x, alvo):
 def emendar(x, cruz=.16):
     """corta o laco no comprimento em que o fim melhor cola com o inicio"""
     k = int(cruz * b.SR); a = x[:k]; n = np.arange(len(x) - k - int(.12 * b.SR), len(x) - k, 7); c = [np.dot(a, x[i:i + k]) / np.sqrt((x[i:i + k] ** 2).sum()) for i in n]; n = int(n[int(np.argmax(c))]); r = np.linspace(0, 1, k); y = x[:n].copy(); y[:k] = y[:k] * r + x[n:n + k] * (1 - r); return y
+def apertar(x, teto=2.0, ms=4):
+    """segura so os picos acima de teto vezes o nivel medio, sem mudar o timbre: assim o corte pode tocar alto sem o limitador do jogo o baixar"""
+    from scipy.ndimage import maximum_filter1d, uniform_filter1d
+    n = int(b.SR * ms / 1000) | 1; g = np.minimum(1, teto * np.sqrt((x ** 2).mean()) / np.maximum(maximum_filter1d(np.abs(x), n, mode='wrap'), 1e-9)); return x * uniform_filter1d(g, n, mode='wrap')
 def fazer():
     v = b.ler(VIDEO); t = lambda j: v[int(j[0] * b.SR):int(j[1] * b.SR)]; limpa = lambda x: b.filtro(x, b.pa(45, 2)); m = b.MOTORES['golf']
     ral, sobe, desce, corte = (niveis(t(j)) for j in (RALENTI, SOBE, DESCE, CORTE)); cam = [r for r in b.CAMADAS if r < m['max']]; tudo = {}
@@ -32,5 +36,5 @@ def fazer():
     tudo[800, 0] = r / r.std() * tudo[800, 0].std(); s = tudo[800, 1]; r = np.resize(r, len(s)) if len(r) < len(s) else r; tudo[800, 1] = r / r.std() * s.std()      # ao ralenti, com e sem gas soa ao mesmo
     k = .15 / tudo[cam[-1], 1].std()
     for (q, c), z in tudo.items(): b.gravar(f'motor_golf_{q}_{"ac" if c else "sol"}', z * k)
-    b.gravar('limitador_golf', emendar(limpa(t(CORTE))), rms=.15); print('feito em', os.path.normpath(SAI))
+    b.gravar('limitador_golf', apertar(emendar(limpa(t(CORTE)))), rms=.25); print('feito em', os.path.normpath(SAI))
 if __name__ == '__main__': fazer()
