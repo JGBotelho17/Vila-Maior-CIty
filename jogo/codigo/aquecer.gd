@@ -34,6 +34,7 @@ func _mostrar(p) -> void:
 	_por(_amostra(p.efeitos.chapa_solta(), null, GeometryInstance3D.GI_MODE_DISABLED), i)      # a carrocaria amolgada tem outro formato
 	for k in ["preto", "cor0", "cor1", "cor2"]: var am := ArrayMesh.new(); am.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, Pecas.amostra()); i += 1; _por(_amostra(am, Pecas.material(k, p.carro), GeometryInstance3D.GI_MODE_DISABLED), i)      # pecas da garagem
 	for f in p.efeitos.fumo: f.emitting = true; f.global_position = global_position
+	p.efeitos.preto.emitting = true; p.efeitos.preto.global_position = global_position
 	for l in get_tree().get_nodes_in_group("luz_loja"): l.visible = true
 	var t := Time.get_ticks_msec(); var antes := -1; var iguais := 0
 	for k in 60:

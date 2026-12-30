@@ -1,7 +1,7 @@
 """Constroi jogo/sons a partir de gravacoes CC0 e de um modelo fisico simples de motor.
 uso: python tools/build_sounds.py PASTA_SAIDA PASTA_free-sfx-library PASTA_omarchy-ambient PASTA_SKID
 PASTA_SKID: os .wav de SKID/ em archive.org/details/SSE_Library_VEHICLES (USC / Sunset Editorial, CC0)
-Depois, para o V8 real: python tools/extrair_motor.py DJI_02_20240428_090953.WAV 8 8400 PASTA_SAIDA v8 (archive.org/details/2008-bmw-m3-e92-s65-exhaust-sound-recordings, Nate Lee, CC BY 4.0)
+Depois, para o Golf IV: python tools/som_golf.py VIDEO (a gravacao nao esta no repositorio)
 Origem: github.com/Robj1925/free-sfx-library e github.com/funcoder/omarchy-ambient (tudo CC0). Precisa de numpy e ffmpeg.
 
 Motor: cada explosao e um impulso de pressao no angulo certo da cambota, com variacao entre cilindros e entre ciclos. O escape
@@ -52,25 +52,23 @@ def formantes(lista): return lambda f: sum(g / (1 + 1j * q * (f / fc - fc / np.m
 MOTORES = dict(
     i4=dict(cil=4, comp=3.6, refl=.52, abafa=950, aspereza=.6, duro=.9, desigual=.07, metal=.17, turbo=1, forma=[(95, 1.6, .7), (210, 2.2, .8), (430, 2.5, .55), (900, 2, .42), (2300, 2, .18)], semente=11),
     i4s=dict(cil=4, comp=2.9, refl=.64, abafa=1500, aspereza=.8, duro=1.9, desigual=.17, metal=.12, turbo=1, forma=[(85, 1.5, .9), (175, 2.4, 1.), (380, 2.6, .8), (780, 2.2, .5), (1700, 1.8, .28), (3100, 2, .12)], semente=23),
-    v8=dict(cil=8, comp=2.2, refl=.60, abafa=2400, aspereza=1.15, duro=1.7, desigual=.24, metal=.10, turbo=1, forma=[(110, 1.4, .7), (260, 2.2, 1.), (560, 2.4, .85), (1150, 2., .6), (2400, 1.8, .34), (4200, 2, .14)], semente=37),
     d4=dict(cil=4, comp=4.0, refl=.45, abafa=520, aspereza=.45, duro=.7, desigual=.10, metal=.13, turbo=1, bate=.34, max=5000, forma=[(80, 1.5, .9), (170, 2.2, .9), (360, 2.4, .5), (820, 2, .30), (1700, 2, .12)], semente=43),
     serie1=dict(cil=4, comp=2.8, refl=.58, abafa=700, aspereza=.55, duro=1.3, desigual=.05, metal=.16, turbo=1, bate=.46, seco=1.5, coxo=1.4, corta=50, max=5000, seg=1.9, forma=[(105, 2.2, .7), (240, 3.2, 1.2), (520, 3.4, 1.), (1100, 2.6, .5), (2000, 2.2, .18)], semente=223),      # BMW 118d
     mini=dict(cil=4, comp=3.4, refl=.50, abafa=880, aspereza=.40, duro=.9, desigual=.04, metal=.20, turbo=1, bate=.30, seco=1.2, coxo=1.2, corta=80, max=5000, seg=1.9, forma=[(135, 2.4, .7), (310, 3.2, 1.2), (690, 3.2, .9), (1350, 2.4, .4), (2500, 2.2, .20)], semente=251),      # Mini Cooper D, 1.6 a gasoleo
     polo=dict(cil=3, comp=3.7, refl=.54, abafa=640, aspereza=.70, duro=1.4, desigual=.09, metal=.17, turbo=1, bate=.52, seco=1.3, coxo=2.0, corta=45, max=5000, seg=1.9, forma=[(75, 1.9, 1.0), (190, 2.8, 1.2), (410, 3.0, .8), (900, 2.4, .4), (1800, 2.2, .16)], semente=263),      # Polo 1.4 TDI, tres cilindros
     i6=dict(cil=6, comp=3.0, refl=.60, abafa=1700, aspereza=.75, duro=1.6, desigual=.07, metal=.10, turbo=2, grupos=.10, forma=[(100, 1.5, .8), (230, 2.4, 1.), (480, 2.6, .9), (980, 2.2, .55), (2000, 1.9, .28), (3600, 2, .12)], semente=53),
-    # um motor por carro: i4 = A 180, i4s = A 45, d4 = Leon, i6 = R34, v8 = Estrela GT; os outros tem o nome do carro
+    # um motor por carro: i4s = A45, d4 = Leon, i6 = R34; os outros tem o nome do carro
     clio=dict(cil=4, comp=4.3, refl=.40, abafa=1150, aspereza=.40, duro=.5, desigual=.05, metal=.34, turbo=0, adm=1.2, corta=150, max=6500, seg=1.9, forma=[(180, 2.2, .4), (420, 3.4, 1.4), (880, 3.6, 1.3), (1500, 2.4, .5), (2900, 2, .25)], semente=101),
     corsaa=dict(cil=4, comp=4.1, refl=.56, abafa=780, aspereza=1.35, duro=2.6, desigual=.19, metal=.18, turbo=0, adm=1.5, atraso=(0, .16, .22, .05), coxo=2.2, carretos=1.9, corta=70, max=6000, seg=1.9, forma=[(120, 2.0, .7), (215, 3.2, 1.3), (365, 3.4, 1.1), (560, 3.0, .7), (1150, 2.2, .22), (2500, 2, .10)], semente=211),      # Opel Corsa A
     canidio=dict(cil=4, comp=4.8, refl=.62, abafa=1300, aspereza=.22, duro=.6, desigual=.02, metal=.10, turbo=0, adm=.9, carretos=1.4, corta=150, max=7500, seg=1.9, forma=[(290, 3.4, 1.6), (520, 4.5, 1.6), (1150, 3.2, .6), (1900, 2.4, .12)], semente=241),      # Honda Civic 1.4 de 1996
-    punto=dict(cil=4, comp=3.2, refl=.66, abafa=1500, aspereza=.65, duro=1.5, desigual=.20, metal=.14, turbo=0, adm=2.6, atraso=(0, .34, .30, .04), max=7000, seg=1.9, forma=[(105, 2.0, .8), (245, 3.4, 1.2), (520, 3.4, 1.1), (1050, 2.6, .5), (2100, 2, .2)], semente=113),
-    golf=dict(cil=4, comp=4.6, refl=.50, abafa=620, aspereza=.95, duro=1.1, desigual=.06, metal=.10, turbo=1, adm=.6, max=6500, seg=1.9, forma=[(70, 1.8, 1.2), (150, 2.6, 1.1), (290, 2.6, .6), (640, 2.2, .25), (1500, 2, .10)], semente=127),
-    turbo=dict(cil=4, comp=3.1, refl=.58, abafa=900, aspereza=.8, duro=1.5, desigual=.10, metal=.10, turbo=1, atraso=(0, .62, .08, .70), coxo=1.6, max=7000, seg=1.9, forma=[(62, 1.5, 1.2), (125, 2.0, 1.2), (270, 2.4, .8), (600, 2.2, .4), (1400, 1.9, .16)], semente=139),
-    deriva=dict(cil=5, comp=2.3, refl=.68, abafa=1900, aspereza=1.0, duro=2.2, desigual=.12, metal=.10, turbo=1, atraso=(0, .12, .20, .12, 0), max=7500, seg=1.9, forma=[(120, 1.8, .7), (265, 2.8, 1.2), (590, 3.0, 1.2), (1240, 2.4, .7), (2500, 1.9, .28)], semente=149),
+    punto=dict(cil=4, comp=3.6, refl=.50, abafa=760, aspereza=.42, duro=.9, desigual=.05, metal=.22, turbo=1, bate=.40, seco=1.45, coxo=1.3, corta=75, max=5000, seg=1.9, forma=[(120, 2.2, .7), (280, 3.0, 1.2), (610, 3.0, .9), (1250, 2.4, .45), (2350, 2.2, .20)], semente=277),      # Grande Punto 1.3 Multijet
+    golf3=dict(cil=4, comp=2.6, refl=.60, abafa=980, aspereza=.85, duro=1.6, desigual=.11, metal=.15, turbo=1, bate=.58, seco=1.05, coxo=1.9, corta=42, max=5000, seg=1.9, forma=[(82, 1.8, 1.1), (165, 2.6, 1.2), (340, 2.8, .9), (720, 2.4, .5), (1400, 2, .25)], semente=283),      # Golf 3 GT TDI
+    vale=dict(cil=4, comp=4.2, refl=.44, abafa=560, aspereza=.32, duro=.6, desigual=.04, metal=.14, turbo=1, bate=.26, seco=1.35, coxo=1.1, corta=60, max=5000, seg=1.9, forma=[(100, 2.0, .9), (225, 2.8, 1.1), (470, 2.8, .6), (980, 2.2, .28), (2100, 2, .12)], semente=293),      # A180 1.5 dCi
+    supra=dict(cil=6, comp=3.4, refl=.63, abafa=1250, aspereza=.70, duro=1.8, desigual=.05, metal=.08, turbo=2, grupos=.05, adm=1.1, max=7500, seg=1.9, forma=[(78, 1.6, 1.0), (185, 2.6, 1.3), (390, 2.8, 1.1), (840, 2.4, .7), (1750, 1.9, .26), (3200, 2, .10)], semente=307),      # Toyota Supra, seis em linha
+    golf=dict(cil=4, comp=3.4, refl=.52, abafa=1500, aspereza=1.0, duro=1.7, desigual=.07, metal=.13, turbo=1, adm=.6, bate=.42, seco=1.2, coxo=1.2, corta=45, max=5000, seg=1.9, forma=[(95, 1.8, 1.0), (180, 2.6, 1.2), (390, 2.6, .8), (800, 2.2, .5), (1500, 2, .3)], semente=127),      # Golf IV PD150: tools/som_golf.py junta-lhe a gravacao do carro
     s2000=dict(cil=4, comp=2.7, refl=.62, abafa=1350, aspereza=.30, duro=1.0, desigual=.015, metal=.20, turbo=0, adm=1.7, vtec=(5500, 1.9, 2.1), carretos=3.2, corta=60, max=9000, seg=1.9, forma=[(135, 2.4, .5), (300, 3.0, .7), (700, 4.0, 1.5), (1450, 3.6, 1.6), (2900, 2.4, .7)], semente=163),
     m2=dict(cil=6, comp=3.9, refl=.55, abafa=620, aspereza=.55, duro=1.2, desigual=.04, metal=.07, turbo=1, atraso=(0, .05, .10, .10, .05, 0), adm=.7, max=7500, seg=1.9, forma=[(68, 1.6, 1.6), (140, 2.4, 1.5), (290, 2.6, .7), (640, 2.2, .22), (1500, 1.9, .08)], semente=173),
     lancia=dict(cil=4, comp=1.7, refl=.74, abafa=2600, aspereza=1.5, duro=2.8, desigual=.24, metal=.16, turbo=1, coxo=2.6, carretos=4.5, max=7500, seg=1.9, forma=[(100, 1.5, .8), (215, 2.2, 1.1), (450, 2.4, 1.1), (1000, 2.0, .9), (2200, 1.7, .5), (3800, 2, .2)], semente=181))
-# Estrela Corsa: a gravacao real do V8 misturada com um V8 de cambota plana, de explosoes iguais, escape curto e caixa de corrida
-PLANO = dict(cil=8, comp=1.5, refl=.70, abafa=3000, aspereza=1.0, duro=2.4, desigual=.05, plano=True, metal=.10, turbo=1, carretos=2.6, forma=[(150, 1.8, .5), (340, 2.6, 1.), (760, 2.8, 1.2), (1600, 2.4, .8), (3100, 1.9, .35)], semente=197)
 CAMADAS = [800, 1250, 1800, 2500, 3400, 4500, 5800, 7300, 8800]      # so o S2000 chega a ultima
 def motor(m, rpm, carga, seg=2.6):
     c = m['cil']; ciclos = max(4, round(m.get('seg', seg) * rpm / 120)); vt = m.get('vtec'); vt = vt[1:] if vt and rpm > vt[0] else (1, 1); n = round(ciclos * 120 / rpm * SR); g = rng(m['semente'] + int(rpm)); tot = ciclos * 720.0      # tudo em graus de cambota
@@ -125,13 +123,6 @@ def motores(so=None):
     # arranque: motor eletrico a fazer rodar os cilindros e a pegar
     n = int(1.25 * SR); t = np.arange(n) / SR; comp = .55 + .45 * np.sin(2 * np.pi * 8.5 * t); z = (sum(np.sin(2 * np.pi * 172 * h * t + h) / h for h in range(1, 9)) * .35 + ruido(n, banda(700, 4000, 1), 71) * .35) * comp * np.clip(t / .03, 0, 1) * np.clip((.78 - t) / .06, 0, 1)
     pega = np.resize(motor(MOTORES['i4'], 1250, 1), n) * np.clip((t - .68) / .12, 0, 1) * np.clip((1.24 - t) / .4, 0, 1); gravar('arranque', filtro(z, formantes([(420, 2, 1), (1100, 2, .8), (2600, 2, .5)])) + pega * 1.3, pico=.7)
-
-def corsa():
-    """depois de extrair_motor.py: le os lacos reais motor_v8_* de SAI e escreve motor_corsa_*"""
-    for r in CAMADAS[:8]:
-        for c, modo in ((1, 'ac'), (0, 'sol')):
-            x = ler(SAI / f'motor_v8_{r}_{modo}.wav'); e = np.sqrt((x ** 2).mean()); ciclos = round(len(x) / SR * r / 120); y = motor(PLANO, r, c, ciclos * 120 / r); y = np.interp(np.linspace(0, len(y), len(x), False), np.arange(len(y) + 1), np.r_[y, y[0]])
-            x = filtro(np.tanh(x / e * .9), lambda f: pa(70, 1)(f) * (1 + 1.1 * np.exp(-((f - 900) / 600) ** 2))); z = x / x.std() * .6 + y / y.std() * .8; gravar(f'motor_corsa_{r}_{modo}', z, rms=e * 1.02)
 
 def sopros():
     n = SR * 3; t = np.arange(n) / n

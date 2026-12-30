@@ -2,23 +2,32 @@
 ## Executado, em Linux, sem placa gráfica
 | Carro | 0-100 km/h | Velocidade aos 45 s | 100-0 com ABS | Lateral |
 |---|---|---|---|---|
-| A 180 W176 | 10,1 s | 186 km/h | 40,6 m | 1,00 g |
+| Mercedes A180 1.5 dCi | 10,6 s | 181 km/h | 40,3 m | 0,96 g |
 | Renault Clio 1.2 16V | 13,2 s | 160 km/h | 41,2 m | 0,95 g |
 | Seat Leon FR 2.0 TDI | 7,7 s | 221 km/h | 39,1 m | 1,03 g |
-| Vale Turbo 4 | 5,6 s | 269 km/h | 37,8 m | 1,05 g |
-| Vale Deriva | 6,0 s | 248 km/h | 38,6 m | 1,01 g |
-| A 45 AMG W176 | 4,9 s | 285 km/h | 36,6 m | 1,09 g |
+| Mercedes A45 AMG | 4,9 s | 285 km/h | 36,6 m | 1,09 g |
 | BMW M2 | 4,8 s | 274 km/h | 35,0 m | 1,07 g |
-| Nissan Skyline GT-R R34 | 5,8 s | 252 km/h | 36,9 m | 1,06 g |
-| Estrela GT | 4,8 s | 295 km/h | 35,0 m | 1,14 g |
+| Nissan Skyline GT-R R34 | 5,43 s | 258 km/h | 36,7 m | 1,03 g |
+| Toyota Supra Mk4 | 5,83 s | 267 km/h | 36,3 m | 1,04 g |
+| Volkswagen Golf IV PD150 | 7,42 s | 222 km/h | 39,3 m | 0,97 g |
+| Volkswagen Golf 3 GT TDI | 9,22 s | 191 km/h | 40,6 m | 0,95 g |
+| Fiat Grande Punto 1.3 Multijet | 12,16 s | 164 km/h | 41,1 m | 0,94 g |
 | Lancia Delta Rali | 5,0 s | 211 km/h | 39,3 m | 0,95 g |
-| Estrela Corsa | 4,3 s | 321 km/h | 31,9 m | 1,23 g |
 | KTM 450 EXC (moto) | 4,2 s | 152 km/h | 33,2 m | deita-se até 46° |
 
 ## Novo na 0.37: verde à volta do mapa
 - O preto à volta do mapa, no ecrã do mapa e no mapa pequeno, deu lugar ao relevo, às matas e ao Douro verdadeiros (`tools/volta.py`, `jogo/codigo/volta.gd`). As ruas que saem do mapa apagam-se em 1 km (140 m no mapa pequeno). É só desenho: o GPS e o mundo não o conhecem.
 - **Precisa de `mapa_volta.png` e `volta.json`.** Saem de `build_map.py`; num mapa já feito, basta `python tools/volta.py mapas/vila_maior.json` (meio minuto) e `--import`. Sem eles fica o fundo escuro de antes.
 - Testado em Linux, com o mapa da 0.34: `ecras`, `jogo`, `guia`, `fluxo`, `saltar` e `volta`, e imagens do ecrã do mapa. **Por ver:** com o mapa gerado de novo, numa placa gráfica a sério, e a chamada no fim do `build_map.py`. Memória de vídeo: mais 12,6 MB.
+
+## Novo na 0.37: carros
+- Novos: Golf IV PD150 (200 cv, gasóleo), Golf 3 GT TDI, Grande Punto 1.3 Multijet e Toyota Supra. Saem Vale Turbo 4, Vale Deriva, Estrela GT e Estrela Corsa. São agora 17 carros e uma moto, e os índices CARRO= mudaram: ver `docs/notas/carros.md`.
+- Jogos gravados: Turbo 4 passa a Golf 3 e Estrela GT a Supra, com melhorias e cor, e devolve-se a diferença de preço; Deriva e Corsa são pagos de volta com as melhorias. Testado no `garagem`, com uma gravação simulada.
+- Testes novos: `capota` (S2000, tecla P) e `fumo` (fumo preto do Golf IV).
+- Bateria completa com o mapa 0.34: 105 de 110. `locais`, `canedo` e `lombas` falham igual sem estas mudanças, neste mapa. `montagem` passou do tempo com o computador ocupado; sem estas mudanças e com ele livre passa. `estadio` falha só com o A180: o piloto automático roça ao sair pelo portão, a 11 km/h; passa com o Clio e os dois Golf.
+- Condução nos sete carros mexidos (`fisica visual arranque balanco solta viragem tracao nitro choques`): só falha `choques`, em cinco carros, e o código sem estas mudanças falha igual nesses lugares da lista. No Punto e nos dois Golf não houve pancadas más, mas o piloto do teste falhou 8 ou 9 dos 80 alvos (aceita 7). Com o R34 e o S2000, a 220 km/h e nos dois sítios já conhecidos, o carro batido sobe 3 a 5 m.
+- Missões: `missoes` passa em 60 pontos e falha em um ("primeira garagem ganha"), porque o teste não contava com o lugar da mota. `missoes` dealer_a, dealer_b, dealer_falhar, dealer_gravar, dealer_lista, garagens, matricula e telemovel passam. `dealer_gnr` não foi repetido aqui.
+- Imagens vistas dentro do jogo, desenhadas sem placa gráfica: os quatro carros, o S2000 aberto e o fumo. Não foi medido o ritmo de imagens no PC do dono, e ninguém ouviu os sons novos: foram só medidos.
 
 ## Novo na 0.37: ainda encrava ligeiramente
 - Lido no registo da 0.36 do PC do dono do projeto (RTX 4060 portátil, 2560x1440, 240 Hz, VSync desligado): as imagens mais demoradas (30 a 150 ms) ficaram quase todas presas em "desenhar a imagem", também com o carro parado. A espera pelo som já não aparece entre as causas.
@@ -47,6 +56,7 @@
 - **O mapa mudou:** é preciso gerá-lo.
 - Visto em dois vídeos do dono do projeto, só como referência: cores e pisos de casas, muros de pedra, de blocos e de reboco, linha tracejada no Fontenário e na Quintã, taludes de terra. As imagens dos vídeos não estão no repositório.
 - Estimado: alturas e o sítio exato de cada muro (pode falhar uns metros). Faltam dois troços de muro no Fontenário, a casa da entrada da Quinta Dona Aurora, as escadas do Parque das Capelas e as palmeiras.
+- Peso, nas mesmas 29 vistas, no mapa completo e sem placa gráfica: igual ao de antes (diferença abaixo de 1 %). **FPS por medir numa placa gráfica.**
 - `tools/rua_fontenario.py`, `dados/medidas/vistas_fontenario.json` e muros em `vistas.json`. O gerador só pinta linhas em ruas com 5,4 m ou mais, por isso o Fontenário passou de 5,2 para 5,4 m.
 
 ## Novo na 0.37: Rua da Cruz e estrada da outra ponte da A32

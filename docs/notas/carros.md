@@ -1,30 +1,35 @@
 # Carros
-19 carros e uma moto. O índice é o de `--carro N` nos testes (variável `CARRO`), pela ordem de `CARROS` em `jogo/codigo/garagem.gd`:
+17 carros e uma moto. O índice é o de `--carro N` nos testes (variável `CARRO`), pela ordem de `CARROS` em `jogo/codigo/garagem.gd`:
 
 | Índice | id | Carro | Preço | Nível |
 |---|---|---|---|---|
-| 0 | `vale` | A 180 W176 | 8000 € | 2 |
+| 0 | `vale` | Mercedes A180 1.5 dCi | 8000 € | 2 |
 | 1 | `clio` | Renault Clio 1.2 16V | 1500 € | 1 |
 | 2 | `corsaa` | Opel Corsa 1.2i | 900 € | 1 |
-| 3 | `punto` | Fiat Punto HGT 1.8 | 4500 € | 2 |
+| 3 | `punto` | Fiat Grande Punto 1.3 Multijet | 3800 € | 1 |
 | 4 | `serie1` | BMW 118d | 6000 € | 2 |
-| 5 | `golf` | Volkswagen Golf GTI 1.8 Turbo | 6500 € | 2 |
+| 5 | `golf` | Volkswagen Golf IV PD150 | 6500 € | 2 |
 | 6 | `leon` | Seat Leon FR 2.0 TDI | 7500 € | 2 |
-| 7 | `turbo` | Vale Turbo 4 | 9500 € | 3 |
-| 8 | `deriva` | Vale Deriva | 13500 € | 4 |
-| 9 | `s2000` | Honda S2000 | 18500 € | 5 |
-| 10 | `a45` | A 45 AMG W176 | 24000 € | 5 |
-| 11 | `m2` | BMW M2 | 27000 € | 6 |
-| 12 | `r34` | Nissan Skyline GT-R R34 | 29000 € | 6 |
-| 13 | `estrela` | Estrela GT | 34000 € | 7 |
-| 14 | `lancia` | Lancia Delta Rali | 38000 € | 7 |
-| 15 | `corsa` | Estrela Corsa | 62000 € | 9 |
-| 16 | `canidio` | Honda Civic Canidio | 0 € | 1 |
-| 17 | `mini` | Mini Cooper D | 6200 € | 2 |
-| 18 | `polo` | Volkswagen Polo 1.4 TDI | 3200 € | 1 |
-| 19 | `ktm` | KTM 450 EXC, moto | já é de todos | 1 |
+| 7 | `golf3` | Volkswagen Golf 3 GT TDI | 4200 € | 2 |
+| 8 | `s2000` | Honda S2000 | 18500 € | 5 |
+| 9 | `a45` | Mercedes A45 AMG | 24000 € | 5 |
+| 10 | `m2` | BMW M2 | 27000 € | 6 |
+| 11 | `r34` | Nissan Skyline GT-R R34 | 29000 € | 6 |
+| 12 | `supra` | Toyota Supra Mk4 | 34000 € | 7 |
+| 13 | `lancia` | Lancia Delta Rali | 38000 € | 7 |
+| 14 | `canidio` | Honda Civic Canidio | 0 € | 1 |
+| 15 | `mini` | Mini Cooper D | 6200 € | 2 |
+| 16 | `polo` | Volkswagen Polo 1.4 TDI | 3200 € | 1 |
+| 17 | `ktm` | KTM 450 EXC | já é de todos | 1 |
 
 O Mini sai de `tools/build_mini.py modelo.glb jogo/carros/mini/mini.glb` (o modelo do Sketchfab não está no repositório; as riscas são chapa preta e não mudam com a cor). O Polo sai de `tools/build_polo.py jogo/carros/polo/polo.glb`, sem precisar do modelo.
+
+- **Golf IV, Golf 3 e Grande Punto** são feitos de raiz (`build_golf.py`, `build_golf3.py`, `build_punto.py`) com as ferramentas comuns de `carroca.py`, a olhar para fotografias do dono do projeto que não estão no repositório. O interior encolhe sozinho onde furava a chapa.
+- **Supra:** `import_car.py` com `carro_supra.json`; o interior é o do Skyline espelhado para volante à esquerda (`supra()` em `interiores.py`). O modelo original não está no repositório.
+- **Carros que saíram na 0.37** (`SAIDOS` em `garagem.gd`): Vale Turbo 4 passa a Golf 3 e Estrela GT a Supra, com melhorias, cor e a diferença de preço; Vale Deriva e Estrela Corsa são pagos de volta com as melhorias. Não reutilizes esses ids.
+- **Capota do S2000** (`capota.gd`, tecla P): o vidro de trás faz parte do material `capota`; aberta, somem `capota` e `vidro` e o interior fica à vista também de fora. Fica gravada no carro. Teste `capota`.
+- **Som do Golf IV:** `tools/som_golf.py VIDEO` tira os laços da gravação do dono do projeto, que não está no repositório; inclui o corte de rotações (`limitador_golf`).
+- **Fumo preto:** `"fumo_preto": 1` em `dados.json` (só o Golf IV). Um emissor de 26 bolas, parado fora da linha vermelha e em qualidade Baixa. Teste `fumo`.
 
 ## A moto
 - `tools/build_mota.py modelo.bin jogo/carros/ktm/ktm.glb` endireita o modelo do Sketchfab, separa as peças e junta o piloto de `tools/piloto_motocross.py`. O modelo original e os dados do MakeHuman não estão no repositório; o cabeçalho do guião diz onde os ir buscar.

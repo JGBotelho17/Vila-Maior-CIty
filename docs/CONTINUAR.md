@@ -99,7 +99,7 @@ A 0.35 refez a casa 74 e a Travessa do Larvão e trouxe as matrículas no telem�
 
 **Forma de trabalhar:** versões pequenas e frequentes, que se possam jogar, e respostas curtas.
 
-**Ideias em aberto:** peões e trânsito mais vivo, compra de garagens pelo mapa, rivais com jantes variadas, mais relevo (precisa do LiDAR da DGT, grátis, com registo pessoal em cdd.dgterritorio.gov.pt), Golf R32 (já previsto no fim de `tools/build_golf.py`).
+**Ideias em aberto:** peões e trânsito mais vivo, compra de garagens pelo mapa, rivais com jantes variadas, mais relevo (precisa do LiDAR da DGT, grátis, com registo pessoal em cdd.dgterritorio.gov.pt).
 
 ## 6. Trabalhar
 ### Uma alteração

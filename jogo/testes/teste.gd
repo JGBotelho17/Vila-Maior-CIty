@@ -47,7 +47,7 @@ func fotos(op: PackedStringArray) -> void:
 		RenderingServer.render_loop_enabled = true
 		for k in 4: await get_tree().process_frame
 		await RenderingServer.frame_post_draw; RenderingServer.render_loop_enabled = false; get_viewport().get_texture().get_image().save_jpg("/tmp/foto_%d.jpg" % i, .9); print("foto ", i, " ", Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME) / 1e6, " Mtri ", Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME), " chamadas ", int(Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED) / 1048576), " MB VRAM"); i += 1; p.set_process(true)
-const LIM := {ktm = [4.0, 6.5, 135, 160, .85, 1.10], mini = [8.8, 11.2, 172, 200, .85, 1.10], polo = [11.3, 14.6, 152, 178, .78, 1.02], canidio = [10.4, 13.4, 160, 186, .80, 1.02], serie1 = [8.0, 10.2, 192, 220, .85, 1.12], corsaa = [15.5, 19.5, 135, 152, .78, .98], golf = [7.0, 8.8, 212, 235, .88, 1.10], s2000 = [5.6, 7.0, 230, 255, .95, 1.20], punto = [7.8, 9.6, 195, 215, .85, 1.10], m2 = [4.3, 5.6, 245, 285, 1.0, 1.2], clio = [11.5, 14.5, 155, 180, .80, 1.02], lancia = [4.0, 6.0, 190, 225, .88, 1.10], leon = [6.8, 8.4, 215, 240, .90, 1.12], r34 = [4.7, 6.0, 240, 275, 1.0, 1.22], vale = [8.0, 11.0, 180, 215, .80, 1.05], turbo = [4.6, 6.4, 225, 275, .95, 1.18], deriva = [5.0, 7.0, 220, 275, .85, 1.15], a45 = [3.8, 5.2, 240, 300, 1.0, 1.25], estrela = [4.0, 5.5, 270, 312, 1.0, 1.25], corsa = [3.2, 4.8, 280, 340, 1.1, 1.45]}
+const LIM := {ktm = [4.0, 6.5, 135, 160, .85, 1.10], mini = [8.8, 11.2, 172, 200, .85, 1.10], polo = [11.3, 14.6, 152, 178, .78, 1.02], canidio = [10.4, 13.4, 160, 186, .80, 1.02], serie1 = [8.0, 10.2, 192, 220, .85, 1.12], corsaa = [15.5, 19.5, 135, 152, .78, .98], golf = [6.2, 8.2, 215, 245, .88, 1.12], s2000 = [5.6, 7.0, 230, 255, .95, 1.20], punto = [10.4, 13.4, 160, 186, .80, 1.06], m2 = [4.3, 5.6, 245, 285, 1.0, 1.2], clio = [11.5, 14.5, 155, 180, .80, 1.02], lancia = [4.0, 6.0, 190, 225, .88, 1.10], leon = [6.8, 8.4, 215, 240, .90, 1.12], r34 = [4.7, 6.0, 240, 275, 1.0, 1.22], vale = [8.0, 11.0, 180, 215, .80, 1.05], golf3 = [7.6, 9.8, 188, 215, .85, 1.08], a45 = [3.8, 5.2, 240, 300, 1.0, 1.25], supra = [4.4, 6.0, 245, 285, 1.0, 1.25]}
 func fisica(_op) -> void:
 	var c: Carro = principal.carro; var m: Mundo = principal.mundo; c.alvo_trav = .35; await passos(240); ok("repousa sobre as 4 rodas", c.rodas.all(func(r): return r.toca), "vel %.3f m/s" % c.linear_velocity.length()); ok("parado sem escorregar", c.linear_velocity.length() < .05, "%.3f m/s" % c.linear_velocity.length()); var pf: float = (c.rodas[0].fz + c.rodas[1].fz) / maxf(1, c.rodas.reduce(func(a, r): return a + r.fz, 0.0)); ok("peso dianteiro como nos dados", absf(pf - c.d.peso_frente) < .04, "%.1f%%" % (pf * 100))
 	# pista plana virtual para medir desempenho puro
@@ -98,7 +98,7 @@ func _manobras(c: Carro) -> void:
 	await _lancar(c, 17, 2); var td := 0.0; var piao := false; var bs := 0.0; var n := 0
 	for i in 720:
 		var b := absf(c.beta); var s := 1.0 if b < .42 else 0.0 if b < .6 else -.6; c.mao = 1.0 if i < 60 else 0.0; c.alvo_acel = 0.0 if i < 60 else 1.0 if b < .55 else .5; c.guiar(s, dt, false); await passos(1); td += dt * float(b > .17); piao = piao or absf(c.beta) > 1.4; bs += b; n += 1
-	print("        drift: %.1f s de 6 com mais de 10 graus, media %.0f graus, piao: %s, sai a %.0f km/h" % [td, rad_to_deg(bs / n), "sim" if piao else "nao", c.vel * 3.6]); if principal.gar.atual == "deriva": ok("aguenta o drift mais de 3 s sem piao", td > 3 and not piao)
+	print("        drift: %.1f s de 6 com mais de 10 graus, media %.0f graus, piao: %s, sai a %.0f km/h" % [td, rad_to_deg(bs / n), "sim" if piao else "nao", c.vel * 3.6]); if principal.gar.atual == "s2000": ok("aguenta o drift mais de 3 s sem piao", td > 3 and not piao)
 	for i in 240: c.guiar(0, dt, false); c.alvo_acel = 0; await passos(1)
 	ok("endireita sozinho ao largar tudo", absf(c.beta) < .08 or c.vel < 3, "%.1f graus" % rad_to_deg(c.beta))
 	c.repor(Vector3(0, 501.2, 500), 0); c.global_transform.basis = Basis(Vector3.BACK, PI)
@@ -276,10 +276,10 @@ func provas(op) -> void:
 	ok("nao sobram adversarios nem carros parados", t.prova.rivais.is_empty() and t.prova.parados.is_empty())
 
 func garagem(_op) -> void:
-	var g := Garagem.new(); ok("comeca com um carro e a mota, no nivel 1", g.meus.size() == 2 and g.meus.has(Garagem.MOTA) and g.nivel() == 1); ok("nao compra sem nivel nem dinheiro", g.comprar_carro("turbo", 99999) == -1 and g.razao != ""); g.xp = Garagem.xp_do_nivel(3); ok("nivel 3", g.nivel() == 3); ok("nao compra sem dinheiro", g.comprar_carro("turbo", 100) == -1); ok("compra", g.comprar_carro("turbo", 9500) == 9500 and g.meus.has("turbo")); ok("nao compra duas vezes", g.comprar_carro("turbo", 99999) == -1)
-	g.xp = 5000; g.atual = "turbo"
+	var g := Garagem.new(); ok("comeca com um carro e a mota, no nivel 1", g.meus.size() == 2 and g.meus.has(Garagem.MOTA) and g.nivel() == 1); ok("nao compra sem nivel nem dinheiro", g.comprar_carro("golf3", 99999) == -1 and g.razao != ""); g.xp = Garagem.xp_do_nivel(3); ok("nivel 3", g.nivel() == 3); ok("nao compra sem dinheiro", g.comprar_carro("golf3", 100) == -1); ok("compra", g.comprar_carro("golf3", 4200) == 4200 and g.meus.has("golf3")); ok("nao compra duas vezes", g.comprar_carro("golf3", 99999) == -1)
+	g.xp = 5000; g.atual = "golf3"
 	for k in Garagem.MELHORIAS: for i in Garagem.maximo(k[0]): ok("melhoria %s %d" % [k[1], i + 1], g.melhorar(k[0], 999999) > 0)
-	ok("melhorias param no 3", g.melhorar("motor", 999999) == -1); g.pintar(7, 9999); var h := Garagem.new(); h.ler(JSON.parse_string(JSON.stringify(g.guardar()))); ok("gravar e ler a garagem", h.guardar() == g.guardar() or (h.xp == g.xp and h.meus.turbo.motor == 3 and h.meus.turbo.cor == 7 and h.atual == "turbo"))
+	ok("melhorias param no 3", g.melhorar("motor", 999999) == -1); g.pintar(7, 9999); var h := Garagem.new(); h.ler(JSON.parse_string(JSON.stringify(g.guardar()))); ok("gravar e ler a garagem", h.guardar() == g.guardar() or (h.xp == g.xp and h.meus.golf3.motor == 3 and h.meus.golf3.cor == 7 and h.atual == "golf3"))
 	for c in Garagem.CARROS:
 		var a := Garagem.resumo(Garagem.dados(c.id)); var b := Garagem.resumo(Garagem.dados(c.id, {motor = 3, travoes = 3, suspensao = 3, pneus = 3})); ok("%s: melhorias fazem diferenca" % c.n, b.cv > a.cv * 1.2 and b.curva > a.curva and b.trav > a.trav, "%.0f para %.0f cv" % [a.cv, b.cv])
 	var p = principal
@@ -326,7 +326,7 @@ func fluxo(_op) -> void:
 	var p = principal; p.teste = null; p.para_inicio(); ok("menu inicial visivel e jogo parado", p.menus.visible and not p.jogando and p.carro.freeze); await p.novo(4); ok("novo jogo no espaco 4", p.jogando and p.espaco == 4 and p.ler_espaco(4).size() > 0)
 	var c: Vector3 = p.carro.global_position; p.trab.dinheiro = 777; p.hora = 13.5; p.carro.repor(p.trab.provas[0].paragens[0].p + Vector3(0, .3, 0), 1.0); await passos(120); var q: Vector3 = p.carro.global_position; p.pausa(); ok("pausa", p.menus.visible and not p.jogando); p.para_inicio(); p.carro.repor(c, 0); p.trab.dinheiro = 0
 	await p.carregar(4); await passos(10); ok("carregar repoe lugar, dinheiro e hora", p.carro.global_position.distance_to(q) < 1.5 and p.trab.dinheiro == 777 and absf(p.hora - 13.5) < .3, "%.2f m, %d €, %.2f h" % [p.carro.global_position.distance_to(q), p.trab.dinheiro, p.hora])
-	p.pausa(); p.menus.mostrar("garagem"); p.menus.antes = Garagem.INICIAL; p.menus._ver_carro("estrela"); await passos(130); ok("ver um carro que nao e meu", p.carro.d.nome == "Estrela GT" and not p.gar.meus.has("estrela")); ok("sem dinheiro nao compra", p.gar.comprar_carro("estrela", 777) == -1); p.menus.voltar(); await passos(130); ok("sair da garagem volta ao meu carro", p.carro.d.nome == "Honda Civic Canidio" and p.gar.atual == Garagem.INICIAL); p.trab.dinheiro = 5000; p.menus._pagar(p.gar.melhorar("motor", 5000)); await passos(130); ok("comprar melhoria", p.trab.dinheiro < 5000 and p.carro.d.binario[3][1] > 120); p.jogar()
+	p.pausa(); p.menus.mostrar("garagem"); p.menus.antes = Garagem.INICIAL; p.menus._ver_carro("supra"); await passos(130); ok("ver um carro que nao e meu", p.carro.d.nome == "Toyota Supra Mk4" and not p.gar.meus.has("supra")); ok("sem dinheiro nao compra", p.gar.comprar_carro("supra", 777) == -1); p.menus.voltar(); await passos(130); ok("sair da garagem volta ao meu carro", p.carro.d.nome == "Honda Civic Canidio" and p.gar.atual == Garagem.INICIAL); p.trab.dinheiro = 5000; p.menus._pagar(p.gar.melhorar("motor", 5000)); await passos(130); ok("comprar melhoria", p.trab.dinheiro < 5000 and p.carro.d.binario[3][1] > 120); p.jogar()
 	p.abrir_mapa(true); p.avancar_hora(21.0); ok("avancar para a noite", p.trab.de_noite() and p.mapa.visible); p.avancar_hora(8.0); ok("avancar para a manha muda o dia", p.trab.dia == 2 and p.trab.lista.size() == 10); p.jogar(); ok("fechar o mapa", p.jogando and (not p.mapa.visible or p.a_fechar(p.mapa)))
 	p.teste = self; DirAccess.remove_absolute(p.JOGO % 4)
 
@@ -445,6 +445,19 @@ func gravacao_antiga(_op) -> void:
 	var p = principal; var o: Array = p.mundo.info.origem_epsg3763; var q: Array = p.mundo.info.partida; var dx: float = o[0] - p.ORIGEM_08[0]; var dz: float = p.ORIGEM_08[1] - o[1]
 	var f := FileAccess.open(p.JOGO % 3, FileAccess.WRITE); f.store_string(JSON.stringify({v = 4, quando = 0, p = [q[0] + dx, q[1], q[2] + dz], ry = q[3], comb = 30.0, dist = 0.0, dano = 0.0, hora = 10.0})); f.close(); p.jogar(); p.carregar(3); await passos(120)
 	var c: Vector3 = p.carro.global_position; ok("jogo da 0.8 abre no mesmo sitio", Vector2(c.x - q[0], c.z - q[2]).length() < 3, "%s e a partida em %s" % [c.round(), q]); DirAccess.remove_absolute(p.JOGO % 3)
+## abre um jogo gravado mesmo pela 0.36 (testes/gravacao_036.json), com carros que sairam na 0.37, grava-o outra vez e volta a abrir
+func gravacao_036(_op) -> void:
+	var p = principal; var base: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://testes/gravacao_036.json")); p.jogar(); await passos(30)
+	var escreve := func(j: Dictionary): var f := FileAccess.open(p.JOGO % 3, FileAccess.WRITE); f.store_string(JSON.stringify(j)); f.close()
+	escreve.call(base); await p.carregar(3); await passos(60); var g: Garagem = p.gar; var esperado := 4321 + (9500 - int(Garagem.ficha("golf3").preco)) + (34000 - int(Garagem.ficha("supra").preco)) + 13500 + 62000
+	ok("os outros carros ficam iguais", g.atual == "golf" and int(g.meus.golf.motor) == 3 and int(g.meus.golf.travoes) == 2 and int(g.meus.golf.cor) == 5 and g.meus.golf.matricula == "11-AA-11" and int(g.meus.leon.suspensao) == 2 and g.meus.has("clio") and g.meus.has("a45"))
+	ok("os que sairam foram trocados", int(g.meus.golf3.motor) == 2 and int(g.meus.golf3.cor) == 7 and g.meus.has("supra") and not ["turbo", "estrela", "deriva", "corsa"].any(func(q): return g.meus.has(q)), g.meus.keys())
+	ok("dinheiro, dia, hora, nivel e garagens", p.trab.dinheiro == esperado and p.trab.dia == 6 and absf(p.hora - 15.5) < .1 and g.xp == 5000 and g.garagens == ["vm"], [p.trab.dinheiro, esperado, p.trab.dia, p.hora, g.xp, g.garagens])
+	var c: Vector3 = p.carro.global_position; ok("abre no mesmo sitio e com a mesma gasolina", Vector2(c.x - base.p[0], c.z - base.p[2]).length() < 3 and absf(p.carro.comb - 20) < .5 and absf(p.carro.dist - 12345) < 50, [c.round(), p.carro.comb, p.carro.dist]); ok("explica o que aconteceu aos carros", "Vale Turbo 4" in p.aviso.text, p.aviso.text)
+	var j2: Dictionary = p.estado(); escreve.call(j2); await p.carregar(3); await passos(30); ok("gravar e abrir outra vez nao paga duas vezes", p.trab.dinheiro == esperado and p.gar.meus.has("golf3") and int(p.gar.meus.golf3.motor) == 2, p.trab.dinheiro)
+	var b := base.duplicate(true); b.garagem.atual = "deriva"; escreve.call(b); await p.carregar(3); await passos(120); ok("quem ia no Deriva abre noutro carro e anda", p.gar.meus.has(p.gar.atual) and not p.carro.freeze and p.trab.dinheiro == esperado, p.gar.atual)
+	var d := base.duplicate(true); d.garagem.meus.golf3 = d.garagem.meus.leon.duplicate(true); d.garagem.meus.supra = d.garagem.meus.clio.duplicate(true); escreve.call(d); await p.carregar(3); await passos(30); ok("quem ja tinha Golf 3 e Supra fica com os seus e recebe o que gastou nos outros", int(p.gar.meus.golf3.suspensao) == 2 and p.trab.dinheiro >= 4321 + 9500 + 34000 + 13500 + 62000, p.trab.dinheiro)
+	var s := base.duplicate(true); s.garagem.meus.s2000 = s.garagem.meus.leon.duplicate(true); s.garagem.meus.s2000.aberta = true; s.garagem.atual = "s2000"; escreve.call(s); await p.carregar(3); await passos(30); ok("S2000 gravado de capota aberta abre aberto", p.carro.capota != null and p.carro.capota.aberta); DirAccess.remove_absolute(p.JOGO % 3)
 ## vai de Vila Maior a cada acesso da autoestrada pelo percurso do GPS e volta (acessos [so o destino n])
 func acessos(op) -> void:
 	var p = principal; var c: Carro = p.carro; p.jogar(); var casa := Vector2(-1746, 80); var D := [["Sandim, A41", Vector2(-2786, -2200)], ["portagem de Sandim", Vector2(-2868, -2330)], ["Gião, A32", Vector2(164, 2200)], ["portagem de Gião", Vector2(-96, 2165)], ["Inha, paragem", Vector2(2866, -1170)], ["Ponte do Inha", Vector2(2965, -1620)]]
@@ -1029,6 +1042,32 @@ func choques(op) -> void:
 			x.queue_free(); tr.carros.erase(x)
 	ok("os carros batidos nem voam nem passam o chao", maus <= 1 and falhou < 8, "%d maus em %d, %d sem contacto; pior subida %.1f m, pior descida %.1f m, rotacao %.1f rad/s" % [maus, tot, falhou, alto, fundo, roda])
 
+## capota do S2000: so mexe devagar, some a lona e os vidros, ve-se o interior, e fica gravada
+func capota(_op) -> void:
+	var p = principal; p.gar.atual = "s2000"; p.gar.meu().erase("aberta"); p.atualizar_carro(); p.jogar(); var c: Carro = p.carro; await passos(30)
+	ok("o S2000 tem capota e comeca fechada", c.capota != null and not c.capota.aberta and c.mats.capota.albedo_color.a == 1)
+	var e := InputEventAction.new(); e.action = "capota"; e.pressed = true
+	await _lancar(c, 60 / 3.6, 3); p._unhandled_input(e); ok("a 60 km/h nao mexe", not c.capota.aberta)
+	c.linear_velocity = Vector3.ZERO; c.vel = 0; p._unhandled_input(e); ok("parado abre", c.capota.aberta)
+	for i in 40: await get_tree().process_frame
+	ok("a meio ve-se a lona a dobrar", c.capota.pano.visible, c.capota.x)
+	for i in 400: await get_tree().process_frame
+	ok("aberta: sem lona nem vidro, com o interior a vista", c.capota.x == 1 and c.mats.capota.albedo_color.a == 0 and c.mats.vidro.albedo_color.a == 0 and c.interior.visible and not c.capota.pano.visible)
+	p._cam(2, true); p._cam(0, true); ok("trocar de camara nao esconde o interior", c.interior.visible)
+	var g := Garagem.new(); g.ler(JSON.parse_string(JSON.stringify(p.gar.guardar()))); ok("fica gravada", g.meus.s2000.get("aberta", false) == true)
+	p.gar.atual = "golf"; p.atualizar_carro(); ok("os outros nao tem", p.carro.capota == null); p.gar.atual = "s2000"; p.atualizar_carro(); ok("volta aberta", p.carro.capota.x == 1 and p.carro.mats.capota.albedo_color.a == 0)
+	p.carro.capota.mudar(); for i in 400: await get_tree().process_frame
+	ok("fecha outra vez", p.carro.capota.x == 0 and p.carro.mats.vidro.albedo_color.a == 1 and not p.carro.interior.visible)
+## fumo preto: so nos carros que o tem, so perto do corte e com o pe a fundo, e nada na qualidade mais baixa
+func fumo(_op) -> void:
+	var p = principal; var f: Efeitos = p.efeitos; ok("um emissor pequeno", f.preto.amount <= 30)
+	for id in ["golf", "leon"]:
+		p.gar.atual = id; p.atualizar_carro(); var c: Carro = p.carro; c.motor_ligado = true; var tem: bool = id == "golf"
+		for x in [[.97, 1.0, tem], [.60, 1.0, false], [.97, 0.0, false]]:
+			c.rpm = c.d.rpm_max * x[0]; c.acel = x[1]; c.turbo = 1.0; for i in 200: f._preto(c, 1 / 60.0, 2)
+			ok("%s a %.0f%% das rotacoes, pedal %.0f: %s" % [id, x[0] * 100, x[1] * 100, "fuma" if x[2] else "limpo"], f.preto.emitting == x[2], snappedf(f.preto_k, .01))
+		c.rpm = c.d.rpm_max; c.acel = 1; for i in 200: f._preto(c, 1 / 60.0, 0)
+		ok("%s: qualidade baixa sem fumo" % id, not f.preto.emitting)
 ## nitro: de 60 a 120 km/h com cada garrafa, e se o carro continua direito. Nos de tracao atras com mais de 280 cv quem manda e a aderencia, por isso as garrafas empatam
 func nitro(_op) -> void:
 	var p = principal; p.jogar(); await _pista(); p.set_process(false); p.set_physics_process(false); var ts := []; var torto := 0.0; var cv := 0.0; var fs := []
@@ -1174,6 +1213,12 @@ func canidio(_op) -> void:
 	var v := Garagem.new(); v.ler(JSON.parse_string(JSON.stringify({meus = {vale = {motor = 2, cor = 7}, clio = {cor = 3}, golf = {}}, atual = "vale", xp = 500, base = 3, garagens = ["vm"]})))
 	ok("jogo antigo: ficam os carros, as cores e o carro em uso", v.atual == "vale" and v.meus.size() == 5 and int(v.meus.vale.motor) == 2 and int(v.meus.vale.cor) == 7 and int(v.meus.clio.cor) == 3, v.meus.keys())
 	ok("jogo antigo: o Civic e a mota trazem os lugares deles", v.meus.has("canidio") and v.lugares() == 3 + 1 + 1 + 2, v.lugares()); var w := Garagem.new(); w.ler(JSON.parse_string(JSON.stringify(v.guardar()))); ok("e so uma vez", w.lugares() == v.lugares() and w.meus.size() == 5)
+	# carros que sairam na 0.37: trocados ou pagos, e so uma vez
+	var u := Garagem.new(); u.ler(JSON.parse_string(JSON.stringify({meus = {canidio = {}, turbo = {motor = 2, cor = 7, cores = [7]}, estrela = {pneus = 1}, deriva = {}, corsa = {motor = 1}}, atual = "turbo", xp = 900, base = 6})))
+	var pago: int = (9500 - int(Garagem.ficha("golf3").preco)) + (34000 - int(Garagem.ficha("supra").preco)) + 13500 + 62000 + int(round(900 * (1 + 62000 / 30000.0) / 50.0)) * 50
+	ok("carros que sairam: Golf 3 e Supra ficam com as melhorias e a cor", u.atual == "golf3" and int(u.meus.golf3.motor) == 2 and int(u.meus.golf3.cor) == 7 and int(u.meus.supra.pneus) == 1 and not ["turbo", "estrela", "deriva", "corsa"].any(func(q): return u.meus.has(q)), u.meus.keys())
+	ok("carros que sairam: o dinheiro volta", u.devolver_dinheiro == pago and u.saidos.size() == 4 and u.lugares() == 6 + 1, [u.devolver_dinheiro, pago, u.lugares()]); var u2 := Garagem.new(); u2.ler(JSON.parse_string(JSON.stringify(u.guardar()))); ok("  e so uma vez", u2.devolver_dinheiro == 0 and u2.saidos.is_empty() and u2.meus.size() == u.meus.size())
+	u.ler(JSON.parse_string(JSON.stringify({meus = {canidio = {}, deriva = {}}, atual = "deriva", base = 3}))); ok("quem ia no Deriva fica com um carro que tem", u.atual == Garagem.INICIAL and u.devolver_dinheiro == 13500)
 	g.xp = 99999; ok("jogo novo: o A 180 compra-se", g.comprar_carro("vale", 99999) == Garagem.ficha("vale").preco and g.meus.has("vale")); g.garagens = ["vm", "fagilde", "giao"]
 	for c in Garagem.CARROS: g.comprar_carro(c.id, 999999)
 	ok("ha lugar para todos os carros", g.meus.size() == Garagem.CARROS.size(), "%d em %d lugares" % [g.meus.size(), g.lugares()])

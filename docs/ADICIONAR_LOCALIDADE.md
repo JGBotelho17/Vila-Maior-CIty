@@ -18,7 +18,7 @@ O construtor só foi usado com Vila Maior. O EPSG:3763 serve Portugal continenta
 `godot --headless --path jogo --fixed-fps 120 -- --teste=fisica`
 `godot --headless --path jogo --fixed-fps 120 -- --teste=rota 120 SEMENTE X Z`
 
-`godot --headless --path jogo --fixed-fps 120 -- --teste=jogo` percorre trabalhos, corridas e gravação. `CARRO=1` antes do comando testa o Estrela GT.
+`godot --headless --path jogo --fixed-fps 120 -- --teste=jogo` percorre trabalhos, corridas e gravação. `CARRO=1` antes do comando testa o Renault Clio.
 
 ## Plantas e texturas fotográficas
 1. `python tools/fetch_polyhaven.py PASTA RES tex:... mod:...`
@@ -26,10 +26,10 @@ O construtor só foi usado com Vila Maior. O EPSG:3763 serve Portugal continenta
 3. `python tools/build_vegetation.py CARTOES PASTA jogo` e `python tools/build_photo_textures.py PASTA jogo`
 
 ## Juntar um modelo de carro
-`python tools/import_car.py modelo.glb tools/carro_estrela.json jogo/carros/NOME/NOME.glb`. Copia primeiro o JSON e indica que peças são roda, travão, volante e interior, e que materiais são pintura, vidro e luzes. Depois cria `dados.json` com a física e junta o carro a `CARROS` em `principal.gd`. Confirma sempre a licença do modelo.
+`python tools/import_car.py modelo.glb tools/carro_supra.json jogo/carros/NOME/NOME.glb`. Copia primeiro o JSON e indica que peças são roda, travão, volante e interior, e que materiais são pintura, vidro e luzes. Depois cria `dados.json` com a física e junta o carro a `CARROS` em `principal.gd`. Confirma sempre a licença do modelo.
 
 ## Texturas e carro
-`python tools/build_textures.py jogo PASTA_AMBIENTCG` (Ground037 e Rock023) e `python tools/build_car.py jogo/carros/vale180/vale180.glb`. Os resultados já vêm no projeto.
+`python tools/build_textures.py jogo PASTA_AMBIENTCG` (Ground037 e Rock023) e `python tools/build_car.py vale180.glb` (o carro de que `build_traffic.py` tira o trânsito). Os resultados já vêm no projeto.
 
 Percursos usados (semente X Z): 1 · 2 634 552 · 3 1500 270 · 4 -300 -900 · 5 -1500 1200 · 6 -900 -1700 · 7 1700 1500 · 8 700 -1500
 

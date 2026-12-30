@@ -43,7 +43,8 @@ func preparar(dados: Dictionary, m: Mundo) -> void:
 	collision_layer = 4; collision_mask = 3; contact_monitor = true; max_contacts_reported = 6; var pm := PhysicsMaterial.new(); pm.friction = .35; pm.bounce = .08; physics_material_override = pm
 	for b in d.caixas: var cs := CollisionShape3D.new(); var bs := BoxShape3D.new(); bs.size = Vector3(b[3], b[4], b[5]); cs.shape = bs; cs.position = Vector3(b[0], b[1], b[2]); add_child(cs)
 	var cena: Node3D = load(d.modelo).instantiate(); add_child(cena); malha = cena.find_child("exterior", true, false); malha_orig = malha.mesh; interior = cena.find_child("interior", true, false); volante = cena.find_child("volante", true, false)
-	_materiais(cena); _matriculas(malha); _asa(); var r0: Node3D = cena.find_child("roda", true, false); var t0: Node3D = cena.find_child("travao", true, false)
+	_materiais(cena); _matriculas(malha); _asa(); if mats.has("capota"): capota = Capota.new(); add_child(capota); capota.preparar(self)
+	var r0: Node3D = cena.find_child("roda", true, false); var t0: Node3D = cena.find_child("travao", true, false)
 	for i in 4:
 		var r := Roda.new(); r.frente = i < 2; r.esq = i % 2 == 0; r.ponto = Vector3((-1 if r.esq else 1) * d.via * .5, .12 - ASSENTA[0 if r.frente else 1], (-1 if r.frente else 1) * d.eixos * .5); r.no = Node3D.new(); r.no.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF; add_child(r.no)
 		var g := Node3D.new(); r.no.add_child(g); var c := r0.duplicate(); g.add_child(c); r.trav = Node3D.new(); r.no.add_child(r.trav); r.trav.add_child(t0.duplicate())
@@ -95,6 +96,7 @@ func _matriculas(malha: MeshInstance3D) -> void:
 			if n == 0: continue
 			var l := Label3D.new(); l.font_size = 96; l.pixel_size = cx.size.x / 560.0; l.set_meta("px", l.pixel_size); l.outline_size = 0; l.modulate = Color(.02, .02, .025); l.shaded = true; l.position = cx.get_center() + Vector3(0, 0, lado * (cx.size.z * .5 + .004)); l.rotation.y = 0.0 if lado > 0 else PI; l.layers = 2; add_child(l); chapas.append(l)
 	por_matricula(d.get("matricula", Garagem.MATRICULA))
+var capota: Capota      # so no S2000
 var chapas: Array[Label3D] = []
 ## as letras encolhem se a matricula for mais larga do que a de origem, para nao sairem da chapa
 func por_matricula(t: String) -> void:

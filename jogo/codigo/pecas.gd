@@ -23,7 +23,7 @@ static var _malhas := {}; static var _tirar := {}; static var _mats := {}
 static func vazio() -> Array: return [0, 0, 0, 0, 0, 0, 0, 0, 0, 0]      # modelo e acabamento de cada tipo, pela ordem de TIPOS
 static func pasta(carro: Carro) -> String: return String(carro.d.modelo).get_base_dir()
 ## carros que ja saem da fabrica com asa: so nesses faz sentido "Sem aileron"
-static func tem_asa(carro: Carro) -> bool: return carro.asas.size() > 0 or pasta(carro).get_file() in ["w176", "r34", "lancia"]
+static func tem_asa(carro: Carro) -> bool: return carro.asas.size() > 0 or pasta(carro).get_file() in ["w176", "r34", "lancia", "supra"]
 
 ## monta o conjunto v no carro
 static func montar(carro: Carro, v: Array) -> void:
@@ -43,7 +43,7 @@ static func montar(carro: Carro, v: Array) -> void:
 
 static func _vidro(carro: Carro, i: int) -> void:
 	if not carro.mats.has("vidro"): return
-	var q: Array = TIPOS[4].itens[i].v; var m: StandardMaterial3D = carro.mats.vidro; m.albedo_color = q[0]; m.metallic = q[1]; m.roughness = q[2]
+	var q: Array = TIPOS[4].itens[i].v; var m: StandardMaterial3D = carro.mats.vidro; m.albedo_color = q[0]; m.metallic = q[1]; m.roughness = q[2]; if carro.capota: carro.capota.vestir()
 static func _malha(pst: String, no: String) -> Mesh:
 	if not _malhas.has(pst):
 		var cena: Node = load(pst + "/pecas.glb").instantiate(); _malhas[pst] = {}

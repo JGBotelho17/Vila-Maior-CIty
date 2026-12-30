@@ -96,8 +96,8 @@ Passar no vermelho custa 60 €. Em provas e na fuga à GNR não há multas. Des
 CONDUÇÃO
 No teclado, mantém a tecla da curva carregada para a curva mais apertada que os pneus
 aguentam a essa velocidade. Toques curtos fazem correções pequenas.
-Definições > Carro tem três níveis de ajuda. Para fazer drift: tração traseira (Vale
-Deriva ou Estrela), um toque no travão de mão e acelerador; larga a tecla da curva para
+Definições > Carro tem três níveis de ajuda. Para fazer drift: tração traseira (Honda
+S2000 ou Toyota Supra), um toque no travão de mão e acelerador; larga a tecla da curva para
 contrabrecar.
 Na terra, o Lancia de rali é o melhor de todos, a travar, a curvar e a subir. Os de tração às
 quatro vêm a seguir; os de tração atrás são os que mais custam a subir.
@@ -115,6 +115,7 @@ Rato              rodar a câmara              L  luzes
 , e .             piscas                      H  quatro piscas
 Tab               telemóvel
 B                 buzina                      I  ligar / desligar motor
+P                 abrir e fechar a capota do Honda S2000, parado ou devagar
 F                 aceitar trabalho, prova ou serviço, fechar resultados
 R                 repor o carro na estrada    M  mapa
 K                 controlo de tração ligado / desligado
