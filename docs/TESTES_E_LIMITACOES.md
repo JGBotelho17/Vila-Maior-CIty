@@ -1,4 +1,4 @@
-# Testes e limitações, versão 0.38 (30/12/2026)
+# Testes e limitações, versão 0.39 (30/12/2026)
 ## Executado, em Linux, sem placa gráfica
 | Carro | 0-100 km/h | Velocidade aos 45 s | 100-0 com ABS | Lateral |
 |---|---|---|---|---|
@@ -21,7 +21,7 @@
 - Na primeira pessoa a vista acompanha parte desse movimento.
 - Testado em Linux, sem placa gráfica: `mota pista modelo jogo` com as duas motos. **FPS por medir numa placa gráfica.** Mais 2 MB por mota.
 
-## Depois da 0.38: travar e curvar com as motos
+## Novo na 0.39: travar e curvar com as motos
 - Travar a fundo a mais de 41 km/h, a direito, levanta a roda de trás (égua): até 29° na KTM a 100 km/h e 24° na Famel a 82. Pousa ao aliviar o travão ou quase a parar, e nunca capota. Em terra, a virar ou devagar não levanta.
 - Com égua, a KTM para dos 100 km/h em 38,7 m; a travar a 85 % não levanta e para em 34,3 m.
 - Travar a meio da curva passou a travar a sério: a moto endireita-se um pouco e abre a trajetória. Deita-se mais depressa devagar e mais pesada a alta velocidade.
@@ -36,6 +36,13 @@
 - `missoes dealer_gnr`: o condutor automático não despistou a GNR em 8 tentativas. Já vinha da 0.36; pode ser difícil de mais também para o jogador: **por experimentar por uma pessoa.**
 - `mota mundo xf17` e `mota muros` variam de corrida para corrida: a mota pode ficar presa depois de bater.
 - Peso do mapa, em 22 vistas das ruas mudadas face à 0.37: quase igual, com uma diferença máxima de 2 %. Uma 23.ª, no Fontenário, deu mais 10 %, mas foi tirada logo a seguir a outra ali perto e não serve para comparar. **FPS por medir numa placa gráfica.**
+
+## Por resolver na 0.38 e na 0.39: encrava em algumas primeiras aberturas
+- Medido no PC do dono do projeto (RTX 4060 portátil, DirectX 12): na sessão de 30/12 a 0.38 parou 50 a 200 ms cerca de uma vez por segundo, até parada. Não é o rádio, nem o limite de FPS, nem a placa cheia (5 a 9 ms por imagem).
+- Jogo normal, parado, cerca de 5 minutos: 0.38 na primeira abertura 102 paragens; na segunda 1; na terceira 0. Desligar mostradores, trânsito, FSR ou sombras não as tirou.
+- **Causa por provar.** Noutra primeira abertura da 0.38 (interrompida) não apareceram, e na 0.37 nunca apareceram. Suspeita: o controlador da placa a preparar os efeitos em segundo plano. Em Vulkan, duas corridas sem paragens destas, mas o Vulkan já parou a imagem neste PC.
+- O jogo passa a reconhecer estas paragens (8 num minuto), escreve no registo e avisa uma vez que costuma passar ao fechar e abrir. É um remendo, não a correção.
+- Para medir outra vez: `tools/medir`.
 
 ## Novo na 0.38: ruas pequenas e pormenores
 - **O mapa mudou:** é preciso gerá-lo, e correr o `--import`.

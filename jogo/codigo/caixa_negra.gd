@@ -37,8 +37,17 @@ func _soluços() -> void:
 	if ms > _pior: _pior = ms; _de = ", ".join(partes().slice(0, 3).map(func(x): return "%s %.1f" % [x[1], x[0]]))
 	else: gasto.clear()
 	_media = lerpf(_media, ms, .02)
+## Em algumas primeiras aberturas (0.36 e 0.38, em DirectX 12) o desenho prende 50 a 170 ms no processador, cerca de uma vez por segundo, ate com o carro parado, e passa ao reabrir.
+## Junta a l as paragens dessas e devolve quantas houve no ultimo minuto. A causa nao esta provada: ver docs/notas/conducao.md
+var _presas: Array = []; var _avisou := false
+static func presas(novas: Array, l: Array) -> int:
+	for q in novas: if q[1] > 50 and q[2] > q[1] * .5 and q[3] < q[1] * .4: l.append(q[0])
+	while l.size() and l[0] < l[-1] - 60: l.pop_front()
+	return l.size()
 ## 'preparar' e o tempo do processador a montar o desenho e 'placa' o da placa grafica nesse desenho. Se os dois forem curtos numa paragem longa, o jogo esteve a espera do Windows ou de outro programa
 func _resumo_soluços() -> String:
+	if not _avisou and presas(_paragens, _presas) >= 8 and p.trab.fase == "":
+		_avisou = true; print("Paragens seguidas a preparar o desenho, %.0f s depois de abrir" % (Time.get_ticks_msec() / 1000.0)); p.dizer("O jogo está a encravar. Costuma passar se o fechares e abrires outra vez", 8.0)
 	var r := ", pior imagem %.1f ms (%s), %d demoradas" % [_pior, _de, _longas] if _pior > 0 else ""; _pior = 0; _longas = 0
 	if _paragens.size(): r += ", paragens " + " | ".join(_paragens.map(func(q): return "%.2f s: %.0f ms, preparar %.1f, placa %.1f" % q)); _paragens = []; _segue = 0
 	return r
