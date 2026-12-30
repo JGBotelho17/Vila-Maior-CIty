@@ -6,7 +6,7 @@ class Roda:
 	var ponto := Vector3.ZERO; var frente := false; var esq := false
 	var vis_dir := 0.0; var vis := 0.0; var vis_ant := 0.0; var ang_ant := 0.0; var dir_ant := 0.0      # o que se ve: curso, rotacao e viragem no passo atual e no anterior
 	var w := 0.0; var ang := 0.0; var puxa := false; var comp := 0.0; var comp_ant := 0.0; var fz := 0.0; var u := Vector2.ZERO; var dir := 0.0
-	var toca := false; var sup := 1; var desliza := 0.0; var fx := 0.0; var fy := 0.0; var kappa := 0.0; var fw := Vector3.ZERO; var ld := Vector3.ZERO; var vx := 0.0; var vy := 0.0; var mufz := 0.0; var sy := 0.0; var res := 0.0; var somax := 0.0; var somay := 0.0; var motriz := false; var no: Node3D; var trav: Node3D; var contacto := Vector3.ZERO; var nrm := Vector3.UP
+	var lomba := 0.0; var toca := false; var sup := 1; var desliza := 0.0; var fx := 0.0; var fy := 0.0; var kappa := 0.0; var fw := Vector3.ZERO; var ld := Vector3.ZERO; var vx := 0.0; var vy := 0.0; var mufz := 0.0; var sy := 0.0; var res := 0.0; var somax := 0.0; var somay := 0.0; var motriz := false; var no: Node3D; var trav: Node3D; var contacto := Vector3.ZERO; var nrm := Vector3.UP
 
 const G := 9.81
 const SUP := {0: [0.52, .055, .012], 1: [1.0, .012, .0012], 2: [0.80, .017, .005], 3: [0.62, .030, .011], 4: [0.50, .065, .015], 5: [0.50, .070, .020], 6: [0.92, .012, .001]}  # aderencia, rolamento, rugosidade(m)
@@ -174,7 +174,7 @@ func _fisica(s: PhysicsDirectBodyState3D) -> void:
 	var esp := get_world_3d().direct_space_state; var forca := Vector3.ZERO; var bin := Vector3.ZERO; var k_anti := [d.barra[0], d.barra[1]]
 	var pf := Vector3(-b.z.x, 0, -b.z.z).normalized()      # o terreno sao triangulos de 2 m: o pneu le uma media ao longo da marcha e nao sente as arestas
 	for r in rodas:
-		var top := pos + b * (r.ponto + Vector3(0, d.raio + .28, 0)); var alc: float = d.raio + .28 + .12; var h := 1e9; r.toca = false; var y := (mundo.altura(top.x - pf.x * 1.1, top.z - pf.z * 1.1) + mundo.altura(top.x + pf.x * 1.1, top.z + pf.z * 1.1) + 2 * (mundo.altura(top.x - pf.x * .55, top.z - pf.z * .55) + mundo.altura(top.x + pf.x * .55, top.z + pf.z * .55) + mundo.altura(top.x, top.z))) * .125; r.nrm = (mundo.normal(top.x - pf.x, top.z - pf.z) + mundo.normal(top.x, top.z) + mundo.normal(top.x + pf.x, top.z + pf.z)).normalized(); r.sup = mundo.superficie(top.x, top.z)
+		var top := pos + b * (r.ponto + Vector3(0, d.raio + .28, 0)); var alc: float = d.raio + .28 + .12; var h := 1e9; r.toca = false; var y := (mundo.altura(top.x - pf.x * 1.1, top.z - pf.z * 1.1) + mundo.altura(top.x + pf.x * 1.1, top.z + pf.z * 1.1) + 2 * (mundo.altura(top.x - pf.x * .55, top.z - pf.z * .55) + mundo.altura(top.x + pf.x * .55, top.z + pf.z * .55) + mundo.altura(top.x, top.z))) * .125; r.lomba = Lombas.em(top.x, top.z); y += r.lomba; r.nrm = (mundo.normal(top.x - pf.x, top.z - pf.z) + mundo.normal(top.x, top.z) + mundo.normal(top.x + pf.x, top.z + pf.z)).normalized(); r.sup = mundo.superficie(top.x, top.z)
 		if mundo.no_mapa(top.x, top.z, 1): h = (top.y - y) / maxf(b.y.y, .3)
 		if h < 0.0: h = 0.0
 		if h > alc or h > .3:       # viadutos, passeios

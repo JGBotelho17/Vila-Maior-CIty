@@ -1,7 +1,7 @@
 class_name Efeitos extends Node3D
 ## Marcas de pneus (um so MultiMesh reciclado), fumo e po (4 emissores) e amolgadelas na carrocaria.
 const MAX := 1600
-var p; var mm := MultiMesh.new(); var ix := 0; var ant: Array = [null, null, null, null]; var fumo: Array[GPUParticles3D] = []; var preto: GPUParticles3D; var preto_k := 0.0; var malha: MeshInstance3D; var orig: ArrayMesh; var dados: Array = []; var chapa: ArrayMesh; var extra: MeshInstance3D; var extra_orig: ArrayMesh; var extra_dados: Array = []; var tarefa := -1; var fila: Array = []; var pronto := false; var t_mossa := 0.0
+var p; var mm := MultiMesh.new(); var ix := 0; var ant: Array = [null, null, null, null]; var na_lomba := [false, false]; var abanos := 0; var fumo: Array[GPUParticles3D] = []; var preto: GPUParticles3D; var preto_k := 0.0; var malha: MeshInstance3D; var orig: ArrayMesh; var dados: Array = []; var chapa: ArrayMesh; var extra: MeshInstance3D; var extra_orig: ArrayMesh; var extra_dados: Array = []; var tarefa := -1; var fila: Array = []; var pronto := false; var t_mossa := 0.0
 
 func preparar(principal) -> void:
 	p = principal; var q := PlaneMesh.new(); q.size = Vector2(1, 1); mm.transform_format = MultiMesh.TRANSFORM_3D; mm.use_colors = true; mm.mesh = q; mm.instance_count = MAX; var mi := MultiMeshInstance3D.new(); mi.multimesh = mm; var m := ShaderMaterial.new(); m.shader = load("res://shaders/marca.gdshader"); mi.material_override = m; mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; mi.custom_aabb = AABB(Vector3(-6000, -200, -6000), Vector3(12000, 1200, 12000)); add_child(mi); limpar()
@@ -22,6 +22,10 @@ func ligar(c: Carro) -> void:
 
 func passo(dt: float) -> void:
 	var c: Carro = p.carro; var q: int = p.d.qualidade
+	for i in 2:      # uma sacudidela por eixo ao subir a uma lomba
+		var em: bool = c.rodas[i * 2].lomba > .015 or c.rodas[i * 2 + 1].lomba > .015
+		if em and not na_lomba[i] and p.cam and absf(c.vel) > 2: p.cam.abalar(clampf(.2 + absf(c.vel) * .02, 0, .6)); abanos += 1
+		na_lomba[i] = em
 	for i in 4:
 		if c.mota and i % 2: fumo[i].emitting = false; ant[i] = null; continue      # so tem duas rodas
 		var r := c.rodas[i]; var mole: bool = r.sup in [0, 3, 4, 5]; var rasto := (clampf((r.desliza - .12) * .9, 0, .75) if not mole else clampf(absf(c.vel) / 12, 0, .32)) if r.toca else 0.0
