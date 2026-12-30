@@ -104,7 +104,7 @@ func _guardar() -> void:
 func _controlos() -> void:
 	var h := HBoxContainer.new(); h.add_theme_constant_override("separation", 56); coluna.add_child(h)
 	for gr in [[["Ao volante", [["W A S D ou setas", "Conduzir"], ["Espaço", "Travão de mão, para iniciar o drift"], ["W + S parado", "Queimar pneu; larga o S para arrancar"], ["E e Q", "Subir e descer mudança"], ["G", "Caixa automática ou manual"], ["K", "Ligar e desligar o controlo de tração"], ["N", "Nitro, se o tiveres montado"], ["R", "Repor o carro na estrada"]]], ["Ver em volta", [["C", "Mudar de câmara"], ["V ou rato", "Olhar para trás ou em redor"]]]],
-		[["O carro", [["L", "Luzes"], [", e .", "Piscas"], ["H", "Quatro piscas"], ["B", "Buzina"], ["I", "Ligar e desligar o motor"], ["P", "Abrir e fechar a capota (Honda S2000)"]]], ["O jogo", [["F", "Aceitar, abastecer, reparar ou entrar"], ["M", "Mapa"], ["Esc", "Pausa"], ["T", "Avançar uma hora"], ["F3", "Mostrar o desempenho"], ["F5", "Gravação rápida"]]]]]:
+		[["O carro", [["L", "Luzes"], [", e .", "Piscas"], ["H", "Quatro piscas"], ["B", "Buzina"], ["I", "Ligar e desligar o motor"], ["P", "Abrir e fechar a capota (Honda S2000)"], ["F", "Deitar fumo preto (Golf IV)"]]], ["O jogo", [["F", "Aceitar, abastecer, reparar ou entrar"], ["M", "Mapa"], ["Esc", "Pausa"], ["T", "Avançar uma hora"], ["F3", "Mostrar o desempenho"], ["F5", "Gravação rápida"]]]]]:
 		var v := VBoxContainer.new(); v.add_theme_constant_override("separation", 7); h.add_child(v)
 		for x in gr:
 			v.add_child(Tema.rot(x[0], 20, true, Tema.REALCE))

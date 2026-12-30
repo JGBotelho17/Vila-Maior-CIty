@@ -100,6 +100,7 @@ func _matriculas(malha: MeshInstance3D) -> void:
 			for q in a: if signf(q.z) == lado: alem = maxf(alem, (q - c).dot(fora))
 			var ch := Chapa.nova(c + fora * alem, fora, cx.size.x); add_child(ch); chapas.append(ch)
 	por_matricula(d.get("matricula", Garagem.MATRICULA))
+var pede_fumo := false      # tecla F carregada, nos carros com fumo_preto
 var capota: Capota      # so no S2000
 var chapas: Array[Chapa] = []
 func por_matricula(t: String) -> void: for l in chapas: l.escrever(t)
