@@ -1,5 +1,5 @@
 # Continuar o projeto
-Guia para quem pega no projeto, com ou sem Claude. Versão descrita: **0.38** (30/12/2026).
+Guia para quem pega no projeto, com ou sem Claude. Versão descrita: **0.39** (30/12/2026).
 
 ## 1. O que instalar
 | Programa | Versão | Para quê | Obrigatório |

@@ -1,4 +1,4 @@
-# Testes e limitações, versão 0.38 (30/12/2026)
+# Testes e limitações, versão 0.39 (30/12/2026)
 ## Executado, em Linux, sem placa gráfica
 | Carro | 0-100 km/h | Velocidade aos 45 s | 100-0 com ABS | Lateral |
 |---|---|---|---|---|
@@ -16,7 +16,7 @@
 | KTM 450 EXC (moto) | 4,2 s | 152 km/h | 33,2 m | deita-se até 46° |
 | Famel XF-17 Super (moto) | não chega lá | 88 km/h | 38,5 m | deita-se até 43° |
 
-## Depois da 0.38: travar e curvar com as motos
+## Novo na 0.39: travar e curvar com as motos
 - Travar a fundo a mais de 41 km/h, a direito, levanta a roda de trás (égua): até 29° na KTM a 100 km/h e 24° na Famel a 82. Pousa ao aliviar o travão ou quase a parar, e nunca capota. Em terra, a virar ou devagar não levanta.
 - Com égua, a KTM para dos 100 km/h em 38,7 m; a travar a 85 % não levanta e para em 34,3 m.
 - Travar a meio da curva passou a travar a sério: a moto endireita-se um pouco e abre a trajetória. Deita-se mais depressa devagar e mais pesada a alta velocidade.
