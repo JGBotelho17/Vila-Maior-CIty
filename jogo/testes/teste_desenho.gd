@@ -3,7 +3,8 @@ extends RefCounted
 const VISTAS := {"Vila Maior, centro" = "-1500,300", "Avenida do Padrao" = "-1777,329", "Canedo" = "1100,-1500", "mata da N223" = "1913,-3987", "mata da EN 222" = "1415,-2570", "Gaeta" = "-3700,900", "Guisande" = "1200,3600"}
 func correr(t, op) -> void:
 	var p = t.principal; p.jogar(); p.jogando = false; p.hora = 12.0; t.get_viewport().use_taa = false; p.hud.visible = false
-	p.mundo.raio = 1400.0; var l := {}; if op.size(): for o in op: l[o] = o
+	if not OS.has_environment("RAIO_Q"): p.mundo.raio = 1400.0      # RAIO_Q: o alcance de cada qualidade
+	var l := {}; if op.size(): for o in op: l[o] = o
 	else: l = VISTAS
 	for nome in l:
 		var a: PackedStringArray = l[nome].split(","); var o := Vector3(float(a[0]), 0, float(a[1])); o.y = p.mundo.altura(o.x, o.z); RenderingServer.render_loop_enabled = false

@@ -456,9 +456,10 @@ func _montar(r: Dictionary, tudo := true) -> void:
 	if r.detalhes.get_surface_count(): var mi := MeshInstance3D.new(); mi.mesh = r.detalhes; mi.gi_mode = GeometryInstance3D.GI_MODE_DISABLED; mi.visibility_range_end = ALCANCE_DET; mi.visibility_range_end_margin = 20; no.add_child(mi)
 	if r.rente.get_surface_count(): var mi := MeshInstance3D.new(); mi.mesh = r.rente; mi.gi_mode = GeometryInstance3D.GI_MODE_DISABLED; mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; mi.visibility_range_end = ALCANCE_RENTE; mi.visibility_range_end_margin = 20; no.add_child(mi)
 	if r.imp.size():
+		CaixaNegra.fase = "mapa: arvores ao longe"
 		var mm := MultiMesh.new(); mm.transform_format = MultiMesh.TRANSFORM_3D; mm.use_custom_data = true; mm.mesh = imp_malha; mm.instance_count = r.imp.size() / 16; mm.buffer = r.imp
 		var mi := MultiMeshInstance3D.new(); mi.multimesh = mm; mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; mi.custom_aabb = AABB(Vector3(-134, -5, -134), Vector3(268, 440, 268)); mi.gi_mode = GeometryInstance3D.GI_MODE_DISABLED; no.add_child(mi)
-	var g := {candeeiro = [], betao = [], madeira = [], poste = [], torre = []}
+	CaixaNegra.fase = "mapa: postes"; var g := {candeeiro = [], betao = [], madeira = [], poste = [], torre = []}
 	for a in adereços_bloco.get(c, []):
 		if a.t in ["stop", "give_way", "paragem", "localidade", "semaforo"]: continue      # ja vem no bloco, desenhados por tools/ruas.py
 		if g.has(a.t): g["betao" if a.has("b") else a.t].append(Transform3D(Basis(Vector3.UP, a.r), Vector3(a.x, a.y, a.z) - no.position))
@@ -495,7 +496,7 @@ func _perto(b: Dictionary, sim: bool, tudo := true) -> void:
 				var k: Vector3i = b.r.cel_k[b.parte]
 				var mm := MultiMesh.new(); mm.transform_format = MultiMesh.TRANSFORM_3D; mm.mesh = arv_malhas[k.z % 10]; mm.instance_count = b.r.cel[k].size() / 12; mm.buffer = b.r.cel[k]
 				var mi := MultiMeshInstance3D.new(); mi.multimesh = mm; mi.set_instance_shader_parameter("roxa", 1.0 if k.z >= 10 else 0.0); mi.visibility_range_end = ALCANCE_ARV + 50; mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; b.det.add_child(mi)
-				var ms := MultiMesh.new(); ms.transform_format = MultiMesh.TRANSFORM_3D; ms.mesh = arv_sombra[k.z % 10]; ms.instance_count = mm.instance_count; ms.buffer = b.r.cel[k]
+				CaixaNegra.fase = "mapa: sombras das arvores"; var ms := MultiMesh.new(); ms.transform_format = MultiMesh.TRANSFORM_3D; ms.mesh = arv_sombra[k.z % 10]; ms.instance_count = mm.instance_count; ms.buffer = b.r.cel[k]
 				var so := MultiMeshInstance3D.new(); so.multimesh = ms; so.visibility_range_end = ALCANCE_ARV + 50; so.gi_mode = GeometryInstance3D.GI_MODE_DISABLED; so.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY; b.det.add_child(so)
 			b.parte += 1; if b.parte >= b.r.cel_k.size(): b.passo = 3
 		if not tudo: return
