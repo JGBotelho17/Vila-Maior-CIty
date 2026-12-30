@@ -41,11 +41,11 @@ Não são precisos conectores, chaves nem contas pagas.
 2. **Sacar o mapa.** São mais de 300 MB que mudam inteiros em cada versão, por isso estão noutro ramo:
 
        git clone --depth 1 --filter=blob:none --sparse -b dados-do-mapa https://github.com/Loldarisu/Vila-Maior-CIty.git dados-do-mapa
-       git -C dados-do-mapa sparse-checkout set 0.35
+       git -C dados-do-mapa sparse-checkout set 0.40
 
-   Corre-os fora da pasta do projeto, para o mapa não ir parar a um commit. Assim só saca a versão precisa (cerca de 700 MB em disco, em vez de 2 GB com todas). Também podes sacar os três ZIP à mão, na página do ramo no GitHub.
+   Corre-os fora da pasta do projeto, para o mapa não ir parar a um commit. Assim só saca a versão precisa (cerca de 700 MB em disco, em vez de 2 GB com todas). Também podes sacar os quatro ZIP à mão, na página do ramo no GitHub.
 
-   Extrai todos os ZIP da pasta `0.35` para `jogo/mapas/`. Tem de ficar `jogo/mapas/vila_maior/mapa.json`. Os `.png.import` que já lá estão ficam como estão. O mapa tem de ser o da mesma versão do código. Em vez de o sacar podes gerá-lo (ponto 6).
+   Extrai todos os ZIP da pasta `0.40` para `jogo/mapas/`. Tem de ficar `jogo/mapas/vila_maior/mapa.json`. Os `.png.import` que já lá estão ficam como estão. O mapa tem de ser o da mesma versão do código. Em vez de o sacar podes gerá-lo (ponto 6).
 3. `godot --headless --path jogo --import`. A primeira vez demora até alguns minutos.
 4. `python tools/testar.py`. Têm de passar todos.
 5. Para jogar: abre `jogo/project.godot` no Godot e carrega em F5, ou `godot --path jogo`.
@@ -62,11 +62,11 @@ Não são precisos conectores, chaves nem contas pagas.
 O código tem linhas compridas e poucos comentários, em português. Segue o estilo do ficheiro.
 
 ## 4. Ponto de situação
-A 0.40 traz o condutor refeito, o volante do S2000 direito e a correção das paragens na primeira abertura.
+A 0.40 traz o condutor refeito, o volante do S2000 direito e a correção das paragens na primeira abertura. O mapa é o mesmo desde a 0.38 e está na pasta `0.40` do ramo `dados-do-mapa`. As versões 0.35 a 0.39 foram só de ensaio e não têm pasta.
 A 0.39 traz o condutor dentro dos carros, o piloto das motas com movimento, a égua, o Grande Punto redesenhado, o fumo do Golf IV na tecla F e o aviso das paragens (causa por provar).
 A 0.38 traz a Famel XF-17 no cais da Rua da Ribeirinha, mais ruas pequenas de Vila Maior, o cruzeiro à escala, a matrícula portuguesa e o rádio sem emissoras incluídas.
 
-A 0.37 refaz mais ruas a partir dos vídeos (Fonte Fria, Avenida do Padrão, Doutor Ferreira Pinto, Lobel, Cedofeita, Cruz, a estrada da outra ponte da A32, Agras, Quintã, Fontenário, Serrão e Marzido), traz o Golf IV PD150, o Golf 3, o Grande Punto e o Supra no lugar de quatro carros antigos, menus novos, o verde à volta do mapa e um limite de FPS que volta a subir. **O mapa da 0.37 ainda não está no ramo `dados-do-mapa`: é preciso gerá-lo.**
+A 0.37 refaz mais ruas a partir dos vídeos (Fonte Fria, Avenida do Padrão, Doutor Ferreira Pinto, Lobel, Cedofeita, Cruz, a estrada da outra ponte da A32, Agras, Quintã, Fontenário, Serrão e Marzido), traz o Golf IV PD150, o Golf 3, o Grande Punto e o Supra no lugar de quatro carros antigos, menus novos, o verde à volta do mapa e um limite de FPS que volta a subir.
 
 A 0.36 melhora o aspeto das ruas a partir dos vídeos do dono do projeto, a começar pela Rua do Larvão. O mapa mudou.
 
