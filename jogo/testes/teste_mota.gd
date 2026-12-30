@@ -140,6 +140,9 @@ func muros() -> void:
 			var a: Vector2 = o + Vector2(randf_range(-150, 150), randf_range(-150, 150)); var e := m.estrada_proxima(Vector3(a.x, m.altura(a.x, a.y), a.y), 90); if e.is_empty(): continue
 			c.reparar(); var d: Vector3 = e.dir.rotated(Vector3.UP, randf_range(.5, 1.6) * (1 if randf() < .5 else -1)); var v: float = [8.0, 17.0, 28.0][k % 3]; c.repor(e.p + Vector3(0, .1, 0), atan2(-d.x, -d.z)); await _espera(20); c.linear_velocity = d * v; lances += 1; var fundo := 9.0
 			for i in 300: c.alvo_acel = .6 if i < 60 else 0.0; c.alvo_trav = 0.0 if i < 60 else 1.0; c.guiar(0, DT, false); await _espera(1); var y := c.global_position.y - m.altura(c.global_position.x, c.global_position.z); fundo = minf(fundo, y)
+			for i in 360:      # num talude a 100 km/h ainda pode ir no ar, ou estar a escorregar de cima de um muro: so conta depois de parar
+				if absf(c.vel) < .5 and c.linear_velocity.length() < .5 and (c.global_basis.y.y > .85 or absf(f.inclina) < .12): break
+				c.alvo_trav = 1.0; c.guiar(0, DT, false); await _espera(1)
 			bateu += int(c.dano > 0); var de := c.global_basis.y.y > .85 or absf(f.inclina) < .12
 			if not de: deitada += 1; pior += "\n     deitada em %s: inclina %.0f, arfa %.0f graus, chao %.0f graus, toca %s %s, encosta %s" % [c.global_position.snapped(Vector3.ONE * .1), graus(f.inclina), graus(f.arfa), graus(acos(m.normal(c.global_position.x, c.global_position.z).y)), f.frente.toca, f.tras.toca, c.get_contact_count()]
 			if fundo < -.3: enterrada += 1; pior += " %.2f m abaixo em %s" % [fundo, c.global_position.round()]
