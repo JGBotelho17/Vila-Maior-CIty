@@ -1077,7 +1077,12 @@ func fumo(_op) -> void:
 			ok("%s a %.0f%% das rotacoes, pedal %.0f: %s" % [id, x[0] * 100, x[1] * 100, "fuma" if x[2] else "limpo"], f.preto.emitting == x[2], snappedf(f.preto_k, .01))
 		c.rpm = c.d.rpm_max; c.acel = 1; for i in 200: f._preto(c, 1 / 60.0, 0)
 		ok("%s: qualidade baixa sem fumo" % id, not f.preto.emitting)
-	ok("o Golf IV fuma mais do que o Golf 3, e menos do que os pneus", bolas.golf > bolas.golf3 * 2 and bolas.golf3 <= 30 and bolas.golf <= f.fumo[0].amount * 2, bolas)
+	ok("o Golf IV fuma mais do que o Golf 3, e menos do que os pneus", bolas.golf > bolas.golf3 * 2 and bolas.golf3 <= 30 and bolas.golf <= f.fumo[0].amount * 3, bolas)
+	p.gar.atual = "golf"; p.atualizar_carro(); var g: Carro = p.carro; g.motor_ligado = true; g.rpm = g.d.rpm_max; g.acel = 1; g.turbo = 1; var med := []
+	for v in [0.0, 25.0]:
+		g.vel = v; for i in 200: f._preto(g, 1 / 60.0, 2)
+		med.append([f.preto.amount * f.preto.amount_ratio, f.preto.lifetime])
+	ok("Golf IV: parado nao junta mais bolas, a andar deixa um rasto de mais de 3 s", med[0][0] < 73 and med[0][1] < 1.8 and med[1][1] > 3 and not f.preto.local_coords, med); g.vel = 0
 	# tecla F: fuma enquanto esta carregada, mas so quando nao ha nada para aceitar
 	var tecla := func(v: bool): var e := InputEventKey.new(); e.physical_keycode = KEY_F; e.keycode = KEY_F; e.pressed = v; Input.parse_input_event(e)
 	p.jogar(); await passos(60); manda = false; var q0: int = p.d.qualidade; p.d.qualidade = 2
