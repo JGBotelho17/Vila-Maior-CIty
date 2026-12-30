@@ -187,9 +187,9 @@ def emblema_vw(z, s, r, y=None):      # disco escuro com aro e as duas letras
     for P in ([(-.36, .74), (0, .10), (.36, .74)], [(-.76, .30), (-.38, -.70), (0, .0), (.38, -.70), (.76, .30)]): K.tubo([Vector((0, y, z)) + T.to_3x3() @ Vector((a * r, -.005, c * r)) for a, c in P], r * .075, 'cromado', 6)
 def vazio(n): e = bpy.data.objects.new(n, None); COL.objects.link(e); return e
 def fechar(chapas, fundo=(1.36, 3.60)):
-    """Junta tudo em 'exterior', poe matriculas [[z, 1 frente ou -1 tras, inclinacao]], fundo e cavas das rodas."""
+    """Junta tudo em 'exterior', poe matriculas [[z, 1 frente ou -1 tras, inclinacao]], fundo (largura, comprimento e, se nao for .02, o meio) e cavas das rodas."""
     global b
-    K.caixa((0, .02, .172), (*fundo, .012), 'junta', 0); b.free(); g = list(K.NOVOS); K.NOVOS.clear(); bpy.ops.object.select_all(action='DESELECT'); [o.select_set(True) for o in g]; bpy.context.view_layer.objects.active = g[0]; bpy.ops.object.join(); ext = bpy.context.view_layer.objects.active; ext.name = 'exterior'; ext.data.name = 'exterior'; K.matriculas(chapas, ext)
+    K.caixa((0, fundo[2] if len(fundo) > 2 else .02, .172), (*fundo[:2], .012), 'junta', 0); b.free(); g = list(K.NOVOS); K.NOVOS.clear(); bpy.ops.object.select_all(action='DESELECT'); [o.select_set(True) for o in g]; bpy.context.view_layer.objects.active = g[0]; bpy.ops.object.join(); ext = bpy.context.view_layer.objects.active; ext.name = 'exterior'; ext.data.name = 'exterior'; K.matriculas(chapas, ext)
     for s in (-1, 1):
         for e in (EIXO, -EIXO):
             a = [math.radians(-21 + i * 222 / 24) for i in range(25)]; A = [(s * .82, e + (RP + .004) * math.cos(t), ZR + (RP + .004) * math.sin(t)) for t in a]; B = [(s * .50, y, z) for _, y, z in A]; me = bpy.data.meshes.new('cava')

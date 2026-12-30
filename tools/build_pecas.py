@@ -37,7 +37,7 @@ CARROS = {
     "m2": dict(tipo="mala", z=2.02, fim=2.20, alt=.20, frente=[.18, .54], tras=[.26, .62]),
     "r34": dict(tipo="mala", z=2.00, fim=2.18, alt=.21, frente=[.17, .54], tras=[.21, .60]),
     "supra": dict(tipo="mala", z=1.84, fim=2.06, alt=.20, frente=[.17, .52], tras=[.22, .62]),
-    "golf3": dict(tipo="teto", z=1.38, fim=1.60, alt=.14, frente=[.18, .54], tras=[.20, .58]),
+    "golf3": dict(tipo="teto", z=1.38, fim=1.60, alt=.14, frente=[.18, .54], tras=[.26, .58]),
     "lancia": dict(tipo="teto", z=1.08, fim=1.22, alt=.16, frente=[.27, .58], tras=[.29, .58]),
 }
 FORA = {"matricula", "emblema", "junta"}      # nao contam para a forma da carrocaria (a antena e 'junta')

@@ -9,8 +9,9 @@ import carroca; from carroca import _acha, _lado, _cima, _vira
 EIXO, RP, PNEU, ZR = 1.2375, .323, .3005, .299
 TOPO = curva([(-2.10, 1.20), (-1.80, 1.285), (-1.60, 1.338), (-1.40, 1.368), (-1.10, 1.392), (-.75, 1.404), (-.35, 1.405), (-.10, 1.394), (.08, 1.370), (.20, 1.335), (.33, 1.272), (.50, 1.176), (.68, 1.070), (.86, .966), (.95, .930), (1.15, .908), (1.40, .876), (1.60, .842), (1.76, .806), (1.86, .776), (1.92, .750), (1.98, .706), (2.08, .60)])
 FRENTE = curva([(.05, 1.90), (.17, 1.985), (.20, 2.012), (.26, 2.032), (.34, 2.046), (.44, 2.054), (.50, 2.052), (.540, 2.036), (.562, 2.000), (.585, 1.972), (.64, 1.958), (.70, 1.940), (.74, 1.915), (.80, 1.82), (.90, 1.60), (1.5, .90)])
-TRAS = curva([(.05, 1.80), (.17, 1.885), (.22, 1.912), (.30, 1.934), (.40, 1.948), (.50, 1.956), (.555, 1.952), (.582, 1.930), (.600, 1.904), (.64, 1.897), (.72, 1.892), (.80, 1.884), (.90, 1.866), (.96, 1.842), (1.00, 1.812), (1.10, 1.738), (1.22, 1.648), (1.33, 1.560), (1.50, 1.42)])
+TRAS = curva([(.05, 1.80), (.20, 1.850), (.25, 1.884), (.30, 1.912), (.345, 1.930), (.42, 1.946), (.50, 1.956), (.555, 1.952), (.582, 1.930), (.600, 1.904), (.64, 1.897), (.72, 1.892), (.80, 1.884), (.90, 1.866), (.96, 1.842), (1.00, 1.812), (1.10, 1.738), (1.22, 1.648), (1.33, 1.560), (1.50, 1.42)])
 LARGO = curva([(.05, .77), (.17, .820), (.24, .834), (.36, .843), (.50, .846), (.64, .845), (.74, .840), (.82, .830), (.88, .815), (.94, .790), (1.05, .746), (1.20, .682), (1.30, .630), (1.38, .580), (1.55, .48)])
+FUNDO = .085      # o para-choques de tras acaba mais acima do que as embaladeiras, com o escape a vista por baixo
 def forma(x, y, z):
     a = np.abs(x); u = a / .846; cava = 0
     for s in (-1, 1): r = np.hypot(y - s * EIXO, z - ZR) - RP; cava = cava + .012 * np.exp(-((r - .02) / .055) ** 2)
@@ -24,7 +25,7 @@ def forma(x, y, z):
     capo = np.clip((y - .88) / .3, 0, 1); topo = z - TOPO(y + vidro * (1 - capo * .5)) + (.020 + .020 * capo) * (a / .65) ** 2.4
     topo = topo - .008 * capo * np.exp(-((a - .44 - .04 * np.clip(1.9 - y, 0, 1)) / .035) ** 2)
     topo = topo * np.where((y > .06) & (y < .96), .86, 1.0)
-    return smax([smax([lado, topo], .060), smax([frente, tras, .165 - z], .03)], .045)
+    return smax([smax([lado, topo], .060), smax([frente, tras, .165 + FUNDO * np.clip((-y - 1.50) / .10, 0, 1) - z], .03)], .045)
 corpo(forma, EIXO, RP, ZR)
 # ---- vista de lado: tres portas
 for e in (EIXO, -EIXO): recorte('lado', circulo(e, ZR, RP), 'cava')
@@ -66,7 +67,7 @@ FT = lambda z0, z1: [(xi(z), z) for z in passos(z0, z1, 10)] + [(1.0, z1), (1.0,
 recorte('tras', FT(.706, .792), 'luz_presenca', ('aro_t',), TR, 0.0); recorte('tras', FT(.792, .836), 'luz_travao', ('aro_t',), TR, 0.0); recorte('tras', FT(.840, .889), 'luz_marcha_atras', ('aro_t',), TR, 0.0); recorte('tras', FT(.895, .944), 'pisca', ('aro_t',), TR, 0.0)
 linha('tras', MALA[2:-2], .0065, 'junta', ('pintura', 'mala', 'canto_t'), TR)
 recorte('tras', cantos([(-.01, .706), (.318, .706), (.318, .866), (-.01, .866)], .014), 'nicho', ('mala',), TR)      # a matricula vai na mala
-recorte('tras', [(-.01, .10), (.95, .10), (.95, .285), (-.01, .285)], 'plastico', ('pintura',), TR); recorte('lado', [(-1.50, .10), (-1.50, .285), (-2.1, .285), (-2.1, .10)], 'plastico', ('pintura',), TR)
+recorte('tras', [(-.01, .10), (.95, .10), (.95, .345), (-.01, .345)], 'plastico', ('pintura',), TR); recorte('lado', [(-1.50, .10), (-1.50, .345), (-2.1, .345), (-2.1, .10)], 'plastico', ('pintura',), TR)
 montar()
 K.COR.update(pintura=((.006, .006, .008), .4, .25), vidro=((.012, .014, .016), 0, .03), borracha=((.007, .007, .008), 0, .16), junta=((.004, .004, .004), 0, .9), plastico=((.022, .022, .023), 0, .60), farol_vidro=((.6, .63, .66), 0, .03), luz_medios=((.85, .87, .9), .6, .12), luz_presenca=((.19, .003, .005), 0, .08), luz_travao=((.21, .003, .005), 0, .08), luz_pisca_esq=((.33, .33, .345), .35, .12), luz_pisca_dir=((.33, .33, .345), .35, .12), luz_marcha_atras=((.46, .46, .48), .35, .10),
     jante=((.58, .59, .61), .7, .28), jante_escura=((.05, .05, .053), .5, .4), pneu=((.014, .014, .014), 0, .85), pneu_sulco=((.004, .004, .004), 0, .9), farol_fundo=((.20, .205, .21), .6, .3), emblema=((.012, .012, .014), .3, .25), fumado=((.02, .02, .022), .3, .15), vermelho_tdi=((.55, .008, .010), .1, .25), aluminio=((.52, .53, .55), .8, .38), jante_ouro=((.55, .38, .12), .9, .25))
@@ -81,7 +82,7 @@ barra(passos(-.80, .80, 40), .190, .024, .06, 'pintura', .022); barra(passos(-.7
 def aro_cava(s, e):      # abas pretas das cavas, como nos GT e GTI
     sec = []
     for i in range(33):
-        t = math.radians(-14 + i * 208 / 32); q = lambda r: (e + r * math.cos(t), max(.178, ZR + r * math.sin(t))); l = []
+        t = math.radians(-14 + i * 208 / 32); q = lambda r: (e + r * math.cos(t), max(.178 if e > 0 or t < 1.57 else .262, ZR + r * math.sin(t))); l = []
         for r, d in ((RP - .004, -.020), (RP - .004, .012), (RP + .012, .016), (RP + .040, .009), (RP + .046, -.004)): y, z = q(r); y1, z1 = q(max(r, RP + .004)); l.append((s * (_lado(y1, z1) + d), y, z))
         sec.append(l)
     K.loft(sec, 'plastico', 0); _vira(lambda n: n.x * s)
@@ -96,7 +97,7 @@ for s in (-1, 1):
     K.texto('GT', (s * (_lado(-.775, .530) + .0145), -.775, .532), .020, 'vermelho_tdi', K.rot(0, 0, 90 * s), .003, .2)
     for e in (EIXO, -EIXO): aro_cava(s, e)
     K.torno((s * .20, 1.10, _cima(.20, 1.10)), [(-.004, .011), (.006, .009), (.010, .0005)], 'junta', K.rot(90), 12, frente=False)
-escovas(((-.54, .835, .05, .900), (.03, .895, .55, .755))); antena(-1.40); [K.ponteira(x, -1.925, .205, .027, .28) for x in (-.520, -.452)]      # duas ponteiras finas
+escovas(((-.54, .835, .05, .900), (.03, .895, .55, .755))); antena(-1.40); [K.ponteira(x, -1.900, .222, .027, .28) for x in (-.520, -.452)]      # duas ponteiras finas
 K.tubo([(x, _acha(x, z, -1) - .014, z) for x, z in ((-.115, .978), (-.03, 1.018), (.10, 1.036), (.28, 1.044), (.43, 1.046))], .007, 'junta', 6); K.torno((-.115, _acha(-.115, .972, -1) - .010, .972), [(-.022, .0005), (-.020, .018), (.012, .024)], 'plastico', None, 20)
 def volta(z, t, q=0):      # ponto da chapa a altura z, a volta da traseira: t = 0 atras ao meio, 90 a direita; q = para fora
     c = np.array([0.0, -1.35]); d = np.array([math.sin(math.radians(t)), -math.cos(math.radians(t))]); a, e = 0.0, 1.2
@@ -129,7 +130,7 @@ for x in passos(-.580, .580, 24):
 K.loft(sec, 'pintura', 1, True); K.caixa((0, -1.686, 1.306), (.26, .014, .014), 'luz_travao', .003, K.rot(-6))
 K.tubo([(_lado(a, c) + .0012, a, c) for a, c in cantos([(-1.490, .715), (-1.478, .850), (-1.345, .850), (-1.338, .715)], .035)], .0022, 'junta', 6, True)
 emblema_vw(.652, 1, .062); emblema_vw(.941, -1, .035); K.texto('GOLF', (-.400, _acha(.400, .915, -1) - .003, .915), .028, 'cromado', None, .005, .0, True, 1.12); K.texto('TDI', (.400, _acha(.400, .915, -1) - .003, .915), .028, 'vermelho_tdi', None, .005, .2)
-K.NOME = 'TDI'; ext = fechar([[.505, 1, 0], [.780, -1, 0]], (1.32, 3.50))
+K.NOME = 'TDI'; K.caixa((0, -1.630, .262), (1.30, .28, .012), 'junta', 0); K.caixa((0, -1.49, .217), (1.0, .012, .10), 'junta', 0); ext = fechar([[.505, 1, 0], [.780, -1, 0]], (1.32, 3.26, .14))
 # ---- roda de 15 polegadas em tres pecas: aba polida e larga, raios cruzados e parafusos dourados
 vazio('roda'); J = .2110; pneu(PNEU, J, .100)
 K.torno((0, 0, 0), [(.106, J - .004), (.100, J - .013), (.060, J - .018), (.056, J - .030), (.057, J - .034)], 'aluminio', R_, 72, frente=False); q = K.NOVOS[-1]
