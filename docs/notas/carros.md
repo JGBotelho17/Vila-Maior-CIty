@@ -31,7 +31,7 @@ O Mini sai de `tools/build_mini.py modelo.glb jogo/carros/mini/mini.glb` (o mode
 - **Civic e moto fora da garagem:** `fora` no jogo gravado diz quais dos dois este jogo já não tem. Sem isso voltam sempre, porque são de todos. Quem os tem em `fora` vê-os de graça no stand de Canedo; a moto traz o lugar dela. Teste `canidio`.
 - **Capota do S2000** (`capota.gd`, tecla P): o vidro de trás faz parte do material `capota`; aberta, somem `capota` e `vidro` e o interior fica à vista também de fora. Fica gravada no carro. Teste `capota`.
 - **Som do Golf IV:** `tools/som_golf.py VIDEO` tira os laços da gravação do dono do projeto, que não está no repositório; inclui o corte de rotações (`limitador_golf`).
-- **Fumo preto:** `"fumo_preto": 1` em `dados.json` (só o Golf IV). Um emissor de 26 bolas, parado fora da linha vermelha e em qualidade Baixa. Teste `fumo`.
+- **Fumo preto:** `"fumo_preto": 1` em `dados.json` (só o Golf IV). Um emissor de 26 bolas, parado fora da linha vermelha e em qualidade Baixa. Também sai enquanto a tecla F (X no comando) está carregada, se não houver nada para aceitar ali (`ha_que_aceitar`). Teste `fumo`.
 
 ## A moto
 - `tools/build_mota.py modelo.bin jogo/carros/ktm/ktm.glb` endireita o modelo do Sketchfab, separa as peças e junta o piloto de `tools/piloto_motocross.py`. O modelo original e os dados do MakeHuman não estão no repositório; o cabeçalho do guião diz onde os ir buscar.

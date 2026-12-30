@@ -1068,6 +1068,15 @@ func fumo(_op) -> void:
 			ok("%s a %.0f%% das rotacoes, pedal %.0f: %s" % [id, x[0] * 100, x[1] * 100, "fuma" if x[2] else "limpo"], f.preto.emitting == x[2], snappedf(f.preto_k, .01))
 		c.rpm = c.d.rpm_max; c.acel = 1; for i in 200: f._preto(c, 1 / 60.0, 0)
 		ok("%s: qualidade baixa sem fumo" % id, not f.preto.emitting)
+	# tecla F: fuma enquanto esta carregada, mas so quando nao ha nada para aceitar
+	var tecla := func(v: bool): var e := InputEventKey.new(); e.physical_keycode = KEY_F; e.keycode = KEY_F; e.pressed = v; Input.parse_input_event(e)
+	p.jogar(); await passos(60); manda = false; var q0: int = p.d.qualidade; p.d.qualidade = 2
+	for id in ["golf", "leon"]:
+		p.gar.atual = id; p.atualizar_carro(); await passos(60); var c: Carro = p.carro; c.motor_ligado = true; p.trab.resultado = {}; await passos(120)
+		ok("%s: ao ralenti e sem tecla nao fuma" % id, not f.preto.emitting); tecla.call(true); await passos(60); ok("%s: com a F carregada %s" % [id, "fuma" if id == "golf" else "nada muda"], f.preto.emitting == (id == "golf"), snappedf(f.preto_k, .01))
+		tecla.call(false); await passos(240); ok("%s: ao largar para" % id, not f.preto.emitting)
+	p.gar.atual = "golf"; p.atualizar_carro(); await passos(60); p.carro.motor_ligado = true; p.trab.resultado = {titulo = "x", linhas = [], total = 1}; tecla.call(true); await passos(60); ok("com um resultado aberto a F fecha-o e nao fuma", p.trab.resultado.is_empty() and not f.preto.emitting); tecla.call(false); await passos(5)
+	p.d.qualidade = 0; tecla.call(true); await passos(3); ok("na qualidade Baixa avisa e nao fuma", not p.carro.pede_fumo and p.aviso.text.contains("Baixa"), p.aviso.text); tecla.call(false); p.d.qualidade = q0; manda = true
 ## nitro: de 60 a 120 km/h com cada garrafa, e se o carro continua direito. Nos de tracao atras com mais de 280 cv quem manda e a aderencia, por isso as garrafas empatam
 func nitro(_op) -> void:
 	var p = principal; p.jogar(); await _pista(); p.set_process(false); p.set_physics_process(false); var ts := []; var torto := 0.0; var cv := 0.0; var fs := []

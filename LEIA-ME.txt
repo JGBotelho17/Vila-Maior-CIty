@@ -116,7 +116,8 @@ Rato              rodar a câmara              L  luzes
 Tab               telemóvel
 B                 buzina                      I  ligar / desligar motor
 P                 abrir e fechar a capota do Honda S2000, parado ou devagar
-F                 aceitar trabalho, prova ou serviço, fechar resultados
+F                 aceitar trabalho, prova ou serviço, fechar resultados; sem nada para
+                  aceitar, deita fumo preto no Golf IV enquanto a carregares
 R                 repor o carro na estrada    M  mapa
 K                 controlo de tração ligado / desligado
 N                 nitro, se o carro tiver

@@ -134,6 +134,8 @@ func reparar() -> bool:
 	var pr := preco_servico("oficina")
 	if pr > dinheiro: aviso.emit("Falta dinheiro para a reparação"); return false
 	dinheiro -= pr; p.carro.reparar(); aviso.emit("Carro reparado"); return true
+## se a tecla F tem agora alguma coisa a fazer nos trabalhos e servicos
+func ha_que_aceitar() -> bool: var m := perto(); return resultado.size() > 0 or m.size() > 0 and (ativo.is_empty() or m.has("preco"))
 func aceitar() -> void:
 	if resultado.size(): resultado = {}; return
 	var m := perto()

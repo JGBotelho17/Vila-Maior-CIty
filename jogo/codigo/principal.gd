@@ -168,7 +168,10 @@ func _unhandled_input(e: InputEvent) -> void:
 	if e.is_action_pressed("hora"): avancar_hora(fmod(hora + 1.0, 24.0)); dizer("%02d:%02d" % [int(hora), int(fmod(hora, 1) * 60)])
 	if e.is_action_pressed("fps"): fps_v = not fps_v; fps_l.visible = fps_v
 	if e.is_action_pressed("gravar"): gravar(); dizer("Progresso gravado")
-	if e.is_action_pressed("aceitar"): trab.aceitar()
+	if e.is_action_pressed("aceitar"):      # F: primeiro o que houver para aceitar; sem nada, faz fumo no Golf IV enquanto estiver carregada
+		if trab.ha_que_aceitar() or carro.d.get("fumo_preto", 0.0) <= 0: trab.aceitar()
+		elif d.qualidade == 0: dizer("Na qualidade Baixa não há fumo")
+		else: carro.pede_fumo = true
 	if e.is_action_pressed("repor") and not trab.fase in ["contagem", "luzes"]: _repor_estrada()
 	if not carro.auto:
 		if e.is_action_pressed("sobe"): carro.mudar(carro.mudanca + 1)
@@ -231,6 +234,7 @@ func _conduzir(dt: float) -> void:
 		carro.pede_nitro = true
 		if carro.d.get("nitro", 0.0) > 0 and carro.acel > .5 and carro.vel > 4: som.toque("passagem", .75)
 	_ni = ni
+	if not Input.is_action_pressed("aceitar"): carro.pede_fumo = false
 	if carro.auto:      # travar parado engata a marcha-atras
 		if t > .1 and a < .05 and carro.vel < .6 and carro.mudanca > 0: carro.mudanca = -1
 		elif a > .1 and carro.mudanca == -1 and carro.vel > -.6: carro.mudanca = 1

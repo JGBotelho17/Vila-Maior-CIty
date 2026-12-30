@@ -47,6 +47,7 @@ func passo(dt: float) -> void:
 func _preto(c: Carro, dt: float, q: int) -> void:
 	var f: float = c.d.get("fumo_preto", 0.0); var az: float = c.d.get("fumo_azul", 0.0); var k := 0.0
 	if f > 0 and q > 0 and c.motor_ligado: k = f * smoothstep(.55, .95, c.acel) * maxf(smoothstep(c.d.rpm_max * .84, c.d.rpm_max * .97, c.rpm), .35 * (1 - c.turbo) * smoothstep(1100, 1600, c.rpm))
+	if f > 0 and q > 0 and c.motor_ligado and c.pede_fumo: k = f      # tecla F
 	if az > 0 and q > 0 and c.motor_ligado: k = az * (.12 + .5 * c.acel * (1 - .6 * smoothstep(8, 20, absf(c.vel))))      # motor a dois tempos: queima oleo com a gasolina
 	preto_k = lerpf(preto_k, k, 1 - exp(-dt / (.06 if k > preto_k else .18))); preto.emitting = preto_k > .06
 	if preto.emitting: preto.amount_ratio = clampf(preto_k, .1, 1); preto.global_transform = Transform3D(c.global_transform.basis.orthonormalized(), c.global_transform * c.v3("escape", Vector3(-.45, .2, 2.05)))
