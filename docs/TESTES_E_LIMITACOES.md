@@ -21,6 +21,8 @@
 - O limite de ritmo passa a valer também com o VSync desligado (120 FPS num ecrã de 240 Hz), com a opção "Ritmo certo" nas Definições. O registo passa a dizer a hora de cada paragem acima de 25 ms e quanto dela foi do processador e da placa.
 - 30/12, com o VSync ligado na 0.36: sentiu menos FPS e já não sentiu o jogo a prender. O registo mostra que, nesse dia, a qualidade passou de Baixa para Ultra e depois Alta. No centro: cerca de 130 FPS em Baixa na véspera; mediana de 57 (41 a 92) em Ultra. Em Alta, no campo de Canedo, perto de 80, com o limite.
 - O limite saltava entre 80 e nenhum quando os FPS desciam um pouco. Agora mantém-se e sobe um degrau se a placa tiver folga em 10 s seguidos. A conta está testada; no PC dele não.
+- 30/12, em Média: na Rua do Larvão ficou nos 80 FPS certos. É o limite, não a rua: na Rua da Boavista desceu por momentos a 96, a 0.36 baixou o limite de 120 para 80 e não o voltou a subir. O registo da 0.36 não diz quanto a placa demora, por isso não se sabe se a rua aguenta sempre 120.
+- Agora o limite só desce abaixo de 80 % do que está posto (96 num limite de 120), sobe ao fim de 10 s com folga e, sem ela, experimenta subir ao fim de 60 s; se tiver de descer outra vez, espera o dobro. Testado com os FPS desse registo e com zonas pesadas simuladas (`engasgos`), em Linux e sem placa gráfica. O registo passa a dizer o limite e os ms da placa.
 - Em Ultra e Alta, entrar numa zona nova ainda demora 10 a 35 ms numa imagem ("montar zona" e "arvores"). Causa por apurar: o registo passa a separar árvores ao longe, postes e sombras.
 - "Movimento da câmara" passou para a página da condução, porque a dos gráficos já não cabia no ecrã.
 
