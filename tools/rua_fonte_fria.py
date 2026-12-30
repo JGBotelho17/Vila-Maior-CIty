@@ -33,6 +33,13 @@ def _cone(B, q, y0, perfil, cor, n=8):
     a = np.arange(n + 1) * 2 * math.pi / n
     for (h0, r0), (h1, r1) in zip(perfil, perfil[1:]):
         for i in range(n): w = (a[i] + a[i + 1]) / 2; k = lambda t, h, r: (q[0] + r * math.cos(t), y0 + h, q[1] + r * math.sin(t)); face(B, (k(a[i], h0, r0), k(a[i + 1], h0, r0), k(a[i + 1], h1, r1), k(a[i], h1, r1)), (math.cos(w), (r0 - r1) / (h1 - h0), math.sin(w)), (*cor, 0))
+def seta(m, r, s, o, livre, sentido=1):
+    """Sinal de curva preto com uma seta amarela, virado para quem vem do inicio da rua. sentido 1: aponta para a direita de quem o ve; -1: para a esquerda."""
+    q = _p(r, s, o); t = _p(r, max(s - 14, 0), 0) - q; t /= np.hypot(*t); d = np.array([t[1], -t[0]]); D = m.chunks[m.cid(*q)]['detalhe']; y = float(m.bil(m.H, *q)); k = Ref(q - d * .4, q + d * .4, y); n = np.array([t[0], 0, t[1]]); uv = ((0, 0), (1, 0), (1, 1), (0, 1))
+    if not livre(q): return
+    [caixa(D, k, a, a + .06, 0, 1.75, -.06, 0, (.45, .46, .47), .4) for a in (.15, .59)]; P = lambda u, v, e: (q[0] + d[0] * u + t[0] * e, y + v, q[1] + d[1] * u + t[1] * e)
+    for e, a, c in ((.02, 1, (.03, .03, .035)), (-.08, -1, (.42, .43, .44))): face(D, [P(-.4, .95, e), P(.4, .95, e), P(.4, 1.75, e), P(-.4, 1.75, e)], n * a, (*c, .1), uv)
+    for v0, v1 in ((1.03, 1.35), (1.67, 1.35)): face(D, [P(-.26 * sentido, v0, .035), P(-.02 * sentido, v0, .035), P(.26 * sentido, v1, .035), P(.02 * sentido, v1, .035)], n, (.90, .58, .04, .1), uv)
 def exteriores(m, CHAO=None):
     r = _rua(m.roads) if feito(m) else None
     if r is None: return
@@ -49,14 +56,7 @@ def exteriores(m, CHAO=None):
     for s, o, h in CIPRESTES:
         q = _p(r, s, o)
         if livre(q): _cone(D(q), q, y(q), ((-.1, .30), (.12 * h, .46), (.45 * h, .42), (.75 * h, .24), (h, .02)), (.13, .22, .10))
-    # setas amarelas por fora da curva, viradas para quem vem da rotunda
-    for s, o in SETAS:
-        q = _p(r, s, o); t = _p(r, s - 14, 0) - q; t /= np.hypot(*t); d = np.array([t[1], -t[0]]); k = Ref(q - d * .4, q + d * .4, y(q)); n = np.array([t[0], 0, t[1]])
-        if not livre(q): continue
-        [caixa(D(q), k, a, a + .06, 0, 1.75, -.06, 0, (.45, .46, .47), .4) for a in (.15, .59)]
-        P = lambda u, v, e: (q[0] + d[0] * u + t[0] * e, y(q) + v, q[1] + d[1] * u + t[1] * e)
-        for e, a, c in ((.02, 1, (.03, .03, .035)), (-.08, -1, (.42, .43, .44))): face(D(q), [P(-.4, .95, e), P(.4, .95, e), P(.4, 1.75, e), P(-.4, 1.75, e)], n * a, (*c, .1), ((0, 0), (1, 0), (1, 1), (0, 1)))
-        for v0, v1 in ((1.03, 1.35), (1.67, 1.35)): face(D(q), [P(-.26, v0, .035), P(-.02, v0, .035), P(.26, v1, .035), P(.02, v1, .035)], n, (.90, .58, .04, .1), ((0, 0), (1, 0), (1, 1), (0, 1)))
+    for s, o in SETAS: seta(m, r, s, o, livre)       # por fora da curva, viradas para quem vem da rotunda
     for s, o in BANCOS:
         q = _p(r, s, o); t = _p(r, s + 1, o) - q; t /= np.hypot(*t); k = Ref(q - t * 1.3, q + t * 1.3, y(q)); c = (.70, .60, .36)
         if livre(q): caixa(D(q), k, 0, 2.6, .42, .52, -.2, .2, c, .1); [caixa(D(q), k, a, a + .16, -.1, .42, -.16, .16, c, .1) for a in (.3, 2.14)]
