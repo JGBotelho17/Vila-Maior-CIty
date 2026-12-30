@@ -69,6 +69,8 @@ Sítios logo a seguir ao limite entram com a lista `"faixas"` em `mapas/vila_mai
 - Casas de particulares: no código e no jogo só a morada, nunca nomes.
 - Sombras: cada objeto que faz sombra é desenhado até mais quatro vezes. Material novo rente ao chão entra em `CHAO` ou `RENTE` (`mundo.gd`), que não fazem sombra. A sombra das árvores conta com a ordem dos triângulos de `build_vegetation.py`. Para ver o que pesa: `--teste=desenho` (com ecrã).
 - Rua de Caracas (`oficina_caracas.py`): a rua acaba onde começa o largo da oficina, para o lugar do carro ficar fora dela. A garagem tem o vão aberto a sério, com paredes por dentro.
+- Rua da Ribeirinha (`ribeirinha.py`): a rua desce de 35 m até à marginal, pouco acima da água da Inha (11,9 m), e vai rente ao rio até ao cais. O eixo da marginal segue a margem (`_eixo`) e as alturas estão em `perfil`, que corre depois das autoestradas. `mais_agua` alarga e arredonda o contorno da Inha e abre a baía por baixo do cais; `agua.py` chama-a. O cais é uma laje com colisão, com o lugar da mota livre em `MOTA`. Depois de mexer, corre `ribeirinha`, `ribeirinha moto` e `emendas 7 0 25`.
+- Rios onde se cai (`rios` em `mapa.json`, lido por `no_rio` em `mundo.gd`): o Douro e a Inha. Quem lá cai volta à estrada.
 - Oficina de Lobão (`oficina_lobao.py`): a linha direita da rua ao lugar do carro tem de passar pelo meio da entrada do pátio, senão o condutor de teste bate no muro (`sitios 26`).
 
 ## Verde à volta do mapa (`volta.py`)

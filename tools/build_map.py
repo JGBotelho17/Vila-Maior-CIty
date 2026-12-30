@@ -229,6 +229,7 @@ for a, b in q.T:
         k_ = lambda r, i: (r.xz[min(i + 1, len(r.v) - 1)] - r.xz[max(i - 1, 0)]); a_, b_ = k_(U, iu), k_(D, idn); c_ = abs(float(a_ @ b_)) / (np.hypot(*a_) * np.hypot(*b_) + 1e-9); s_ = max(math.sqrt(max(1 - c_ * c_, 0)), .4)       # num cruzamento obliquo o vao e mais comprido
         for a_, j, _ in _segue(U, iu, max(9, (D.w / 2 + 9) / s_ + U.w / 2 * c_ / s_)): a_.br[j] = True
 A_ = sparse.csr_matrix((vals, (rows, cols)), (ne, nv)); hv = spsolve((A_.T @ A_).tocsc(), A_.T @ np.array(rhs)); autoestradas.perfil(M_, roads, hv, _cruz)
+if locais.ativo(M_): locais.centro.bairros.ribeirinha.perfil(M_, roads, hv)
 for r in roads:
     r.h = hv[r.v]
     # tabuleiro real so onde ha sinalizacao de ponte
@@ -964,7 +965,7 @@ json.dump(rj, open(OUT + '/estradas.json', 'w', encoding='utf-8'), ensure_ascii=
 # ponto de partida: na via da direita da estrada indicada
 sp_ = FWD.transform(*CFG['partida_lonlat']); sn = snap(Point(sp_[0] - E0, N0 - sp_[1]), 150); r, s0 = sn[1], np.clip(sn[2], 8, sn[1].L - 8); t_ = tang(r, s0); q = at(r, s0) + np.array([-t_[1], t_[0]]) * r.w / 4
 loc = [dict(n=name(p), x=round(g.x), z=round(g.y), c=p.get('class')) for g, p in load('division') if p.get('subtype') == 'locality']
-json.dump(dict(nome=CFG['nome'], rio=getattr(M_, 'RIO', []), tamanho=SIZE, origem=[X0, Z0], medida=[LX, LZ], faixas=[list(f) for f in FAIXAS], grelha=G, bloco=CH, origem_epsg3763=[E0, N0], partida=[round(float(q[0]), 2), round(float(bil(H, *q)) + .5, 2), round(float(q[1]), 2), round(math.atan2(-t_[0], -t_[1]), 4)], localidades=loc, adereços=props, pontos=pois, moradas=addr_out, locais_jogo=getattr(M_, 'LOCAIS_JOGO', []), ilhas=ilhas.lista() if ilhas.ativo(M_) else [], atribuicao=CFG['atribuicao']), open(OUT + '/mapa.json', 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
+json.dump(dict(nome=CFG['nome'], rio=getattr(M_, 'RIO', []), rios=getattr(M_, 'RIOS', []), tamanho=SIZE, origem=[X0, Z0], medida=[LX, LZ], faixas=[list(f) for f in FAIXAS], grelha=G, bloco=CH, origem_epsg3763=[E0, N0], partida=[round(float(q[0]), 2), round(float(bil(H, *q)) + .5, 2), round(float(q[1]), 2), round(math.atan2(-t_[0], -t_[1]), 4)], localidades=loc, adereços=props, pontos=pois, moradas=addr_out, locais_jogo=getattr(M_, 'LOCAIS_JOGO', []), ilhas=ilhas.lista() if ilhas.ativo(M_) else [], atribuicao=CFG['atribuicao']), open(OUT + '/mapa.json', 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
 json.dump(STATS, open(OUT + '/estatisticas.json', 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
 # minimapa
 f = 2048 / SIZE; M = round(LX * f), round(LZ * f); im = Image.new('RGB', M, (52, 58, 52)); dr = ImageDraw.Draw(im); q = lambda c: [((a - X0) * f, (b - Z0) * f) for a, b in np.asarray(c)]

@@ -1318,14 +1318,29 @@ func porto(_op) -> void:
 		c.alvo_acel = .5; await passos(1); caiu = caiu or c.global_position.y < 13
 		if caiu and c.global_position.y > 13.5: break
 	await passos(120); var e := m.estrada_proxima(c.global_position, 12.0); ok("cai ao rio e volta a estrada", caiu and not m.no_rio(c.global_position) and e.size() > 0 and c.global_transform.basis.y.y > .8, c.global_position)
-const EMENDAS := [["Tabuaca, Castanheira, Agrela, Gaeta", [[-3530, 1533], [-3650, 946], [-3129, 390]]], ["Lobao, ponte de Gaeta, Agrela, Vila Maior", [[-3082, 1196], [-3462, 822], [-3702, 527], [-3129, 390], [-1956, 425]]], ["Mosteiro, Sousa Alves, Porto Carvoeiro", [[1652, -3480], [1562, -3928], [1722, -4530]]], ["N223, Rua de Carvoeiro", [[1285, -3534], [1408, -3997], [1712, -4404]]], ["Guisande, 25 de Abril, Bomfim, campo de jogos", [[-600, 3295], [-603, 3600], [-252, 3613]]], ["Guisande, volta ao campo em terra", [[-249.8, 3614.2], [-125.3, 3682.9], [-108.7, 3660.1], [-83.6, 3609.7], [-82.4, 3606.3], [-81.9, 3602.7], [-82.3, 3598.8], [-83.9, 3595.1], [-86.8, 3591.8], [-95.2, 3586.2], [-183.7, 3537.5], [-188.1, 3535.6], [-191.7, 3533.9], [-195.4, 3533.8], [-198.6, 3535.0], [-201.4, 3537.7], [-206.6, 3546.1], [-249.8, 3614.2]], true], ["Guisande, do portao ate ao campo", [[-256.9, 3617.0], [-251.2, 3615.1], [-246.5, 3613.4], [-241.8, 3611.8], [-238.0, 3610.4], [-235.2, 3609.4], [-232.0, 3602.1], [-223.8, 3588.4], [-208.0, 3562.8], [-200.6, 3549.7], [-197.2, 3545.4], [-193.5, 3543.4], [-188.5, 3543.9], [-180.1, 3547.4], [-169.5, 3553.0], [-165.9, 3555.8], [-164.3, 3559.6], [-164.9, 3563.3], [-166.7, 3568.6], [-168.0, 3579.2], [-165.1, 3604.9]], true, [10, 15]]]
+## ribeirinha: o carro ou a moto fica em cima do cais do Inha, sai dele para a rua entre os dois bancos (so a moto cabe) e quem cai ao rio volta a estrada
+func ribeirinha(op) -> void:
+	var p = principal; if op.size() and op[0] == "moto": p.gar.atual = "ktm"; p.atualizar_carro(); await passos(50)
+	var c: Carro = p.carro; var m: Mundo = p.mundo; c.auto = true; p.transito.ligar(false); p.jogar(); var v := Vector3(sin(deg_to_rad(123.0)), 0, -cos(deg_to_rad(123.0))); var i := Vector3(2985.9, 0, -2670.4) + v * 6.1; var q := i + v * 2.55
+	c.repor(Vector3(q.x, 13.5, q.z), atan2(-v.z, v.x)); await _carregado(q); await passos(240); var y := (c.rodas[0].contacto as Vector3).y; ok("parado em cima do tabuado", absf(y - 13.03) < .06 and c.global_transform.basis.y.y > .97 and c.linear_velocity.length() < .1, "roda a %.2f m, %s" % [y, c.global_position])
+	if p.gar.atual == "ktm":
+		var pt := PackedVector3Array(); for k: float in [2.6, 1.0, -1.0, -3.0, -4.6]: var w: Vector3 = i + v * k; w.y = 13.05 if k > 0 else m.altura(w.x, w.z); pt.append(w)
+		var prc := CarroIA.medir(pt, 1.0, PackedFloat32Array([2.0]), 1.0); c.repor(pt[0] + Vector3(0, .4, 0), atan2(v.x, v.z)); await passos(120); var s := 0.0; var t := 0.0; var pior := 0.0
+		while s < prc.acum[-1] - 1.5 and t < 25: s = _piloto(c, prc, s, 1.0); await passos(1); t += 1 / 120.0; pior = maxf(pior, absf(c.acel_g.y)) if t > 1 else 0.0
+		ok("sai do cais para a rua sem degrau", s >= prc.acum[-1] - 1.5 and pior < .8 and c.dano < .02, "%.1f de %.1f m em %.0f s, pior %.2f g" % [s, prc.acum[-1], t, pior])
+	c.repor(q + v * 3.5 + Vector3(0, 13.3, 0), atan2(-v.x, -v.z)); c.linear_velocity = v * 5; var caiu := false
+	for k in 1200:
+		await passos(1); caiu = caiu or c.global_position.y < 12.2
+		if caiu and c.global_position.y > 12.6: break
+	await passos(120); var e := m.estrada_proxima(c.global_position, 12.0); ok("cai ao rio e volta a estrada", caiu and not m.no_rio(c.global_position) and e.size() > 0 and c.global_transform.basis.y.y > .8, c.global_position)
+const EMENDAS := [["Tabuaca, Castanheira, Agrela, Gaeta", [[-3530, 1533], [-3650, 946], [-3129, 390]]], ["Lobao, ponte de Gaeta, Agrela, Vila Maior", [[-3082, 1196], [-3462, 822], [-3702, 527], [-3129, 390], [-1956, 425]]], ["Mosteiro, Sousa Alves, Porto Carvoeiro", [[1652, -3480], [1562, -3928], [1722, -4530]]], ["N223, Rua de Carvoeiro", [[1285, -3534], [1408, -3997], [1712, -4404]]], ["Guisande, 25 de Abril, Bomfim, campo de jogos", [[-600, 3295], [-603, 3600], [-252, 3613]]], ["Guisande, volta ao campo em terra", [[-249.8, 3614.2], [-125.3, 3682.9], [-108.7, 3660.1], [-83.6, 3609.7], [-82.4, 3606.3], [-81.9, 3602.7], [-82.3, 3598.8], [-83.9, 3595.1], [-86.8, 3591.8], [-95.2, 3586.2], [-183.7, 3537.5], [-188.1, 3535.6], [-191.7, 3533.9], [-195.4, 3533.8], [-198.6, 3535.0], [-201.4, 3537.7], [-206.6, 3546.1], [-249.8, 3614.2]], true], ["Guisande, do portao ate ao campo", [[-256.9, 3617.0], [-251.2, 3615.1], [-246.5, 3613.4], [-241.8, 3611.8], [-238.0, 3610.4], [-235.2, 3609.4], [-232.0, 3602.1], [-223.8, 3588.4], [-208.0, 3562.8], [-200.6, 3549.7], [-197.2, 3545.4], [-193.5, 3543.4], [-188.5, 3543.9], [-180.1, 3547.4], [-169.5, 3553.0], [-165.9, 3555.8], [-164.3, 3559.6], [-164.9, 3563.3], [-166.7, 3568.6], [-168.0, 3579.2], [-165.1, 3604.9]], true, [10, 15]], ["N222, Rua da Ribeirinha, cais do Inha", [[2890, -1465], [2800, -2046], [2986, -2670]], false, [25, 50]]]
 func emendas(op) -> void:
 	var p = principal; var c: Carro = p.carro; var m: Mundo = p.mundo; var rd = p.trab.rede; c.auto = true; p.transito.ligar(false); p.jogar(); await passos(5)
 	for n in EMENDAS.size():
 		for sen in 2:
 			for kmh in (EMENDAS[n][3] if EMENDAS[n].size() > 3 else [15, 35] if EMENDAS[n].size() > 2 else [25, 90]):       # a entrada do campo tem curvas de 90 graus entre muros: so devagar
 				if op.size() > 2 and (int(op[0]) != n or int(op[1]) != sen or int(op[2]) != kmh): continue
-				var terra: bool = EMENDAS[n].size() > 2; var w: Array = EMENDAS[n][1].duplicate() if terra else EMENDAS[n][1].map(func(v): var u: Vector3 = m.estrada_proxima(Vector3(v[0], m.altura(v[0], v[1]), v[1])).p; return [u.x, u.z]); if sen: w.reverse()
+				var terra: bool = EMENDAS[n].size() > 2 and EMENDAS[n][2]; var w: Array = EMENDAS[n][1].duplicate() if terra else EMENDAS[n][1].map(func(v): var u: Vector3 = m.estrada_proxima(Vector3(v[0], m.altura(v[0], v[1]), v[1])).p; return [u.x, u.z]); if sen: w.reverse()
 				var pt := PackedVector3Array()
 				if terra: for v in w: pt.append(Vector3(v[0], m.altura(v[0], v[1]), v[1]))      # caminho de terra: fora do GPS, segue os pontos
 				else: for i in w.size() - 1:
