@@ -15,6 +15,11 @@
 | Estrela Corsa | 4,3 s | 321 km/h | 31,9 m | 1,23 g |
 | KTM 450 EXC (moto) | 4,2 s | 152 km/h | 33,2 m | deita-se até 46° |
 
+## Depois da 0.36: verde à volta do mapa
+- O preto à volta do mapa, no ecrã do mapa e no mapa pequeno, deu lugar ao relevo, às matas e ao Douro verdadeiros (`tools/volta.py`, `jogo/codigo/volta.gd`). As ruas que saem do mapa apagam-se em 1 km (140 m no mapa pequeno). É só desenho: o GPS e o mundo não o conhecem.
+- **Precisa de `mapa_volta.png` e `volta.json`.** Saem de `build_map.py`; num mapa já feito, basta `python tools/volta.py mapas/vila_maior.json` (meio minuto) e `--import`. Sem eles fica o fundo escuro de antes.
+- Testado em Linux, com o mapa da 0.34: `ecras`, `jogo`, `guia`, `fluxo`, `saltar` e `volta`, e imagens do ecrã do mapa. **Por ver:** com o mapa gerado de novo, numa placa gráfica a sério, e a chamada no fim do `build_map.py`. Memória de vídeo: mais 12,6 MB.
+
 ## Depois da 0.36: ainda encrava ligeiramente
 - Lido no registo da 0.36 do PC do dono do projeto (RTX 4060 portátil, 2560x1440, 240 Hz, VSync desligado): as imagens mais demoradas (30 a 150 ms) ficaram quase todas presas em "desenhar a imagem", também com o carro parado. A espera pelo som já não aparece entre as causas.
 - Na mesma noite a 0.26 andou aos mesmos 130 FPS no mesmo sítio, quando a 0.35 fazia cerca de 165 uma hora antes: nessa altura o PC estava mais lento com qualquer versão. A causa **não está provada**; suspeita: a placa sem folga e dividida com outro programa.

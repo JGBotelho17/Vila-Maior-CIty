@@ -1282,3 +1282,17 @@ func emendas(op) -> void:
 				ok(nome + ": chega ao fim", s >= prc.acum[-1] - 12 and c.global_transform.basis.y.y > .8, "%.0f de %.0f m em %.0f s, %.0f s na faixa nova, dano %.2f, parou em %s" % [s, prc.acum[-1], t, faixa_, c.dano, c.global_position.round()])
 				ok(nome + ": nao cai", baixo > -1.5, "%.2f m abaixo do caminho, %.2f s sem rodas no chao" % [baixo, ar]); ok(nome + ": sem pancadas", panc == 0, "%d, pior %.2f g em %s" % [panc, pior, onde])
 				if not terra: ok(nome + ": GPS sempre com caminho", fora == 0 and gps > 0, "%d de %d" % [gps - fora, gps])
+## volta [PASTA]: o verde a volta do mapa existe, cobre tudo o que o mapa pode mostrar e nenhuma rua de fora anda por dentro. Com ecra e uma pasta, fotografa o mapa inteiro, as pontas e o mapa pequeno.
+func volta(op) -> void:
+	var p = principal; var v: Volta = p.mapa.volta; p.hora = 10.0; if op.size(): get_viewport().disable_3d = true
+	p.jogar(); ok("ha verde a volta do mapa", v.tex != null, v.area.size); ok("cobre o mapa todo e folga a volta", v.area.encloses(p.mapa.area.grow(5000)))
+	var mau := 0; for r in v.ruas: for q in r.v: mau += int(p.mundo.no_mapa(q.x, q.y, 30))
+	ok("%d ruas saem do mapa, nenhuma por dentro" % v.ruas.size(), v.ruas.size() > 50 and mau == 0, mau); if op.is_empty(): return
+	p.abrir_mapa(true); get_viewport().disable_3d = true; var i := 0
+	for q in [[-250, -500, .12], [-250, -500, .16], [2000, -3600, .35], [-3700, 600, .5], [0, 3500, .9], [3500, -1500, 2.0]]:
+		p.mapa.zoom = q[2]; p.mapa.centro = Vector2(q[0], q[1]); for k in 6: await get_tree().process_frame
+		await RenderingServer.frame_post_draw; get_viewport().get_texture().get_image().save_png("%s/volta_%d.png" % [op[0], i]); i += 1
+	# mapa pequeno, com o carro quase a sair do mapa numa estrada que continua la fora
+	p.jogar(); var r: Dictionary = v.ruas.filter(func(x): return x.c in ["primary", "secondary"] and x.cores[0].a > .99 and absf(x.v[0].x) < 3700)[0]; var a: Vector2 = r.v[0]; var d: Vector2 = (r.v[mini(2, r.v.size() - 1)] - a).normalized(); a -= d * 70
+	p.carro.freeze = true; p.carro.global_transform = Transform3D(Basis(Vector3.UP, atan2(-d.x, -d.y)), Vector3(a.x, p.mundo.altura(a.x, a.y) + 1, a.y)); p.carro.reset_physics_interpolation(); for k in 8: await get_tree().process_frame
+	await RenderingServer.frame_post_draw; get_viewport().get_texture().get_image().save_png(op[0] + "/volta_mini.png"); p.carro.freeze = false; get_viewport().disable_3d = false
