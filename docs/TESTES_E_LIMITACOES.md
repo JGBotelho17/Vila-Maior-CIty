@@ -31,6 +31,13 @@
 - Portagens de Gião e Canedo (A32) e de Sandim (A41): Via Verde sem parar e vias de pagamento com barreira. Real, pela fotografia aérea e pelos dados abertos: sítio, cinco vias, sentidos e tamanho da cobertura. Aproximado: alturas, cores, letreiros, cabinas e preço (1 €). Substitui a decisão antiga de não ter cancelas; em provas e fugas ficam abertas.
 - Testes novos: `autoestradas`, `autoestrada_a_fundo` e `portagens`. Bateria completa com tudo junto, em Linux, sem placa gráfica e sem as missões: 70 de 71 sem falhas. Falhou `choques`, por acaso como antes (2 de 80 carros batidos subiram demais), e passou nas duas repetições. FPS junto às praças por medir numa placa gráfica a sério.
 
+## Depois da 0.36, ainda sem versão: Rua da Cruz e estrada da outra ponte da A32
+- **O mapa mudou:** é preciso gerá-lo.
+- Visto num vídeo do dono do projeto, só como referência: guardas azuis da ponte, passeios, setas da curva, vedações, pavilhão verde, casa velha de pedra, muros de blocos e de betão, cores e pisos de casas. As imagens do vídeo não estão no repositório.
+- Estimado: alturas e o sítio exato de cada coisa (pode falhar uns metros). A casa de pedra é uma ruína no vídeo e no jogo está inteira. Faltam a placa de boas-vindas a Canedo e as palmeiras. As casas do lado direito, perto da Rua do Lobel, ficaram como estavam, por não se perceber no vídeo qual é qual.
+- Peso, nas mesmas 20 vistas, no mapa completo e sem placa gráfica: até 5 % mais triângulos junto à ponte e 2 % na vista mais pesada. **FPS por medir numa placa gráfica.**
+- Testes, em Linux, sem placa gráfica, no mapa completo e já com o limite de FPS por degraus: 34 escolhidos entre os que dependem do mapa e os rápidos, todos passaram. A bateria completa e as missões não foram corridas.
+
 ## Depois da 0.36, ainda sem versão: Rua do Lobel e Rua de Cedofeita
 - **O mapa mudou:** é preciso gerá-lo.
 - Visto nos vídeos do dono do projeto, só como referência: guardas azuis da ponte sobre a A32, guardas metálicas, taludes, setas, linhas, eucaliptos à beira da estrada, abrigo de autocarro, cores de casas e muros. As imagens dos vídeos não estão no repositório.
