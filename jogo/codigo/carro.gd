@@ -56,6 +56,7 @@ func preparar(dados: Dictionary, m: Mundo) -> void:
 		var l := SpotLight3D.new(); l.position = Vector3(x, fa.y, fa.z); l.rotation = Vector3(-.045, -.02 * signf(x), 0); l.spot_range = 75; l.spot_angle = 34; l.spot_angle_attenuation = .55; l.spot_attenuation = .55; l.light_color = Color(.95, .96, 1); l.light_energy = 0; l.shadow_enabled = true; l.light_volumetric_fog_energy = .7; add_child(l); farois.append(l)
 	for x in [-ft.x, ft.x]: var l := OmniLight3D.new(); l.position = Vector3(x, ft.y, ft.z); l.omni_range = 5; l.light_color = Color(1, .08, .04); l.light_energy = 0; add_child(l); l.name = "tr%d" % int(x > 0)
 	if d.get("mota", false): mota = Mota.new(); add_child(mota); mota.preparar(self, cena)
+	elif interior and volante: condutor = Condutor.new(); interior.add_child(condutor); condutor.preparar(self)
 	# reflexos na pintura: a sonda capta o que rodeia o carro, uma face por fotograma, e so afeta a camada 2 (o proprio carro)
 	for g in find_children("*", "GeometryInstance3D", true, false): g.layers = 2
 	sonda = ReflectionProbe.new(); sonda.size = Vector3(6, 4, 7); sonda.position.y = 1.1; sonda.update_mode = ReflectionProbe.UPDATE_ONCE; sonda.max_distance = 90; sonda.cull_mask = 1; sonda.reflection_mask = 2; sonda.enable_shadows = false; sonda.box_projection = false; sonda.blend_distance = .2; add_child(sonda)
@@ -102,6 +103,7 @@ func _matriculas(malha: MeshInstance3D) -> void:
 	por_matricula(d.get("matricula", Garagem.MATRICULA))
 var pede_fumo := false      # tecla F carregada, nos carros com fumo_preto
 var capota: Capota      # so no S2000
+var condutor: Condutor      # em todos menos na mota, que tem piloto proprio
 var chapas: Array[Chapa] = []
 func por_matricula(t: String) -> void: for l in chapas: l.escrever(t)
 
