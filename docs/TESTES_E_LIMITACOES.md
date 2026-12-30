@@ -26,7 +26,7 @@
 - Com égua, a KTM para dos 100 km/h em 38,7 m; a travar a 85 % não levanta e para em 34,3 m.
 - Travar a meio da curva passou a travar a sério: a moto endireita-se um pouco e abre a trajetória. Deita-se mais depressa devagar e mais pesada a alta velocidade.
 - Com um muro ou um carro à frente e já sem distância para parar, a roda de trás pousa antes de bater.
-- Pancadas contra muros com a KTM, antes e depois: 2 vezes torta em 1224 lançamentos e 2 em 1016. A mota pode ainda ficar presa ou torta depois de bater; não ficou resolvido.
+- Pancadas contra muros com a KTM: 0 vezes torta em 1585 lançamentos. As falhas que `mota muros` dava de vez em quando em "fica de pe depois de bater" eram do teste, que avaliava a moto ao fim de 2,5 s, às vezes ainda no ar ou a escorregar de um muro. Agora espera que ela pare. A Famel ainda pode ficar presa depois de bater, e "nunca atravessa o chao" pode falhar por poucos centímetros no talude em (60, -215).
 - Testado em Linux, sem placa gráfica: `mota pista mundo jogo` com as duas motos e `mota achado`. **Por experimentar por uma pessoa, com teclado e com comando.**
 
 ## Bateria completa da 0.38 (30/12, em Linux, sem placa gráfica, no mapa final)
