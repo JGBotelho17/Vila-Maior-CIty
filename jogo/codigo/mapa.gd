@@ -4,6 +4,7 @@ var p; var tr: Trabalhos; var fundo: Texture2D; var tam := 4096.0; var area := R
 var lados: PanelContainer; var lista: VBoxContainer; var ficha: VBoxContainer; var cab: Label; var tela: Control; var ruas: Array = []; var antes := Vector2.ZERO
 var chao: Node2D; var ch_zoom := 0.0; var ch_centro := Vector2.ZERO; var ch_vis := Rect2(); var ch_t := 0.0; var ch_z := 0.0      # camada das ruas: arrastar so a desloca, sem a desenhar outra vez
 const LARG := 500.0
+var volta: Volta      # o verde a volta do mapa
 ## filtros no cimo do mapa: cada um junta os tipos de um grupo e mostra o simbolo do primeiro
 const GRUPOS := [["trabalhos", "Trabalhos", ["encomenda", "refeicao", "taxi", "peca"]], ["corridas", "Corridas", ["corrida", "corrida_dia", "circuito", "elimina", "arranque", "contra", "velocidade", "drift", "estaciona", "rali"]], ["missoes", "Missões", ["mario", "encontro", "reboque", "teste", "raro", "fuga"]], ["servicos", "Oficinas e stands", ["servicos"]], ["bombas", "Bombas", ["posto"]], ["radares", "Radares", ["radar"]]]
 var grupos: Array = []      # grupos escolhidos; vazio mostra tudo
@@ -11,14 +12,14 @@ var barra: HBoxContainer
 const RUA := {motorway = [Color(.36, .60, .92), 2.2], primary = [Color(.96, .76, .38), 1.7], secondary = [Color(.92, .84, .56), 1.5], tertiary = [Color(.93, .93, .88), 1.35], track = [Color(.52, .47, .38), .6], pedestrian = [Color(.52, .52, .52), .6]}
 
 func preparar(principal) -> void:
-	p = principal; tr = p.trab; tam = float(maxi(p.mundo.med.x, p.mundo.med.y)); area = Rect2(p.mundo.org, p.mundo.med); fundo = load(p.MAPA + "/mapa_grande.png"); set_anchors_and_offsets_preset(PRESET_FULL_RECT); locais = p.mundo.info.localidades.filter(func(q): return p.mundo.no_mapa(q.x, q.z, 0))
+	p = principal; tr = p.trab; tam = float(maxi(p.mundo.med.x, p.mundo.med.y)); area = Rect2(p.mundo.org, p.mundo.med); fundo = load(p.MAPA + "/mapa_grande.png"); set_anchors_and_offsets_preset(PRESET_FULL_RECT); volta = Volta.ler(p.MAPA); locais = p.mundo.info.localidades.filter(func(q): return p.mundo.no_mapa(q.x, q.z, 0))
 	var l := []
 	for e in p.mundo.estradas:
 		var v := PackedVector2Array(); for q in e.p: v.append(Vector2(q[0], q[2]))
 		var r := Rect2(v[0], Vector2.ZERO); for q in v: r = r.expand(q)
 		var s: Array = RUA.get(e.c, [Color(.70, .73, .76), 1.0]); l.append({v = v, r = r.grow(4), w = float(e.w), cor = s[0], imp = s[1], n = e.n, comp = r.size.length()})
 	l.sort_custom(func(a, b): return a.imp < b.imp); ruas = l
-	var f := ColorRect.new(); f.color = Color(.055, .07, .085); f.set_anchors_and_offsets_preset(PRESET_FULL_RECT); add_child(f)
+	var f := ColorRect.new(); f.color = volta.cor; f.set_anchors_and_offsets_preset(PRESET_FULL_RECT); add_child(f)
 	var base := Control.new(); base.set_anchors_and_offsets_preset(PRESET_FULL_RECT); base.clip_contents = true; base.mouse_filter = MOUSE_FILTER_IGNORE; add_child(base); chao = Node2D.new(); chao.draw.connect(_desenhar_ruas); base.add_child(chao)
 	tela = Control.new(); tela.set_anchors_and_offsets_preset(PRESET_FULL_RECT); tela.clip_contents = true; tela.draw.connect(_desenhar); tela.gui_input.connect(_rato); add_child(tela)
 	lados = PanelContainer.new(); lados.set_anchors_and_offsets_preset(PRESET_LEFT_WIDE); lados.offset_right = LARG; lados.add_theme_stylebox_override("panel", Tema.caixa(Color(.035, .042, .052, .95), 0, 24)); add_child(lados); var v := VBoxContainer.new(); v.add_theme_constant_override("separation", 10); lados.add_child(v)
@@ -188,8 +189,12 @@ func _mover_ruas(dt: float) -> void:
 	chao.position = ecra(ch_centro); chao.scale = Vector2.ONE * zoom / ch_zoom
 func _desenhar_ruas() -> void:
 	if ch_zoom <= 0: return
-	var c := chao; var f := Tema.fonte(); var z := ch_zoom; var t := Transform2D(0, Vector2.ONE * z, 0, -ch_centro * z); c.draw_texture_rect(fundo, Rect2(t * area.position, area.size * z), false)
+	var c := chao; var f := Tema.fonte(); var z := ch_zoom; var t := Transform2D(0, Vector2.ONE * z, 0, -ch_centro * z); if volta.tex: c.draw_texture_rect(volta.tex, Rect2(t * volta.area.position, volta.area.size * z), false)
+	c.draw_texture_rect(fundo, Rect2(t * area.position, area.size * z), false)
 	for passo in 2:      # contorno escuro e depois a rua
+		for r in volta.ruas:      # as que saem do mapa: vao-se apagando
+			if not ch_vis.intersects(r.r): continue
+			var s: Array = RUA.get(r.c, [Color(.70, .73, .76), 1.0]); var w := maxf(r.w * z, s[1] * clampf(1.2 + z, 1.3, 2.6)); c.draw_polyline_colors(t * r.v, r.escuro if passo == 0 else r.cores, w + 2.5 if passo == 0 else w, true)
 		for r in ruas:
 			if not ch_vis.intersects(r.r) or (r.imp < .8 and z < .5): continue
 			var w := maxf(r.w * z, r.imp * clampf(1.2 + z, 1.3, 2.6)); c.draw_polyline(t * r.v, Color(.06, .075, .09) if passo == 0 else r.cor, w + 2.5 if passo == 0 else w, true)

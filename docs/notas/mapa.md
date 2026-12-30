@@ -68,3 +68,6 @@ Sítios logo a seguir ao limite entram com a lista `"faixas"` em `mapas/vila_mai
 - Sombras: cada objeto que faz sombra é desenhado até mais quatro vezes. Material novo rente ao chão entra em `CHAO` ou `RENTE` (`mundo.gd`), que não fazem sombra. A sombra das árvores conta com a ordem dos triângulos de `build_vegetation.py`. Para ver o que pesa: `--teste=desenho` (com ecrã).
 - Rua de Caracas (`oficina_caracas.py`): a rua acaba onde começa o largo da oficina, para o lugar do carro ficar fora dela. A garagem tem o vão aberto a sério, com paredes por dentro.
 - Oficina de Lobão (`oficina_lobao.py`): a linha direita da rua ao lugar do carro tem de passar pelo meio da entrada do pátio, senão o condutor de teste bate no muro (`sitios 26`).
+
+## Verde à volta do mapa (`volta.py`)
+Desenho de 24 x 24 km por baixo de `mapa_grande.png`, com as mesmas contas de relevo, luz e cor: se mudares as cores de um, muda as do outro. A borda de `mapa_grande.png` fica transparente aos poucos. O Douro abaixo da barragem não vem nos contornos do OpenStreetMap: tira-se do relevo, que ali está ao nível do mar. A textura vai em BPTC, porque em S3TC as margens do rio ficavam aos quadrados.
