@@ -18,7 +18,7 @@ GRAN, LANCIL, CAL, VIDRO, CAIX = (.66, .63, .57), (.72, .71, .67), (.93, .93, .9
 
 # ---- talho e cruzeiro da Rua do Padrao
 _a = X((-1751.6, 83.3))[0]; _t = np.array([.788, .616]); _n = np.array([-.616, .788])
-TALHO = Polygon([_a, _a + _t * 14.6, _a + _t * 14.6 + _n * 9.4, _a + _n * 9.4]); CRUZ = X((-1733.6, 84.3))[0]
+TALHO = Polygon([_a, _a + _t * 14.6, _a + _t * 14.6 + _n * 9.4, _a + _n * 9.4]); CRUZ, CRUZ_E = X((-1729.9, 83.8))[0], .65      # cruzeiro: ao centro da zona pintada (ilhas.py) e a 65 % do tamanho medido, a pedido do dono do projeto
 # ---- Alameda Central
 ZONA = Polygon([*A((60, 520), (300, 480), (800, 620)), *Q((0, 560), (700, 760), (1420, 985), (1432, 1030), (1335, 1300), (1040, 1190), (620, 1095), (0, 890)), *A((1080, 1045), (865, 1075), (770, 930), (760, 800), (380, 690), (375, 600), (270, 565), (30, 635))])
 RELVA = [Polygon([*A((1105, 775), (1180, 745)), *Q((0, 600), (365, 690), (365, 805), (290, 845), (90, 775)), *A((1200, 965), (1085, 925))]), Polygon(Q((430, 700), (560, 740), (660, 800), (640, 860), (590, 900), (480, 855), (420, 810)))]
@@ -143,8 +143,9 @@ def _globo(m, p):
     for (r0, h0), (r1, h1) in zip(n[:-1], n[1:]):
         for i in range(8): q = lambda r, h, k: (p[0] + r * math.cos(a[k]), y + h, p[1] + r * math.sin(a[k])); w = a[i] + math.pi / 8; face(D, [q(r0, h0, i), q(r0, h0, i + 1), q(r1, h1, i + 1), q(r1, h1, i)], (math.cos(w), (h0 + h1) / 2 - 3.33, math.sin(w)), (.86, .85, .76, .9))
 def _cruzeiro(m):
-    B = m.chunks[m.cid(*CRUZ)]['muro_reboco']; y = _y(m, CRUZ); d = np.array([.25, .97]); r = Ref(CRUZ - d * 1.1, CRUZ + d * 1.1, y); M = 1.1; cx = lambda a, v0, v1, o=None, f='fcted', cor=GRAN: caixa(B, r, M - a, M + a, v0, v1, -(o or a), o or a, cor, .1, f)
-    cx(.98, -.4, .2); cx(.74, .2, .42); cx(.46, .42, 1.08); cx(.17, 1.08, 4.75); cx(.98, 3.98, 4.32, .165, 'fctbed')
+    """Tudo na mesma escala (CRUZ_E); os bracos atravessados na zona pintada. Os primeiros 40 cm ficam enterrados."""
+    e = CRUZ_E; B = m.chunks[m.cid(*CRUZ)]['muro_reboco']; y = _y(m, CRUZ); d = np.array([.425, .905]); M = 1.1; r = Ref(CRUZ - d * M, CRUZ + d * M, y); cx = lambda a, v0, v1, o=None, f='fcted', cor=GRAN: caixa(B, r, M - a * e, M + a * e, v0 * e, v1 * e, -(o or a) * e, (o or a) * e, cor, .1, f)
+    cx(.98, -.4 / e, .2); cx(.74, .2, .42); cx(.46, .42, 1.08); cx(.17, 1.08, 4.75); cx(.98, 3.98, 4.32, .165, 'fctbed')
 def _stop(m):
     d = np.array([-.975, .22]); r = np.array([.22, .975]) * -1; c = X((-1729.6, 80.0))[0]; L = {'S': ((1, .8), (.8, 1), (.2, 1), (0, .8), (.2, .55), (.8, .45), (1, .2), (.8, 0), (.2, 0), (0, .2)), 'T': ((0, 1), (1, 1), (.5, 1), (.5, 0)), 'O': ((.2, 0), (0, .2), (0, .8), (.2, 1), (.8, 1), (1, .8), (1, .2), (.8, 0), (.2, 0)), 'P': ((0, 0), (0, 1), (.8, 1), (1, .85), (1, .6), (.8, .48), (0, .48))}
     for k, l in enumerate('STOP'): g = LineString([c + r * (-1.1 + k * .58 + a * .4) + d * b * 1.5 for a, b in L[l]]).buffer(.055, cap_style=2, join_style=2).intersection(m.RU[1]); [m.drape(q, 'marcas', .045) for q in m.polys(g)]
