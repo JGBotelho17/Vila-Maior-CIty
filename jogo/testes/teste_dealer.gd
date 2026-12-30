@@ -68,6 +68,12 @@ func gnr() -> void:
 	e.feitas = []; await m._ir(o.paragens[0].p); p.carro.reparar(); _aceitar("quente"); await t.passos(5); await _ate_gnr(); var et := tr.etapa; r0 = tr.resta; await m._ir(o.paragens[1].p); await t.passos(30); t.ok("com a GNR atras nao se entrega", g.ativa() and tr.etapa == et and tr.ativo.size() > 0 and tr.resta == r0); d0 = tr.dinheiro; tr.desistir(); await t.passos(30); t.ok("desistir a meio da fuga nao livra da GNR", g.ativa() and tr.ativo.is_empty()); p.carro.alvo_acel = 0; p.carro.alvo_trav = 1; n = 0
 	while g.ativa() and n < 120 * 90: await t.passos(1); n += 1
 	t.ok("mas a fuga acaba e o transito volta", not g.ativa() and p.transito.ligado, "%s, %d €" % [tr.resultado.get("titulo", "despistou"), tr.dinheiro - d0]); tr.resultado = {}
+## conta em quantas de 12 fugas o condutor automatico escapa: para comparar versoes, nao entra na bateria
+func fugas() -> void:
+	await _ofertas(); p.hora = 11.0; var o: Dictionary = e.ofertas.filter(func(x): return x.tipo == "quente")[0]; tr.dinheiro = 30000; e.forcar = 1; var bem := 0
+	for i in 12:
+		tr.resultado = {}; e.feitas = []; await m._ir(o.paragens[0].p); p.carro.reparar(); _aceitar("quente"); await t.passos(5); await _ate_gnr(); e.confianca = 3; var x: bool = await _fugir(); bem += int(x); print("   fuga %d: %s" % [i, "escapou" if x else "apanhado"]); if x: tr.desistir(); await t.passos(30)
+	t.ok("fugas contadas", true, "%d de 12" % bem)
 func _ate_gnr() -> void:
 	var c: Carro = p.carro; var prc := CarroIA.medir(tr.rota if tr.rota.size() > 2 else tr.rede.tracar(c.global_position, tr.destino), 5.0, PackedFloat32Array([25.0]), 3.0); var d: Vector3 = (prc.pts[2] - prc.pts[0]).normalized(); c.repor(prc.pts[0] + Vector3(0, .3, 0), atan2(-d.x, -d.z)); await t.passos(30); c.alvo_trav = 0; var s := 0.0; var n := 0
 	while not tr.missoes.perseguicao.ativa() and n < 120 * 120 and tr.ativo.size() and prc.acum[-1] - s > 30: s = t._piloto(c, prc, s, .8); await t.passos(1); n += 1

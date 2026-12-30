@@ -62,7 +62,7 @@ Não são precisos conectores, chaves nem contas pagas.
 O código tem linhas compridas e poucos comentários, em português. Segue o estilo do ficheiro.
 
 ## 4. Ponto de situação
-A 0.37 refaz mais sete ruas a partir dos vídeos (Fonte Fria, Avenida do Padrão, Doutor Ferreira Pinto, Lobel, Cedofeita, Cruz e a estrada da outra ponte da A32), traz menus novos, o verde à volta do mapa e um limite de FPS que volta a subir. **O mapa da 0.37 ainda não está no ramo `dados-do-mapa`: é preciso gerá-lo.**
+A 0.37 refaz mais ruas a partir dos vídeos (Fonte Fria, Avenida do Padrão, Doutor Ferreira Pinto, Lobel, Cedofeita, Cruz, a estrada da outra ponte da A32, Agras, Quintã, Fontenário, Serrão e Marzido), traz o Golf IV PD150, o Golf 3, o Grande Punto e o Supra no lugar de quatro carros antigos, menus novos, o verde à volta do mapa e um limite de FPS que volta a subir. **O mapa da 0.37 ainda não está no ramo `dados-do-mapa`: é preciso gerá-lo.**
 
 A 0.36 melhora o aspeto das ruas a partir dos vídeos do dono do projeto, a começar pela Rua do Larvão. O mapa mudou.
 

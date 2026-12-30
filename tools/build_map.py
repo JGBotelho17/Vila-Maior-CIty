@@ -563,7 +563,7 @@ def at(r, s): return np.array([np.interp(s, r.t, r.xz[:, 0]), np.interp(s, r.t, 
 def tang(r, s): d_ = at(r, min(s + 1, r.L)) - at(r, max(s - 1, 0)); return d_ / (np.linalg.norm(d_) + 1e-9)
 PRACAS = MultiPoint([(-115, 2167), (-2866, -2348), (-724, -647)]) if locais.ativo(M_) else MultiPoint(); VIAS_PRACA = [r for r in roads if r.cls == 'motorway' and PRACAS.distance(r.g) < 130] if locais.ativo(M_) else []      # Giao, Sandim e Canedo, as mesmas de portagens.gd
 for r in roads:
-    if r.surf != 1 or r.w < 5.4 and r.cls != 'motorway': continue
+    if r.surf != 1 or r.w < 5.4 and r.cls != 'motorway' and not getattr(r, 'linha_estreita', False): continue
     if r.cls == 'motorway':
         for o_ in (r.w / 2 - 2.2, -(r.w / 2 - .5)):
             for a in np.arange(0, r.L, 40):

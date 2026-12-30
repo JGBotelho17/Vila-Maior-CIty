@@ -12,7 +12,7 @@ def feito(m): return dentro(m, LineString(SUBIDA + MATA).buffer(20))
 def estradas(m, roads):
     if not feito(m): return
     for r in roads:
-        if r.name in ('Rua do Fontenário', 'Rua da Quintã') and r.g.distance(LineString(SUBIDA)) < 90: r.marca = 'eixo'; r.w = r.wantes = max(r.w, 5.4)      # abaixo de 5,4 m o gerador nao pinta linhas
+        if r.name in ('Rua do Fontenário', 'Rua da Quintã') and r.g.distance(LineString(SUBIDA)) < 90: r.marca = 'eixo'; r.linha_estreita = True      # o Fontenario tem 5,2 m; o gerador so pinta linhas a partir de 5,4 m
 def pavimento(m): pass
 def passeios(m): return Polygon()
 def limpo(): return Polygon()

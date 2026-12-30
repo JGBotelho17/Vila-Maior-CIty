@@ -15,6 +15,14 @@
 | Lancia Delta Rali | 5,0 s | 211 km/h | 39,3 m | 0,95 g |
 | KTM 450 EXC (moto) | 4,2 s | 152 km/h | 33,2 m | deita-se até 46° |
 
+## Bateria completa da 0.37 (30/12, em Linux, sem placa gráfica, no mapa final)
+- 129 testes, com as missões: 125 passaram à primeira. Um dos quatro que falharam (`faixas 1 4`) era um erro novo, no Fontenário: corrigido, o mapa foi gerado outra vez e repetiram-se nele os 12 testes que mais dependem do mapa, todos com sucesso. **Os outros não foram repetidos depois dessa correção.**
+- `choques`: nenhuma pancada má em 80, mas o piloto do teste falhou 8 alvos (aceita 7).
+- `estadio`: só com o A180, o piloto automático roça no portão ao sair, a baixa velocidade.
+- `missoes dealer_gnr`: o condutor automático não conseguiu despistar a GNR em 8 tentativas. Contadas 12 fugas em cada versão (`missoes dealer_fugas`), não escapou nenhuma vez nem na 0.36 nem na 0.37. Pode querer dizer que a fuga é difícil de mais também para o jogador: **por experimentar por uma pessoa.**
+- Gravações antigas (`gravacao_036`): um jogo gravado com o código da 0.36, com os quatro carros que saem, abre com o dinheiro, os carros, as melhorias, a matrícula, a gasolina e o sítio certos, e não paga duas vezes.
+- **Só se vê num PC com placa gráfica:** FPS e soluços, DirectX 12 e Vulkan, os sons novos dos motores e o arranque em Windows.
+
 ## Novo na 0.37: verde à volta do mapa
 - O preto à volta do mapa, no ecrã do mapa e no mapa pequeno, deu lugar ao relevo, às matas e ao Douro verdadeiros (`tools/volta.py`, `jogo/codigo/volta.gd`). As ruas que saem do mapa apagam-se em 1 km (140 m no mapa pequeno). É só desenho: o GPS e o mundo não o conhecem.
 - **Precisa de `mapa_volta.png` e `volta.json`.** Saem de `build_map.py`; num mapa já feito, basta `python tools/volta.py mapas/vila_maior.json` (meio minuto) e `--import`. Sem eles fica o fundo escuro de antes.
@@ -57,7 +65,7 @@
 - Visto em dois vídeos do dono do projeto, só como referência: cores e pisos de casas, muros de pedra, de blocos e de reboco, linha tracejada no Fontenário e na Quintã, taludes de terra. As imagens dos vídeos não estão no repositório.
 - Estimado: alturas e o sítio exato de cada muro (pode falhar uns metros). Faltam dois troços de muro no Fontenário, a casa da entrada da Quinta Dona Aurora, as escadas do Parque das Capelas e as palmeiras.
 - Peso, nas mesmas 29 vistas, no mapa completo e sem placa gráfica: igual ao de antes (diferença abaixo de 1 %). **FPS por medir numa placa gráfica.**
-- `tools/rua_fontenario.py`, `dados/medidas/vistas_fontenario.json` e muros em `vistas.json`. O gerador só pinta linhas em ruas com 5,4 m ou mais, por isso o Fontenário passou de 5,2 para 5,4 m.
+- `tools/rua_fontenario.py`, `dados/medidas/vistas_fontenario.json` e muros em `vistas.json`. O gerador só pinta linhas em ruas com 5,4 m ou mais; `linha_estreita` abre a exceção para o Fontenário (5,2 m). Alargar a rua punha o canto de uma casa dentro da faixa.
 
 ## Novo na 0.37: Rua da Cruz e estrada da outra ponte da A32
 - **O mapa mudou:** é preciso gerá-lo.
