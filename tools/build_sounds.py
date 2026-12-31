@@ -62,7 +62,7 @@ MOTORES = dict(
     # um motor por carro: i4s = A45, d4 = Leon, i6 = R34; os outros tem o nome do carro
     clio=dict(cil=4, comp=4.3, refl=.40, abafa=1150, aspereza=.40, duro=.5, desigual=.05, metal=.34, turbo=0, adm=1.2, corta=150, max=6500, seg=1.9, forma=[(180, 2.2, .4), (420, 3.4, 1.4), (880, 3.6, 1.3), (1500, 2.4, .5), (2900, 2, .25)], semente=101),
     corsaa=dict(cil=4, comp=4.1, refl=.56, abafa=780, aspereza=1.35, duro=2.6, desigual=.19, metal=.18, turbo=0, adm=1.5, atraso=(0, .16, .22, .05), coxo=2.2, carretos=1.9, corta=70, max=6000, seg=1.9, forma=[(120, 2.0, .7), (215, 3.2, 1.3), (365, 3.4, 1.1), (560, 3.0, .7), (1150, 2.2, .22), (2500, 2, .10)], semente=211),      # Opel Corsa A
-    canidio=dict(cil=4, comp=4.8, refl=.62, abafa=1300, aspereza=.22, duro=.6, desigual=.02, metal=.10, turbo=0, adm=.9, carretos=1.4, corta=150, max=7500, seg=1.9, forma=[(290, 3.4, 1.6), (520, 4.5, 1.6), (1150, 3.2, .6), (1900, 2.4, .12)], semente=241),      # Honda Civic 1.4 de 1996
+    canidio=dict(cil=4, comp=3.3, refl=.66, abafa=1500, aspereza=.42, duro=1.2, desigual=.03, metal=.17, turbo=0, adm=1.5, vtec=(5400, 2.0, 2.2), carretos=2.0, corta=70, max=9000, seg=1.9, forma=[(155, 2.4, .8), (360, 3.4, 1.4), (640, 3.6, 1.2), (1250, 3.0, .9), (2300, 2.2, .4)], semente=241),      # Honda Civic EG6 1.6 VTi: muda de voz as 5400 rpm
     punto=dict(cil=4, comp=3.6, refl=.50, abafa=760, aspereza=.42, duro=.9, desigual=.05, metal=.22, turbo=1, bate=.40, seco=1.45, coxo=1.3, corta=75, max=5000, seg=1.9, forma=[(120, 2.2, .7), (280, 3.0, 1.2), (610, 3.0, .9), (1250, 2.4, .45), (2350, 2.2, .20)], semente=277),      # Grande Punto 1.3 Multijet
     golf3=dict(cil=4, comp=2.6, refl=.60, abafa=980, aspereza=.85, duro=1.6, desigual=.11, metal=.15, turbo=1, bate=.58, seco=1.05, coxo=1.9, corta=42, max=5000, seg=1.9, forma=[(82, 1.8, 1.1), (165, 2.6, 1.2), (340, 2.8, .9), (720, 2.4, .5), (1400, 2, .25)], semente=283),      # Golf 3 GT TDI
     vale=dict(cil=4, comp=4.2, refl=.44, abafa=560, aspereza=.32, duro=.6, desigual=.04, metal=.14, turbo=1, bate=.26, seco=1.35, coxo=1.1, corta=60, max=5000, seg=1.9, forma=[(100, 2.0, .9), (225, 2.8, 1.1), (470, 2.8, .6), (980, 2.2, .28), (2100, 2, .12)], semente=293),      # A180 1.5 dCi
@@ -73,7 +73,7 @@ MOTORES = dict(
     xf17=dict(tempos=2, corta=70, max=9000, seg=3.0, semente=317,      # Famel XF-17: Zundapp de 50 cc, um cilindro a dois tempos. Ver motor2t
         tubo=[(151, 9, 1.), (188, 11, .8), (226, 12, 1.), (340, 10, .9), (463, 14, 1.), (580, 9, .5), (1087, 16, .5), (1960, 10, .25), (3100, 9, .15)], eq=EQ_XF17),
     lancia=dict(cil=4, comp=1.7, refl=.74, abafa=2600, aspereza=1.5, duro=2.8, desigual=.24, metal=.16, turbo=1, coxo=2.6, carretos=4.5, max=7500, seg=1.9, forma=[(100, 1.5, .8), (215, 2.2, 1.1), (450, 2.4, 1.1), (1000, 2.0, .9), (2200, 1.7, .5), (3800, 2, .2)], semente=181))
-CAMADAS = [800, 1250, 1800, 2500, 3400, 4500, 5800, 7300, 8800]      # so o S2000 chega a ultima
+CAMADAS = [800, 1250, 1800, 2500, 3400, 4500, 5800, 7300, 8800]      # so o S2000 e o Civic VTi chegam a ultima
 def motor2t(m, rpm, carga):
     """um cilindro a dois tempos. Com gas explode em todas as voltas e soa liso, quase uma nota. Sem gas a mistura fica suja: so uma volta em cada cinco arde bem, com um estalo seco, e as outras sao um sopro. E o 'tac... tac... tac' ao ralenti e o estalar ao largar o punho"""
     N = max(10, round(m['seg'] * rpm / 60)); n = round(N * 60 / rpm * SR); P = n / N; g = rng(m['semente'] + int(rpm) + int(7 * carga)); fogo = np.full(N, .14 + .10 * min(rpm / 8800, 1)); k = 0

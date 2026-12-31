@@ -1,4 +1,13 @@
 # Testes e limitações, versão 0.40.1 (31/12/2026)
+## Para a versão a seguir à 0.40.1: o Canidio passa a ser um Civic EG6 1.6 VTi
+- Segunda volta, a pedido do dono do projeto: tudo do EG6, só fica a pintura. Frente, traseira e lado foram comparados com fotografias da Wikimedia, só vistas, com a mesma perspetiva. Interior refeito de raiz pela forma do EG6 (aba larga, faixa dos mostradores, relógio, saídas de ar, aquecimento de manípulos, rádio, consola, volante de três braços, bancos às riscas), sem letras nem cores da pintura lá dentro. Aproximado, a olho: as medidas do interior; os mostradores continuam a ser os do jogo.
+- Depois da segunda volta repetiram-se, com o carro 14: `canidio condutor pecas visual jantes garagem camara montagem ecras fluxo ficha fisica arranque balanco solta viragem capota locais gravacao_antiga gravacao_036` e `rota 60 1`, 21 de 21 sem falhas. Os outros de baixo são da primeira volta e não se repetiram.
+- Carroçaria nova, feita de raiz com as medidas do EG6, com as cores, as faixas e as letras de antes. Jantes de 15 polegadas, interior acertado, peças da garagem e motor refeitos. O id `canidio`, o nome e o índice 14 são os mesmos, por isso os jogos gravados continuam a servir.
+- 160 cv, corte às 8200 rpm; o som e a força mudam às 5400 rpm (VTEC). Este valor, o corte e a curva de binário são estimativas; o resto vem das fichas públicas em `dados.json`.
+- Em Linux, sem placa gráfica: 0-100 em 7,89 s, 214 km/h, 100-0 em 39,0 m, 0,99 g. Passaram, com o carro 14: `fisica visual arranque balanco canidio condutor solta viragem tracao nitro terra garagem jantes pecas montagem locais ecras fluxo ficha gravacao_antiga gravacao_036 camara som` e `rota 60 1`. Imagens por fora, por dentro, de noite e com peças montadas.
+- `choques`: nenhum carro voou nem passou o chão, mas em três corridas o teste falhou duas, por 8 e 10 dos 80 ensaios não chegarem a tocar (o limite é 7). O S2000 falha da mesma maneira, com 8, e o A180 passa com 7: quase todos são no sítio (15, 2189), onde o carro não chega ao outro. É do sítio do teste, que falta mudar.
+- Por ver: Windows, desempenho numa placa gráfica e missões.
+
 ## 0.40.1: 0.40 com a pausa no Jardim Bar e as teclas arrumadas
 - Junta o pedido 7 (Jardim Bar) à 0.40. O mapa é o da 0.40.
 - Sair do carro fecha o telemóvel: aberto, prendia as setas e o A do comando, que a pé também se usam.
