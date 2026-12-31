@@ -79,7 +79,7 @@ A 0.35 refez a casa 74 e a Travessa do Larvão e trouxe as matrículas no telem�
 
 **À espera da opinião do dono do projeto:** os ecrãs novos de garagem, mapa e menus, o som de cada carro, e as casas e ruas das versões 0.21 e 0.22.
 
-**Atenção:** há 19 carros para 19 lugares nas garagens (a moto traz o lugar dela). O próximo carro precisa de mais um lugar.
+**Atenção:** há 20 carros para 20 lugares nas garagens (a moto traz o lugar dela). O próximo carro precisa de mais um lugar.
 
 ### Erros conhecidos
 - **Imagem parada a conduzir, com o som a continuar.** Aconteceu algumas vezes entre a 0.10 e a 0.15, em placas NVIDIA com Vulkan. Voltou a acontecer na 0.25: o relatório do Windows mostra o fio principal preso dentro do `nvoglv64.dll`, o programa da placa NVIDIA. Por isso, desde a 0.26 o jogo abre em DirectX 12 e o Vulkan fica como opção nas Definições. O jogo guarda e reabre sozinho ao fim de uns 15 segundos. Ver `notas/conducao.md` antes de mexer em malhas, materiais ou tarefas paralelas.
