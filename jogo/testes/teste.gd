@@ -671,6 +671,8 @@ func missoes(op) -> void: await load("res://testes/teste_missoes.gd").new().corr
 func eventos(op) -> void: await load("res://testes/teste_eventos.gd").new().correr(self, op)
 func policia(op) -> void: await load("res://testes/teste_policia.gd").new().correr(self, op)
 func portagens(op) -> void: await load("res://testes/teste_portagens.gd").new().correr(self, op)
+func esplanada(op) -> void: await load("res://testes/teste_esplanada.gd").new().correr(self, op)
+func teclas(op) -> void: await load("res://testes/teste_teclas.gd").new().correr(self, op)
 func locais(op) -> void: await load("res://testes/teste_locais.gd").new().correr(self, op)
 func pausa(op) -> void: await load("res://testes/teste_pausa.gd").new().correr(self, op)
 func guia(_op) -> void: await load("res://testes/teste_hud.gd").new().guia(self)

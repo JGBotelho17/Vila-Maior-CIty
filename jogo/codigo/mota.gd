@@ -61,7 +61,7 @@ var pede_empinar := false
 func _quer_empinar() -> bool:
 	if pede_empinar: return true
 	var p := c.get_parent(); if p == null or not p.get("jogando") or p.get("teste") and p.teste.manda: return false
-	return Input.is_physical_key_pressed(KEY_X) or (c.auto and float(c.d.get("nitro", 0.0)) <= 0 and Input.is_action_pressed("sobe") and not Input.is_physical_key_pressed(KEY_E)) or Input.get_joy_axis(0, JOY_AXIS_LEFT_Y) > .75
+	return Input.is_action_pressed("empinar") or (c.auto and float(c.d.get("nitro", 0.0)) <= 0 and Input.is_action_pressed("sobe") and not Input.is_physical_key_pressed(KEY_E)) or Input.get_joy_axis(0, JOY_AXIS_LEFT_Y) > .75
 
 ## na primeira pessoa a cabeca acompanha so parte da inclinacao: quem conduz mantem os olhos no horizonte. Numa egua levanta-a, para nao ficar a olhar para o chao
 func vista(b: Basis) -> Basis:
@@ -92,6 +92,7 @@ func _process(dt: float) -> void:
 	# a cabeca fica mais direita do que o corpo, e abana um pouco com as pancadas
 	capacete.position = _cab + desvio; capacete.basis = Basis(Vector3.UP, -_olhar) * Basis(Vector3.BACK, rola + clampf(fis.inclina, -.8, .8) * .22) * Basis(Vector3.RIGHT, cima - clampf(fis.arfa, -.6, 1) * .5 - clampf(cv.y * .035, -.12, .12) + par * .05 * sin(_t * .7))
 	# na primeira pessoa nao se ve o capacete nem o tronco, so os bracos e as pernas; e a mota nao tem retrovisor
-	var cam := get_viewport().get_camera_3d(); capacete.visible = cam == null or cam.global_position.distance_to(capacete.global_position) > .6; piloto.visible = capacete.visible
+	var cam := get_viewport().get_camera_3d(); capacete.visible = cam == null or cam.global_position.distance_to(capacete.global_position) > .6; piloto.visible = capacete.visible; membros.visible = not c.vazio
+	if c.vazio: capacete.visible = false; piloto.visible = false
 	var p := c.get_parent()
 	if p and p.get("vidro_esp") and p.vidro_esp.visible: p.vidro_esp.visible = false; p.espelho.render_target_update_mode = SubViewport.UPDATE_DISABLED

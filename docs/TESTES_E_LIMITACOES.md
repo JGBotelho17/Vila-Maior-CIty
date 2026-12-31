@@ -1,4 +1,13 @@
-# Testes e limitações, versão 0.40 (30/12/2026)
+# Testes e limitações, versão 0.40.1 (31/12/2026)
+## 0.40.1: 0.40 com a pausa no Jardim Bar e as teclas arrumadas
+- Junta o pedido 7 (Jardim Bar) à 0.40. O mapa é o da 0.40.
+- Sair do carro fecha o telemóvel: aberto, prendia as setas e o A do comando, que a pé também se usam.
+- A pé, o condutor e o piloto da moto deixam de se ver sentados. Os avisos mostram o botão do comando quando é ele que está a ser usado; na esplanada, RB anda mais depressa.
+- A tecla F faz sempre uma só coisa, por esta ordem: sair do carro no Jardim Bar (parado, a menos de 30 m), aceitar o que houver, deitar fumo no Golf IV.
+- Teste novo `teclas`: carrega nas teclas e nos botões com eventos iguais aos verdadeiros e confirma que cada um só muda uma coisa, no carro, com o telemóvel aberto, nos resultados e a pé.
+- Por ver: um comando verdadeiro, e o desempenho numa placa gráfica. As missões não foram testadas, a pedido do dono do projeto.
+
+# Versão 0.40 (30/12/2026)
 ## Executado, em Linux, sem placa gráfica
 | Carro | 0-100 km/h | Velocidade aos 45 s | 100-0 com ABS | Lateral |
 |---|---|---|---|---|
@@ -127,6 +136,11 @@
 - Carregamento, menu inicial, pausa, definições, garagem e lojas com cores novas. A pausa mostra hora, rua, dinheiro, nível e estado do carro. O mostrador, o telemóvel e o mapa só mudam da cor laranja para o cor-de-rosa.
 - Testado em Linux, sem placa gráfica, com o mapa da 0.34: `ecras fluxo garagem ficha gravacao_antiga jogo guia pausa radio`, `mota modelo jogo`, `missoes telemovel` e `missoes telemovel_peso`. Passaram.
 - Peso, medido nos menus sem o mundo 3D, antes e depois: +1 a 2 MB de memória da placa e, na pausa, 171 chamadas de desenho em vez de 90. A conduzir os menus estão escondidos. FPS no PC dele por medir.
+
+## Depois da 0.26: pausa no Jardim Bar
+- Sair do carro, andar a pé até à esplanada, sentar em qualquer das 12 cadeiras, pedir um expresso e fumar um cigarro. Não precisa de gerar o mapa.
+- Visto com imagem em Windows, numa RTX 3060 Ti, em DirectX 12: 100 a 145 FPS sentado. O dono do projeto experimentou e aprovou. Teste novo: `esplanada`.
+- Por ver: o comando e o desempenho numa RTX 3050. O trânsito não choca com quem anda a pé.
 
 ## Depois da 0.26, do colega: autoestradas lisas, traseira do 118d e portagens
 - **Precisa de gerar o mapa.** Com os dados da 0.26 falham os testes `autoestradas` e a cobertura antiga das portagens fica por cima das novas.

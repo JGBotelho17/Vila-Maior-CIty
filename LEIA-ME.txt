@@ -1,4 +1,4 @@
-REAL WORLD DRIVE - VILA MAIOR (protótipo 0.40)
+REAL WORLD DRIVE - VILA MAIOR (protótipo 0.40.1)
 =============================================
 
 COMO JOGAR
@@ -90,6 +90,13 @@ Espaço bloqueia só a roda de trás. S com ela parada anda para trás,
 devagar. Não leva jantes nem peças de carro. Modelo de Motocross 3D (CC BY 4.0), alterado.
 NITRO: depois de o comprares no Larvão, tecla N (ou Shift com a caixa automática; RB no
 comando). A garrafa enche-se sozinha.
+
+PAUSA NO JARDIM BAR (Canedo)
+Para o carro ao pé da esplanada e carrega em F para sair. Andas com W A S D (Shift anda mais
+depressa) e olhas com o rato. Junto a uma cadeira, F senta-te; F outra vez pede um expresso (1 €).
+Botão esquerdo ou Espaço: beber. Botão direito ou C: fumar. F ou R: levantar.
+No comando: X faz de F, A bebe, Y fuma, Back levanta e volta ao carro, RB anda mais depressa.
+Junto ao carro, F entra. R leva-te logo de volta ao carro. No mapa: "Sítios para visitar".
 
 MULTAS E RADARES
 Há cinco radares fixos, com placa antes e marcados no mapa. Acima de 55 km/h pagas de 30 a 200 €.
