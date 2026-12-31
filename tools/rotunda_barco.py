@@ -67,7 +67,7 @@ def exteriores(m, CHAO):
     for f in bordas:
         for s in np.arange(1.2, f.length, 2.55):
             p, q = (np.array(f.interpolate(u).coords[0]) for u in (s, min(s + .6, f.length) if s + .6 < f.length else s - .6)); t = (q - p) / (math.dist(p, q) + 1e-9); n = np.array([-t[1], t[0]]); n = n if n @ (ce - p) > 0 else -n; W.append(LineString([p + n * .2, p + n * 4.9]).buffer(.055, cap_style=2)); c = p + t * 1.27 + n * 2.6
-            if rng.random() < .4 and s + 2.55 < f.length and PARQ_N.contains(Point(c)): m.props.append(dict(t='carro', x=round(float(c[0]), 2), y=round(_y(m, c) + .05, 2), z=round(float(c[1]), 2), r=round(math.atan2(-n[0], -n[1]) + rng.uniform(-.04, .04), 3), mod=int(rng.integers(4))))
+            if rng.random() < .4 and s + 2.55 < f.length and PARQ_N.contains(Point(c)) and entradas.cabe(m, c, n): m.props.append(dict(t='carro', x=round(float(c[0]), 2), y=round(_y(m, c) + .05, 2), z=round(float(c[1]), 2), r=round(math.atan2(-n[0], -n[1]) + rng.uniform(-.04, .04), 3), mod=int(rng.integers(4))))
     m.drape(shapely.union_all(W).intersection(PARQ_N), 'marcas', .045)
     # parque do Continente: lugares dos dois lados de cada cobertura, zonas raiadas nas pontas e passagens de peoes
     lot = LOTES[4]; W = []; H = []
@@ -76,7 +76,8 @@ def exteriores(m, CHAO):
         t = Polygon([c + e * fim - f * 4.6, c + e * fim + f * 4.6, c + e * (fim + 2.2)]); H.append(t); W.append(t.exterior.buffer(.06)); W += [LineString([c + e * (fim + k) - f * 5, c + e * (fim + k + 1.6) + f * 5]).buffer(.16, cap_style=2).intersection(t) for k in np.arange(-1.6, 2.2, .75)]; W += [LineString([c + f * 6.1 * s + e * u, c + f * 6.1 * s + e * (u + .5)]).buffer(.75, cap_style=2) for s in (1,) for u in np.arange(-L / 2, fim, 1.)]
         for s in (1, -1):
             for u in np.arange(-L / 2 + 1.3, fim - 1, 2.6):
-                if rng.random() < .3: p = c + e * u + f * s * 2.5; m.props.append(dict(t='carro', x=round(float(p[0]), 2), y=round(_y(m, p) + .05, 2), z=round(float(p[1]), 2), r=round(math.atan2(*(f * s)) + rng.uniform(-.03, .03), 3), mod=int(rng.integers(4))))
+                p = c + e * u + f * s * 2.5
+                if rng.random() < .3 and entradas.cabe(m, p, f): m.props.append(dict(t='carro', x=round(float(p[0]), 2), y=round(_y(m, p) + .05, 2), z=round(float(p[1]), 2), r=round(math.atan2(*(f * s)) + rng.uniform(-.03, .03), 3), mod=int(rng.integers(4))))
     W = shapely.union_all(W).intersection(lot.union(m.RALL.intersection(lot.buffer(8)))).difference(m.BU.intersection(lot.buffer(8))); m.drape(W, 'marcas', .045)
     # esplanada a sul: bancos, candeeiros; paineis e muro do lado de poente
     for p, t in zip(B((905, 520), (912, 700), (930, 860), (960, 1010), (1060, 1130), (900, 1180)), ((.1, 1), (.1, 1), (.15, 1), (.3, 1), (.8, .6), (1, 0))): cs._banco(m, p, t)

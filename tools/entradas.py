@@ -63,3 +63,7 @@ def paragem(m, r, s, lado):
             u = s + d * e
             if 1 < u < r.L - 1 and m.SW.contains(Point(p(u))) and m.REB.distance(Point(p(u))) > 1.: m.STATS['paragens_postas_no_passeio'] = m.STATS.get('paragens_postas_no_passeio', 0) + 1; return u, p(u)
     return s, q
+def cabe(m, c, d):
+    """Um carro estacionado em c, virado para d, deixa livre a faixa por onde passam o transito e o GPS?"""
+    c, d = np.asarray(c, float), np.asarray(d, float); d = d / np.hypot(*d); g = LineString([c - d * 2.4, c + d * 2.4]).buffer(1.05, cap_style=2)
+    return not any(r.g.distance(g) < (0 if r.oneway or r.w < 4 else r.w / 4) + 1.1 for r in m.roads if r.g.distance(g) < 4)

@@ -108,12 +108,12 @@ def exteriores(m, CHAO):
     for p in D_((478, 312), (598, 455), (560, 660)): cs._candeeiro(m, p, 3.6, (.05, .05, .055))
     for u in np.linspace(0, 1, 5): p, q = D_((548, 690), (520, 748)); cs._pilarete(m, p + (q - p) * u, .8, (.14, .14, .15), .06)
     W = []; p, q, i0 = D_((452, 668), (345, 872), (538, 688)); t = (q - p) / math.dist(p, q); n = i0 - p; n = n - t * (n @ t); n /= np.hypot(*n)       # lugares em frente das lojas
-    for k, u in enumerate(np.arange(1.5, math.dist(p, q) - 1, 2.55)): W.append(LineString([p + t * u + n * 1.6, p + t * u + n * 6.2]).buffer(.055, cap_style=2)); k in (1, 2, 4, 6, 7) and m.props.append(dict(t='carro', x=round(float((p + t * (u + 1.27) + n * 3.9)[0]), 2), y=round(_y(m, p + t * (u + 1.27) + n * 3.9) + .05, 2), z=round(float((p + t * (u + 1.27) + n * 3.9)[1]), 2), r=round(math.atan2(-n[0], -n[1]) + rng.uniform(-.03, .03), 3), mod=int(rng.integers(4))))
+    for k, u in enumerate(np.arange(1.5, math.dist(p, q) - 1, 2.55)): W.append(LineString([p + t * u + n * 1.6, p + t * u + n * 6.2]).buffer(.055, cap_style=2)); k in (1, 2, 4, 6, 7) and entradas.cabe(m, p + t * (u + 1.27) + n * 3.9, n) and m.props.append(dict(t='carro', x=round(float((p + t * (u + 1.27) + n * 3.9)[0]), 2), y=round(_y(m, p + t * (u + 1.27) + n * 3.9) + .05, 2), z=round(float((p + t * (u + 1.27) + n * 3.9)[1]), 2), r=round(math.atan2(-n[0], -n[1]) + rng.uniform(-.03, .03), 3), mod=int(rng.integers(4))))
     # estacionamento em espinha junto ao jardim
     f = shapely.ops.substring(LineString(BORDA_P), 14, 55); V = []
     for s in np.arange(1., f.length - 1, 3.):
         p, q = (np.array(f.interpolate(u).coords[0]) for u in (s, s + .6)); t = (q - p) / math.dist(p, q); n = np.array([-t[1], t[0]]); n = n if PRACA.contains(Point(p + n)) else -n; d = n * .87 - t * .5; V.append(LineString([p + n * .15, p + d * 5.4]).buffer(.06, cap_style=2)); c = p + t * 1.5 + d * 2.75
-        if rng.random() < .55: m.props.append(dict(t='carro', x=round(float(c[0]), 2), y=round(_y(m, c) + .05, 2), z=round(float(c[1]), 2), r=round(math.atan2(-d[0], -d[1]) + rng.uniform(-.03, .03), 3), mod=int(rng.integers(4))))
+        if rng.random() < .55 and entradas.cabe(m, c, d): m.props.append(dict(t='carro', x=round(float(c[0]), 2), y=round(_y(m, c) + .05, 2), z=round(float(c[1]), 2), r=round(math.atan2(-d[0], -d[1]) + rng.uniform(-.03, .03), 3), mod=int(rng.integers(4))))
     m.drape(shapely.union_all(W), 'detalhe', .05, attr=lambda v: (.80, .80, .78, 0)); Z = [shapely.union_all(V).intersection(PRACA)]
     for g in RAIAS: a = np.array(g.minimum_rotated_rectangle.exterior.coords); k = int(np.argmax([math.dist(a[j], a[j + 1]) for j in range(2)])); ilhas._riscas(m, g, Polygon(), math.atan2(*(a[k + 1] - a[k])[::-1]), True)
     # linha da N223 a atravessar a boca da praca, passadeira e eixo da Rua Senhora da Piedade

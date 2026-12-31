@@ -331,7 +331,7 @@ def localidades(m, y0_loc):
         for s in (-1, 1): q = np.array([c[0], c[2]]) + l * s * w * .36 - f * .05; tubo(B['detalhe'], *q, p['y'] - .3, c[1] + h / 2, .03, INOX, .6, 6)
 def nomes_das_ruas(m, frentes):
     """Placa toponimica na esquina: na fachada mais proxima do inicio e do fim de cada rua, se houver casa; se nao, num poste."""
-    onde = C.defaultdict(list)
+    onde = C.defaultdict(list); shapely.prepare(m.SW)       # sem isto, procurar o lugar de cada poste demorava minutos
     for r in m.roads:
         if r.name and r.cls in ('primary', 'secondary', 'tertiary', 'residential', 'living_street', 'unclassified', 'pedestrian') and r.name.split()[0] not in ('A41', 'A1', 'A32'): onde[r.name].append(r)
     ft = m.cKDTree([(f[0].a + f[0].t * f[0].L / 2) for f in frentes]); out = []
