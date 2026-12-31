@@ -103,6 +103,8 @@ func _matriculas(malha: MeshInstance3D) -> void:
 	por_matricula(d.get("matricula", Garagem.MATRICULA))
 var pede_fumo := false      # tecla F carregada, nos carros com fumo_preto
 var capota: Capota      # so no S2000
+var vazio := false      # quem conduz saiu do carro (pausa no Jardim Bar)
+func esvaziar(v: bool) -> void: vazio = v; if condutor: condutor.visible = not v
 var condutor: Condutor      # em todos menos na mota, que tem piloto proprio
 var chapas: Array[Chapa] = []
 func por_matricula(t: String) -> void: for l in chapas: l.escrever(t)

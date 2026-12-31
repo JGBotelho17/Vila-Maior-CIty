@@ -1,5 +1,5 @@
 # Trabalhar no projeto
-O ramo principal tem sempre a última versão validada. Ninguém faz commits diretamente nele. Como instalar tudo, sacar o mapa e testar: [docs/CONTINUAR.md](docs/CONTINUAR.md).
+O ramo principal chama-se `main` e tem sempre a última versão validada. Ninguém faz commits diretamente nele. Como instalar tudo, sacar o mapa e testar: [docs/CONTINUAR.md](docs/CONTINUAR.md).
 
 ## Fazer uma alteração
 1. Atualiza o ramo principal: `git pull`
