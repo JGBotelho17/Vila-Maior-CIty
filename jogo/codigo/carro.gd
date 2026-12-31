@@ -101,6 +101,7 @@ func _matriculas(malha: MeshInstance3D) -> void:
 			for q in a: if signf(q.z) == lado: alem = maxf(alem, (q - c).dot(fora))
 			var ch := Chapa.nova(c + fora * alem, fora, cx.size.x); add_child(ch); chapas.append(ch)
 	por_matricula(d.get("matricula", Garagem.MATRICULA))
+var parque := false      # travao de estacionamento: prende as quatro rodas e desembraia ate se arrancar (principal._parque)
 var pede_fumo := false      # tecla F carregada, nos carros com fumo_preto
 var capota: Capota      # so no S2000
 var vazio := false      # quem conduz saiu do carro (pausa no Jardim Bar)
@@ -154,7 +155,7 @@ func mudar(m: int) -> void:
 
 func repor(p: Vector3, ry: float) -> void:
 	PhysicsServer3D.body_set_state(get_rid(), PhysicsServer3D.BODY_STATE_TRANSFORM, Transform3D(Basis(Vector3.UP, ry), p)); global_transform = Transform3D(Basis(Vector3.UP, ry), p); linear_velocity = Vector3.ZERO; angular_velocity = Vector3.ZERO; mudanca = 1; we = 84
-	turbo = 0; dirc = 0; guiado = false; guia_r = 0; beta = 0; calor = 0; ped = 0; tc_k = 1; esc_k = 1; er_f = 0; t_muda = 0; falta = 0; queima = false; t_arr = 0
+	turbo = 0; dirc = 0; parque = false; guiado = false; guia_r = 0; beta = 0; calor = 0; ped = 0; tc_k = 1; esc_k = 1; er_f = 0; t_muda = 0; falta = 0; queima = false; t_arr = 0
 	for r in rodas: r.w = 0; r.u = Vector2.ZERO; r.comp_ant = 0
 	emb_p = Vector3.ZERO; emb_n = Vector3.ZERO; emb_w = 0; emb_t = 0; emb_f = 0; v_ant = Vector3.ZERO; mudou = 3      # um toque do sitio de onde se saiu nao pode contar como dano no novo
 	if mota: mota.repor()
@@ -264,6 +265,7 @@ func _fisica(s: PhysicsDirectBodyState3D) -> void:
 	var t_atraso: float = d.get("turbo", .25)
 	calor = clampf(calor + (trav * d.travao_max * absf(vel) / raio * d.get("travao_calor", 1.0) / 2.4e6 * float(absf(vel) > 2) - calor * (.02 + absf(vel) * .0011)) * dt, 0, 1); var tmx: float = d.travao_max * (1 - .35 * smoothstep(.55, 1.0, calor))
 	var fb_f: float = trav * tmx * d.travao_frente * .5; var fb_t: float = trav * tmx * (1 - d.travao_frente) * .5 + mao * d.travao_mao; const SG := .32
+	if parque: fb_f = maxf(fb_f, tmx * .3); fb_t = maxf(fb_t, tmx * .3)
 	# fora do asfalto, uma roda que perde o chao nao pode ficar com a forca toda: o carro de rali tem os diferenciais presos, nos outros e o controlo de tracao que trava essa roda, so devagar
 	var prende := 0.0
 	if not queima and rr != 0 and mao < .1 and motr.any(func(q): return SUP[q.sup][0] < .7): prende = maxf(1500.0 * float(d.get("terra", 0.0)), 550.0 * float(tc_on) * (1 - smoothstep(6, 12, absf(vel))))
@@ -279,7 +281,7 @@ func _fisica(s: PhysicsDirectBodyState3D) -> void:
 			if rpm < 300: tq = maxf(tq, 60)
 		else: carga = 0; tq = -clampf(we * .6, 0, 30)
 		var td := 0.0
-		if rr != 0 and (mao < .5 or queima):       # o travao de mao desembraia
+		if rr != 0 and (mao < .5 and not parque or queima):       # o travao de mao desembraia
 			var cap := cap_max * ((1.0 if solta_emb else 0.0) if (queima or t_arr > 1.2) and wm * rr * 60 / TAU < 2500 else _embraiagem(rpm, wm * rr)); td = clampf((we - wm * rr) / (h2 * (1.0 / im + rr * rr / (iw * nm))) * .6, -cap, cap)
 		we = maxf(we + (tq - td) / im * h2, 0); var tr_m := td * rr * .93 / nm
 		for i in 4:

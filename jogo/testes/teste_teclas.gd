@@ -15,7 +15,7 @@ func botao(b: int, seg := .05) -> void:
 func espera(seg: float) -> void: await t.passos(maxi(int(seg * 120), 3))
 func a_jogar() -> bool: return p.jogando and not p.suspenso
 func estado() -> Dictionary:
-	var c: Carro = p.carro; return {luz = c.luz, pisca = c.pisca, motor = c.motor_ligado, cam = p.cam.modo, auto = p.d.auto, tc = p.d.tc, fps = p.fps_v, hora = snappedf(p.hora, .5), tele = tele.aberto, jogo = a_jogar(), pe = e.estado, radio = p.get("radio") != null and p.radio.ligado}
+	var c: Carro = p.carro; return {luz = c.luz, pisca = c.pisca, motor = c.motor_ligado, cam = p.cam.modo, auto = p.d.auto, tc = p.d.tc, fps = p.fps_v, hora = snappedf(p.hora, .5), tele = tele.aberto, jogo = a_jogar(), pe = e.estado, parque = c.parque, radio = p.get("radio") != null and p.radio.ligado}
 func mudou(a: Dictionary) -> Array: var b := estado(); return a.keys().filter(func(k): return a[k] != b[k]).map(func(k): return String(k))
 
 func lista() -> void:
@@ -28,7 +28,7 @@ func lista() -> void:
 	var rep := de.keys().filter(func(n): return de[n].size() > 1 and not de[n] in JUNTAS); t.ok("cada tecla e cada botao tem uma so funcao", rep.is_empty(), rep.map(func(n): return [n, de[n]]))
 func no_carro() -> void:
 	p.carro.alvo_trav = 1; await espera(1)
-	for q in [[KEY_L, "luz"], [KEY_H, "pisca"], [KEY_H, "pisca"], [KEY_COMMA, "pisca"], [KEY_COMMA, "pisca"], [KEY_I, "motor"], [KEY_I, "motor"], [KEY_C, "cam"], [KEY_G, "auto"], [KEY_G, "auto"], [KEY_K, "tc"], [KEY_K, "tc"], [KEY_F3, "fps"], [KEY_F3, "fps"], [KEY_TAB, "tele"], [KEY_TAB, "tele"]]: var a := estado(); await tecla(q[0]); var m := mudou(a); t.ok("tecla %s so muda: %s" % [OS.get_keycode_string(q[0]), q[1]], m == [q[1]], m)
+	for q in [[KEY_Z, "parque"], [KEY_Z, "parque"], [KEY_L, "luz"], [KEY_H, "pisca"], [KEY_H, "pisca"], [KEY_COMMA, "pisca"], [KEY_COMMA, "pisca"], [KEY_I, "motor"], [KEY_I, "motor"], [KEY_C, "cam"], [KEY_G, "auto"], [KEY_G, "auto"], [KEY_K, "tc"], [KEY_K, "tc"], [KEY_F3, "fps"], [KEY_F3, "fps"], [KEY_TAB, "tele"], [KEY_TAB, "tele"]]: var a := estado(); await tecla(q[0]); var m := mudou(a); t.ok("tecla %s so muda: %s" % [OS.get_keycode_string(q[0]), q[1]], m == [q[1]], m)
 	for q in [[JOY_BUTTON_DPAD_UP, ["luz"]], [JOY_BUTTON_DPAD_DOWN, ["pisca"]], [JOY_BUTTON_DPAD_DOWN, ["pisca"]], [JOY_BUTTON_DPAD_LEFT, ["pisca"]], [JOY_BUTTON_DPAD_LEFT, ["pisca"]], [JOY_BUTTON_DPAD_RIGHT, ["pisca"]], [JOY_BUTTON_DPAD_RIGHT, ["pisca"]], [JOY_BUTTON_Y, ["cam"]], [JOY_BUTTON_B, ["tele"]], [JOY_BUTTON_B, ["tele"]], [JOY_BUTTON_A, []], [JOY_BUTTON_X, []], [JOY_BUTTON_LEFT_STICK, []], [JOY_BUTTON_RIGHT_STICK, []]]: var a := estado(); await botao(q[0]); var m := mudou(a); t.ok("botao %d do comando so muda: %s" % [q[0], q[1]], m == q[1], m)
 	await botao(JOY_BUTTON_START); t.ok("Start abre a pausa", not a_jogar()); await botao(JOY_BUTTON_B); t.ok("na pausa o B nao abre o telemovel", not tele.aberto); await botao(JOY_BUTTON_START); await espera(.6); t.ok("Start fecha a pausa", a_jogar())
 func telemovel() -> void:
@@ -38,7 +38,7 @@ func telemovel() -> void:
 func matricula() -> void:      # as motas nao tem chapa: a pagina so mostra um aviso e as teclas continuam a conduzir
 	if p.carro.mota: return
 	tele.abrir(true); tele.ir("matricula"); await espera(.3); var a := estado()
-	for k in [KEY_L, KEY_H, KEY_C, KEY_I, KEY_G, KEY_K]: await tecla(k)
+	for k in [KEY_Z, KEY_L, KEY_H, KEY_C, KEY_I, KEY_G, KEY_K]: await tecla(k)
 	t.ok("a escrever a matricula as letras nao mexem no carro", mudou(a).is_empty(), mudou(a)); tele.fechar_ja(); await espera(.3)
 func resultados() -> void:
 	p.trab.resultado = {titulo = "Teste", linhas = [], total = 0}; p.painel.visible = false; await botao(JOY_BUTTON_B); t.ok("B nos resultados nao abre a pausa", a_jogar()); await espera(.5)
@@ -50,7 +50,7 @@ func bar() -> void:
 	await estacionar(); p.carro.d.fumo_preto = 1.0; tele.abrir(true); await espera(.3); await tecla(KEY_F)
 	t.ok("F ao pe do bar sai do carro e nao faz fumo", e.estado == "pe" and not p.carro.pede_fumo); t.ok("ao sair, o telemovel fecha-se e devolve as teclas", not tele.aberto and InputMap.action_get_events("mao").size() == 2)
 	var a := estado()
-	for k in [KEY_L, KEY_H, KEY_C, KEY_I, KEY_G, KEY_K, KEY_TAB, KEY_B, KEY_E]: await tecla(k)
+	for k in [KEY_Z, KEY_L, KEY_H, KEY_C, KEY_I, KEY_G, KEY_K, KEY_TAB, KEY_B, KEY_E]: await tecla(k)
 	t.ok("a pe, as teclas do carro nao fazem nada", mudou(a).is_empty(), mudou(a)); await tecla(KEY_R); t.ok("R volta ao carro", e.estado == ""); p.carro.d.erase("fumo_preto")
 func bar_no_comando() -> void:
 	await botao(JOY_BUTTON_X); t.ok("X sai do carro", e.estado == "pe"); var a := estado()

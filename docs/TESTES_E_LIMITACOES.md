@@ -1,4 +1,31 @@
-# Testes e limitações, versão 0.40.1 (31/12/2026)
+# Testes e limitações, versão 0.41 (31/12/2026)
+Bateria no mapa final, com tudo junto, em Linux e sem placa gráfica: 70 de 71 testes. Só falha `estadio` (sai 74 de 77 m), igual na 0.40.1. À parte passaram também os testes de condução e de peças do A 180, `fisica` e `ficha` em mais doze carros, `som` nos dois Golf, `fumo` e `canidio`; `tools/confere_cortes.py` deu zero guardas no alcatrão.
+Por ver: Windows, FPS numa placa gráfica, comando verdadeiro, os sons ao ouvido e as missões (a pedido do dono do projeto). À volta da rotunda do barco há mais 31 % de triângulos do que na 0.40.
+
+## Novo na 0.41: fumo dos Golf, travão de estacionamento, cafés e bombas (31/12/2026)
+- Golf 3 com o fumo que o Golf IV tinha na 0.40.1. O Golf IV deita mais, mais escuro, com rasto de 3 s na estrada, e o corte de rotações toca mais alto. Travar depressa já não apaga o rasto.
+- "Veículo" em vez de "carro" nas mensagens que também aparecem de mota, incluindo a de cair ao rio.
+- Travão de estacionamento: tecla Z; no comando, o A seguro com o veículo parado. Aviso no mostrador. Solta-se ao arrancar e fica gravado.
+- Pausa para café também no Ritual e no Docinho. As bombas da Avenida do Eleito Local abastecem.
+- No mapa, só ao gerar de novo: a placa do café ao lado da Lilistore diz DOCINHO e as mesas do Ritual passam a ter tampo (o tubo não tinha tampa).
+- Testado em Linux, sem placa gráfica, com o mapa da 0.40: `completo`, 121 de 125. `choques`, `montagem` e `mota mundo xf17` passaram à segunda. `estadio` falha, e falha igual na 0.40.1 (sai 74 de 77 m). Testes novos: `parque` (ladeiras de 9 e 17 %, três carros e a moto, 20 s sem se mexerem) e `esplanada cafes`.
+- Por ver: num PC com placa gráfica e com um comando verdadeiro; o volume do corte ao ouvido; as mesas e a placa no mapa novo. As missões não foram testadas, a pedido do dono do projeto.
+
+## Novo na 0.41: doze motores com gravações reais
+- A180, Punto, 118d, Golf 3, Leon, Corsa A, Canidio, S2000, A45, M2, Delta e Famel. Lista e licenças em `docs/LICENCAS.md`; o guião é `tools/som_gravacoes.py`.
+- Em Linux, sem placa de som nem gráfica: `som` (parte do carro) passou nos doze, 21 verificações em cada. Peso igual: o mesmo número de ficheiros e o mesmo tamanho.
+- Golf 3 e Famel só tinham ralenti gravado; a acelerar são sobretudo o modelo, com a cor da gravação. No A45 as gravações vão até às 2800 rpm, no 118d e no A180 até às 2700 e no Punto até às 1950: acima disso o tom é levado para cima e misturado com o modelo.
+- Por ver: ninguém ouviu ainda dentro do jogo; falta Windows.
+
+## Novo na 0.41: o Canidio passa a ser um Civic EG6 1.6 VTi
+- Segunda volta, a pedido do dono do projeto: tudo do EG6, só fica a pintura. Frente, traseira e lado foram comparados com fotografias da Wikimedia, só vistas, com a mesma perspetiva. Interior refeito de raiz pela forma do EG6 (aba larga, faixa dos mostradores, relógio, saídas de ar, aquecimento de manípulos, rádio, consola, volante de três braços, bancos às riscas), sem letras nem cores da pintura lá dentro. Aproximado, a olho: as medidas do interior; os mostradores continuam a ser os do jogo.
+- Depois da segunda volta repetiram-se, com o carro 14: `canidio condutor pecas visual jantes garagem camara montagem ecras fluxo ficha fisica arranque balanco solta viragem capota locais gravacao_antiga gravacao_036` e `rota 60 1`, 21 de 21 sem falhas. Os outros de baixo são da primeira volta e não se repetiram.
+- Carroçaria nova, feita de raiz com as medidas do EG6, com as cores, as faixas e as letras de antes. Jantes de 15 polegadas, interior acertado, peças da garagem e motor refeitos. O id `canidio`, o nome e o índice 14 são os mesmos, por isso os jogos gravados continuam a servir.
+- 160 cv, corte às 8200 rpm; o som e a força mudam às 5400 rpm (VTEC). Este valor, o corte e a curva de binário são estimativas; o resto vem das fichas públicas em `dados.json`.
+- Em Linux, sem placa gráfica: 0-100 em 7,89 s, 214 km/h, 100-0 em 39,0 m, 0,99 g. Passaram, com o carro 14: `fisica visual arranque balanco canidio condutor solta viragem tracao nitro terra garagem jantes pecas montagem locais ecras fluxo ficha gravacao_antiga gravacao_036 camara som` e `rota 60 1`. Imagens por fora, por dentro, de noite e com peças montadas.
+- `choques`: nenhum carro voou nem passou o chão, mas em três corridas o teste falhou duas, por 8 e 10 dos 80 ensaios não chegarem a tocar (o limite é 7). O S2000 falha da mesma maneira, com 8, e o A180 passa com 7: quase todos são no sítio (15, 2189), onde o carro não chega ao outro. É do sítio do teste, que falta mudar.
+- Por ver: Windows, desempenho numa placa gráfica e missões.
+
 ## 0.40.1: 0.40 com a pausa no Jardim Bar e as teclas arrumadas
 - Junta o pedido 7 (Jardim Bar) à 0.40. O mapa é o da 0.40.
 - Sair do carro fecha o telemóvel: aberto, prendia as setas e o A do comando, que a pé também se usam.
@@ -6,6 +33,21 @@
 - A tecla F faz sempre uma só coisa, por esta ordem: sair do carro no Jardim Bar (parado, a menos de 30 m), aceitar o que houver, deitar fumo no Golf IV.
 - Teste novo `teclas`: carrega nas teclas e nos botões com eventos iguais aos verdadeiros e confirma que cada um só muda uma coisa, no carro, com o telemóvel aberto, nos resultados e a pé.
 - Por ver: um comando verdadeiro, e o desempenho numa placa gráfica. As missões não foram testadas, a pedido do dono do projeto.
+
+## Novo na 0.41: terra na saída das pontes
+- **O mapa muda.** Havia montes de terra até 1,9 m por cima do piso na saída da ponte da Rua do Outeiro, sobre a A32, e outros mais pequenos (0,5 a 0,9 m) em pontes da Rua de Gougêva, da Rua Principal junto à Inha e da Rua Retorta. A terra desce agora em todo o comprimento do tabuleiro.
+- O teste `tabuleiros` passa a ver as pontas das pontes: com o mapa antigo aponta essas quatro.
+- Com o mapa gerado, Outeiro, Gougêva e Principal ficaram limpas no teste. Na Rua Retorta sobrava um degrau: o último ponto da ponte era medido em parte sobre o buraco ao lado. Ficou corrigido e `tabuleiros` passa em todas no mapa final.
+- Na ponte da Rua São Vicente a terra fica cerca de 25 cm acima do piso, só na berma, como já estava.
+
+## Novo na 0.41: autoestradas e pontes
+- **O mapa muda.** A32 com três faixas em cada sentido (duas nos dois troços a norte), A41 com duas, e vias de entrada e saída junto aos nós. As faixas foram medidas nas Ortofotos 2021 da DGT; antes o eixo falhava até 13 m.
+- Divisória de betão entre os dois sentidos em toda a extensão onde correm juntos; nos viadutos é um muro só, com lâminas azuis em cima.
+- Em todas as pontes: grades azuis. Nas da autoestrada têm à frente a guarda metálica cinzenta; nas das ruas há passeio em vez dela, como na realidade.
+- A berma larga passou para o lado direito. Os dois sentidos ficaram à mesma altura (havia até 2,4 m de diferença).
+- Estimado: alturas dos muros e das grades, terra ao meio, juntas do piso e tudo o que a ortofoto não mostra. A ponte da N222 sobre a Inha é branca e verde na realidade; ficou azul a pedido do dono do projeto.
+- Por corrigir: nas bifurcações dos ramos junto às portagens de Gião as linhas brancas de dois ramos ainda se cruzam.
+- Peso, em cinco vistas: entre menos 8 % e mais 5 % de triângulos; no mapa todo, mais 0,7 %. **FPS por medir numa placa gráfica.** Num mapa de ensaio, em Linux e sem placa gráfica, passaram os 13 testes rápidos, 24 do mapa e da condução e `tools/confere_cortes.py`; as missões não foram testadas.
 
 # Versão 0.40 (30/12/2026)
 ## Executado, em Linux, sem placa gráfica

@@ -17,14 +17,18 @@ Decidido: não se altera o carro no meio da estrada, cada oficina tem a sua espe
 ## Missões e GNR (`missoes.gd`, `perseguicao.gd`, `rebocado.gd`)
 Em pausa por decisão do dono do projeto. Sete missões; as do Mário das Casas dão a segunda garagem. Do Mário só se usa o nome próprio: nada de telefone, apelido ou empresa. Os carros da GNR têm de nascer separados, travar antes do jogador e voltar à rua se escorregarem.
 
-## Pausa no Jardim Bar (`esplanada.gd`)
-Pedida pelo dono do projeto: sair do carro, entrar a pé na esplanada, sentar, expresso e cigarro. Só pelo momento: sem prémio nem castigo. A pé só até 35 m da esplanada.
-- O sítio vem da placa "JARDIM BAR" do `mapa.json`; mesas, cadeiras e guarda repetem as medidas de `_jardim` em `tools/canedo.py`. Se mudares lá, muda aqui.
+## Pausa para café (`esplanada.gd`)
+Pedida pelo dono do projeto: sair do carro, entrar a pé na esplanada, sentar, expresso e cigarro. Só pelo momento: sem prémio nem castigo. A pé só até 35 m da esplanada. Há três: Jardim Bar (Canedo), Ritual (Lobão) e Docinho (Vila Maior, ao lado da Lilistore, mesas no separador).
+- Um café novo é mais uma entrada em `_sitios()`: placa, mesas e, se houver, piso levantado. Fica ativo o mais perto do carro. O teste `esplanada cafes` confirma que se chega a pé a todas as cadeiras.
+- O sítio vem da placa do `mapa.json`; mesas, cadeiras e guarda repetem as medidas de `_jardim` em `tools/canedo.py`, de `exteriores` em `tools/lobao.py` e da esplanada em `tools/locais.py`. Se mudares lá, muda aqui. O Docinho procura a placa pelo nome ou, num mapa antigo, pelo sítio.
 - As mesas e a guarda não têm colisão no mapa: são os retângulos `tapos`. O resto vem das colisões do mapa.
 - `principal._estado(false)` acaba sempre a pausa, para nenhum salto de sítio deixar a câmara na esplanada.
 - `carro.esvaziar()` esconde o condutor ou o piloto enquanto se anda a pé. `principal.comando` diz se o último aparelho usado foi o comando; `principal.dica()` troca "F para" por "X para".
 - Uma tecla nova entra em `_teclas()` (`principal.gd`), nunca lida à parte: assim o telemóvel cala-a quando se escreve e o teste `teclas` vê repetições.
 - Sons: `tools/build_cafe.py`, sintetizados, sem pacotes. Teste: `esplanada`; imagens com ecrã: `--teste=esplanada fotos PASTA`.
+
+## Bombas
+Uma bomba nova é uma linha em `BOMBAS` (`locais.gd`); sem `desenho` conta com a que o mapa já tem. As da Avenida do Eleito Local são `po_eleito`, debaixo da cobertura de `_posto` em `tools/eleito.py`.
 
 ## Multas (`policia.gd`)
 Cinco radares, 30 a 200 €; vermelho, 60 €. Sem multas em provas nem na fuga. Desliga-se em Definições.
@@ -48,9 +52,8 @@ Pedidos pelo dono do projeto. Personagens, alcunhas e falas inventadas; desenho 
 - Réguas das definições: `guardar_def()` fica antes do `if f.is_valid(): f.call()`. Depois dele só corria na régua do volume geral, e as outras não ficavam gravadas.
 
 ## Sons (`som.gd` do carro, `ambiente.gd` da rua)
-- `tools/build_sounds.py` gera quase tudo; `tools/extrair_motor.py` tira laços de motor de uma gravação. Os motores são sintetizados, menos o V8, que é uma gravação CC BY 4.0 com crédito obrigatório.
+- `tools/build_sounds.py` gera quase tudo; `tools/extrair_motor.py` tira laços de motor de uma gravação. Doze motores vêm de gravações do Freesound escolhidas pelo dono do projeto, por `tools/som_gravacoes.py PASTA`: onde a gravação não chega (Golf 3 e Famel só têm ralenti; o VTEC do Canidio) entra o modelo de `build_sounds.py`. Correr `build_sounds.py` ou `motor.py` nesses carros apaga a gravação: volta a correr `som_gravacoes.py`. O freesound.org não aceita robôs: os ficheiros são sacados à mão. Os outros motores são sintetizados, menos o Golf IV e o V8, que é uma gravação CC BY 4.0 com crédito obrigatório.
 - Rádio do carro (`radio.gd`), pedido pelo dono do projeto, que o quer fácil de retirar: apaga `radio.gd`, `testes/teste_radio.gd` e `testes/radio_teste.bin`, a linha dele em `Som.preparar`, a função `radio` em `testes/teste.gd` e o nome em `tools/testar.py`. Só toca MP3. Acerta o volume de cada emissora (`NIVEL`) e baixa o motor e a rua com um amplificador nos canais deles (`BAIXA`) enquanto toca. Lê e descodifica num fio à parte; quem toca é o fio principal. O `HTTPClient` do Godot não serve: dá por vazias as respostas sem "Connection: close". Testes: `radio` (sem internet) e `radio real` (com internet).
 - Derrapar: o dono do projeto pediu "mais arrastar e menos agudo".
 - Fontes CC0 usadas em `docs/LICENCAS.md`. Não uses archive.org/details/car-engines: diz CC0, mas são clips sem autor nem origem.
-- Falta uma gravação livre de um motor de 4 cilindros. Serve uma gravação própria, de telemóvel.
 - Portagens (`portagens.gd`): `medir` corre antes de a rede de ruas ser feita (descobre as vias e baixa-lhes o limite para o GPS); `preparar` constrói; `passo` trata de barreiras, pagamento e multa. O trânsito para com `distancia`. Depois de começar a pagar, mexer um pouco o carro não recomeça a contagem. Teste: `portagens` (`lista`, `verde`, `paga`, `fura`, `isento`, `transito`).

@@ -47,7 +47,7 @@ func fotos(op: PackedStringArray) -> void:
 		RenderingServer.render_loop_enabled = true
 		for k in 4: await get_tree().process_frame
 		await RenderingServer.frame_post_draw; RenderingServer.render_loop_enabled = false; get_viewport().get_texture().get_image().save_jpg("/tmp/foto_%d.jpg" % i, .9); print("foto ", i, " ", Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME) / 1e6, " Mtri ", Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME), " chamadas ", int(Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED) / 1048576), " MB VRAM"); i += 1; p.set_process(true)
-const LIM := {xf17 = [-1.0, .01, 84, 98, .80, 1.10], ktm = [4.0, 6.5, 135, 160, .85, 1.10], mini = [8.8, 11.2, 172, 200, .85, 1.10], polo = [11.3, 14.6, 152, 178, .78, 1.02], canidio = [10.4, 13.4, 160, 186, .80, 1.02], serie1 = [8.0, 10.2, 192, 220, .85, 1.12], corsaa = [15.5, 19.5, 135, 152, .78, .98], golf = [6.2, 8.2, 215, 245, .88, 1.12], s2000 = [5.6, 7.0, 230, 255, .95, 1.20], punto = [10.4, 13.4, 160, 186, .80, 1.06], m2 = [4.3, 5.6, 245, 285, 1.0, 1.2], clio = [11.5, 14.5, 155, 180, .80, 1.02], lancia = [4.0, 6.0, 190, 225, .88, 1.10], leon = [6.8, 8.4, 215, 240, .90, 1.12], r34 = [4.7, 6.0, 240, 275, 1.0, 1.22], vale = [8.0, 11.0, 180, 215, .80, 1.05], golf3 = [7.6, 9.8, 188, 215, .85, 1.08], a45 = [3.8, 5.2, 240, 300, 1.0, 1.25], supra = [4.4, 6.0, 245, 285, 1.0, 1.25]}
+const LIM := {xf17 = [-1.0, .01, 84, 98, .80, 1.10], ktm = [4.0, 6.5, 135, 160, .85, 1.10], mini = [8.8, 11.2, 172, 200, .85, 1.10], polo = [11.3, 14.6, 152, 178, .78, 1.02], canidio = [7.0, 9.0, 202, 226, .88, 1.12], serie1 = [8.0, 10.2, 192, 220, .85, 1.12], corsaa = [15.5, 19.5, 135, 152, .78, .98], golf = [6.2, 8.2, 215, 245, .88, 1.12], s2000 = [5.6, 7.0, 230, 255, .95, 1.20], punto = [10.4, 13.4, 160, 186, .80, 1.06], m2 = [4.3, 5.6, 245, 285, 1.0, 1.2], clio = [11.5, 14.5, 155, 180, .80, 1.02], lancia = [4.0, 6.0, 190, 225, .88, 1.10], leon = [6.8, 8.4, 215, 240, .90, 1.12], r34 = [4.7, 6.0, 240, 275, 1.0, 1.22], vale = [8.0, 11.0, 180, 215, .80, 1.05], golf3 = [7.6, 9.8, 188, 215, .85, 1.08], a45 = [3.8, 5.2, 240, 300, 1.0, 1.25], supra = [4.4, 6.0, 245, 285, 1.0, 1.25]}
 func fisica(_op) -> void:
 	var c: Carro = principal.carro; var m: Mundo = principal.mundo; c.alvo_trav = .35; await passos(240); ok("repousa sobre as 4 rodas", c.rodas.all(func(r): return r.toca), "vel %.3f m/s" % c.linear_velocity.length()); ok("parado sem escorregar", c.linear_velocity.length() < .05, "%.3f m/s" % c.linear_velocity.length()); var pf: float = (c.rodas[0].fz + c.rodas[1].fz) / maxf(1, c.rodas.reduce(func(a, r): return a + r.fz, 0.0)); ok("peso dianteiro como nos dados", absf(pf - c.d.peso_frente) < .04, "%.1f%%" % (pf * 100))
 	# pista plana virtual para medir desempenho puro
@@ -618,14 +618,14 @@ func pontes(_op) -> void:
 func tabuleiros(_op) -> void:
 	var p = principal; var m: Mundo = p.mundo; var c: Carro = p.carro; p.jogar(); var esp := p.get_world_3d().direct_space_state as PhysicsDirectSpaceState3D; var n := 0; var maus := {}
 	for i in m.estradas.size():
-		var pp: Array = m.estradas[i].p; var w: float = m.estradas[i].w
+		var pp: Array = m.estradas[i].p; var w: float = m.estradas[i].w; var alto := pp.map(func(q): return q[1] - m.altura(q[0], q[2]) > .8)      # conta tambem as pontas: a terra da encosta ja tapou a saida de uma ponte
 		for k in range(1, pp.size()):
-			var a := Vector3(pp[k - 1][0], pp[k - 1][1], pp[k - 1][2]); var b := Vector3(pp[k][0], pp[k][1], pp[k][2]); if not m.no_mapa(b.x, b.z, 60) or maxf(a.y - m.altura(a.x, a.z), b.y - m.altura(b.x, b.z)) < .8: continue
+			var a := Vector3(pp[k - 1][0], pp[k - 1][1], pp[k - 1][2]); var b := Vector3(pp[k][0], pp[k][1], pp[k][2]); if not m.no_mapa(b.x, b.z, 60) or not true in alto.slice(maxi(k - 3, 0), k + 3): continue
 			if c.global_position.distance_to(b) > 60: c.repor(b + Vector3(0, .35, 0), 0); m.actualizar(b, true); await _carregado(b)
 			var la := (b - a).normalized().cross(Vector3.UP).normalized(); var ns := maxi(1, int(a.distance_to(b) * 2))
 			for j in ns:
 				for f: float in [-.3, 0.0, .3]:
-					var q := a.lerp(b, float(j) / ns) + la * w * f; var r := PhysicsRayQueryParameters3D.create(q + Vector3(0, 1.2, 0), q - Vector3(0, 30, 0)); r.exclude = [c.get_rid()]; var h := esp.intersect_ray(r); n += 1; var dy: float = q.y - (h.position.y if h else q.y - 30)
+					var q := a.lerp(b, float(j) / ns) + la * w * f; var r := PhysicsRayQueryParameters3D.create(q + Vector3(0, 1.2, 0), q - Vector3(0, 30, 0)); r.exclude = [c.get_rid()]; var h := esp.intersect_ray(r); n += 1; var dy: float = q.y - maxf(h.position.y if h else q.y - 30, m.altura(q.x, q.z))      # o terreno nao se ve nos raios
 					if absf(dy) > .3:
 						if not maus.has(i): maus[i] = [0, 0.0, q]
 						maus[i][0] += 1; if absf(dy) > absf(maus[i][1]): maus[i][1] = dy; maus[i][2] = q
@@ -672,6 +672,7 @@ func eventos(op) -> void: await load("res://testes/teste_eventos.gd").new().corr
 func policia(op) -> void: await load("res://testes/teste_policia.gd").new().correr(self, op)
 func portagens(op) -> void: await load("res://testes/teste_portagens.gd").new().correr(self, op)
 func esplanada(op) -> void: await load("res://testes/teste_esplanada.gd").new().correr(self, op)
+func parque(op) -> void: await load("res://testes/teste_parque.gd").new().correr(self, op)
 func teclas(op) -> void: await load("res://testes/teste_teclas.gd").new().correr(self, op)
 func locais(op) -> void: await load("res://testes/teste_locais.gd").new().correr(self, op)
 func pausa(op) -> void: await load("res://testes/teste_pausa.gd").new().correr(self, op)
@@ -1070,21 +1071,32 @@ func capota(_op) -> void:
 	p.carro.capota.mudar(); for i in 400: await get_tree().process_frame
 	ok("fecha outra vez", p.carro.capota.x == 0 and p.carro.mats.vidro.albedo_color.a == 1 and not p.carro.interior.visible)
 ## fumo preto: so nos carros que o tem, so perto do corte e com o pe a fundo, e nada na qualidade mais baixa
-func fumo(_op) -> void:
-	var p = principal; var f: Efeitos = p.efeitos; ok("um emissor pequeno", f.preto.amount <= 30)
-	for id in ["golf", "leon"]:
-		p.gar.atual = id; p.atualizar_carro(); var c: Carro = p.carro; c.motor_ligado = true; var tem: bool = id == "golf"
+func fumo(op) -> void:
+	if op.size() and op[0] == "fotos": await load("res://testes/teste_fumo.gd").new().fotos(self, op[1]); return
+	var p = principal; var f: Efeitos = p.efeitos; var bolas := {}
+	for id in ["golf", "golf3", "leon"]:
+		p.gar.atual = id; p.atualizar_carro(); var c: Carro = p.carro; c.motor_ligado = true; var tem: bool = id != "leon"; bolas[id] = f.preto.amount
 		for x in [[.97, 1.0, tem], [.60, 1.0, false], [.97, 0.0, false]]:
 			c.rpm = c.d.rpm_max * x[0]; c.acel = x[1]; c.turbo = 1.0; for i in 200: f._preto(c, 1 / 60.0, 2)
 			ok("%s a %.0f%% das rotacoes, pedal %.0f: %s" % [id, x[0] * 100, x[1] * 100, "fuma" if x[2] else "limpo"], f.preto.emitting == x[2], snappedf(f.preto_k, .01))
 		c.rpm = c.d.rpm_max; c.acel = 1; for i in 200: f._preto(c, 1 / 60.0, 0)
 		ok("%s: qualidade baixa sem fumo" % id, not f.preto.emitting)
+	ok("o Golf IV fuma mais do que o Golf 3, e menos do que os pneus", bolas.golf > bolas.golf3 * 2 and bolas.golf3 <= 30 and bolas.golf <= f.fumo[0].amount * 3, bolas)
+	p.gar.atual = "golf"; p.atualizar_carro(); var g: Carro = p.carro; g.motor_ligado = true; g.rpm = g.d.rpm_max; g.acel = 1; g.turbo = 1; var med := []
+	for v in [0.0, 25.0]:
+		g.vel = v; for i in 200: f._preto(g, 1 / 60.0, 2)
+		med.append([f.preto.amount * f.preto.amount_ratio, f.preto.lifetime])
+	ok("Golf IV: parado nao junta mais bolas, a andar deixa um rasto de mais de 3 s", med[0][0] < 73 and med[0][1] < 1.8 and med[1][1] > 3 and not f.preto.local_coords, med)
+	g.vel = 25; for i in 60: f._preto(g, 1 / 60.0, 2)
+	g.vel = 0; g.acel = 0; for i in 170: f._preto(g, 1 / 60.0, 2)
+	ok("Golf IV: parar depressa nao apaga o rasto", f.preto.lifetime > 3, f.preto.lifetime); for i in 300: f._preto(g, 1 / 60.0, 2)
+	ok("Golf IV: algum tempo depois de parar volta a nuvem curta", f.preto.lifetime < 1.8, f.preto.lifetime)
 	# tecla F: fuma enquanto esta carregada, mas so quando nao ha nada para aceitar
 	var tecla := func(v: bool): var e := InputEventKey.new(); e.physical_keycode = KEY_F; e.keycode = KEY_F; e.pressed = v; Input.parse_input_event(e)
 	p.jogar(); await passos(60); manda = false; var q0: int = p.d.qualidade; p.d.qualidade = 2
-	for id in ["golf", "leon"]:
+	for id in ["golf", "golf3", "leon"]:
 		p.gar.atual = id; p.atualizar_carro(); await passos(60); var c: Carro = p.carro; c.motor_ligado = true; p.trab.resultado = {}; await passos(120)
-		ok("%s: ao ralenti e sem tecla nao fuma" % id, not f.preto.emitting); tecla.call(true); await passos(60); ok("%s: com a F carregada %s" % [id, "fuma" if id == "golf" else "nada muda"], f.preto.emitting == (id == "golf"), snappedf(f.preto_k, .01))
+		ok("%s: ao ralenti e sem tecla nao fuma" % id, not f.preto.emitting); tecla.call(true); await passos(60); ok("%s: com a F carregada %s" % [id, "fuma" if id != "leon" else "nada muda"], f.preto.emitting == (id != "leon"), snappedf(f.preto_k, .01))
 		tecla.call(false); await passos(240); ok("%s: ao largar para" % id, not f.preto.emitting)
 	p.gar.atual = "golf"; p.atualizar_carro(); await passos(60); p.carro.motor_ligado = true; p.trab.resultado = {titulo = "x", linhas = [], total = 1}; tecla.call(true); await passos(60); ok("com um resultado aberto a F fecha-o e nao fuma", p.trab.resultado.is_empty() and not f.preto.emitting); tecla.call(false); await passos(5)
 	p.d.qualidade = 0; tecla.call(true); await passos(3); ok("na qualidade Baixa avisa e nao fuma", not p.carro.pede_fumo and p.aviso.text.contains("Baixa"), p.aviso.text); tecla.call(false); p.d.qualidade = q0; manda = true

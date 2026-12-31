@@ -49,7 +49,7 @@ def estradas(m, roads):
 def pavimento(m):
     if not feito(m): return
     sep = shapely.union_all([SEP, TRI, PONTA]); g = shapely.union_all(BAIAS + [ADRO]); casas = shapely.union_all([*PRED.values(), Polygon(np.r_[FRENTE_B, TRAS_B[::-1]])]).buffer(.4); asf = shapely.union_all([r.g.buffer(r.w / 2) for r in m.roads if r.name == 'Rua Principal' and r.g.distance(ADRO) < 60])
-    m.RU[1] = m.RU[1].difference(sep.buffer(-.3)); faixas = shapely.union_all([r.g.buffer(r.w / 2) for r in m.roads if r.surf == 2 and r.g.intersects(ZONA)]); g = shapely.union_all([g, faixas.union(g).buffer(1.8).buffer(-1.8).intersection(shapely.union_all(BAIAS).buffer(2.5))]); m.RU[2] = shapely.union_all([m.RU[2], g.difference(casas)]).difference(sep).difference(m.RU[1].union(asf)).buffer(0)
+    m.RU[1] = m.RU[1].difference(sep.buffer(-.3)).union(GIM.buffer(4.5, join_style=2).difference(GIM.buffer(.05)).intersection(shapely.union_all([q.g.buffer(9) for q in m.roads if q.g.distance(GIM) < 8]))).buffer(0); faixas = shapely.union_all([r.g.buffer(r.w / 2) for r in m.roads if r.surf == 2 and r.g.intersects(ZONA)]); g = shapely.union_all([g, faixas.union(g).buffer(1.8).buffer(-1.8).intersection(shapely.union_all(BAIAS).buffer(2.5))]); m.RU[2] = shapely.union_all([m.RU[2], g.difference(casas)]).difference(sep).difference(m.RU[1].union(asf)).buffer(0)
 def passeios(m):
     if not feito(m): return Polygon()
     return shapely.union_all([*[g.buffer(1.2, join_style=2).difference(shapely.union_all(BAIAS)) for g in FRENTES], PASS_B, *[g.buffer(2.6) for g in (SEP, PONTA, TRI)]]).difference(shapely.union_all([*ILHAS, POSTO]))
@@ -127,17 +127,51 @@ def _cota(m, g):
     return float(np.percentile([_y(m, p) for p in np.array(g.buffer(1.2).exterior.segmentize(2).coords)], 72)) + .12
 def _face(R, d): return max((r for r in R if r.L > 4), key=lambda r: r.n @ np.asarray(d) * 50 + r.L * .2)
 def _gim(m, B, D, g, rng):
-    """Pavilhao gimnodesportivo: paredes creme com pilares claros, cobertura e faixa vermelho-escuras, de duas aguas muito baixas."""
-    VR, PC, PL = (.30, .055, .06), (.66, .62, .53), (.80, .79, .74); c = _anel(g); y = _cota(m, g); H = 6.2; R = _corpo(m, B, g, H, PC, y); q = V((717, 197), (1019, 113), (1067, 289), (772, 376)); m0, m1 = (q[0] + q[3]) / 2, (q[1] + q[2]) / 2; T = 2.3
-    for a, b, d in ((q[0], q[1], q[3]), (q[3], q[2], q[0])):       # duas aguas
-        o = (a - d) / math.dist(a, d); a_, b_ = a + o * .5, b + o * .5; face(B['cobertura'], [(a_[0], y + H, a_[1]), (b_[0], y + H, b_[1]), (m1[0], y + H + T, m1[1]), (m0[0], y + H + T, m0[1])], (o[0] * .2, 1, o[1] * .2), (*VR, .1), ((0, 0), (46, 0), (46, 14), (0, 14)))
-        r = lado(a_, b_, y + H, o); caixa(D, r, 0, r.L, -1.1, .05, -.1, .05, VR, .2, 'fb')
-    for a, b, k in ((q[0], q[3], m0), (q[1], q[2], m1)):
-        r = lado(a, b, y, (a + b) / 2 - np.array(g.centroid.coords[0])); face(B['muro_reboco'], [r.p(0, H, 0), r.p(r.L, H, 0), r.p(r.L / 2, H + T, 0), r.p(r.L / 2, H + T, 0)], r.d3(0, 0, 1), (*PC, .1)); [face(D, [r.p(u0, H - 1.0, .35), r.p(r.L / 2, H + T - 1., .35), r.p(r.L / 2, H + T + .08, .35), r.p(u0, H + .08, .35)], r.d3(0, 0, 1), (*VR, .2)) for u0 in (0, r.L)]; [face(D, [r.p(u0, H + .08, .35), r.p(r.L / 2, H + T + .08, .35), r.p(r.L / 2, H + T + .08, -.2), r.p(u0, H + .08, -.2)], (0, 1, 0), (*VR, .2)) for u0 in (0, r.L)]
+    """Pavilhao gimnodesportivo: paredes bege divididas por pilares brancos, cobertura e faixa larga em chapa bordeaux nervurada, de duas aguas muito baixas, e a pala branca da entrada."""
+    VR, VE, PC, PL, SO = (.30, .045, .055), (.22, .03, .04), (.74, .70, .61), (.86, .86, .83), (.52, .50, .46); c = _anel(g); y = _cota(m, g); H, T, F = 6.4, 2.3, 1.75; R = _corpo(m, B, g, H, PC, y); q = V((717, 197), (1019, 113), (1067, 289), (772, 376)); m0, m1 = (q[0] + q[3]) / 2, (q[1] + q[2]) / 2; ce = np.array(g.centroid.coords[0])
+    for a, b, d in ((q[0], q[1], q[3]), (q[3], q[2], q[0])):       # duas aguas, com as juntas da chapa, e a faixa nervurada do beirado
+        o = (a - d) / math.dist(a, d); a_, b_ = a + o * .7, b + o * .7; nt = (o[0] * .2, 1, o[1] * .2); face(B['cobertura'], [(a_[0], y + H, a_[1]), (b_[0], y + H, b_[1]), (m1[0], y + H + T, m1[1]), (m0[0], y + H + T, m0[1])], nt, (*VR, .1), ((0, 0), (46, 0), (46, 14), (0, 14)))
+        for k in np.linspace(.04, .96, 24): u, w, e = a_ + (b_ - a_) * k, m0 + (m1 - m0) * k, (b_ - a_) / math.dist(a_, b_) * .05; face(D, [(*(u - e)[:1], y + H + .03, (u - e)[1]), (*(u + e)[:1], y + H + .03, (u + e)[1]), (*(w + e)[:1], y + H + T + .03, (w + e)[1]), (*(w - e)[:1], y + H + T + .03, (w - e)[1])], nt, (*VE, .2))
+        r = lado(a_, b_, y + H, o); caixa(D, r, 0, r.L, -F, .1, -.12, .04, VR, .25, 'fb'); [caixa(D, r, u, u + .14, -F, .1, .04, .1, VR, .3, 'fed') for u in np.arange(.1, r.L - .1, .55)]; caixa(D, r, 0, r.L, .06, .14, -.14, .13, VE, .3, 'fc')
+    for a, b in ((q[0], q[3]), (q[1], q[2])):       # empenas: a faixa segue a inclinacao do telhado
+        r = lado(a, b, y, (a + b) / 2 - ce); topo = lambda u: H + .08 + T * (1 - abs(u - r.L / 2) / (r.L / 2 + .7)) + .0; face(B['muro_reboco'], [r.p(0, H, 0), r.p(r.L, H, 0), r.p(r.L / 2, H + T, 0), r.p(r.L / 2, H + T, 0)], r.d3(0, 0, 1), (*PC, .1))
+        for u0 in (-.7, r.L + .7):
+            m_ = r.L / 2; t0 = topo(u0); t1 = topo(m_); face(D, [r.p(u0, t0 - F, .3), r.p(m_, t1 - F, .3), r.p(m_, t1, .3), r.p(u0, t0, .3)], r.d3(0, 0, 1), (*VR, .25)); face(D, [r.p(u0, t0, .3), r.p(m_, t1, .3), r.p(m_, t1, -.2), r.p(u0, t0, -.2)], (0, 1, 0), (*VE, .25)); face(D, [r.p(u0, t0 - F, .3), r.p(m_, t1 - F, .3), r.p(m_, t1 - F, 0), r.p(u0, t0 - F, 0)], (0, -1, 0), (*VE, .1))
+        for u in np.arange(-.5, r.L + .5, .55): v = topo(u + .07); caixa(D, r, u, u + .14, v - F, v - .02, .3, .36, VR, .3, 'fed')
+    W, N, L_, S = (-.96, .29), (-.29, -.96), (.96, -.29), (.29, .96); ent = _face(R, W)
     for r in R:
-        n = max(2, round(r.L / 5)); [caixa(D, r, u - .25, u + .25, -.6, H - .3, 0, .4, PL, .1, 'fed') for u in np.linspace(.25, r.L - .25, n + 1)]
-        [_jan(D, r, a + .9, 4.1, r.L / n - 1.8, .7, (.55, .55, .53), 4) for a in np.linspace(0, r.L, n + 1)[:-1]] if r.L > 34 else None
-    r = _face(R, (-.96, .29)); u = r.L / 2; caixa(D, r, u - 6, u + 6, 0, 2.7, .0, .06, (.10, .11, .12), .7, 'f'); [caixa(D, r, x - .06, x + .06, 0, 2.7, .06, .12, PL, .1, 'fed') for x in np.linspace(u - 6, u + 6, 7)]; caixa(D, r, u - 7, u + 7, 2.8, 3.3, 0, 1.4, PL, .1, 'fctbed'); _placa(m, *r.p(u, 3.05, 1.44), r.n, 6.4, .42, 'GIMNODESPORTIVO', PL, (.22, .10, .10))
+        if r.L < 4: continue
+        n = max(2, round(r.L / 4.7)); P = np.linspace(.22, r.L - .22, n + 1); caixa(D, r, 0, r.L, -.6, .55, 0, .06, SO, 0, 'fc'); [caixa(D, r, u - .22, u + .22, -.6, H - F + .02, 0, .32, PL, .1, 'fed') for u in P]; caixa(D, r, 0, r.L, 3.05, 3.2, 0, .05, PL, .1, 'fcb')
+        for i, (a, b) in enumerate(zip(P[:-1], P[1:])):
+            if r is ent and abs((a + b) / 2 - r.L / 2) < 6.2: continue
+            if r.L > 34: _jan(D, r, a + .7, 3.5, b - a - 1.4, .8, (.72, .72, .69), 4)       # frestas altas da nave
+            elif i % 2: _jan(D, r, (a + b) / 2 - .75, 1.5, 1.5, .9, (.72, .72, .69), 2)
+            if r.L > 34 and i == 3: caixa(D, r, a + 1.1, b - 1.1, .02, 2.35, 0, .05, VR, .2, 'fced'); caixa(D, r, (a + b) / 2 - .01, (a + b) / 2 + .01, .02, 2.35, .05, .055, VE, 0, 'f')
+    # entrada: portas bordeaux com vidro, pala branca com o nome e degraus
+    r, u = ent, ent.L / 2; esq = r.t @ np.array([W[1], -W[0]]) > 0
+    for k in range(4): a = u - 4.6 + k * 2.4; caixa(D, r, a, a + 2., .05, 2.45, 0, .05, VR, .2, 'fced'); [caixa(D, r, a + .12 + z * .92, a + .96 + z * .92, 1.05, 2.3, .05, .06, VIDRO, .9, 'f') for z in (0, 1)]; caixa(D, r, a + .99, a + 1.01, .05, 2.45, .05, .065, VE, 0, 'f')
+    caixa(B['muro_reboco'], r, u - 7, u + 7, 2.75, 3.75, 0, 1.9, PL, .1, 'fctbed'); [caixa(D, r, u + s, u + s + .3, -.6, 2.75, 1.5, 1.8, PL, .1, 'fted') for s in (-6.8, 6.5)]
+    for tx, x, w in (('PAVILHÃO', -4.1, 3.6), ('GIMNODESPORTIVO', 1.9, 6.6)): _placa(m, *r.p(u + (x if esq else -x), 3.25, 1.94), r.n, w, .6, tx, PL, (.55, .05, .06))
+    [caixa(B['muro_reboco'], r, u - 6 - .35 * k, u + 6 + .35 * k, -1.2, -.02 - .15 * k, 0, 2. + .35 * k, (.62, .61, .58), .1, 'fced') for k in range(3)]
+PATIO_G = Polygon(X((-80, 121), (-73, 117), (-67.5, 113), (-65.5, 113.5), (-64.6, 124), (-62.5, 136), (-59, 146), (-62, 146), (-66, 138), (-72, 131), (-76, 126)))       # patio entre a avenida e o pavilhao
+def _vedacao_gim(m):
+    """Murete claro com barras bordeaux, portao de correr e candeeiros em cogumelo, do lado da avenida."""
+    VR, CL = (.30, .045, .055), (.80, .79, .74); G = lambda *p: X(*[(-80 + x * .08, 85 + z * .08) for x, z in p]); fora = ruas.alarga(m, .35).union(m.BU.intersection(GIM.buffer(30)).buffer(.3))
+    m.OCUPADO.append(PATIO_G)
+    for pts in (G((8, 500), (45, 540), (95, 582), (107, 655)), G((172, 640), (228, 800))):
+        for l in m.lines(LineString(pts).difference(fora)):
+            if l.length < 1.5: continue
+            c = np.array(l.segmentize(3.).coords)
+            for a, b in zip(c[:-1], c[1:]):
+                if math.dist(a, b) < .3: continue
+                h = max(_y(m, a), _y(m, b)) + .55; murete(m, a, b, min(_y(m, a), _y(m, b)) - .6, h, h, CL); r = Ref(a, b, h); D = m.chunks[m.cid(*a)]['detalhe']; [caixa(D, r, u, u + .03, 0, .95, -.015, .015, VR, .3, 'fted') for u in np.arange(.08, r.L, .2)]; [caixa(D, r, 0, r.L, v, v + .05, -.025, .025, VR, .3, 'ftcb') for v in (.08, .85)]
+    a, b = G((107, 655), (172, 640)); r = Ref(a, b, max(_y(m, a), _y(m, b)) + .05); D = m.chunks[m.cid(*a)]['detalhe']
+    if not fora.intersects(LineString([a, b])):
+        for p in (a, b): k = Ref(p - r.t * .2, p + r.t * .2, _y(m, p)); caixa(m.chunks[m.cid(*p)]['muro_reboco'], k, 0, .4, -.5, 1.8, -.2, .2, CL, .1, 'fcted')
+        [caixa(D, r, u, u + .03, .05, 1.5, -.015, .015, VR, .3, 'fted') for u in np.arange(.3, r.L - .2, .2)]; [caixa(D, r, .25, r.L - .25, v, v + .06, -.03, .03, VR, .3, 'ftcb') for v in (.05, .7, 1.45)]
+    for p in G((30, 580), (120, 590), (190, 720)):
+        if fora.contains(Point(p)): continue
+        y = _y(m, p); D = m.chunks[m.cid(*p)]['detalhe']; tubo(D, *p, y - .2, y + 2.7, .05, (.20, .21, .21), .3, 6); tubo(D, *p, y + 2.7, y + 2.95, .16, (.86, .76, .46), .9, 8); tubo(D, *p, y + 2.95, y + 3.05, .34, (.20, .21, .21), .3, 8)
 def _vidro(m, B, D, g, rng):
     """Edificio de escritorios com a frente de vidro, moldura avermelhada e um corpo de azulejo com oculos redondos."""
     y = _cota(m, g) + .3; H = 10.6; MO = (.45, .17, .16); R = _corpo(m, B, g, H, AZJ, y); _platibanda(m, B, g, y + H, AZJ, (.42, .43, .44))
@@ -200,7 +234,7 @@ def exteriores(m, CHAO):
     if not feito(m): return
     import jardins
     perto = ruas.alarga(m, .2); casas = m.BU.intersection(ZONA.buffer(60)); livre = lambda g: g.difference(shapely.union_all([m.RALL.intersection(g.buffer(5)).buffer(.05), casas, m.SW.intersection(g.buffer(5))])); rng = np.random.default_rng(9)
-    CHAO += [(q, k, c) for g, k, c in ((POSTO, 0, 165), (Polygon(V((524, 480), (604, 460), (624, 545), (544, 566))), 255, 105), (GAR, 85, 125)) for q in m.polys(livre(g)) if q.area > .5]
+    CHAO += [(q, k, c) for g, k, c in ((POSTO, 0, 165), (PATIO_G, 0, 35), (Polygon(V((524, 480), (604, 460), (624, 545), (544, 566))), 255, 105), (GAR, 85, 125)) for q in m.polys(livre(g)) if q.area > .5]
     for g in ILHAS:       # lancil dos canteiros
         for l in m.lines(g.exterior.difference(perto)): m.wall_line(np.array(l.coords), .2, 'muro_reboco', LAN, .14)
     c = LineString(V((655, 795), (797, 1290))); L = c.length; k = 5; t = np.array(c.coords[1]) - c.coords[0]; t /= np.hypot(*t); n = np.array([-t[1], t[0]])
@@ -229,6 +263,7 @@ def exteriores(m, CHAO):
     T5 = (.40, .15, .10); [mur(*q) for q in (((632, 372), (668, 462), .7, (.72, .69, .60), 0, (.34, .10, .08)), ((688, 458), (766, 440), .7, (.72, .69, .60), 0, (.34, .10, .08)), ((702, 455), (724, 535), .75, T5), ((753, 560), (772, 628), .75, T5), ((872, 990), (898, 1090), .6, BRC), ((901, 1096), (925, 1195), .8, BRC, 0, BRC), ((820, 760), (848, 872), .7, BRC, 0, CZE), ((462, 670), (478, 755), .5, AZJ), ((395, 480), (430, 610), .35, AZJ))]
     sb = lambda a, b, h, w: (lambda q: perto.union(casas).intersects(LineString(q)) or jardins._sebe(m, q[0], q[1], h, w, rng))(V(a, b))
     [sb(*q) for q in (((708, 470), (724, 525), .9, .9), ((760, 566), (775, 616), .9, .9), ((345, 285), (354, 315), 1.4, 1.3), ((362, 345), (369, 368), 1.4, 1.3), ((378, 408), (384, 430), 1.2, 1.2), ((405, 505), (409, 520), 1.1, 1.1), ((418, 552), (422, 566), 1.1, 1.1), ((560, 1000), (566, 1025), .8, .8), ((880, 1025), (886, 1045), 1.3, 1.2))]
+    _vedacao_gim(m)
     # traseiras dos predios da N222: portoes brancos de garagem
     for a, b in zip(TRAS_B[:-1], TRAS_B[1:]):
         r = lado(a, b, 0, np.array([-.3, -.95])); D = m.chunks[m.cid(*((a + b) / 2))]['detalhe']; q = max(1, round(r.L / 5.2))

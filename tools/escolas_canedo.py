@@ -29,8 +29,26 @@ def estradas(m, roads):
     if feito(m):
         for r in roads:
             if r.name == 'Alameda Alfredo Henriques' and r.g.distance(Point(X((150, -262))[0])) < 9: r.surf = 2       # cubos de granito, como nas capturas do 215
-def pavimento(m): pass
-def passeios(m): return Polygon()
+# ---- frente da rua: x de cada troco ao longo da via de servico
+LUGARES, ILHA_AB, PORTAO_2, PONTA, BAIA = ((49.5, 56.2), (64.6, 118.)), (30., 49.5), (56.2, 64.6), 121., (-10., 13.)       # BAIA: paragem funda a poente do portao
+def _via(m):
+    """Via de servico em frente da escola: dados para medir ao longo dela (s) e para dentro (o, a partir do eixo)."""
+    p = Point(X((68, -368))[0]); via = min((r for r in m.roads if not r.name and r.oneway), key=lambda r: r.g.distance(p), default=None)
+    if via is None or via.g.distance(p) > 6: return None
+    dentro_ = np.array(REC1.centroid.coords[0]); g = via.g if via.xz[0][0] < via.xz[-1][0] else LineString(via.xz[::-1]); c = np.array(g.coords); sx = np.r_[0, np.cumsum(np.hypot(*np.diff(c, axis=0).T))]; S = lambda x: float(np.interp(X((x, 0))[0][0], c[:, 0], sx))
+    def pt(s, o): p = np.array(g.interpolate(s).coords[0]); f = np.array(g.interpolate(min(s + 1, g.length)).coords[0]) - np.array(g.interpolate(max(s - 1, 0)).coords[0]); f /= np.hypot(*f); n = np.array([-f[1], f[0]]); n = n if n @ (dentro_ - p) > 0 else -n; return p + n * o, f, n
+    def tira(x0, x1, o0, o1): u = np.linspace(S(x0), S(x1), max(2, int(abs(x1 - x0) / 3) + 1)); return Polygon([pt(s, o0)[0] for s in u] + [pt(s, o1)[0] for s in u[::-1]]).buffer(0)
+    return via, S, pt, tira
+def pavimento(m):
+    """Os lugares sao piso a serio, em blocos, e nao so cor no chao."""
+    if not feito(m) or not (v := _via(m)): return
+    via, S, pt, tira = v; h = via.w / 2; m.RU[2] = shapely.union_all([m.RU[2], *[tira(a, b, h - .4, h + 4.9) for a, b in LUGARES]]).difference(shapely.union_all([m.RU[1], REC1])); m.RU[1] = m.RU[1].union(tira(*BAIA, h - .4, h + 3.9).difference(REC1.buffer(1.8)))
+def passeios(m):
+    if not feito(m) or not (v := _via(m)): return Polygon()
+    via, S, pt, tira = v; h = via.w / 2; return shapely.union_all([tira(-16., BAIA[0], h, h + 6.9), tira(BAIA[0] - 1, BAIA[1] + 1, h + 3.9, h + 6.9), tira(BAIA[1], ILHA_AB[0] + 1, h, h + 6.9), tira(ILHA_AB[0], ILHA_AB[1], h, h + 6.9), tira(PORTAO_2[0], PORTAO_2[1], h, h + 6.9), tira(ILHA_AB[1] - 1, PONTA, h + 4.9, h + 6.9), tira(LUGARES[1][1], PONTA, h, h + 6.9)]).difference(shapely.union_all([REC1.buffer(.35), PORTARIA.buffer(.1)]))
+def rebaixos(m):
+    if not feito(m) or not (v := _via(m)): return []
+    via, S, pt, tira = v; h = via.w / 2; return [tira(57.2, 62.6, h, h + 6.9).difference(REC1.buffer(.35))]       # entrada dos carros, pelo segundo portao
 def limpo(): return shapely.union_all([REC1, REC2, REC3, PISC.buffer(3), PIS_P, ADRO_E, *[g.buffer(1) for g in CASAS.values()]])
 def edificios(m, bld):
     if not feito(m): return
@@ -129,34 +147,46 @@ def _abrigo_onda(m, p, t, n):
         for o, s in ((1., 1), (-1.3, -1)): face(D, [r.p(a, onda(a), o), r.p(b, onda(b), o), r.p(b, onda(b) + .09, o), r.p(a, onda(a) + .09, o)], r.d3(0, 0, s), (*ES, .4))
     [caixa(B['mobil'], r, u - .04, u + .04, -.4, onda(u), o - .04, o + .04, (.16, .30, .24), .4, 'fted') for u in (.5, r.L / 2, r.L - .5) for o in (-1.1, .7)]; caixa(D, r, 1.6, 7., .42, .48, -.6, -.2, (.34, .22, .13), 0, 'fctbed'); [caixa(D, r, u, u + .06, -.2, .42, -.55, -.25, ES, .3, 'fted') for u in (1.9, 4.2, 6.6)]
 def _frente_rua(m, CHAO):
-    """Do lado da rua: lugares de estacionamento em blocos, carros, abrigo em onda, portoes e o canteiro entre a rua e a via de servico."""
-    import jardins
-    via = min((r for r in m.roads if not r.name and r.oneway), key=lambda r: r.g.distance(Point(X((68, -368))[0])), default=None)
-    if via is None or via.g.distance(Point(X((68, -368))[0])) > 6: return
-    _portao(m, *PORTOES[0]); _portao(m, *PORTOES[1]); dentro_ = np.array(REC1.centroid.coords[0]); g = via.g if via.xz[0][0] < via.xz[-1][0] else LineString(via.xz[::-1])
-    c = np.array(g.coords); sx = np.r_[0, np.cumsum(np.hypot(*np.diff(c, axis=0).T))]; S = lambda x: float(np.interp(X((x, 0))[0][0], c[:, 0], sx))
-    def pt(s, o): p = np.array(g.interpolate(s).coords[0]); f = np.array(g.interpolate(min(s + 1, g.length)).coords[0]) - np.array(g.interpolate(max(s - 1, 0)).coords[0]); f /= np.hypot(*f); n = np.array([-f[1], f[0]]); n = n if n @ (dentro_ - p) > 0 else -n; return p + n * o, f, n
-    h = via.w / 2; rng = np.random.default_rng(31); tira = shapely.union_all([m.RALL.intersection(REC1.buffer(60)).buffer(.05), m.SW.intersection(REC1.buffer(60)), m.BU.intersection(REC1.buffer(60)), REC1])
-    faixa = Polygon([pt(s, h)[0] for s in np.linspace(S(28), S(121), 24)] + [pt(s, h + 6.6)[0] for s in np.linspace(S(121), S(28), 24)]).buffer(0); CHAO += [(q, 170, 118) for q in m.polys(faixa.difference(tira)) if q.area > .5]; m.OCUPADO.append(faixa)
-    # lugares ao alto, em duas filas, com riscos brancos; so alguns estao ocupados
-    W = []
-    for a, b in ((49.5, 59.5), (66, 118)):
-        s = S(a); fim = S(b); k = 0
-        while s < fim:
-            p, f, n = pt(s, h + .15); W.append(LineString([p, p + n * 4.7]).buffer(.06, cap_style=2)); c_, f, n = pt(s + 1.25, h + 2.45); k += 1; s += 2.5
-            if s < fim and rng.random() < .42: m.props.append(dict(t='carro', x=round(float(c_[0]), 2), y=round(_y(m, c_) + .05, 2), z=round(float(c_[1]), 2), r=round(math.atan2(n[0], n[1]) + rng.uniform(-.03, .03), 3), mod=int(rng.integers(4))))
-    m.drape(shapely.union_all(W).difference(m.RALL), 'detalhe', .05, attr=lambda v: (.80, .80, .78, 0))
-    p, f, n = pt(S(38.6), h + 2.4); _abrigo_onda(m, p, f, -n); m.OCUPADO.append(Point(p).buffer(5))
-    for q in m.props:
-        if q['t'] == 'paragem' and math.dist((q['x'], q['z']), p) < 9: v = pt(S(44.5), h + .7)[0]; q.update(x=round(float(v[0]), 2), y=round(_y(m, v), 2), z=round(float(v[1]), 2), abrigo='proprio')
-    # canteiro entre as duas faixas: tufos de folhas compridas com flores claras e loendros, vedacao baixa de arame
-    rua = min((r for r in m.roads if r.name == 'Rua do Centro Social'), key=lambda r: r.g.distance(Point(X((78, -373))[0]))); tufos = 0
-    for s in np.arange(S(18), S(122), 1.9):
-        a = pt(s, -h)[0]; v = np.array(rua.g.interpolate(rua.g.project(Point(a))).coords[0]); d = math.dist(a, v) - rua.w / 2
-        if d < .9: continue
-        q = a + (v - a) / math.dist(a, v) * rng.uniform(.42, min(1.5, max(.5, d - .3)))
-        if ruas.alarga(m, .35).contains(Point(q)) or m.SW.contains(Point(q)): continue
-        jardins._hortensia(m, *q, rng, [(.86, .87, .84), (.86, .87, .84), (.72, .30, .42), (.80, .66, .16)][int(rng.integers(4))]); tufos += 1
+    """Do lado da rua: lugares em blocos com riscos, passeio com lancil e o abrigo da paragem em cima dele, portoes, e o jardim com vedacao verde entre a rua e a via de servico."""
+    import entradas, ilhas, jardins
+    if not (v := _via(m)): return
+    via, S, pt, tira_ = v; _portao(m, *PORTOES[0]); _portao(m, *PORTOES[1]); h = via.w / 2; rng = np.random.default_rng(31); VDE = (.03, .15, .08)
+    faixa = tira_(-16, PONTA, h, h + 6.9); m.OCUPADO.append(faixa); W = [LineString([pt(s, h - .02)[0] for s in np.linspace(S(a), S(b), 20)]).buffer(.06, cap_style=2) for a, b in LUGARES]; solto = m.RALL.intersection(faixa.buffer(3)).buffer(.05).union(m.SW.intersection(faixa.buffer(3))).union(REC1); CHAO += [(q, 170, 118) for q in m.polys(faixa.difference(solto)) if q.area > .5]
+    for a, b in LUGARES:       # lugares ao alto, com riscos brancos; so alguns estao ocupados
+        n_ = max(1, round((S(b) - S(a)) / 2.5)); e = (S(b) - S(a)) / n_
+        for k in range(n_ + 1):
+            s = S(a) + k * e; p, f, n = pt(s, h); W.append(LineString([p, p + n * 4.75]).buffer(.06, cap_style=2))
+            if k < n_ and rng.random() < .42: c_, f, n = pt(s + e / 2, h + 2.5); m.props.append(dict(t='carro', x=round(float(c_[0]), 2), y=round(_y(m, c_) + .05, 2), z=round(float(c_[1]), 2), r=round(math.atan2(n[0], n[1]) + rng.uniform(-.03, .03), 3), mod=int(rng.integers(4))))
+    m.drape(shapely.union_all(W), 'marcas', .045); entradas.guia(m, faixa.buffer(1.5))
+    def sinal(s, o, cor, tx):       # chapa quadrada num poste
+        p, f, n = pt(s, o); y = _y(m, p) + .13; _haste(m, p, 2.75, r=.03); q = -f; r = Ref(p - n * .3, p + n * .3, y); r = r if r.n @ q > 0 else Ref(p + n * .3, p - n * .3, y); caixa(m.chunks[m.cid(*p)]['detalhe'], r, 0, .6, 2.15, 2.75, .03, .05, cor, .2, 'fctbed'); _placa(m, *r.p(.3, 2.45, .06), r.n, .5, .5, tx, cor)
+    sinal(S(48.6), h + .5, (.03, .14, .48), 'P'); sinal(S(65.3), h + 5.3, (.03, .14, .48), 'P')
+    p, f, n = pt(S(38.6), h + 2.6); _abrigo_onda(m, p, f, -n); m.OCUPADO.append(Point(p).buffer(5))
+    perto = min((q for q in m.props if q['t'] == 'paragem'), key=lambda q: math.dist((q['x'], q['z']), p), default=None)
+    if perto and math.dist((perto['x'], perto['z']), p) < 30: v = pt(S(45.2), h + .7)[0]; perto.update(x=round(float(v[0]), 2), y=round(_y(m, v) + .13, 2), z=round(float(v[1]), 2), r=round(math.atan2(n[0], n[1]), 3), abrigo='proprio')
+    m.drape(tira_(31.5, 48., -h + .25, h - .3).intersection(m.RALL).difference(tira_(31.75, 47.75, -h + .5, h - .55)), 'detalhe', .046, attr=lambda v: (.72, .56, .06, 0))       # zona de paragem dos autocarros, a amarelo
+    # jardim entre a rua e a via de servico: canteiro com lancil, relva, tufos floridos, magnolias, vedacao baixa e candeeiros de dois bracos
+    rua = min((r for r in m.roads if r.name == 'Rua do Centro Social'), key=lambda r: r.g.distance(Point(X((78, -373))[0]))); lado_ = [pt(s, -h - .06)[0] for s in np.linspace(S(16), S(122), 50)]; fora_ = [np.array(rua.g.interpolate(rua.g.project(Point(p))).coords[0]) for p in lado_]
+    J = Polygon([*lado_, *fora_[::-1]]).buffer(0).difference(m.RALL.intersection(faixa.buffer(30)).buffer(.12)).difference(m.SW.intersection(faixa.buffer(30)).buffer(.1)); J = [q for q in m.polys(J.buffer(-.4).buffer(.38)) if q.area > 6]; tufos = 0
+    for g in J:
+        ilhas._lancil(m, g); d = g.buffer(-.18, join_style=2); m.drape(d, 'relva', ilhas.ALTO - .01, attr=lambda v: (.78, 1., .62, 1.)); m.OCUPADO.append(g)
+        for l in m.lines(g.buffer(-.42).exterior.intersection(rua.g.buffer(rua.w / 2 + 1.3))):       # vedacao baixa do lado da rua
+            if l.length < 2: continue
+            c = np.array(l.simplify(.05).segmentize(2.4).coords)
+            for a, b in zip(c[:-1], c[1:]):
+                if math.dist(a, b) < .3: continue
+                r = Ref(a, b, 0); D = m.chunks[m.cid(*a)]['detalhe']; ya, yb = _y(m, a) + .15, _y(m, b) + .15; caixa(D, Ref(a, a + r.t * .05, ya), 0, .05, -.2, .62, -.025, .025, VDE, .3, 'fted'); [face(D, [r.p(0, ya + u, 0), r.p(r.L, yb + u, 0), r.p(r.L, yb + u + .035, 0), r.p(0, ya + u + .035, 0)], r.d3(0, 0, e), (*VDE, .3)) for u in (.16, .36, .56) for e in (1, -1)]
+    if J:
+        T = shapely.union_all(J)
+        for s in np.arange(S(18), S(121), 1.7):
+            a = pt(s, -h)[0]; c = T.intersection(LineString([a, np.array(rua.g.interpolate(rua.g.project(Point(a))).coords[0])]))
+            if c.is_empty or c.length < 1.3: continue
+            q = np.array(c.interpolate(rng.uniform(.35, .65), normalized=True).coords[0]); jardins._hortensia(m, *q, rng, [(.86, .87, .84), (.60, .62, .82), (.72, .30, .42), (.86, .87, .84)][int(rng.integers(4))]); tufos += 1
+        for x in (27, 52, 77, 102):       # candeeiros de dois bracos
+            p, f, n = pt(S(x), -h - .75)
+            if T.buffer(-.2).contains(Point(p)):
+                _haste(m, p, 7.6, (.30, .32, .33), .07); y = _y(m, p); r = Ref(p - n * 1.5, p + n * 1.5, y); D = m.chunks[m.cid(*p)]['detalhe']; caixa(D, r, 0, 3., 7.5, 7.58, -.035, .035, (.30, .32, .33), .4, 'fctb'); [caixa(D, r, u, u + .6, 7.42, 7.55, -.13, .13, (.22, .23, .24), .4, 'fctbed') for u in (-.25, 2.65)]
+        m.JARDIM_ESCOLA = T
 def _recreio(m):
     """Riscos do campo, tabelas, bancos corridos do lado nascente e balizas do campo de areia."""
     a, b, c, d = O((1262, 708), (1395, 778), (1300, 930), (1190, 865)); G = Polygon([a, b, c, d]).buffer(-1.4, join_style=2); BRC = lambda v: (.82, .82, .80, 0); m_ = lambda p, q: (p + q) / 2
@@ -174,4 +204,8 @@ def _recreio(m):
 def relvados(m): return [Polygon(O((1398, 780), (1450, 800), (1490, 900), (1375, 890), (1335, 900)))] if feito(m) else []
 def arvores(m):
     if not feito(m): return []
-    v = [(*p, 2, s) for p, s in zip(O((1090, 590), (1062, 578), (1130, 612), (1160, 628), (1420, 830), (1450, 860), (1410, 870), (905, 520), (930, 620), (890, 690), (1150, 1130), (1190, 1210), (1270, 1290)), (.5, .5, .55, .5, .6, .6, .6, .5, .5, .5, .5, .45, .45))] + [(*p, 4, .85) for p in O((905, 474), (925, 484), (945, 495), (1040, 545), (1058, 553), (1076, 563), (1108, 581), (1124, 590), (1185, 624), (1204, 634), (1224, 645), (1246, 657))] + [(*p, 2, .4) for p in X((-74, -353), (-80, -357), (-104, -375))]; return [q for q in v if not ruas.alarga(m, .8).contains(Point(q[:2]))]
+    v = [(*p, 2, s) for p, s in zip(O((1090, 590), (1062, 578), (1130, 612), (1160, 628), (1420, 830), (1450, 860), (1410, 870), (905, 520), (930, 620), (890, 690), (1150, 1130), (1190, 1210), (1270, 1290)), (.5, .5, .55, .5, .6, .6, .6, .5, .5, .5, .5, .45, .45))] + [(*p, 4, .85) for p in O((905, 474), (925, 484), (945, 495), (1040, 545), (1058, 553), (1076, 563), (1108, 581), (1124, 590), (1185, 624), (1204, 634), (1224, 645), (1246, 657))] + [(*p, 2, .4) for p in X((-74, -353), (-80, -357), (-104, -375))]; 
+    if w := _via(m):       # magnolias do jardim da frente
+        via, S, pt, tira = w; rua = min((r for r in m.roads if r.name == 'Rua do Centro Social'), key=lambda r: r.g.distance(Point(X((78, -373))[0])))
+        for x in (35, 58, 70, 84, 95, 109): a = pt(S(x), -via.w / 2)[0]; b = np.array(rua.g.interpolate(rua.g.project(Point(a))).coords[0]); k = math.dist(a, b) - rua.w / 2; k > 1.7 and v.append((*(a + (b - a) / math.dist(a, b) * k / 2), 2, .5))
+    return [q for q in v if not ruas.alarga(m, .8).contains(Point(q[:2]))]

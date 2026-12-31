@@ -1,4 +1,4 @@
-REAL WORLD DRIVE - VILA MAIOR (protótipo 0.40.1)
+REAL WORLD DRIVE - VILA MAIOR (protótipo 0.41)
 =============================================
 
 COMO JOGAR
@@ -118,6 +118,7 @@ o acelerador, sai mais de traseira e tens de ser tu a segurá-lo (o painel mostr
 TECLADO
 W A S D ou setas  acelerar, travar, virar (travar parado engata a marcha-atrás)
 Espaço            travão de mão
+Z                 travão de estacionamento, com o veículo parado; solta-se ao arrancar
 E / Q             subir / descer mudança      G  caixa automática / manual
 C                 mudar de câmara             V  olhar para trás
 Rato              rodar a câmara              L  luzes
@@ -126,14 +127,16 @@ Tab               telemóvel
 B                 buzina                      I  ligar / desligar motor
 P                 abrir e fechar a capota do Honda S2000, parado ou devagar
 F                 aceitar trabalho, prova ou serviço, fechar resultados; sem nada para
-                  aceitar, deita fumo preto no Golf IV enquanto a carregares
+                  aceitar, deita fumo preto no Golf 3 e no Golf IV
+                  enquanto a carregares
 R                 repor o carro na estrada    M  mapa
 K                 controlo de tração ligado / desligado
 N                 nitro, se o carro tiver
 X                 empinar, na moto
 T                 avançar a hora              F5 gravar
 F3                desempenho (FPS, GPU, CPU)  Esc menu
-COMANDO: gatilhos aceleram e travam, analógico esquerdo vira, A travão de mão,
+COMANDO: gatilhos aceleram e travam, analógico esquerdo vira, A travão de mão
+         (seguro com o veículo parado, puxa o travão de estacionamento; outro toque solta),
          LB/RB mudanças, Y câmara, cruzeta luzes e piscas, os dois gatilhos juntos queimam pneu,
          X aceita trabalhos e corridas, B telemóvel, Back repõe na estrada.
 
