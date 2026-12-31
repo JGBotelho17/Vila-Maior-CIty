@@ -13,6 +13,15 @@
 - Com o mapa gerado, Outeiro, Gougêva e Principal ficaram limpas no teste. Na Rua Retorta sobrava um degrau: o último ponto da ponte era medido em parte sobre o buraco ao lado. Isso foi corrigido depois e só foi visto num ensaio do relevo: **falta gerar o mapa e repetir `tabuleiros`**.
 - Na ponte da Rua São Vicente a terra fica cerca de 25 cm acima do piso, só na berma, como já estava.
 
+## Para a versão a seguir à 0.40.1: autoestradas e pontes
+- **O mapa muda.** A32 com três faixas em cada sentido (duas nos dois troços a norte), A41 com duas, e vias de entrada e saída junto aos nós. As faixas foram medidas nas Ortofotos 2021 da DGT; antes o eixo falhava até 13 m.
+- Divisória de betão entre os dois sentidos em toda a extensão onde correm juntos; nos viadutos é um muro só, com lâminas azuis em cima.
+- Em todas as pontes: grades azuis. Nas da autoestrada têm à frente a guarda metálica cinzenta; nas das ruas há passeio em vez dela, como na realidade.
+- A berma larga passou para o lado direito. Os dois sentidos ficaram à mesma altura (havia até 2,4 m de diferença).
+- Estimado: alturas dos muros e das grades, terra ao meio, juntas do piso e tudo o que a ortofoto não mostra. A ponte da N222 sobre a Inha é branca e verde na realidade; ficou azul a pedido do dono do projeto.
+- Por corrigir: nas bifurcações dos ramos junto às portagens de Gião as linhas brancas de dois ramos ainda se cruzam.
+- Peso, em cinco vistas: entre menos 8 % e mais 5 % de triângulos; no mapa todo, mais 0,7 %. **FPS por medir numa placa gráfica.** Num mapa de ensaio, em Linux e sem placa gráfica, passaram os 13 testes rápidos, 24 do mapa e da condução e `tools/confere_cortes.py`; as missões não foram testadas.
+
 # Versão 0.40 (30/12/2026)
 ## Executado, em Linux, sem placa gráfica
 | Carro | 0-100 km/h | Velocidade aos 45 s | 100-0 com ABS | Lateral |

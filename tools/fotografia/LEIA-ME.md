@@ -15,5 +15,6 @@ Correr por esta ordem, com Python 3 e `tools/requirements.txt` (mais `opencv-pyt
 7. `campos.py`: cor do piso dos campos de jogos, em `campos.json`.
 8. `passadeiras.py`: passadeiras pintadas que a fonte não tem, só na zona de detalhe, em `passadeiras.json`. Ver as propostas a olho antes de as usar.
 9. `jardins.py`: pátios, relvados, hortas e telhados de anexos nos quintais da zona de detalhe de Vila Maior, em `jardins.json`. Os telhados sem telha (`LISOS`, `ARMAZEM`) foram confirmados a olho. Lido por `tools/jardins.py`.
+10. `autoestradas.py`: eixo, número de faixas e vias de entrada e saída de cada troço de autoestrada, em `autoestradas.json`. Precisa de `MAPA`, a pasta de um mapa gerado sem este ficheiro.
 
 Depois volta a gerar o mapa com `tools/build_map.py`. Sem estes ficheiros o mapa também se gera, com larguras, casas e árvores estimadas.
