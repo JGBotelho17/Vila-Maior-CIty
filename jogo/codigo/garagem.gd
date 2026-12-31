@@ -1,7 +1,7 @@
 class_name Garagem extends RefCounted
 ## Carros a venda, carros do jogador, melhorias, pintura e nivel de reputacao. Nao desenha nada: o menu e a fisica leem daqui.
 const W176 := "res://carros/w176"; const SUPRA := "res://carros/supra"; const GOLF3 := "res://carros/golf3"; const LEON := "res://carros/leon"; const R34 := "res://carros/r34"; const M2 := "res://carros/m2"; const CLIO := "res://carros/clio"; const LANCIA := "res://carros/lancia"; const PUNTO := "res://carros/punto"; const GOLF := "res://carros/golf"; const S2000 := "res://carros/s2000"; const CORSAA := "res://carros/corsaa"; const SERIE1 := "res://carros/serie1"; const CANIDIO := "res://carros/canidio"; const MINI := "res://carros/mini"; const POLO := "res://carros/polo"; const KTM := "res://carros/ktm"; const XF17 := "res://carros/xf17"
-## 'fixa' e a cor de base de um carro com pintura unica, que nao se pode mudar. 'muda' substitui valores de dados.json; 'fator' multiplica-os. Assim cada carro novo sao so alguns numeros.
+## 'fixa' e a cor de base de um carro com pintura unica, que nao se pode mudar. 'origem' e uma pintura especial que se pode trocar e a que se pode voltar (cor -1). 'muda' substitui valores de dados.json; 'fator' multiplica-os. Assim cada carro novo sao so alguns numeros.
 const CARROS := [
 	{id = "vale", n = "Mercedes A180 1.5 dCi", pasta = W176, preco = 8000, nivel = 2, txt = "Tração dianteira, 122 cv a gasóleo. Dócil e económico: o carro de todos os dias."},
 	{id = "clio", n = "Renault Clio 1.2 16V", pasta = CLIO, preco = 1500, nivel = 1, txt = "Clio 2 de três portas, 75 cv. Leve e barato, para aprender as ruas."},
@@ -17,7 +17,7 @@ const CARROS := [
 	{id = "r34", n = "Nissan Skyline GT-R R34", pasta = R34, preco = 29000, nivel = 6, cor = 9, txt = "Tração integral, 300 cv, volante à direita. O clássico japonês das corridas de rua."},
 	{id = "supra", n = "Toyota Supra Mk4", pasta = SUPRA, preco = 34000, nivel = 7, cor = 4, txt = "Tração traseira, 330 cv, seis cilindros em linha e dois turbos. O japonês que toda a gente conhece."},
 	{id = "lancia", n = "Lancia Delta Rali", pasta = LANCIA, preco = 38000, nivel = 7, cor = 1, txt = "Tração integral, cerca de 320 cv, suspensão alta e pneus de terra e diferenciais presos. O melhor de todos na terra e a subir caminhos de monte."},
-	{id = "canidio", n = "Honda Civic Canidio", pasta = CANIDIO, preco = 0, nivel = 1, fixa = Color(.80, .775, .69), txt = "Civic EG6 1.6 VTi de 160 cv, com a pintura branca, laranja e verde só dele. É o teu primeiro carro: leve, e o VTEC só acorda acima das 5400 rotações."},
+	{id = "canidio", n = "Honda Civic Canidio", pasta = CANIDIO, preco = 0, nivel = 1, cor = -1, origem = Color(.80, .775, .69), txt = "Civic EG6 1.6 VTi de 160 cv. Vem de branco, laranja e verde, e podes pintá-lo de outra cor. É o teu primeiro carro: leve, e o VTEC só acorda acima das 5400 rotações."},
 	{id = "mini", n = "Mini Cooper D", pasta = MINI, preco = 6200, nivel = 2, cor = 1, txt = "Mini de 2009, 110 cv a gasóleo, com riscas pretas no capô. Pequeno, baixo e agarrado: gasta pouco e curva como um kart."},
 	{id = "polo", n = "Volkswagen Polo 1.4 TDI", pasta = POLO, preco = 3200, nivel = 1, cor = 0, txt = "Polo de 2006 com cinco portas, 80 cv a gasóleo e três cilindros. Calmo e poupado, com força logo em baixo."},
 	{id = "ktm", n = "KTM 450 EXC", pasta = KTM, preco = 0, nivel = 1, mota = true, fixa = Color(.85, .2, .005), txt = "Moto de enduro, um cilindro a quatro tempos, com lugar só dela na garagem. Deita-se nas curvas e gosta de terra. X com gás: empina. Modelo de Motocross 3D (CC BY 4.0), alterado."},
@@ -74,7 +74,9 @@ func comprar_garagem(id: String, dinheiro: int) -> int:
 	for g in GARAGENS: if g.id == id and not id in garagens and _pode(g.preco, 1, dinheiro): garagens.append(id); return g.preco
 	return -1
 func pintura_fixa() -> bool: return ficha(atual).has("fixa")
-func cor() -> Color: return ficha(atual).fixa if pintura_fixa() else CORES[clampi(int(meu().cor), 0, CORES.size() - 1)][1]
+func cor() -> Color: return ficha(atual).fixa if pintura_fixa() else ficha(atual).origem if de_origem() else CORES[clampi(int(meu().cor), 0, CORES.size() - 1)][1]
+## com a pintura especial com que o carro veio (o Civic branco, laranja e verde)
+func de_origem() -> bool: return ficha(atual).has("origem") and int(meu().cor) < 0
 ## numeros finais do carro: base + variante + melhorias
 static func dados(id: String, m := {}) -> Dictionary:
 	var f := ficha(id); var d: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(f.pasta + "/dados.json")); d.modelo = f.pasta + "/" + d.modelo; d.merge(f.get("muda", {}).duplicate(true), true); d.nome = f.n
@@ -147,13 +149,13 @@ func melhorar(k: String, dinheiro: int) -> int:
 	if not _pode(pr, nivel_melhoria(k, n), dinheiro): return -1
 	meu()[k] = n + 1; return pr
 ## 'cores' guarda as pinturas ja pagas neste carro: voltar a uma delas nao custa nada
-func tem_cor(i: int) -> bool: return CORES[i][2] == 0 or int(meu().cor) == i or i in meu().cores
+func tem_cor(i: int) -> bool: return i < 0 or CORES[i][2] == 0 or int(meu().cor) == i or i in meu().cores
 func preco_cor(i: int) -> int: return 0 if tem_cor(i) else CORES[i][2]
 func pintar(i: int, dinheiro: int) -> int:
 	if pintura_fixa(): razao = "Este carro tem uma pintura única"; return -1
 	var pr := preco_cor(i)
 	if not _pode(pr, 1, dinheiro): return -1
-	for k in [int(meu().cor), i]: if CORES[k][2] > 0 and not k in meu().cores: meu().cores.append(k)      # a cor com que o carro veio tambem fica
+	for k in [int(meu().cor), i]: if k >= 0 and CORES[k][2] > 0 and not k in meu().cores: meu().cores.append(k)      # a cor com que o carro veio tambem fica
 	meu().cor = i; return pr
 
 ## jantes: 'jante' e a montada e 'jantes' guarda, por modelo comprado para este carro, a cor em que ficou
@@ -187,13 +189,13 @@ func por_peca(t: int, m: int, a: int, dinheiro: int) -> int:
 	if not _pode(pr, 1 if tem_peca(t, m) else int(Pecas.TIPOS[t].itens[m].nivel), dinheiro): return -1
 	var q: Dictionary = meu().pecas[Pecas.TIPOS[t].id]; q.m = m; q.t[str(m)] = a; return pr
 
-func _novo() -> Dictionary:
+func _novo(id := "") -> Dictionary:
 	var ps := {}
 	for t in Pecas.TIPOS: ps[t.id] = {m = 0, t = {"0": 0}}
-	return {motor = 0, travoes = 0, suspensao = 0, pneus = 0, centralina = 0, nitro = 0, detetor = 0, cor = 0, cores = [], jante = 0, jantes = {"0": 0}, pecas = ps, uso = [1.0, 0.0, 0.0, 0.0, 0.0, 0.0]}      # uso: como ficou guardado (deposito de 0 a 1, dano e as quatro zonas)
-func guardar() -> Dictionary: return {meus = meus, atual = atual if emprestado.is_empty() else proprio, xp = xp, garagens = garagens, base = base, fora = fora}
+	return {motor = 0, travoes = 0, suspensao = 0, pneus = 0, centralina = 0, nitro = 0, detetor = 0, cor = -1 if id != "" and ficha(id).has("origem") else 0, cores = [], jante = 0, jantes = {"0": 0}, pecas = ps, uso = [1.0, 0.0, 0.0, 0.0, 0.0, 0.0]}      # uso: como ficou guardado (deposito de 0 a 1, dano e as quatro zonas)
+func guardar() -> Dictionary: return {meus = meus, atual = atual if emprestado.is_empty() else proprio, xp = xp, garagens = garagens, base = base, fora = fora, pinta = 1}
 func ler(j: Dictionary) -> void:
-	var fo: Variant = j.get("fora"); fora = [INICIAL, MOTA].filter(func(q): return fo is Array and q in fo and not j.get("meus", {}).has(q)); meus = {} if INICIAL in fora else {INICIAL: _novo()}; xp = int(j.get("xp", 0)); var g: Dictionary = j.get("meus", {}).duplicate(); var usado: String = j.get("atual", "vale"); devolver_dinheiro = 0; saidos = []; var lugar := int(g.size() > 0 and not g.has(INICIAL) and not INICIAL in fora); var eram := g.size()
+	var fo: Variant = j.get("fora"); fora = [INICIAL, MOTA].filter(func(q): return fo is Array and q in fo and not j.get("meus", {}).has(q)); meus = {} if INICIAL in fora else {INICIAL: _novo(INICIAL)}; xp = int(j.get("xp", 0)); var g: Dictionary = j.get("meus", {}).duplicate(); var usado: String = j.get("atual", "vale"); devolver_dinheiro = 0; saidos = []; var lugar := int(g.size() > 0 and not g.has(INICIAL) and not INICIAL in fora); var eram := g.size()
 	for id in SAIDOS:
 		if not g.has(id): continue
 		var s: Dictionary = SAIDOS[id]; var e: Dictionary = g[id]; g.erase(id)
@@ -202,8 +204,9 @@ func ler(j: Dictionary) -> void:
 		if usado == id: usado = s.get("por", "vale")
 	for id in g:
 		if not CARROS.any(func(c): return c.id == id): continue
-		meus[id] = _novo()
+		meus[id] = _novo(id)
 		for k in ["motor", "travoes", "suspensao", "pneus", "centralina", "nitro", "detetor", "cor"]: meus[id][k] = clampi(int(g[id].get(k, 0)), 0, maximo(k) if k != "cor" else CORES.size() - 1)
+		if ficha(id).has("origem") and (not j.has("pinta") or int(g[id].get("cor", -1)) < 0): meus[id].cor = -1      # ate a 0.41 o Civic tinha uma pintura so
 		var cs: Variant = g[id].get("cores"); if cs is Array: for x in cs: if int(x) >= 0 and int(x) < CORES.size() and not int(x) in meus[id].cores: meus[id].cores.append(int(x))
 		var mt: Variant = g[id].get("matricula"); if mt is String and matricula_boa(mt): meus[id].matricula = mt      # ate a 0.34 nao havia: fica a de origem
 		if g[id].get("aberta", false) == true: meus[id].aberta = true      # capota do S2000
@@ -218,7 +221,7 @@ func ler(j: Dictionary) -> void:
 			var n: Dictionary = meus[id].pecas[t.id]
 			for m in q.t: if int(m) >= 0 and int(m) < t.itens.size(): n.t[str(int(m))] = clampi(int(q.t[m]), 0, Pecas.ACAB.size() - 1) if t.itens[int(m)].has("ac") else 0
 			var pm := int(q.get("m", 0)); n.m = pm if n.t.has(str(pm)) else 0
-	if meus.is_empty(): meus[INICIAL] = _novo(); fora.erase(INICIAL)      # ha sempre um carro
+	if meus.is_empty(): meus[INICIAL] = _novo(INICIAL); fora.erase(INICIAL)      # ha sempre um carro
 	if not meus.has(MOTA) and not MOTA in fora: meus[MOTA] = _novo()
 	atual = usado; if not meus.has(atual): atual = "vale" if meus.has("vale") else INICIAL if meus.has(INICIAL) else meus.keys()[0]
 	emprestado = {}; garagens = GARAGENS.map(func(q): return q.id).filter(func(q): return q != "casa" and q in j.get("garagens", []))
