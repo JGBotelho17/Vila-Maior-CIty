@@ -204,6 +204,21 @@ Por ver: Windows, FPS numa placa gráfica, comando verdadeiro, os sons ao ouvido
 - Testado em Linux, sem placa gráfica, com o mapa da 0.34: `ecras fluxo garagem ficha gravacao_antiga jogo guia pausa radio`, `mota modelo jogo`, `missoes telemovel` e `missoes telemovel_peso`. Passaram.
 - Peso, medido nos menus sem o mundo 3D, antes e depois: +1 a 2 MB de memória da placa e, na pausa, 171 chamadas de desenho em vez de 90. A conduzir os menus estão escondidos. FPS no PC dele por medir.
 
+## Depois da 0.26: operação stop
+- Teste `operacao`: a abordagem do princípio ao fim e a fuga. Vista com imagem em Windows, numa RTX 3060 Ti. Falta experimentá-la a jogar, de mota e com o comando.
+
+## Depois da 0.26: finos no Jardim Bar
+- Além do expresso, pede-se um fino (2 €, oito goles) com E. O copo volta à mesa depois de cada gole. Podem estar os dois na mesa, e a senhora recolhe os vazios quando se pede outro.
+- Mudou uma tecla: sentado, F só pede café; levantar é com R.
+- Visto com imagem em Windows, numa RTX 3060 Ti, de dia e de noite. Teste `esplanada`.
+- Beber não muda a condução.
+
+## Depois da 0.26: a senhora do café
+- No Jardim Bar, o expresso é trazido por uma senhora que sai do bar com a bandeja, o pousa na mesa e volta para dentro. O bar passa a ter porta, com cortina de fitas. Não precisa de gerar o mapa.
+- O café demora de 5 a 15 segundos, conforme a mesa. Levantar antes anula o pedido e devolve o dinheiro.
+- Visto com imagem em Windows, numa RTX 3060 Ti. O teste `esplanada` confirma que o caminho dela não toca em mesas nem cadeiras, nas seis mesas.
+- Limitação: não tem voz, só a frase escrita.
+
 ## Depois da 0.26: pausa no Jardim Bar
 - Sair do carro, andar a pé até à esplanada, sentar em qualquer das 12 cadeiras, pedir um expresso e fumar um cigarro. Não precisa de gerar o mapa.
 - Visto com imagem em Windows, numa RTX 3060 Ti, em DirectX 12: 100 a 145 FPS sentado. O dono do projeto experimentou e aprovou. Teste novo: `esplanada`.
