@@ -558,9 +558,15 @@ def serie1(ext, inn, _v):
 # ------------------------------------------------------------------ Honda Civic Canidio: tablier liso e redondo, consola num painel oval virado para quem conduz, bancos cinzentos com fio laranja e verde
 def canidio(ext, inn, _v):
     x = -.36; K.COR.update(interior_escuro=((.030, .031, .033), 0, .72), interior_macio=((.058, .059, .062), 0, .76), interior_tecido=((.100, .102, .108), 0, .95), interior_claro=((.170, .172, .176), 0, .95), fio_laranja=((.50, .12, .018), 0, .9), fio_verde=((.10, .30, .045), 0, .9), alcatifa=((.040, .041, .044), 0, 1.0))
-    forro(ext, -1.72, .84, .84, centros=(-1.2, -.85, -.45, -.1, .05), beira=.026, furos=14, pretos=('preto', 'preto_brilhante', 'pintura', 'pintura_laranja', 'pintura_verde', 'pintura_verde2', 'junta', 'junta_b', 'plastico'))
+    forro(ext, -1.72, .84, .84, .030, centros=(-1.2, -.85, -.45, -.1, .05), beira=.026, furos=14, pretos=('preto', 'preto_brilhante', 'pintura', 'pintura_laranja', 'pintura_verde', 'pintura_verde2', 'junta', 'junta_b', 'plastico'))
     p = lambda a, dz=0: [(.880, .868), (.74, .896 + dz), (.56 + a, .905 + dz), (.455 + a, .893 + dz), (.418 + a, .862), (.408 + a, .800), (.425 + a, .735), (.45, .67), (.50, .56), (.58, .40)]
     tablier([(q, p(a, z)) for q, a, z in ((-.755, .06, -.030), (-.65, .02, -.008), (-.40, .0, 0), (-.13, .0, 0), (.10, .0, 0), (.35, .008, 0), (.63, .03, -.008), (.755, .07, -.030))], 'interior_macio', 'interior_escuro', 5)
+    [K.caixa((s * .690, -1.60, .660), (.04, .44, .56), 'interior_macio', .01) for s in (-1, 1)]; K.caixa((0, -1.795, .660), (1.40, .03, .50), 'interior_escuro', .008)      # laterais e fundo da mala
+    for s in (-1, 1):      # capa lisa dos pilares da frente, por cima das emendas do forro
+        L_ = []
+        for A, B in (((.668, .640, .950), (.770, .478, .870)), ((.650, .500, 1.022), (.742, .455, 1.000)), ((.606, .260, 1.150), (.700, .314, 1.096)), ((.574, .110, 1.236), (.667, .121, 1.186)), ((.556, .030, 1.270), (.640, -.041, 1.244))):
+            A, B = Vector(A), Vector(B); C_ = (A + B) / 2 + Vector((.010, .012, .008)); L_.append([q + (Vector((.10, -.30, 1.02)) - q).normalized() * .046 for q in (A.lerp(B, -.02), A.lerp(B, .2) + (C_ - (A + B) / 2) * .7, C_, A.lerp(B, .8) + (C_ - (A + B) / 2) * .7, A.lerp(B, 1.0))])
+        K.loft([[(s * q.x, q.y, q.z) for q in l] for l in L_], 'interior_teto', 1); o = K.NOVOS[-1]; sum(q.normal.dot(Vector((0, -.3, 1.0)) - q.center) for q in o.data.polygons) < 0 and K.virar(o)
     # pala redonda do quadrante, com o fundo tapado
     ar = lambda y, h, w, z0: [(x + w * math.cos(t) * (1 if abs(math.cos(t)) < .8 else .99), y, z0 + (h - z0) * math.sin(t) ** .72) for t in [math.pi * i / 16 for i in range(17)]]
     K.loft([ar(y, h, w, z0) for y, h, w, z0 in ((.74, .900, .215, .865), (.60, .965, .215, .860), (.425, .993, .205, .848), (.416, .986, .198, .846), (.50, .968, .190, .842))], 'interior_escuro', 1)
@@ -607,7 +613,7 @@ def canidio(ext, inn, _v):
     K.tubo([(.560, .00, 1.225), (.532, -.025, 1.200), (.532, -.135, 1.200), (.560, -.16, 1.225)], .008, 'interior_escuro', 8)
     for i in range(24): K.caixa((-.60 + i * .052, .76, .8975), (.034, .010, .003), 'escape_dentro', 0)
     K.tubo([(x + .055, .330, .752), (x + .078, .320, .748)], .012, 'interior_escuro', 12); K.caixa((x + .092, .316, .746), (.030, .003, .017), 'interior_aluminio', .001, K.rot(20)); K.tubo([(x + .100, .314, .740), (x + .103, .312, .700)], .0012, 'cromado', 5); K.caixa((x + .103, .311, .685), (.017, .004, .028), 'fio_laranja', .002)
-    K.caixa((0, -.33, 1.338), (.095, .050, .016), 'interior_claro', .005)
+    K.caixa((0, -.33, 1.312), (.095, .050, .016), 'interior_claro', .005)
     c = Vector((x, .295, .790)); volante(inn, c, -24, .186, False, ((14, 1), (166, 1), (270, 1)), 'pele', None, None, '', .066, .0145); hastes(c, -24); v = bpy.data.objects['volante']
     guarda = list(K.NOVOS); K.NOVOS.clear(); K.torno((0, -.0380, 0), [(.001, .018), (-.001, .017), (-.001, .014), (.001, .014)], 'interior_aluminio', None, 28); K.tubo([(.0085 * math.cos(q), -.0390, .0085 * math.sin(q)) for q in [math.radians(50 + 260 * i / 14) for i in range(15)]], .0018, 'interior_aluminio', 6); K.grupo('volante_emblema', v); K.NOVOS.extend(guarda)
-    retrovisor(Vector((0, .165, 1.240))); [K.caixa((s * .34, .060, 1.303), (.36, .14, .014), 'interior_teto', .007, K.rot(-20)) for s in (-1, 1)]
+    retrovisor(Vector((0, .165, 1.240))); [K.caixa((s * .34, .060, 1.270), (.36, .14, .014), 'interior_teto', .007, K.rot(-20)) for s in (-1, 1)]

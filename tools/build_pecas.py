@@ -26,7 +26,7 @@ CARROS = {
     "w176": dict(tipo="teto", z=1.52, fim=1.74, alt=.13, frente=[.17, .50], tras=[.21, .60]),
     "clio": dict(tipo="teto", z=1.16, fim=1.33, alt=.15, frente=[.18, .55], tras=[.20, .54]),
     "corsaa": dict(tipo="teto", z=1.02, fim=1.20, alt=.13, frente=[.17, .50], tras=[.20, .52]),
-    "canidio": dict(tipo="teto", z=1.40, fim=1.60, alt=.13, frente=[.17, .50], tras=[.20, .56]),
+    "canidio": dict(tipo="teto", z=1.43, fim=1.66, alt=.13, frente=[.18, .50], tras=[.30, .58]),
     "punto": dict(tipo="teto", z=1.36, fim=1.56, alt=.13, frente=[.18, .54], tras=[.20, .60]),
     "serie1": dict(tipo="teto", z=1.50, fim=1.74, alt=.13, frente=[.17, .54], tras=[.20, .62]),
     "golf": dict(tipo="teto", z=1.42, fim=1.66, alt=.14, frente=[.17, .54], tras=[.19, .60]),

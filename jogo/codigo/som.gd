@@ -16,7 +16,7 @@ const TIPOS := {
 	xf17 = {alto = 1.9, turbo = 0.0, valvula = 0.0, caixa = .10, estouros = 0},      # Famel XF-17: Zundapp de 50 cc a dois tempos
 	clio = {alto = 1.45, turbo = 0.0, valvula = 0.0, caixa = .12, estouros = 0},      # sem turbo
 	corsaa = {alto = 1.5, turbo = 0.0, valvula = 0.0, caixa = .15, estouros = 0},      # Opel Corsa A
-	canidio = {alto = 1.65, turbo = 0.0, valvula = 0.0, caixa = .13, estouros = 0},      # Honda Civic 1.4
+	canidio = {alto = 1.9, turbo = 0.0, valvula = 0.0, caixa = .15, estouros = 0},      # Honda Civic EG6 1.6 VTi
 	punto = {alto = 1.55, turbo = .13, valvula = 0.0, caixa = .13, estouros = 0, tom_t = 1.45},      # Grande Punto 1.3 Multijet
 	s2000 = {alto = 2.1, turbo = 0.0, valvula = 0.0, caixa = .16, estouros = 0},
 	m2 = {alto = 1.85, turbo = .12, valvula = .20, caixa = .16, estouros = 4, tom_t = .9, tom_v = .9, tom_e = .75},
