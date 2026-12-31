@@ -618,14 +618,14 @@ func pontes(_op) -> void:
 func tabuleiros(_op) -> void:
 	var p = principal; var m: Mundo = p.mundo; var c: Carro = p.carro; p.jogar(); var esp := p.get_world_3d().direct_space_state as PhysicsDirectSpaceState3D; var n := 0; var maus := {}
 	for i in m.estradas.size():
-		var pp: Array = m.estradas[i].p; var w: float = m.estradas[i].w
+		var pp: Array = m.estradas[i].p; var w: float = m.estradas[i].w; var alto := pp.map(func(q): return q[1] - m.altura(q[0], q[2]) > .8)      # conta tambem as pontas: a terra da encosta ja tapou a saida de uma ponte
 		for k in range(1, pp.size()):
-			var a := Vector3(pp[k - 1][0], pp[k - 1][1], pp[k - 1][2]); var b := Vector3(pp[k][0], pp[k][1], pp[k][2]); if not m.no_mapa(b.x, b.z, 60) or maxf(a.y - m.altura(a.x, a.z), b.y - m.altura(b.x, b.z)) < .8: continue
+			var a := Vector3(pp[k - 1][0], pp[k - 1][1], pp[k - 1][2]); var b := Vector3(pp[k][0], pp[k][1], pp[k][2]); if not m.no_mapa(b.x, b.z, 60) or not true in alto.slice(maxi(k - 3, 0), k + 3): continue
 			if c.global_position.distance_to(b) > 60: c.repor(b + Vector3(0, .35, 0), 0); m.actualizar(b, true); await _carregado(b)
 			var la := (b - a).normalized().cross(Vector3.UP).normalized(); var ns := maxi(1, int(a.distance_to(b) * 2))
 			for j in ns:
 				for f: float in [-.3, 0.0, .3]:
-					var q := a.lerp(b, float(j) / ns) + la * w * f; var r := PhysicsRayQueryParameters3D.create(q + Vector3(0, 1.2, 0), q - Vector3(0, 30, 0)); r.exclude = [c.get_rid()]; var h := esp.intersect_ray(r); n += 1; var dy: float = q.y - (h.position.y if h else q.y - 30)
+					var q := a.lerp(b, float(j) / ns) + la * w * f; var r := PhysicsRayQueryParameters3D.create(q + Vector3(0, 1.2, 0), q - Vector3(0, 30, 0)); r.exclude = [c.get_rid()]; var h := esp.intersect_ray(r); n += 1; var dy: float = q.y - maxf(h.position.y if h else q.y - 30, m.altura(q.x, q.z))      # o terreno nao se ve nos raios
 					if absf(dy) > .3:
 						if not maus.has(i): maus[i] = [0, 0.0, q]
 						maus[i][0] += 1; if absf(dy) > absf(maus[i][1]): maus[i][1] = dy; maus[i][2] = q

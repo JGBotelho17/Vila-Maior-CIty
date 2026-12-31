@@ -7,6 +7,12 @@
 - Teste novo `teclas`: carrega nas teclas e nos botões com eventos iguais aos verdadeiros e confirma que cada um só muda uma coisa, no carro, com o telemóvel aberto, nos resultados e a pé.
 - Por ver: um comando verdadeiro, e o desempenho numa placa gráfica. As missões não foram testadas, a pedido do dono do projeto.
 
+## Para a versão a seguir à 0.40.1: terra na saída das pontes
+- **O mapa muda.** Havia montes de terra até 1,9 m por cima do piso na saída da ponte da Rua do Outeiro, sobre a A32, e outros mais pequenos (0,5 a 0,9 m) em pontes da Rua de Gougêva, da Rua Principal junto à Inha e da Rua Retorta. A terra desce agora em todo o comprimento do tabuleiro.
+- O teste `tabuleiros` passa a ver as pontas das pontes: com o mapa antigo aponta essas quatro.
+- Com o mapa gerado, Outeiro, Gougêva e Principal ficaram limpas no teste. Na Rua Retorta sobrava um degrau: o último ponto da ponte era medido em parte sobre o buraco ao lado. Isso foi corrigido depois e só foi visto num ensaio do relevo: **falta gerar o mapa e repetir `tabuleiros`**.
+- Na ponte da Rua São Vicente a terra fica cerca de 25 cm acima do piso, só na berma, como já estava.
+
 # Versão 0.40 (30/12/2026)
 ## Executado, em Linux, sem placa gráfica
 | Carro | 0-100 km/h | Velocidade aos 45 s | 100-0 com ABS | Lateral |

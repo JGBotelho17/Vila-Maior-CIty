@@ -329,9 +329,34 @@ if locais.ativo(M_): locais.relevo(M_)
 if ilhas.ativo(M_): ilhas.relevo(M_)
 autoestradas.relevo(M_)
 _obra = np.abs(H - _H0) > .02; del _H0       # onde as obras feitas a mao ja mexeram no terreno
+PONTAS = []       # (rua, vertice, altura) da primeira ponta fora de cada ponte
+def sob_tabuleiros():
+    """Nas pontas das pontes sobravam pontos da encosta acima do piso: a terra so descia onde o vertice e de tabuleiro, e o tabuleiro desenhado comeca um vertice antes, com mais 1,5 m."""
+    antes = H.copy(); _al = shapely.union_all([l.buffer(q.w / 2) for q in roads if not q.deck.any() for l in q.gp if l.length > 0]); outra = na_grelha(_al)
+    for r in roads:
+        if r.cls == 'motorway' or not r.deck.any(): continue       # as autoestradas ja tratam das suas em autoestradas.relevo
+        n = len(r.t); i = 0
+        while i < n:
+            if not r.deck[i]: i += 1; continue
+            j = i
+            while j + 1 < n and r.deck[j + 1]: j += 1
+            a, b = max(r.t[max(i - 1, 0)] - 1.5, 0), min(r.t[min(j + 1, n - 1)] + 1.5, r.L); a_ = i; i = j + 1; s = np.arange(a, b + .25, .5); x, z = np.interp(s, r.t, r.xz[:, 0]), np.interp(s, r.t, r.xz[:, 1]); h_ = r.h.copy()
+            for v in (max(a_ - 1, 0), min(j + 1, n - 1)):       # na ponta manda a altura que a rua ja tem no terreno, senao ficava uma cova a entrada
+                c = float(bil(H, *r.xz[v])); h_[v] = max(c, r.h[v]) if not r.deck[v] and abs(c - r.h[v]) < .6 else r.h[v]
+                if not r.deck[v] and abs(c - r.h[v]) < .6: PONTAS.append((r, v, h_[v]))
+            y = np.interp(s, r.t, h_)
+            q0, q1 = (int(np.clip((v - Z0) / G, 0, NZ - 1)) for v in (z.min() - 9, z.max() + 9)); p0, p1 = (int(np.clip((v - X0) / G, 0, NX - 1)) for v in (x.min() - 9, x.max() + 9))
+            I, J = np.mgrid[q0:q1 + 1, p0:p1 + 1]; I, J = I.ravel(), J.ravel(); d, k = cKDTree(np.c_[x, z]).query(np.c_[J * G + X0, I * G + Z0]); tx, tz = np.gradient(x), np.gradient(z); l_ = np.hypot(tx, tz) + 1e-9; ao = ((J * G + X0 - x[k]) * tx[k] + (I * G + Z0 - z[k]) * tz[k]) / l_[k]
+            ok = (d < r.w / 2 + 2.9) & (np.abs(ao) < 1) & ~(outra[I, J] & (H[I, J] - y[k] < 1.5) & (np.minimum(s[k] - a, b - s[k]) < 6) & (d > r.w / 2)); I, J, k, d = I[ok], J[ok], k[ok], d[ok]; f = np.minimum(s[k] - a, b - s[k])
+            H[I, J] = np.minimum(H[I, J], y[k] + .03 - np.clip((f - 2.6) * .3, 0, .6)); q = (f < 2.6) & (d < r.w / 2 + 1.4) & (H[I, J] < y[k]) & (H[I, J] > y[k] - .6); H[I[q], J[q]] = y[k[q]]
+    m_ = antes - H; STATS['terra_sobre_pontes_max_m'] = round(float(m_.max()), 2); log('terra acima das pontes: %d pontos descidos, maximo %.2f m' % ((m_ > .02).sum(), m_.max()))
+if CFG.get('sob_tabuleiros', True): sob_tabuleiros()
 for r in roads: r.h = np.where(r.deck, r.h, bil(H, r.xz[:, 0], r.xz[:, 1]))
+for r, v, y in PONTAS: r.h[v] = max(r.h[v], y)       # a media dos quatro pontos a volta apanhava o buraco debaixo da ponte e a ponta ficava ate 30 cm abaixo da rua
 STATS['pavimento_alisado_max_m'] = round(float(np.abs(_dh[_m]).max()), 2); log('pavimento alisado: media %.3f m, p99 %.2f m, maximo %.2f m' % (np.abs(_dh[_m]).mean(), np.percentile(np.abs(_dh[_m]), 99), np.abs(_dh[_m]).max()))
-if os.environ.get('SO_RELEVO'): H.astype('<f4').tofile(os.environ['SO_RELEVO']); sys.exit()      # ensaio rapido do relevo
+if os.environ.get('SO_RELEVO'):
+    H.astype('<f4').tofile(os.environ['SO_RELEVO'])
+    import json as _j; _j.dump([{'c': r.cls, 'n': r.name or '', 'w': r.w, 'p': [[float(x_), float(h_), float(z_)] for (x_, z_), h_ in zip(r.xz, r.h)]} for r in roads], open(os.environ['SO_RELEVO'] + '.json', 'w')); sys.exit()      # ensaio rapido do relevo
 
 # ---------------------------------------------------------------- edificios (seleccao)
 _dv = fidelidade.medidas(M_, 'desvios')       # a fonte esta desviada ate 7 m em algumas zonas: corrigido pela fotografia
