@@ -33,6 +33,9 @@ func passo(dt: float) -> void:
 	if pronto and tarefa >= 0: _aplicar()
 	if fila.size() and tarefa < 0 and t_mossa <= 0: _comecar()
 
+## borracha no chao entre dois pontos, para carros que nao sao o do jogador
+func riscar(a: Vector3, b: Vector3, n: Vector3) -> void: var z := b - a; var x := z.cross(n).normalized(); mm.set_instance_transform(ix, Transform3D(Basis(x * .22, n, z * 1.04), (a + b) * .5)); mm.set_instance_color(ix, Color(.012, .012, .014, .85)); ix = (ix + 1) % MAX
+
 # ------------------------------------------------------------------ amolgadelas: calculadas noutra thread, so quando ha embate
 func _embate(ponto: Vector3, normal: Vector3, forca: float) -> void:
 	if forca < 0: _consertar(); return

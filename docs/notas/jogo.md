@@ -22,7 +22,13 @@ Pedida pelo dono do projeto: sair do carro, entrar a pé na esplanada, sentar, e
 - O sítio vem da placa "JARDIM BAR" do `mapa.json`; mesas, cadeiras e guarda repetem as medidas de `_jardim` em `tools/canedo.py`. Se mudares lá, muda aqui.
 - As mesas e a guarda não têm colisão no mapa: são os retângulos `tapos`. O resto vem das colisões do mapa.
 - `principal._estado(false)` acaba sempre a pausa, para nenhum salto de sítio deixar a câmara na esplanada.
+- A senhora que traz o café (`senhora.gd`, modelo de `tools/build_senhora.py`) foi pedida pelo dono do projeto. É inventada e não tem nome. Sai pela porta de fitas, que é feita em `senhora.gd` e não está no mapa, e anda por pontos fixos entre as cadeiras (`caminho`). Se mudares as mesas, corre o teste.
+- O fino (`fino.gd`, `cerveja.gdshader`, `copo.gdshader`) volta à base de cartão depois de cada gole: pedido do dono do projeto. O shader corta a cerveja por um plano horizontal, por isso ela fica direita com o copo inclinado. A espuma baixa com o tempo e deixa restos no vidro.
+- Sentado: F café, E fino, R levanta. Um pedido novo só sai quando a senhora volta a entrar, e ela leva o vazio do mesmo tipo.
 - Sons: `tools/build_cafe.py`, sintetizados, sem pacotes. Teste: `esplanada`; imagens com ecrã: `--teste=esplanada fotos PASTA`.
+
+## Operação stop (`operacao.gd`, `agente.gd`)
+Pedida pelo dono do projeto. Só depois de beber finos: 6 a 35 s de condução, ao acaso. Quem para é abordado por um agente em cuecas (`tools/build_agente.py`), com um palhaço no distintivo; quem não para em 13 s com a GNR perto leva com o dedo do meio. No fim o carro da GNR faz marcha atrás a queimar pneu. Sem multa. O agente é inventado.
 
 ## Multas (`policia.gd`)
 Cinco radares, 30 a 200 €; vermelho, 60 €. Sem multas em provas nem na fuga. Desliga-se em Definições.

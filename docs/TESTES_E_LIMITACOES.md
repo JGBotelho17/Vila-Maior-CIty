@@ -14,6 +14,21 @@
 | Lancia Delta Rali | 5,0 s | 211 km/h | 39,3 m | 0,95 g |
 | Estrela Corsa | 4,3 s | 321 km/h | 31,9 m | 1,23 g |
 
+## Depois da 0.26: operação stop
+- **Por testar:** compila, mas não tem teste automático nem foi vista com imagem.
+
+## Depois da 0.26: finos no Jardim Bar
+- Além do expresso, pede-se um fino (2 €, oito goles) com E. O copo volta à mesa depois de cada gole. Podem estar os dois na mesa, e a senhora recolhe os vazios quando se pede outro.
+- Mudou uma tecla: sentado, F só pede café; levantar é com R.
+- Visto com imagem em Windows, numa RTX 3060 Ti, de dia e de noite. Teste `esplanada`.
+- Beber não muda a condução.
+
+## Depois da 0.26: a senhora do café
+- No Jardim Bar, o expresso é trazido por uma senhora que sai do bar com a bandeja, o pousa na mesa e volta para dentro. O bar passa a ter porta, com cortina de fitas. Não precisa de gerar o mapa.
+- O café demora de 5 a 15 segundos, conforme a mesa. Levantar antes anula o pedido e devolve o dinheiro.
+- Visto com imagem em Windows, numa RTX 3060 Ti. O teste `esplanada` confirma que o caminho dela não toca em mesas nem cadeiras, nas seis mesas.
+- Limitação: não tem voz, só a frase escrita.
+
 ## Depois da 0.26: pausa no Jardim Bar
 - Sair do carro, andar a pé até à esplanada, sentar em qualquer das 12 cadeiras, pedir um expresso e fumar um cigarro. Não precisa de gerar o mapa.
 - Visto com imagem em Windows, numa RTX 3060 Ti, em DirectX 12: 100 a 145 FPS sentado. O dono do projeto experimentou e aprovou. Teste novo: `esplanada`.

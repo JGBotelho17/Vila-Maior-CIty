@@ -32,7 +32,7 @@ func _draw() -> void:
 		else: _tx(o + Vector2(10, 0), m.titulo, 22); _tx(o + Vector2(10, 32), "%s: %s" % [("Paragem %d de %d" if m.t in Missoes.TIPOS else "Entrega %d de %d") % [tr.etapa, m.paragens.size() - 1] if m.paragens.size() > 2 else "Destino", tr.destino_nome], 18, Tema.SUAVE, false); _tx(o + Vector2(10, 68), Guia.metros(tr.dist_rota()), 24); var s := int(absf(tr.resta)); _tx(o + Vector2(150, 68), ("%d:%02d" if tr.resta >= 0 else "Atrasado %d:%02d") % [s / 60, s % 60], 24, Color.WHITE if tr.resta > 30 else Color(1, .5, .35)); _extra(o, m)
 	elif tr.destino != Vector3.INF: draw_style_box(Tema.caixa(CAIXA, 14, 0), Rect2(20, 28, 390, 76)); Icones.desenhar(self, "destino", Vector2(56, 66), 17, false); _tx(Vector2(88, 60), tr.destino_nome, 21); _tx(Vector2(88, 88), Guia.metros(tr.dist_rota()), 18, Tema.SUAVE, false)
 	_copiloto(W); _semaforo(W); _gnr(W); _policia(W); _fala(W); _nitro(); _gps()
-	var pausa: Dictionary = p.esplanada.linha()
+	var pausa: Dictionary = p.operacao.linha() if p.operacao.ativa() else p.esplanada.linha()
 	if tr.resultado.size(): _res()
 	elif pausa.size(): var B := Rect2(W / 2 - 330, size.y - 200, 660, 92); draw_style_box(Tema.caixa(Color(.04, .05, .065, .86), 12, 0), B); _tx(B.position + Vector2(30, 40), pausa.titulo, 24); _tx(B.position + Vector2(30, 70), pausa.txt, 18, Tema.SUAVE, false); _tx(B.end - Vector2(30, 36), pausa.tecla, 20, Tema.REALCE, true, 2)
 	elif tr.ativo.is_empty() or not tr.ativo.t in Provas.TIPOS:
