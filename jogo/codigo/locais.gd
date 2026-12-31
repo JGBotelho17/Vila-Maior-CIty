@@ -12,7 +12,7 @@ const OFICINAS := [
 	{id = "rep_lobao", n = "Oficina", p = [-2720.0, 3096.0, 2.4]}, {id = "rep_antonio", n = "Oficina", p = [-1777.0, 3445.0, .104]}, {id = "rep_fornos", n = "Oficina", p = [-1403.5, 3310.0, -1.875]}, {id = "rep_tiago", n = "Oficina", p = [-2520.0, 2922.5, .530]},
 	{id = "rep_uima", n = "Oficina", p = [-3215.0, 2462.0, 1.707]}, {id = "rep_giao", n = "Oficina", p = [-1241.0, 1224.0, 2.633]}, {id = "rep_industrial", n = "Oficina da Zona Industrial", p = [-822.5, -133.0, 2.827]}, {id = "rep_facho", n = "Oficina", p = [576.5, -2772.0, -1.449]}, {id = "rep_fontanheira", n = "Oficina", p = [1629.0, -3536.0, 1.772]}]
 const STANDS := [
-	{id = "st_canedo", n = "Stand de Canedo", txt = "Carros do dia a dia", carros = ["clio", "corsaa", "punto", "serie1", "golf", "leon", "vale", "golf3", "mini", "polo"], p = [62.0, 282.5, 1.551]},
+	{id = "st_canedo", n = "Stand de Canedo", txt = "Carros do dia a dia", carros = ["clio", "corsaa", "punto", "serie1", "golf", "leon", "vale", "golf3", "mini", "polo", "f20"], p = [62.0, 282.5, 1.551]},
 	{id = "st_giao", n = "Stand de Gião", txt = "Desportivos", carros = ["r34", "s2000", "a45", "m2", "supra", "lancia"], p = [-880.5, 562.0, 1.381]}]
 ## desenho: 1 = uma bomba simples ao lado do carro, 2 = ilha com cobertura; as outras ja estao desenhadas no mapa
 const BOMBAS := [

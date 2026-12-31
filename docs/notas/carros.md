@@ -1,5 +1,5 @@
 # Carros
-17 carros e duas motos. O índice é o de `--carro N` nos testes (variável `CARRO`), pela ordem de `CARROS` em `jogo/codigo/garagem.gd`:
+18 carros e duas motos. O índice é o de `--carro N` nos testes (variável `CARRO`), pela ordem de `CARROS` em `jogo/codigo/garagem.gd`:
 
 | Índice | id | Carro | Preço | Nível |
 |---|---|---|---|---|
@@ -22,6 +22,7 @@
 | 16 | `polo` | Volkswagen Polo 1.4 TDI | 3200 € | 1 |
 | 17 | `ktm` | KTM 450 EXC | já é de todos | 1 |
 | 18 | `xf17` | Famel XF-17 Super | não se compra: está no cais da Ribeirinha | 1 |
+| 19 | `f20` | BMW 118d F20 | 9500 € | 3 |
 
 O Mini sai de `tools/build_mini.py modelo.glb jogo/carros/mini/mini.glb` (o modelo do Sketchfab não está no repositório; as riscas são chapa preta e não mudam com a cor). O Polo sai de `tools/build_polo.py jogo/carros/polo/polo.glb`, sem precisar do modelo.
 
@@ -64,3 +65,5 @@ O Mini sai de `tools/build_mini.py modelo.glb jogo/carros/mini/mini.glb` (o mode
 - Peças, películas e jantes são só aspeto.
 - BMW 118d (`build_serie1.py`): a traseira segue fotografias da Wikimedia do 116d, 118d e 120d, só vistas. Degrau do para-choques a z = .59, matrícula a .38, tampa até .62, uma só ponteira. As matérias `farolim` e `faixa_clara` não acendem; só as `luz_*`. Não chames `refletor` a uma matéria do para-choques: `build_pecas.py` deixa-a à vista e abre um buraco nos para-choques da garagem.
 - **Condutor dos carros:** `MH=<makehuman/data> python tools/build_condutor.py jogo/carros/condutor/condutor.glb` senta o piloto da Famel (`piloto_motocross.py`), reduz a malha e faz a imagem da roupa (`condutor_roupa.jpg`; esta e as do capacete, o Godot tira-as do `.glb` ao importar), com 27 ossos sem rotação na pose de base. `condutor.gd` prende-o ao interior e calcula braços, pernas e corpo para o volante de cada carro, a partir de `olhos` e do nó `volante`. Em `dados.json` pode acertar-se com `assento` (bacia: [0, y, z]), `volante_raio`, `alavanca` (sem ela, a mão não sai do volante nas mudanças) e `olhar` (inclinação da câmara de dentro). `malha_membros` vai do cotovelo às mãos e das coxas aos pés, com a manga fechada; `malha_tronco` e `malha_capacete` somem na primeira pessoa: no Leon a parte de cima do braço atravessava a imagem. O capacete é só do condutor e sai de `tools/capacete.py`, desenhado de raiz: `python tools/capacete.py preto ver.png` mostra-o sozinho, e `PINTURA=branco` no `build_condutor.py` faz a versão branca. `condutor_relevo.jpg.import` tem `compress/normal_map=1`, posto à mão. O da Famel fica como estava. Malha e osso não podem ter o mesmo nome, porque o Godot muda o do osso. Num carro novo corre `testar.py condutor` e vê `--teste=condutor fotos ID` e `filme ID 2`. Várias corridas ao mesmo tempo precisam cada uma do seu `XDG_DATA_HOME`, senão baralham a gravação.
+- **BMW 118d F20** (`build_f20.py`, cerca de 1 minuto; `SEM=1` salta o habitáculo): é o carro do dono do projeto, medido em duas fotografias dele e seis da Wikimedia. Os mesmos pontos marcados em todas deram a posição das câmaras e a forma da carroçaria, com cerca de 5 mm de erro. As medidas do guião estão na altura de série; `H` é o quanto está rebaixado (38 mm). `obliquo` e `pousa` recortam e pousam peças vistas de um ângulo, para os faróis e farolins que dobram a esquina. `_acha`, `_lado` e `_cima` são próprios: os de `carroca.py` só procuram até aos 2,10 m e este chega aos 2,20. As jantes de origem são as BBS LM de 18 com pneu 225/40; o disco e a pinça ficam mais para dentro do que nos outros carros, porque os raios são fundos. Os anéis dos faróis são `luz_dia`, sempre acesos. O habitáculo é o do `serie1` com o ecrã solto e costuras escuras (`_f20` em `interiores.py`). A matrícula verdadeira não entra em lado nenhum.
+- A cor "Cinzento mineral" (índice 13) é a de origem do F20.
