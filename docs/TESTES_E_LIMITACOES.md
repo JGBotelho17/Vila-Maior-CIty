@@ -1,4 +1,4 @@
-# Alterações para a 0.42 (31/12/2026): missões das oficinas, quatro trabalhos, sítios reais e BMW F20
+# Versão 0.42 (31/12/2026): missões das oficinas, quatro trabalhos, sítios reais, BMW F20 e Jardim Bar
 **O mapa muda**: o da 0.41 não serve. Falta fazer a versão e publicar o mapa.
 
 **Mudou**
@@ -7,6 +7,7 @@
 - Nomes de bombas, stands e oficinas; Simão com as funções do Socipais; o Zé sem peças exteriores; Cardoso atrás da Helar; Jaimito novo; oficina da Zona Industrial noutro pavilhão.
 - Radares: Rua do Padrão, em frente à escola, e N222 logo a seguir a Sousanil. A placa de aviso segue agora a rua pelos troços seguintes.
 - O Civic muda de cor e volta à pintura de origem de graça. BMW 118d F20 novo (ver em baixo).
+- Jardim Bar (pedido 20): senhora do café, finos e operação stop. O fino pede-se também no Ritual e no Docinho, onde aparece logo na mesa.
 - Mapa: `tools/negocios.py` (lojas de peças, restaurantes, churrasqueiras, Cepsa, BP de Guisande, casa do Jorge, CTT, campo do Vale), O Quim da Rampinha refeito, casas e muros das ruas de Gião e de Lobão à volta das escolas.
 
 **Testado em Windows, RTX 3060 Ti, com o mapa da 0.41:** `turnos` (todas as partes), `jogo fluxo garagem ficha ecras guia volta teclas canidio saltar eventos esplanada parque gravacao_antiga gravacao_036`, `rota 60 1`, `policia lista`, `locais bombas pinturas`, e a condução e peças do A 180. Resultado do mapa novo: ver a secção seguinte.
