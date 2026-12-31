@@ -1,7 +1,7 @@
 class_name Efeitos extends Node3D
 ## Marcas de pneus (um so MultiMesh reciclado), fumo e po (4 emissores) e amolgadelas na carrocaria.
 const MAX := 1600
-var p; var mm := MultiMesh.new(); var ix := 0; var ant: Array = [null, null, null, null]; var na_lomba := [false, false]; var abanos := 0; var fumo: Array[GPUParticles3D] = []; var preto: GPUParticles3D; var preto_k := 0.0; var malha: MeshInstance3D; var orig: ArrayMesh; var dados: Array = []; var chapa: ArrayMesh; var extra: MeshInstance3D; var extra_orig: ArrayMesh; var extra_dados: Array = []; var tarefa := -1; var fila: Array = []; var pronto := false; var t_mossa := 0.0
+var p; var mm := MultiMesh.new(); var ix := 0; var ant: Array = [null, null, null, null]; var na_lomba := [false, false]; var abanos := 0; var fumo: Array[GPUParticles3D] = []; var preto: GPUParticles3D; var preto_k := 0.0; var _rasto := 0.0; var _t_rasto := 0.0; var malha: MeshInstance3D; var orig: ArrayMesh; var dados: Array = []; var chapa: ArrayMesh; var extra: MeshInstance3D; var extra_orig: ArrayMesh; var extra_dados: Array = []; var tarefa := -1; var fila: Array = []; var pronto := false; var t_mossa := 0.0
 var bola := []; var abre := []      # imagem e crescimento das bolas do fumo preto: normal e forte
 
 func preparar(principal) -> void:
@@ -64,7 +64,8 @@ func _preto(c: Carro, dt: float, q: int) -> void:
 	if az > 0 and q > 0 and c.motor_ligado: k = az * (.12 + .5 * c.acel * (1 - .6 * smoothstep(8, 20, absf(c.vel))))      # motor a dois tempos: queima oleo com a gasolina
 	preto_k = lerpf(preto_k, k, 1 - exp(-dt / (.06 if k > preto_k else .18))); preto.emitting = preto_k > .06
 	var anda := smoothstep(3, 14, absf(c.vel)) if forte else 0.0      # a andar as bolas espalham-se: duram mais sem se amontoarem no ecra
-	if forte: preto.lifetime = lerpf(1.7, 3.4, anda); var pm: ParticleProcessMaterial = preto.process_material; pm.scale_min = lerpf(.3, 1.2, anda); pm.scale_max = lerpf(.65, 2.1, anda)
+	_rasto = maxf(anda, _rasto if _t_rasto > 0 else move_toward(_rasto, 0, dt * 2)); _t_rasto = 3.4 if anda >= _rasto and anda > 0 else _t_rasto - dt      # ao travar, o que ja ficou na estrada continua a durar os 3 s
+	if forte: preto.lifetime = lerpf(1.7, 3.4, _rasto); var pm: ParticleProcessMaterial = preto.process_material; pm.scale_min = lerpf(.3, 1.2, anda); pm.scale_max = lerpf(.65, 2.1, anda)
 	if preto.emitting: preto.amount_ratio = clampf(preto_k, .1, 1) * (lerpf(72 / 110.0, 1, anda) if forte else 1.0); preto.global_transform = Transform3D(c.global_transform.basis.orthonormalized(), c.global_transform * c.v3("escape", Vector3(-.45, .2, 2.05)))
 
 # ------------------------------------------------------------------ amolgadelas: calculadas noutra thread, so quando ha embate

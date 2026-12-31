@@ -125,7 +125,7 @@ def predio(m, B, g, tel, lojas):
         caixa(D, f, .5, 8.3, 2.08, 2.3, 1.69, 1.7, (.55, .07, .08), 0, 'ft'); caixa(D, f, 8.75, 8.95, 0, 2.86, 0, .06, CREME2, 0, 'fed')
         janela(D, f, 9.3, .62, 2.5, 1.7, 'tapada'); porta(D, f, 12.05, 1.05, 2.4); caixa(D, f, 13.45, 13.65, 0, 2.86, 0, .06, CREME2, 0, 'fed'); caixa(D, f, L - 1.6, L - 1., .9, 1.5, 0, .1, (.70, .70, .68), .1)
         ang = round(math.atan2(f.n[0], f.n[1]), 3)
-        for u, v, k, w, extra in ((4.4, 3.42, 'cafe', 3.2, {}), (11.2, 2.52 + .02, 'moda', 4.2, {'tx': 'MODA CHIQUE LILISTORE', 'cor': [.05, .045, .05]})):
+        for u, v, k, w, extra in ((4.4, 3.42, 'cafe', 3.2, {'tx': 'DOCINHO', 'cor': [.35, .12, .07]}), (11.2, 2.52 + .02, 'moda', 4.2, {'tx': 'MODA CHIQUE LILISTORE', 'cor': [.05, .045, .05]})):
             a = f.p(u, v, 1.36 if k == 'cafe' else .14); m.props.append(dict(t='loja', k=k, x=round(a[0], 2), y=round(a[1], 2), z=round(a[2], 2), r=ang, w=w, **extra))
         for k in range(16):       # escada encostada a empena, a subir da rua para o patamar
             caixa(D, o, 1. + k * .29, 1.29 + k * .29, -.8, (k + 1) * 3.02 / 16, 0, 1.25, LAJE, 0, 'ftce')

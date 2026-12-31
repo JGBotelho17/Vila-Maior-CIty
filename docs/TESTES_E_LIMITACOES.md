@@ -1,3 +1,12 @@
+# Por juntar à próxima versão: fumo dos Golf, travão de estacionamento, cafés e bombas (31/12/2026)
+- Golf 3 com o fumo que o Golf IV tinha na 0.40.1. O Golf IV deita mais, mais escuro, com rasto de 3 s na estrada, e o corte de rotações toca mais alto. Travar depressa já não apaga o rasto.
+- "Veículo" em vez de "carro" nas mensagens que também aparecem de mota, incluindo a de cair ao rio.
+- Travão de estacionamento: tecla Z; no comando, o A seguro com o veículo parado. Aviso no mostrador. Solta-se ao arrancar e fica gravado.
+- Pausa para café também no Ritual e no Docinho. As bombas da Avenida do Eleito Local abastecem.
+- No mapa, só ao gerar de novo: a placa do café ao lado da Lilistore diz DOCINHO e as mesas do Ritual passam a ter tampo (o tubo não tinha tampa).
+- Testado em Linux, sem placa gráfica, com o mapa da 0.40: `completo`, 121 de 125. `choques`, `montagem` e `mota mundo xf17` passaram à segunda. `estadio` falha, e falha igual na 0.40.1 (sai 74 de 77 m). Testes novos: `parque` (ladeira de 22 %, três carros e a moto, 20 s sem se mexerem) e `esplanada cafes`.
+- Por ver: num PC com placa gráfica e com um comando verdadeiro; o volume do corte ao ouvido; as mesas e a placa no mapa novo. As missões não foram testadas, a pedido do dono do projeto.
+
 # Testes e limitações, versão 0.40.1 (31/12/2026)
 ## 0.40.1: 0.40 com a pausa no Jardim Bar e as teclas arrumadas
 - Junta o pedido 7 (Jardim Bar) à 0.40. O mapa é o da 0.40.

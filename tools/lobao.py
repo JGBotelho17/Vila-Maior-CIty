@@ -81,6 +81,8 @@ def _globos(D, x, z, y):
         for k in range(3): v = .17 * math.cos((k - 1) * .75); tubo(D, q, z, y + h - .15 + k * .1, y + h - .05 + k * .1, v, (.80, .80, .76), .4, 9)
 def _mesa(D, x, z, y, a, sombra):
     t = np.array([math.cos(a), math.sin(a)]); tubo(D, x, z, y, y + .72, .03, INOX, .6, 6); tubo(D, x, z, y + .72, y + .75, .38, (.62, .63, .64), .6, 12)
+    b = [(x + .38 * math.cos(k * math.pi / 6), y + .75, z + .38 * math.sin(k * math.pi / 6)) for k in range(13)]
+    for p, q in zip(b, b[1:]): face(D, [p, q, (x, y + .75, z), (x, y + .75, z)], (0, 1, 0), (.62, .63, .64, .6))       # tampo: o tubo nao tem tampa
     for k in range(4):
         d = np.array([math.cos(a + k * math.pi / 2), math.sin(a + k * math.pi / 2)]); p = np.array([x, z]) + d * .75; l = np.array([-d[1], d[0]]); r = Ref(p - l * .22, p + l * .22, y); s = 1 if r.n @ d > 0 else -1; caixa(D, r, 0, .44, .42, .46, -.21, .21, (.62, .63, .64), .5); caixa(D, r, 0, .44, .46, .84, *sorted((s * .18, s * .21)), (.62, .63, .64), .5)
         for u in (0, .41): [caixa(D, r, u, u + .03, 0, .42, o, o + .03, INOX, .6, 'fted') for o in (-.2, .17)]

@@ -46,6 +46,7 @@ Se correr lento, escolhe uma qualidade mais baixa em **Definições**. Num port�
 |---|---|
 | W A S D ou setas | Acelerar, travar, virar |
 | Espaço | Travão de mão |
+| Z | Travão de estacionamento; no comando, segura o A com o veículo parado |
 | E / Q | Subir / descer mudança |
 | G | Caixa automática ou manual |
 | C / V | Mudar de câmara / olhar para trás |

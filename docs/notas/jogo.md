@@ -17,14 +17,18 @@ Decidido: não se altera o carro no meio da estrada, cada oficina tem a sua espe
 ## Missões e GNR (`missoes.gd`, `perseguicao.gd`, `rebocado.gd`)
 Em pausa por decisão do dono do projeto. Sete missões; as do Mário das Casas dão a segunda garagem. Do Mário só se usa o nome próprio: nada de telefone, apelido ou empresa. Os carros da GNR têm de nascer separados, travar antes do jogador e voltar à rua se escorregarem.
 
-## Pausa no Jardim Bar (`esplanada.gd`)
-Pedida pelo dono do projeto: sair do carro, entrar a pé na esplanada, sentar, expresso e cigarro. Só pelo momento: sem prémio nem castigo. A pé só até 35 m da esplanada.
-- O sítio vem da placa "JARDIM BAR" do `mapa.json`; mesas, cadeiras e guarda repetem as medidas de `_jardim` em `tools/canedo.py`. Se mudares lá, muda aqui.
+## Pausa para café (`esplanada.gd`)
+Pedida pelo dono do projeto: sair do carro, entrar a pé na esplanada, sentar, expresso e cigarro. Só pelo momento: sem prémio nem castigo. A pé só até 35 m da esplanada. Há três: Jardim Bar (Canedo), Ritual (Lobão) e Docinho (Vila Maior, ao lado da Lilistore, mesas no separador).
+- Um café novo é mais uma entrada em `_sitios()`: placa, mesas e, se houver, piso levantado. Fica ativo o mais perto do carro. O teste `esplanada cafes` confirma que se chega a pé a todas as cadeiras.
+- O sítio vem da placa do `mapa.json`; mesas, cadeiras e guarda repetem as medidas de `_jardim` em `tools/canedo.py`, de `exteriores` em `tools/lobao.py` e da esplanada em `tools/locais.py`. Se mudares lá, muda aqui. O Docinho procura a placa pelo nome ou, num mapa antigo, pelo sítio.
 - As mesas e a guarda não têm colisão no mapa: são os retângulos `tapos`. O resto vem das colisões do mapa.
 - `principal._estado(false)` acaba sempre a pausa, para nenhum salto de sítio deixar a câmara na esplanada.
 - `carro.esvaziar()` esconde o condutor ou o piloto enquanto se anda a pé. `principal.comando` diz se o último aparelho usado foi o comando; `principal.dica()` troca "F para" por "X para".
 - Uma tecla nova entra em `_teclas()` (`principal.gd`), nunca lida à parte: assim o telemóvel cala-a quando se escreve e o teste `teclas` vê repetições.
 - Sons: `tools/build_cafe.py`, sintetizados, sem pacotes. Teste: `esplanada`; imagens com ecrã: `--teste=esplanada fotos PASTA`.
+
+## Bombas
+Uma bomba nova é uma linha em `BOMBAS` (`locais.gd`); sem `desenho` conta com a que o mapa já tem. As da Avenida do Eleito Local são `po_eleito`, debaixo da cobertura de `_posto` em `tools/eleito.py`.
 
 ## Multas (`policia.gd`)
 Cinco radares, 30 a 200 €; vermelho, 60 €. Sem multas em provas nem na fuga. Desliga-se em Definições.

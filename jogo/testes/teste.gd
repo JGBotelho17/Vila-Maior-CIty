@@ -672,6 +672,7 @@ func eventos(op) -> void: await load("res://testes/teste_eventos.gd").new().corr
 func policia(op) -> void: await load("res://testes/teste_policia.gd").new().correr(self, op)
 func portagens(op) -> void: await load("res://testes/teste_portagens.gd").new().correr(self, op)
 func esplanada(op) -> void: await load("res://testes/teste_esplanada.gd").new().correr(self, op)
+func parque(op) -> void: await load("res://testes/teste_parque.gd").new().correr(self, op)
 func teclas(op) -> void: await load("res://testes/teste_teclas.gd").new().correr(self, op)
 func locais(op) -> void: await load("res://testes/teste_locais.gd").new().correr(self, op)
 func pausa(op) -> void: await load("res://testes/teste_pausa.gd").new().correr(self, op)
@@ -1070,7 +1071,8 @@ func capota(_op) -> void:
 	p.carro.capota.mudar(); for i in 400: await get_tree().process_frame
 	ok("fecha outra vez", p.carro.capota.x == 0 and p.carro.mats.vidro.albedo_color.a == 1 and not p.carro.interior.visible)
 ## fumo preto: so nos carros que o tem, so perto do corte e com o pe a fundo, e nada na qualidade mais baixa
-func fumo(_op) -> void:
+func fumo(op) -> void:
+	if op.size() and op[0] == "fotos": await load("res://testes/teste_fumo.gd").new().fotos(self, op[1]); return
 	var p = principal; var f: Efeitos = p.efeitos; var bolas := {}
 	for id in ["golf", "golf3", "leon"]:
 		p.gar.atual = id; p.atualizar_carro(); var c: Carro = p.carro; c.motor_ligado = true; var tem: bool = id != "leon"; bolas[id] = f.preto.amount
@@ -1084,7 +1086,11 @@ func fumo(_op) -> void:
 	for v in [0.0, 25.0]:
 		g.vel = v; for i in 200: f._preto(g, 1 / 60.0, 2)
 		med.append([f.preto.amount * f.preto.amount_ratio, f.preto.lifetime])
-	ok("Golf IV: parado nao junta mais bolas, a andar deixa um rasto de mais de 3 s", med[0][0] < 73 and med[0][1] < 1.8 and med[1][1] > 3 and not f.preto.local_coords, med); g.vel = 0
+	ok("Golf IV: parado nao junta mais bolas, a andar deixa um rasto de mais de 3 s", med[0][0] < 73 and med[0][1] < 1.8 and med[1][1] > 3 and not f.preto.local_coords, med)
+	g.vel = 25; for i in 60: f._preto(g, 1 / 60.0, 2)
+	g.vel = 0; g.acel = 0; for i in 170: f._preto(g, 1 / 60.0, 2)
+	ok("Golf IV: parar depressa nao apaga o rasto", f.preto.lifetime > 3, f.preto.lifetime); for i in 300: f._preto(g, 1 / 60.0, 2)
+	ok("Golf IV: algum tempo depois de parar volta a nuvem curta", f.preto.lifetime < 1.8, f.preto.lifetime)
 	# tecla F: fuma enquanto esta carregada, mas so quando nao ha nada para aceitar
 	var tecla := func(v: bool): var e := InputEventKey.new(); e.physical_keycode = KEY_F; e.keycode = KEY_F; e.pressed = v; Input.parse_input_event(e)
 	p.jogar(); await passos(60); manda = false; var q0: int = p.d.qualidade; p.d.qualidade = 2

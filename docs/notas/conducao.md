@@ -36,3 +36,6 @@ A imagem para dentro do desenho; as tarefas e o som continuam. Nunca foi repetid
 - Trânsito: quem cede para antes da zona de cruzamento; quem contorna o jogador só volta à faixa depois de o passar.
 - "Illegal instruction" ao fazer imagens sem placa gráfica: apaga `~/.cache/mesa_shader_cache`, que é de outro processador.
 - Não apagues `threaded_cull_minimum_instances=65536` de `project.godot`: sem ela, em primeiras aberturas em DirectX 12, os fios do motor prendiam a imagem 50 a 200 ms, com "preparar" alto e "placa" baixo. Mede sempre em primeiras aberturas (`tools/medir`): ao reabrir o problema não aparece.
+
+## Travão de estacionamento
+`carro.parque`, também na moto: prende as rodas e desembraia. Tecla Z (`_parque` em `principal.gd`); no comando não sobrava nenhum botão, por isso é o A do travão de mão, seguro 0,6 s com o veículo parado, e um toque solta. Solta-se sozinho ao acelerar com uma mudança engatada; em `repor()` também. Fica gravado. Com a caixa automática o jogo já segurava o carro parado; com a manual não, e era por isso que descaía. Teste `parque`.

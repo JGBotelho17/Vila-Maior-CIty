@@ -118,6 +118,7 @@ o acelerador, sai mais de traseira e tens de ser tu a segurá-lo (o painel mostr
 TECLADO
 W A S D ou setas  acelerar, travar, virar (travar parado engata a marcha-atrás)
 Espaço            travão de mão
+Z                 travão de estacionamento, com o veículo parado; solta-se ao arrancar
 E / Q             subir / descer mudança      G  caixa automática / manual
 C                 mudar de câmara             V  olhar para trás
 Rato              rodar a câmara              L  luzes
@@ -134,7 +135,8 @@ N                 nitro, se o carro tiver
 X                 empinar, na moto
 T                 avançar a hora              F5 gravar
 F3                desempenho (FPS, GPU, CPU)  Esc menu
-COMANDO: gatilhos aceleram e travam, analógico esquerdo vira, A travão de mão,
+COMANDO: gatilhos aceleram e travam, analógico esquerdo vira, A travão de mão
+         (seguro com o veículo parado, puxa o travão de estacionamento; outro toque solta),
          LB/RB mudanças, Y câmara, cruzeta luzes e piscas, os dois gatilhos juntos queimam pneu,
          X aceita trabalhos e corridas, B telemóvel, Back repõe na estrada.
 

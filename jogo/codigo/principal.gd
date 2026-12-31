@@ -41,7 +41,7 @@ func _trocar_carro() -> void:
 	for c in hud.get_children():
 		if c is Velocimetro: c.carro = carro
 	if ant:
-		carro.repor(ant.global_position + Vector3(0, .25, 0), ant.global_rotation.y); carro.comb = carro.d.deposito * ant.comb / ant.d.deposito; carro.dist = ant.dist; carro.dano = ant.dano; carro.zonas = ant.zonas; carro.garrafa = ant.garrafa; carro.luz = ant.luz; remove_child(ant); ant.queue_free(); _cam(cam.modo, true); assentar()
+		carro.repor(ant.global_position + Vector3(0, .25, 0), ant.global_rotation.y); carro.comb = carro.d.deposito * ant.comb / ant.d.deposito; carro.dist = ant.dist; carro.dano = ant.dano; carro.zonas = ant.zonas; carro.garrafa = ant.garrafa; carro.luz = ant.luz; carro.parque = ant.parque; remove_child(ant); ant.queue_free(); _cam(cam.modo, true); assentar()
 	ajudas(); carro.pintar(gar.cor()); carro.por_jantes(gar.jante(), gar.jante_cor())
 func _assinatura() -> String: var m := gar.meu(); return "%s %d%d%d%d%d%d%d" % [gar.atual, m.motor, m.travoes, m.suspensao, m.pneus, m.get("centralina", 0), m.get("nitro", 0), m.get("detetor", 0)]
 ## depois de mexer na garagem: troca o carro se for preciso, senao so a pintura
@@ -126,7 +126,7 @@ func carregar(i: int) -> void:
 	var j := ler_espaco(i)
 	if j.is_empty(): return
 	var og: Array = j.get("origem", ORIGEM_08); j.p[0] += og[0] - mundo.info.origem_epsg3763[0]; j.p[2] -= og[1] - mundo.info.origem_epsg3763[1]      # o centro do mapa mudou depois da 0.8
-	_estado(false); var v := int(j.get("v", 1)); espaco = i; _ecra(menus, false); gar.ler(j.get("garagem", {meus = {vale = {}, estrela = {}}} if v == 2 else {meus = {vale = {}}})); atualizar_carro(); var ch: float = mundo.altura(j.p[0], j.p[2]); var al: float = ch + .1 if v < 4 and absf(j.p[1] - ch) < 4 else maxf(j.p[1], ch); carro.repor(Vector3(j.p[0], al + .2, j.p[2]), j.ry); carro.reparar(); efeitos.limpar(); carro.comb = clampf(j.comb, 0, carro.d.deposito); carro.dist = j.dist; carro.dano = j.dano; carro.zonas = [j.dano, j.dano, 0.0, 0.0] if not j.has("zonas") else j.zonas; hora = j.hora; trab.ler(j.get("trab", {}), v); await _carregar_zona(); transito.repovoar(); jogar(); _carros_saidos()
+	_estado(false); var v := int(j.get("v", 1)); espaco = i; _ecra(menus, false); gar.ler(j.get("garagem", {meus = {vale = {}, estrela = {}}} if v == 2 else {meus = {vale = {}}})); atualizar_carro(); var ch: float = mundo.altura(j.p[0], j.p[2]); var al: float = ch + .1 if v < 4 and absf(j.p[1] - ch) < 4 else maxf(j.p[1], ch); carro.repor(Vector3(j.p[0], al + .2, j.p[2]), j.ry); carro.parque = j.get("parque", false) == true; carro.reparar(); efeitos.limpar(); carro.comb = clampf(j.comb, 0, carro.d.deposito); carro.dist = j.dist; carro.dano = j.dano; carro.zonas = [j.dano, j.dano, 0.0, 0.0] if not j.has("zonas") else j.zonas; hora = j.hora; trab.ler(j.get("trab", {}), v); await _carregar_zona(); transito.repovoar(); jogar(); _carros_saidos()
 ## carros que deixaram de haver no jogo: entrega o dinheiro e explica o que aconteceu
 func _carros_saidos() -> void:
 	if gar.saidos.is_empty(): return
@@ -139,7 +139,7 @@ func avancar_hora(h: float) -> void:
 
 # ------------------------------------------------------------------ controlos
 func _teclas() -> void:
-	var T := {acel = [KEY_W, KEY_UP], trava = [KEY_S, KEY_DOWN], esq = [KEY_A, KEY_LEFT], dir = [KEY_D, KEY_RIGHT], mao = [KEY_SPACE], sobe = [KEY_E, KEY_SHIFT], desce = [KEY_Q, KEY_CTRL], camara = [KEY_C], luzes = [KEY_L], pisca_e = [KEY_COMMA], pisca_d = [KEY_PERIOD], quatro = [KEY_H], buzina = [KEY_B], repor = [KEY_R], mapa = [KEY_M], caixa = [KEY_G], hora = [KEY_T], fps = [KEY_F3], gravar = [KEY_F5], motor = [KEY_I], tras = [KEY_V], tracao = [KEY_K], nitro = [KEY_N], aceitar = [KEY_F], capota = [KEY_P], empinar = [KEY_X]}
+	var T := {acel = [KEY_W, KEY_UP], trava = [KEY_S, KEY_DOWN], esq = [KEY_A, KEY_LEFT], dir = [KEY_D, KEY_RIGHT], mao = [KEY_SPACE], sobe = [KEY_E, KEY_SHIFT], desce = [KEY_Q, KEY_CTRL], camara = [KEY_C], luzes = [KEY_L], pisca_e = [KEY_COMMA], pisca_d = [KEY_PERIOD], quatro = [KEY_H], buzina = [KEY_B], repor = [KEY_R], mapa = [KEY_M], caixa = [KEY_G], hora = [KEY_T], fps = [KEY_F3], gravar = [KEY_F5], motor = [KEY_I], tras = [KEY_V], tracao = [KEY_K], nitro = [KEY_N], aceitar = [KEY_F], capota = [KEY_P], parque = [KEY_Z], empinar = [KEY_X]}
 	var B := {mao = JOY_BUTTON_A, sobe = JOY_BUTTON_RIGHT_SHOULDER, desce = JOY_BUTTON_LEFT_SHOULDER, camara = JOY_BUTTON_Y, luzes = JOY_BUTTON_DPAD_UP, pisca_e = JOY_BUTTON_DPAD_LEFT, pisca_d = JOY_BUTTON_DPAD_RIGHT, quatro = JOY_BUTTON_DPAD_DOWN, buzina = JOY_BUTTON_LEFT_STICK, repor = JOY_BUTTON_BACK, tras = JOY_BUTTON_RIGHT_STICK, aceitar = JOY_BUTTON_X}
 	for k in T:
 		InputMap.add_action(k, .05)
@@ -175,6 +175,7 @@ func _unhandled_input(e: InputEvent) -> void:
 	if e.is_action_pressed("caixa"): d.auto = not d.auto; carro.auto = d.auto; dizer("Caixa automática" if d.auto else "Caixa manual: E sobe, Q desce"); guardar_def()
 	if e.is_action_pressed("tracao"): d.tc = not d.tc; ajudas(); guardar_def(); dizer("Controlo de tração ligado" if d.tc else "Controlo de tração desligado: veículo livre")
 	if e.is_action_pressed("capota") and carro.capota: dizer(carro.capota.mudar()); if gar.emprestado.is_empty(): gar.meu().aberta = carro.capota.aberta
+	if e.is_action_pressed("parque"): _parque(not carro.parque)
 	if e.is_action_pressed("motor"): carro.motor_ligado = not carro.motor_ligado
 	if e.is_action_pressed("hora"): avancar_hora(fmod(hora + 1.0, 24.0)); dizer("%02d:%02d" % [int(hora), int(fmod(hora, 1) * 60)])
 	if e.is_action_pressed("fps"): fps_v = not fps_v; fps_l.visible = fps_v
@@ -237,6 +238,20 @@ func _sitio_livre(v: Provas, i: int) -> int:
 	return i
 
 var _ni := false
+## travao de estacionamento: tecla Z, ou o A do comando seguro com o carro parado. Solta-se com a mesma tecla, com um toque no A ou ao arrancar
+const T_PARQUE := .6; var _seguro := 0.0; var _a_antes := false
+func _parque(v: bool) -> void:
+	if v and carro.linear_velocity.length() > 1.5: dizer("Para o veículo para puxares o travão de estacionamento"); return
+	carro.parque = v; dizer("Travão de estacionamento puxado" if v else "Travão de estacionamento solto")
+	if not v: som.toque("travao_mao", .2)
+func _parque_comando(dt: float) -> void:
+	var a := Input.is_action_pressed("mao") and Input.is_joy_button_pressed(0, JOY_BUTTON_A); var novo := a and not _a_antes; _a_antes = a
+	if not a: _seguro = 0
+	elif novo and carro.parque: _parque(false); _seguro = -INF      # este toque so solta: para voltar a prender e preciso carregar outra vez
+	elif carro.linear_velocity.length() > .6 or carro.alvo_acel > .1: _seguro = minf(_seguro, 0)
+	elif not carro.parque:
+		_seguro += dt
+		if _seguro >= T_PARQUE: _parque(true)
 func _conduzir(dt: float) -> void:
 	if teste and teste.manda or esplanada.ativa(): return
 	var a := Input.get_action_strength("acel"); var t := Input.get_action_strength("trava"); var s := Input.get_action_strength("dir") - Input.get_action_strength("esq"); carro.mao = 1.0 if Input.is_action_pressed("mao") else 0.0; carro.buzina = Input.is_action_pressed("buzina")
@@ -252,6 +267,8 @@ func _conduzir(dt: float) -> void:
 		elif a > .1 and carro.mudanca == -1 and carro.vel > -.6: carro.mudanca = 1
 		if carro.mudanca == -1: var x := a; a = t; t = x
 	if carro.auto and a < .02 and absf(carro.vel) < .4: t = maxf(t, .35)      # segura o carro parado (auto-hold)
+	_parque_comando(dt)
+	if carro.parque and a > .3 and carro.mudanca != 0 and carro.motor_ligado and carro.comb > 0: _parque(false)      # arrancar solta-o, para ninguem ficar preso
 	carro.alvo_acel = a; carro.alvo_trav = t; carro.guiar(s, dt, absf(Input.get_joy_axis(0, JOY_AXIS_LEFT_X)) > .06)
 
 # ------------------------------------------------------------------ camaras
@@ -309,7 +326,7 @@ func gravar() -> void:
 	if teste or no_inicio or trab.fase != "": return
 	var f := FileAccess.open(JOGO % espaco, FileAccess.WRITE); f.store_string(JSON.stringify(estado()))
 func estado() -> Dictionary:
-	var q := carro.global_position; var c := trab.missoes.estado_carro(); return {v = 4, quando = int(Time.get_unix_time_from_system()), p = [q.x, q.y, q.z], origem = mundo.info.origem_epsg3763, ry = carro.global_rotation.y, comb = c.comb, dist = c.dist, dano = c.dano, zonas = c.zonas, garagem = gar.guardar(), hora = hora, trab = trab.guardar()}.duplicate(true)
+	var q := carro.global_position; var c := trab.missoes.estado_carro(); return {v = 4, quando = int(Time.get_unix_time_from_system()), p = [q.x, q.y, q.z], origem = mundo.info.origem_epsg3763, ry = carro.global_rotation.y, comb = c.comb, dist = c.dist, dano = c.dano, zonas = c.zonas, parque = carro.parque, garagem = gar.guardar(), hora = hora, trab = trab.guardar()}.duplicate(true)
 func ler_espaco(i: int) -> Dictionary:
 	var f := JOGO % i
 	if not FileAccess.file_exists(f): 
