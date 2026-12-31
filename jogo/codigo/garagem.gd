@@ -1,7 +1,7 @@
 class_name Garagem extends RefCounted
 ## Carros a venda, carros do jogador, melhorias, pintura e nivel de reputacao. Nao desenha nada: o menu e a fisica leem daqui.
 const W176 := "res://carros/w176"; const SUPRA := "res://carros/supra"; const GOLF3 := "res://carros/golf3"; const LEON := "res://carros/leon"; const R34 := "res://carros/r34"; const M2 := "res://carros/m2"; const CLIO := "res://carros/clio"; const LANCIA := "res://carros/lancia"; const PUNTO := "res://carros/punto"; const GOLF := "res://carros/golf"; const S2000 := "res://carros/s2000"; const CORSAA := "res://carros/corsaa"; const SERIE1 := "res://carros/serie1"; const CANIDIO := "res://carros/canidio"; const MINI := "res://carros/mini"; const POLO := "res://carros/polo"; const KTM := "res://carros/ktm"; const XF17 := "res://carros/xf17"
-## 'fixa' e a cor de base de um carro com pintura unica, que nao se pode mudar. 'origem' e uma pintura especial que se pode trocar e a que se pode voltar (cor -1). 'muda' substitui valores de dados.json; 'fator' multiplica-os. Assim cada carro novo sao so alguns numeros.
+## 'fixa' e a cor de base de um carro com pintura unica, que nao se pode mudar. 'muda' substitui valores de dados.json; 'fator' multiplica-os. Assim cada carro novo sao so alguns numeros.
 const CARROS := [
 	{id = "vale", n = "Mercedes A180 1.5 dCi", pasta = W176, preco = 8000, nivel = 2, txt = "Tração dianteira, 122 cv a gasóleo. Dócil e económico: o carro de todos os dias."},
 	{id = "clio", n = "Renault Clio 1.2 16V", pasta = CLIO, preco = 1500, nivel = 1, txt = "Clio 2 de três portas, 75 cv. Leve e barato, para aprender as ruas."},
@@ -75,7 +75,7 @@ func comprar_garagem(id: String, dinheiro: int) -> int:
 	return -1
 func pintura_fixa() -> bool: return ficha(atual).has("fixa")
 func cor() -> Color: return ficha(atual).fixa if pintura_fixa() else ficha(atual).origem if de_origem() else CORES[clampi(int(meu().cor), 0, CORES.size() - 1)][1]
-## com a pintura especial com que o carro veio (o Civic branco, laranja e verde)
+## com a pintura especial com que o carro veio (o Civic branco, laranja e verde). 'origem', na ficha, e uma pintura que se pode trocar e a que se volta de graca (cor -1)
 func de_origem() -> bool: return ficha(atual).has("origem") and int(meu().cor) < 0
 ## numeros finais do carro: base + variante + melhorias
 static func dados(id: String, m := {}) -> Dictionary:
