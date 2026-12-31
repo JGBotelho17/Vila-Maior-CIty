@@ -224,7 +224,7 @@ func _atendeu() -> void:
 	match o:
 		"dealer": ir("dealer")
 		"reboque":
-			if absf(p.carro.vel) > 2: p.dizer("Para o carro antes de chamares o reboque"); return
+			if absf(p.carro.vel) > 2: p.dizer("Para o veículo antes de chamares o reboque"); return
 			if tr.fase != "" or tr.missoes.perseguicao.ativa(): p.dizer("Agora o reboque não consegue chegar aí"); return
 			var b := tr.bomba_perto(); if b.size(): abrir(false); tr._servico({t = "posto", reboque = true, preco = b.preco, bomba = b.m, dist = b.d})
 		_:

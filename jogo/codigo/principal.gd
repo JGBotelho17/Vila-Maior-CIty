@@ -173,13 +173,13 @@ func _unhandled_input(e: InputEvent) -> void:
 	if e.is_action_pressed("pisca_d"): carro.pisca = 0 if carro.pisca == 1 else 1
 	if e.is_action_pressed("quatro"): carro.pisca = 0 if carro.pisca == 2 else 2
 	if e.is_action_pressed("caixa"): d.auto = not d.auto; carro.auto = d.auto; dizer("Caixa automática" if d.auto else "Caixa manual: E sobe, Q desce"); guardar_def()
-	if e.is_action_pressed("tracao"): d.tc = not d.tc; ajudas(); guardar_def(); dizer("Controlo de tração ligado" if d.tc else "Controlo de tração desligado: carro livre")
+	if e.is_action_pressed("tracao"): d.tc = not d.tc; ajudas(); guardar_def(); dizer("Controlo de tração ligado" if d.tc else "Controlo de tração desligado: veículo livre")
 	if e.is_action_pressed("capota") and carro.capota: dizer(carro.capota.mudar()); if gar.emprestado.is_empty(): gar.meu().aberta = carro.capota.aberta
 	if e.is_action_pressed("motor"): carro.motor_ligado = not carro.motor_ligado
 	if e.is_action_pressed("hora"): avancar_hora(fmod(hora + 1.0, 24.0)); dizer("%02d:%02d" % [int(hora), int(fmod(hora, 1) * 60)])
 	if e.is_action_pressed("fps"): fps_v = not fps_v; fps_l.visible = fps_v
 	if e.is_action_pressed("gravar"): gravar(); dizer("Progresso gravado")
-	if e.is_action_pressed("aceitar"):      # F: ao pe do Jardim Bar sai do carro; depois o que houver para aceitar; sem nada, faz fumo no Golf IV enquanto estiver carregada
+	if e.is_action_pressed("aceitar"):      # F: ao pe do Jardim Bar sai do carro; depois o que houver para aceitar; sem nada, faz fumo nos carros com fumo_preto enquanto estiver carregada
 		if esplanada.pode_sair(): esplanada.sai()
 		elif trab.ha_que_aceitar() or carro.d.get("fumo_preto", 0.0) <= 0: trab.aceitar()
 		elif d.qualidade == 0: dizer("Na qualidade Baixa não há fumo")
@@ -218,10 +218,10 @@ func _repor_estrada(de := Vector3.INF) -> void:
 	var e := mundo.estrada_proxima(carro.global_position if de == Vector3.INF else de, 90.0)
 	var v: Provas = trab.prova
 	if trab.fase == "prova" and v.pc.size() > 1:      # numa prova volta ao percurso, virado para o sentido certo
-		var i := clampi(v.prog.bsearch(minf(v.progresso_jogador(), v.pc_s[v.prox] - 8)), 0, v.pc.size() - 2); i = _sitio_livre(v, i); e = mundo.estrada_proxima(v.pc[i], 20); if e.size(): e.dir = (v.pc[i + 1] - v.pc[i]).normalized(); carro.repor(v.pc[i] + Vector3(0, .35, 0), atan2(-e.dir.x, -e.dir.z)); dizer("Carro reposto no percurso"); return
+		var i := clampi(v.prog.bsearch(minf(v.progresso_jogador(), v.pc_s[v.prox] - 8)), 0, v.pc.size() - 2); i = _sitio_livre(v, i); e = mundo.estrada_proxima(v.pc[i], 20); if e.size(): e.dir = (v.pc[i + 1] - v.pc[i]).normalized(); carro.repor(v.pc[i] + Vector3(0, .35, 0), atan2(-e.dir.x, -e.dir.z)); dizer("Veículo reposto no percurso"); return
 	if e.is_empty(): var p: Array = mundo.info.partida; carro.repor(Vector3(p[0], p[1], p[2]), p[3]); return
 	var dr: Vector3 = e.dir; if dr.dot(-carro.global_transform.basis.z) < 0: dr = -dr
-	var lado := dr.cross(Vector3.UP).normalized(); var q: Vector3 = e.p + lado * float(mundo.estradas[e.i].w) * (0.0 if mundo.estradas[e.i].o else .25); carro.repor(q + Vector3(0, .35, 0), atan2(-dr.x, -dr.z)); dizer("Carro reposto na estrada")
+	var lado := dr.cross(Vector3.UP).normalized(); var q: Vector3 = e.p + lado * float(mundo.estradas[e.i].w) * (0.0 if mundo.estradas[e.i].o else .25); carro.repor(q + Vector3(0, .35, 0), atan2(-dr.x, -dr.z)); dizer("Veículo reposto na estrada")
 
 ## ponto do percurso sem nenhum carro em cima: procura 40 m para a frente (nunca alem da passagem seguinte) e depois 40 m para tras
 func _sitio_livre(v: Provas, i: int) -> int:
@@ -403,7 +403,7 @@ func _physics_process(dt: float) -> void:
 		virado = virado + dt if carro.global_transform.basis.y.y < .45 and carro.linear_velocity.length() < 2 else 0.0
 		if virado > 2.5 and not trab.fase in ["contagem", "luzes"]: virado = 0; corte(); _repor_estrada()
 		if mundo.no_rio(carro.global_position):
-			if not trab.fase in ["contagem", "luzes"]: corte(); _repor_estrada(_seco); dizer("O carro caiu ao rio e voltou à estrada")
+			if not trab.fase in ["contagem", "luzes"]: corte(); _repor_estrada(_seco); dizer("O veículo caiu ao rio e voltou à estrada")
 		elif mundo.superficie(int(carro.global_position.x), int(carro.global_position.z)) in [1, 2]: _seco = carro.global_position
 		if carro.global_position.y < mundo.altura(carro.global_position.x, carro.global_position.z) - 3 or not mundo.no_mapa(carro.global_position.x, carro.global_position.z, 12): dizer("Limite do mapa"); var dentro := mundo.para_dentro(Vector2(carro.global_position.x, carro.global_position.z), 28); carro.global_position = Vector3(dentro.x, carro.global_position.y, dentro.y); _repor_estrada()
 
