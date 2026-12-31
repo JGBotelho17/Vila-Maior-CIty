@@ -34,8 +34,12 @@ TELH_D = Polygon(F((1350, 655), (1080, 885), (1415, 1295), (1612, 1128))); CORPO
 ROSA = Polygon(F((470, 1112), (738, 905), (935, 1155), (718, 1440))); LOTE_R = Polygon(F((320, 1055), (485, 940), (625, 883), (700, 883), (762, 922), (988, 1245), (628, 1496)))
 MURO_D = F((862, 688), (1170, 432)); MURO_M = F((893, 838), (940, 930), (1035, 1015), (1130, 1130), (1270, 1310)); LOTE_D = Polygon(F((862, 688), (1185, 420), (1260, 395), (1365, 478), (1390, 640), (1430, 700), (1650, 1100), (1440, 1330), (1270, 1310), (1130, 1130), (1035, 1015), (940, 930), (893, 838))); PATIO_D = Polygon(F((862, 688), (1185, 420), (1260, 395), (1365, 478), (1390, 640), (1430, 700), (1100, 930), (1035, 1015), (940, 930), (893, 838)))
 SALM, TIJ = (.62, .33, .25), (.42, .12, .09)
+# ---- estacionamento ao longo da N222, a poente do bar: baia em alcatrao, passeio estreito e muro de blocos com o pinhal por tras
+K = lambda *p: X(*[(-1005 + x * .08, 500 + z * .08) for x, z in p])
+PARQUE = K((-228, 280), (-196, 280), (0, 338), (170, 377), (330, 424), (510, 475), (716, 527)); PARQ_G = Polygon([*PARQUE, *K((758, 462), (300, 330), (0, 230), (-228, 170))]); APRON = Polygon(K((716, 531), (758, 440), (850, 465), (800, 562)))
 NOMES = ('bar75', 'cozinha75', 'bege75', 'dias', 'pt_dias', 'rosa_dias')
 
+LOTE_NORTE = Point(X((-985, 505))[0])
 def feito(m): return dentro(m, LOTE) and dentro(m, LOTE_D)
 def _y(m, p): return float(m.bil(m.H, np.array([p[0]]), np.array([p[1]]))[0])
 _cor = lambda c: lambda v: (*c, 0)
@@ -51,11 +55,13 @@ def estradas(m, roads, parte):
     j = X((-1727, 321))[0]; r = perto('Rua do Moliceiro', j, 4); r.w = r.wantes = 5.6; m.locais._mexe(r, np.interp(np.hypot(*(r.xz - j).T), (2, 8, 18, 36), (0, .95, .95, 0))[:, None] * np.array([-.83, .55]))
 def pavimento(m):
     if not feito(m): return
-    m.RU[1] = shapely.union_all([m.RU[1].difference(CORTE), ASFALTO]).difference(LOTE_D).buffer(0); m.RU[2] = m.RU[2].difference(ASFALTO); m.RU[3] = m.RU[3].difference(ASFALTO); m.SEM_MARCAS = CORTE
+    m.RU[1] = shapely.union_all([m.RU[1].difference(CORTE), ASFALTO]).difference(LOTE_D).buffer(0); m.RU[2] = m.RU[2].difference(ASFALTO); m.RU[3] = m.RU[3].difference(ASFALTO); m.SEM_MARCAS = getattr(m, 'SEM_MARCAS', Polygon()).union(CORTE)
+    m.RU[1] = m.RU[1].union(PARQ_G.difference(LOTE)).buffer(0)
 def passeios(m):
     if not feito(m): return Polygon()
-    return shapely.union_all([LineString(MURO).buffer(2.6).intersection(CORTE.buffer(6)), LineString(MURO_M[:3]).buffer(.4)]).difference(shapely.union_all([LOTE, ASFALTO, LOTE_D]))
-def limpo(): return shapely.union_all([LOTE.buffer(.5), LOTE_D, PT.buffer(.5), LOTE_R, BEGE, CORTE.intersection(ASFALTO.buffer(1.5))])
+    return shapely.union_all([LineString(MURO).buffer(2.6).intersection(CORTE.buffer(6)), LineString(MURO_M[:3]).buffer(.4), PARQ_G.buffer(1.7, join_style=2).difference(m.RALL).intersection(LineString(PARQUE).buffer(2., cap_style=2)), APRON.difference(m.RALL)]).difference(shapely.union_all([LOTE, ASFALTO, LOTE_D]))
+def rebaixos(m): return [APRON] if feito(m) else []       # rampa em blocos do portao ao lado do parque
+def limpo(): return shapely.union_all([PARQ_G.buffer(2.6), APRON.buffer(.3), LOTE.buffer(.5), LOTE_D, PT.buffer(.5), LOTE_R, BEGE, CORTE.intersection(ASFALTO.buffer(1.5))])
 def edificios(m, bld):
     if not feito(m): return
     m.centro.troca(m, bld, shapely.union_all([SALA, COZ, BEGE, *MESAS_Q]), ((SALA, 'bar75', (170, 172, 172)), (COZ, 'cozinha75', (110, 110, 108)), (BEGE, 'bege75', (150, 100, 80)))); m.centro.troca(m, bld, shapely.union_all([TELH_D, PT, LOTE_R]), ((TELH_D, 'dias', (150, 100, 82)), (PT, 'pt_dias', (120, 118, 110)), (ROSA, 'rosa_dias', (84, 84, 88))))
@@ -212,6 +218,18 @@ def _murog(m, pts, h=.62, alto=.42):
         barra(0, .05, r.L, .05); barra(0, alto, r.L, alto, .02)
         for k in range(n): x0, x1 = r.L * k / n, r.L * (k + 1) / n; barra(x0, 0, x0, alto + .05); barra(x0, .05, x1, alto); barra(x0, alto, x1, .05)
 def _pilar(m, p, h=1.35, cor=BRANCO, e=.24): r = Ref(p - np.array([e, 0]), p + np.array([e, 0]), _y(m, p)); caixa(m.chunks[m.cid(*p)]['muro_reboco'], r, 0, 2 * e, -.6, h, -e, e, cor, .1, 'fcted')
+def _parque(m):
+    """Parque do bar: lancil, muro de blocos a vista e carros ao alto, de frente para o muro. Na realidade os lugares nao estao riscados."""
+    import entradas
+    entradas.guia(m, LineString(PARQUE).buffer(3).union(APRON.buffer(1))); f = LineString(PARQUE[1:]); w = f.parallel_offset(1.85, 'right', join_style=2); w = w if w.distance(LOTE_NORTE) > f.distance(LOTE_NORTE) else f.parallel_offset(1.85, 'left', join_style=2)
+    for l in m.lines(w.difference(m.RALL.intersection(w.buffer(9)).buffer(.3)).difference(APRON)): l.length > 1 and m.wall_line(np.array(l.coords), 1.05, 'muro_reboco', (.50, .50, .47), .2, acab=.5)
+    rng = np.random.default_rng(75); m.OCUPADO.append(PARQ_G.buffer(1.8)); L = f.length
+    for s in np.arange(4., L - 3, 2.75):
+        if rng.random() > .42: continue
+        p = np.array(f.interpolate(s).coords[0]); q = np.array(f.interpolate(min(s + 1, L)).coords[0]); t = (q - p) / math.dist(p, q); n = np.array([t[1], -t[0]]); n = n if n[1] < 0 else -n; c = p + n * 2.75
+        if any(r.g.distance(Point(p + n * 5.2)) < r.w / 2 + .1 for r in m.roads): continue
+        e = 1 if rng.random() < .75 else -1; m.props.append(dict(t='carro', x=round(float(c[0]), 2), y=round(_y(m, c) + .05, 2), z=round(float(c[1]), 2), r=round(math.atan2(-n[0] * e, -n[1] * e) + rng.uniform(-.06, .06), 3), mod=int(rng.integers(4))))
+    p = K((735, 462))[0]; y = _y(m, p); D = m.chunks[m.cid(*p)]['detalhe']; tubo(D, *p, y - .2, y + 2.7, .03, INOX, .5, 6); r = Ref(p - [.3, 0], p + [.3, 0], y); caixa(D, r, 0, .6, 2.05, 2.65, -.05, -.03, (.03, .14, .48), .2, 'fctbed'); _placa(m, *r.p(.3, 2.35, -.06), -r.n, .5, .5, 'P', (.03, .14, .48))
 def _patio(m):
     _murog(m, MURO_D); _murog(m, MURO_M[:3]); murete(m, MURO_M[2], MURO_M[3], _y(m, MURO_M[3]) - 1, *(_y(m, p) + 1. for p in MURO_M[2:4]), SALM); murete(m, MURO_M[3], MURO_M[4], _y(m, MURO_M[4]) - 1, *(_y(m, p) + 1. for p in MURO_M[3:5]), SALM); [_pilar(m, p) for p in (MURO_D[0], MURO_D[1], MURO_M[0])]
     # portao cinzento recuado
@@ -237,6 +255,6 @@ def _patio(m):
     for a in c: D = m.chunks[m.cid(*a)]['detalhe']; y = _y(m, a) + .84; tubo(D, *a, y, y + .62, .022, BRANCO, .1, 4)
 def exteriores(m, CHAO):
     if not feito(m): return
-    _pinturas(m); _placas(m); _esplanada(m); _patio(m); via = lambda g: g.difference(shapely.union_all([m.RALL.intersection(g.buffer(5)).buffer(.1), m.BU.intersection(g.buffer(5)), m.SW.intersection(g.buffer(5))]))
+    _parque(m); _pinturas(m); _placas(m); _esplanada(m); _patio(m); via = lambda g: g.difference(shapely.union_all([m.RALL.intersection(g.buffer(5)).buffer(.1), m.BU.intersection(g.buffer(5)), m.SW.intersection(g.buffer(5))]))
     for g, k, c in ((LOTE, 0, 150), (PATIO_D, 0, 165), (LOTE_R, 170, 150)): CHAO += [(q, k, c) for q in m.polys(via(g)) if q.area > 1]
     m.OCUPADO += [LOTE, LOTE_D, LOTE_R]
