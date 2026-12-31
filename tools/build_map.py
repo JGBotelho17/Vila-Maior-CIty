@@ -138,6 +138,7 @@ for g, p in load('segment'):
         r.g = LineString(r.xz); roads.append(r)
 if CFG.get('larguras_estimadas', True): fidelidade.larguras(M_, roads); fidelidade.eixos(M_, roads)
 if locais.ativo(M_): locais.estradas(M_, roads)
+autoestradas.eixos(M_, roads)
 log(len(roads), 'trocos'); 
 key = {}; off = 0; allp = []
 for r in roads:
@@ -293,17 +294,20 @@ def ground_parts(r):
 for r in roads: r.gp = ground_parts(r)
 if locais.ativo(M_): jardins.estradas(M_, roads)
 TRANS = fidelidade.transicoes(M_, roads)
-def surf_union(s, grow=0): return unary_union([l.buffer(r.w / 2 + grow, quad_segs=5) for r in roads if r.surf == s for l in r.gp] + TRANS[s])
-RU = {}; RU[1] = surf_union(1)
+def surf_union(s, grow=0): return unary_union([autoestradas.piso(M_, r, l, grow) for r in roads if r.surf == s for l in r.gp] + TRANS[s])
+RU = {}; RU[1] = surf_union(1); autoestradas.oposta(M_, roads)
 _cheio = RU[1].buffer(2.2, quad_segs=4).buffer(-2.2, quad_segs=4)          # raios nas esquinas
 # o arredondamento tapava os separadores entre as duas faixas de uma avenida e fazia dela uma placa de asfalto de 20 m: fica de fora o que e comprido
 _ae = unary_union([l.buffer(r.w / 2 + 4) for r in roads if r.cls == 'motorway' for l in r.gp]); SEPAR = [q for q in polys(_cheio.difference(RU[1])) if q.area > 22 and not q.intersects(_ae)]
-SEPAR = unary_union(SEPAR); RU[1] = _cheio.difference(SEPAR); STATS['separadores_m2'] = round(SEPAR.area)
+SEPAR = unary_union(SEPAR); RU[1] = _cheio.difference(SEPAR).difference(autoestradas.meio(M_, roads).difference(RU[1])); STATS['separadores_m2'] = round(SEPAR.area)
 RU[2] = surf_union(2).difference(RU[1]); RU[3] = surf_union(3).difference(unary_union([RU[1], RU[2]]))
 if ilhas.ativo(M_): ilhas.pavimento(M_, roads); RU[2] = RU[2].difference(RU[1]); RU[3] = RU[3].difference(unary_union([RU[1], RU[2]]))
 if locais.ativo(M_): locais.pavimento(M_)
 RALL = unary_union(list(RU.values())); shapely.prepare(RALL)
-DECKS = unary_union([LineString(r.xz[max(i - 1, 0):i + 2]).buffer(r.w / 2 + .5) for r in roads for i in np.nonzero(r.deck)[0] if len(r.xz) > 1])
+def abas(r):
+    """Quanto o tabuleiro passa do alcatrao: nas autoestradas o lancil com a guarda e a grade, nas ruas o passeio."""
+    return getattr(r, 'passeio', None) or (1.3 if r.cls == 'motorway' else 1.55 if r.surf == 1 and r.w >= 5 else .45)
+DECKS = unary_union([LineString(r.xz[max(i - 1, 0):i + 2]).buffer(float(max(q.max() for q in autoestradas.lados(r, r.t[max(i - 1, 0):i + 2]))) + abas(r) + .05) for r in roads for i in np.nonzero(r.deck)[0] if len(r.xz) > 1])
 
 # ---------------------------------------------------------------- pavimento liso
 # Nos cruzamentos em ladeira e nas mudancas de inclinacao ficavam degraus de alguns centimetros, que a velocidade faziam o carro saltar.
@@ -524,22 +528,19 @@ for r in roads:
         for p_, q_ in ((0, 1), (-1, -2)):       # onde saiu um ramo, os dois tabuleiros que ficam encontram-se em angulo e deixavam uma fenda: avancam um pouco um por cima do outro
             if not r.deck[p_] or abs(s[p_] - r.t[p_]) > .01 or deg[r.v[p_]] < 2 or not cortes.junta(xz[p_]): continue
             u_ = (xz[p_] - xz[q_]) / math.dist(xz[p_], xz[q_]) * .8; k_ = 0 if p_ == 0 else len(s); s = np.insert(s, k_, s[p_] + (-.8 if p_ == 0 else .8)); y = np.insert(y, k_, y[p_] + (y[p_] - y[q_]) / math.dist(xz[p_], xz[q_]) * .8 - .004); xz = np.insert(xz, k_, xz[p_] + u_, 0); nu = np.insert(nu, 0 if p_ == 0 else len(nu), True)
-        _, nn = frame(xz); hwid = r.w / 2 + getattr(r, 'passeio', .45); Lp, Rp = xz + nn * hwid, xz - nn * hwid; DK.append(LineString(xz))
+        # borda de fora: nas autoestradas lancil, guarda cinzenta e grade azul; nas ruas passeio e grade azul. Entre os dois sentidos o tabuleiro vai ate ao meio, onde esta o separador (guardas.py)
+        _, nn = frame(xz); ab = abas(r); le, ld = autoestradas.lados(r, s); vao_ = np.interp(s, r.t, r.meio) if hasattr(r, 'meio') else np.full(len(s), 99.); junto = vao_ < guardas.JUNTAS
+        Lp, Rp = xz + nn * (ld + ab)[:, None], xz - nn * (le + np.where(junto, vao_ / 2 - .06, ab))[:, None]; DK.append(LineString(xz)); r.vaos = getattr(r, 'vaos', []) + [(float(s[0]), float(s[-1]))]
         for k_ in range(len(s) - 1):
             B = chunks[cid(*xz[k_])]       # cada pedaco no seu bloco: um viaduto comprido ficava sem piso solido longe do meio
             v = lambda P_, m_, dy: (P_[m_][0], y[m_] + dy, P_[m_][1]); q0, q1 = k_, k_ + 1
             uvw = ((Rp[q0][0], Rp[q0][1]), (Rp[q1][0], Rp[q1][1]), (Lp[q1][0], Lp[q1][1]), (Lp[q0][0], Lp[q0][1]))
             B['tabuleiro'].quad(v(Rp, q0, 0), v(Rp, q1, 0), v(Lp, q1, 0), v(Lp, q0, 0), (0, 1, 0), uv=uvw)
-            for P_, sg in ((Lp, 1), (Rp, -1)):
-                tira = any(noutra_faixa(r, P_[q0] + (P_[q1] - P_[q0]) * z_, y[q0] + (y[q1] - y[q0]) * z_) or noutra_faixa(r, (P_ - nn * sg * .22)[q0] * (1 - z_) + (P_ - nn * sg * .22)[q1] * z_, y[q0]) for z_ in (0, .5, 1)); sem_guarda += tira; tira = tira or hasattr(r, 'passeio') or nu[k_]; topo = 0 if tira else .85
-                o = nn[k_] * sg; n3 = np.array([o[0], 0, o[1]]); du = ((s[q0], 0), (s[q1], 0), (s[q1], 1.7), (s[q0], 1.7))
-                f = [v(P_, q0, -.95), v(P_, q1, -.95), v(P_, q1, topo), v(P_, q0, topo)]; f = f if sg < 0 else [f[1], f[0], f[3], f[2]]
-                B['betao'].quad(*f, n3, uv=du)
-                if tira: continue
-                I_ = P_ - nn * sg * .22; f = [(I_[q0][0], y[q0], I_[q0][1]), (I_[q1][0], y[q1], I_[q1][1]), (I_[q1][0], y[q1] + .85, I_[q1][1]), (I_[q0][0], y[q0] + .85, I_[q0][1])]
-                f = f if sg > 0 else [f[1], f[0], f[3], f[2]]; B['betao'].quad(*f, -n3, uv=du)
-                t_ = [(I_[q0][0], y[q0] + .85, I_[q0][1]), (I_[q1][0], y[q1] + .85, I_[q1][1]), v(P_, q1, .85), v(P_, q0, .85)]; t_ = t_ if sg > 0 else t_[::-1]
-                B['betao'].quad(*t_, (0, 1, 0), uv=du)
+            for P_, sg, la_ in ((Lp, 1, ld), (Rp, -1, le)):
+                o = nn[k_] * sg; du = ((s[q0], 0), (s[q1], 0), (s[q1], 1.7), (s[q0], 1.7)); dentro_ = sg < 0 and (junto[q0] or junto[q1]); E_ = xz + nn * (sg * (la_ + .3))[:, None]
+                tira = not dentro_ and any(noutra_faixa(r, Q_[q0] + (Q_[q1] - Q_[q0]) * z_, y[q0] + (y[q1] - y[q0]) * z_) for Q_ in (P_, E_) for z_ in (0, .5, 1)); sem_guarda += tira; tira = tira or dentro_ or hasattr(r, 'passeio') or nu[k_]
+                topo = 0 if tira else guardas.LANCIL[r.cls == 'motorway']; f = [v(P_, q0, -.95), v(P_, q1, -.95), v(P_, q1, topo), v(P_, q0, topo)]; B['betao'].quad(*(f if sg < 0 else [f[1], f[0], f[3], f[2]]), np.array([o[0], 0, o[1]]), uv=du)
+                if not tira: guardas.borda(M_, B, r, xz, nn * sg, la_, ab, y, s, q0, q1)
             B['betao'].quad(v(Lp, q0, -.95), v(Lp, q1, -.95), v(Rp, q1, -.95), v(Rp, q0, -.95), (0, -1, 0), uv=uvw)
         for t_ in np.arange(ta + 14, tb - 10, getattr(r, 'vao', 24)):       # pilares
             c = np.array([np.interp(t_, r.t, r.xz[:, 0]), np.interp(t_, r.t, r.xz[:, 1])]); yt = np.interp(t_, r.t, r.h) - .9; yb = bil(H, *c) - 1; rp = getattr(r, 'pilar', .8)
@@ -566,11 +567,11 @@ SEM_MARCAS = getattr(M_, 'SEM_MARCAS', Polygon())      # cruzamentos com pintura
 def strip(r, s0, s1, off_, wid, layer='marcas', col=(1, 1, 1, 1), dy=.045):
     if s1 - s0 < .15 or SEM_MARCAS.contains(Point(*[np.interp((s0 + s1) / 2, r.t, r.xz[:, k]) for k in (0, 1)])): return
     for c_, viés, meia in getattr(r, 'lombas', ()):       # as marcas param na pedra das lombas
-        c_ += off_ * viés
+        c_ += (0 if callable(off_) else off_) * viés
         if s0 < c_ + meia - 1e-6 and s1 > c_ - meia + 1e-6: strip(r, s0, min(s1, c_ - meia), off_, wid, layer, col, dy); strip(r, max(s0, c_ + meia), s1, off_, wid, layer, col, dy); return
     s = np.linspace(s0, s1, max(2, int((s1 - s0) / 1.6) + 1)); xz = np.c_[np.interp(s, r.t, r.xz[:, 0]), np.interp(s, r.t, r.xz[:, 1])]
     if not cabe(xz, 3): return
-    _, nn = frame(xz); a, b = xz + nn * (off_ - wid / 2), xz + nn * (off_ + wid / 2); dk = np.interp(s, r.t, r.deck.astype(float)) > .4
+    _, nn = frame(xz); of_ = np.broadcast_to(off_(s) if callable(off_) else off_, s.shape)[:, None]; a, b = xz + nn * (of_ - wid / 2), xz + nn * (of_ + wid / 2); dk = np.interp(s, r.t, r.deck.astype(float)) > .4
     yy = lambda q: np.where(dk, np.interp(s, r.t, r.h) + .055, bil(H, q[:, 0], q[:, 1]) + dy)
     n = len(s); v = np.empty((2 * n, 3)); v[0::2] = np.c_[a[:, 0], yy(a), a[:, 1]]; v[1::2] = np.c_[b[:, 0], yy(b), b[:, 1]]
     u = np.empty((2 * n, 2)); u[0::2] = np.c_[s, 0 * s]; u[1::2] = np.c_[s, 0 * s + wid]; o = np.arange(n - 1)[:, None] * 2
@@ -588,17 +589,18 @@ def spans(r, margin=2.5):
 def at(r, s): return np.array([np.interp(s, r.t, r.xz[:, 0]), np.interp(s, r.t, r.xz[:, 1])])
 def tang(r, s): d_ = at(r, min(s + 1, r.L)) - at(r, max(s - 1, 0)); return d_ / (np.linalg.norm(d_) + 1e-9)
 PRACAS = MultiPoint([(-115, 2167), (-2866, -2348), (-724, -647)]) if locais.ativo(M_) else MultiPoint(); VIAS_PRACA = [r for r in roads if r.cls == 'motorway' and PRACAS.distance(r.g) < 130] if locais.ativo(M_) else []      # Giao, Sandim e Canedo, as mesmas de portagens.gd
+VIAS_F = unary_union([autoestradas.piso(M_, r, r.g) for r in roads if hasattr(r, 'nf')]); shapely.prepare(VIAS_F)       # os dois sentidos das autoestradas, sem os ramos
 for r in roads:
     if r.surf != 1 or r.w < 5.4 and r.cls != 'motorway' and not getattr(r, 'linha_estreita', False): continue
     if r.cls == 'motorway':
-        for o_ in (r.w / 2 - 2.2, -(r.w / 2 - .5)):
+        if hasattr(r, 'nf'): autoestradas.marcas(M_, r, strip, VIAS_F); continue
+        for o_ in ((r.w / 2 - .5, -(r.w / 2 - 2.2)) if r.oneway else (r.w / 2 - .5, -(r.w / 2 - .5))):      # berma larga do lado direito
             for a in np.arange(0, r.L, 40):
-                b = min(a + 40, r.L)
-                if not PRACAS.distance(Point(at(r, (a + b) / 2))) <= 120: strip(r, a, b, -o_, .2); continue
-                for c_ in np.arange(a, b, 2):      # praca de portagem: so ficam as linhas de fora; as de dentro sao pintadas pelo jogo (portagens.gd)
+                b = min(a + 40, r.L); praca = PRACAS.distance(Point(at(r, (a + b) / 2))) <= 120
+                if not praca and VIAS_F.distance(LineString([at(r, a), at(r, (a + b) / 2), at(r, b)])) > 9: strip(r, a, b, -o_, .2); continue
+                for c_ in np.arange(a, b, 2):      # onde o ramo ainda vai em cima da faixa principal nao ha linhas dele. Praca de portagem: so ficam as linhas de fora; as de dentro sao pintadas pelo jogo (portagens.gd)
                     q_ = Point(at(r, min(c_ + 1, b)) - np.array([-tang(r, c_)[1], tang(r, c_)[0]]) * o_)
-                    if not any(k is not r and k.g.distance(q_) < k.w / 2 - .25 for k in VIAS_PRACA): strip(r, c_, min(c_ + 2, b), -o_, .2)
-        if not r.link: [strip(r, s_, min(s_ + 4, r.L), .65, .15) for s_ in np.arange(2, r.L - 4, 12)]
+                    if VIAS_F.distance(q_) > .1 and not (praca and any(k is not r and k.g.distance(q_) < k.w / 2 - .25 for k in VIAS_PRACA)): strip(r, c_, min(c_ + 2, b), -o_, .2)
         continue
     if r.cls not in ('primary', 'secondary', 'tertiary') and not getattr(r, 'marca', False): continue
     tv = np.gradient(np.unwrap(np.arctan2(*np.gradient(r.xz, axis=0).T))); cur = np.abs(tv) / np.maximum(np.gradient(r.t), .5)
@@ -984,7 +986,7 @@ for cx, cz in sorted(BLOCOS):       # os da faixa a poente ou a norte tem numero
         hj = json.dumps(hdr).encode(); hj += b' ' * (-len(hj) % 4); raw = struct.pack('<i', len(hj)) + hj + body; z_ = gzip.compress(raw, 6, mtime=0); size += len(z_)
         open(f'{OUT}/blocos/{cx}_{cz}.bin', 'wb').write(struct.pack('<i', len(raw)) + z_)
 STATS['triangulos'] = dict(tot); log('blocos', round(size / 1e6, 1), 'MB', dict(tot))
-rj = [dict(c=r.cls, n=r.name, w=r.w, v=r.speed, o=int(r.oneway), s=r.surf, l=int(r.link), a=int(r.v[0]), b=int(r.v[-1]), k=[int(r.v[int(np.argmin(abs(r.t - q * r.L)))]) for q in sorted(r.fix)], p=[[round(float(a), 1), round(float(h), 1), round(float(b), 1)] for (a, b), h in zip(r.xz[::1], r.h)]) for r in roads if r.g.intersects(AREA) and not hasattr(r, 'fechada')]
+rj = [dict(c=r.cls, n=r.name, w=r.w, v=r.speed, o=int(r.oneway), s=r.surf, l=int(r.link), a=int(r.v[0]), b=int(r.v[-1]), k=[int(r.v[int(np.argmin(abs(r.t - q * r.L)))]) for q in sorted(r.fix)], p=[[round(float(a), 1), round(float(h), 1), round(float(b), 1)] for (a, b), h in zip(r.xz[::1], r.h)], **(dict(f=round((r.nf - .5) * 3.75 - float(np.median(r.A)), 2), nf=r.nf) if hasattr(r, 'nf') else {})) for r in roads if r.g.intersects(AREA) and not hasattr(r, 'fechada')]
 if locais.ativo(M_): locais.centro.contorna_cruzeiro(rj)
 json.dump(rj, open(OUT + '/estradas.json', 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
 # ponto de partida: na via da direita da estrada indicada

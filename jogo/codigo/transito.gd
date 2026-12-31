@@ -28,7 +28,7 @@ func _vmax(e: Dictionary) -> float: return minf(float(e.v), 100) / 3.6 * (.92 if
 ## faixa da direita: desloca o troco para o lado certo
 func _faixa(r: PackedVector3Array, e: Dictionary) -> PackedVector3Array:
 	var d := 0.0 if e.o else float(e.w) * .25; var q := PackedVector3Array()
-	if e.o and float(e.w) >= 9: d = float(e.w) * .25
+	if e.o and float(e.w) >= 9: d = float(e.get("f", float(e.w) * .25))      # f: meio da via da direita das autoestradas, medido no mapa
 	for i in r.size(): var u := r[mini(i + 1, r.size() - 1)] - r[maxi(i - 1, 0)]; u.y = 0; q.append(r[i] + u.normalized().cross(Vector3.UP) * d)
 	return q
 var voltas := 0
