@@ -12,7 +12,7 @@
 
 **Testado em Windows, RTX 3060 Ti, com o mapa da 0.41:** `turnos` (todas as partes), `jogo fluxo garagem ficha ecras guia volta teclas canidio saltar eventos esplanada parque gravacao_antiga gravacao_036`, `rota 60 1`, `policia lista`, `locais bombas pinturas`, e a condução e peças do A 180. No Jardim Bar: `esplanada operacao teclas fluxo`. No BMW F20: `fisica visual arranque montagem`.
 
-**Por testar:** o mapa completo novo nunca foi aberto no jogo; os sítios foram vistos em mapas pequenos de ensaio, e o Cardoso, a cobertura da BP de Guisande e as ruas de Gião e de Lobão nem isso. Faltam a bateria completa, os testes do mapa e os FPS.
+**Mapa completo novo, aberto no jogo a 31/12/2026:** vistos com imagem o Cardoso, a BP de Guisande, a Cepsa, a Rampinha, a Centrauto, o Jaimito, a oficina da Zona Industrial, a casa do Jorge, a Ásia Shopping, o campo do Vale e ruas de Gião e de Lobão. Passam `policia lista`, `turnos trabalhos telemovel oficinas`, `obstaculos`, `faixas 0 4`, `sitios 0` e `semaforos`. Em `locais lista` corrigiram-se quatro lugares e, no gerador, os muros sorteados que tapavam três oficinas antigas (Larvão, `rep_tiago` e `rep_fontanheira`): esta última correção só foi vista em mapas pequenos, e só nas duas primeiras. **Por testar:** gerar o mapa com ela e repetir `locais lista`; o resto da bateria completa; os FPS.
 
 **Limitações**
 - As 11 imagens de referência não chegaram a quem fez isto. Os sítios foram vistos no Google Maps e no Street View. Por confirmar com o dono do projeto: o sítio do radar de Sousanil, o pavilhão da oficina da Zona Industrial, o do Jaimito e a casa da Rua do Marco 324, feita pela descrição escrita (o Street View só tem uma vista de 2009).
