@@ -4,7 +4,7 @@
 - Travão de estacionamento: tecla Z; no comando, o A seguro com o veículo parado. Aviso no mostrador. Solta-se ao arrancar e fica gravado.
 - Pausa para café também no Ritual e no Docinho. As bombas da Avenida do Eleito Local abastecem.
 - No mapa, só ao gerar de novo: a placa do café ao lado da Lilistore diz DOCINHO e as mesas do Ritual passam a ter tampo (o tubo não tinha tampa).
-- Testado em Linux, sem placa gráfica, com o mapa da 0.40: `completo`, 121 de 125. `choques`, `montagem` e `mota mundo xf17` passaram à segunda. `estadio` falha, e falha igual na 0.40.1 (sai 74 de 77 m). Testes novos: `parque` (ladeira de 22 %, três carros e a moto, 20 s sem se mexerem) e `esplanada cafes`.
+- Testado em Linux, sem placa gráfica, com o mapa da 0.40: `completo`, 121 de 125. `choques`, `montagem` e `mota mundo xf17` passaram à segunda. `estadio` falha, e falha igual na 0.40.1 (sai 74 de 77 m). Testes novos: `parque` (ladeiras de 9 e 17 %, três carros e a moto, 20 s sem se mexerem) e `esplanada cafes`.
 - Por ver: num PC com placa gráfica e com um comando verdadeiro; o volume do corte ao ouvido; as mesas e a placa no mapa novo. As missões não foram testadas, a pedido do dono do projeto.
 
 # Testes e limitações, versão 0.40.1 (31/12/2026)
