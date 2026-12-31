@@ -61,6 +61,13 @@ def _super(m, B, g):
     lados = [(a, b) for a, b in zip(c, np.roll(c, -1, 0)) if math.dist(a, b) > 12]; fora = lambda a, b: Ref(a, b, 0).n * (1 if not g.contains(Point(*((a + b) / 2 + Ref(a, b, 0).n * .3))) else -1)
     for a, b in lados: r = lado(a, b, y, fora(a, b)); caixa(D, r, 0, r.L, alto - 1.3, alto + .1, 0, .12, cor, .15, 'fcb'); caixa(D, r, 0, r.L, 0, .5, 0, .05, CINZ, 0, 'fc')
     a, b = max(lados, key=lambda s: fora(*s) @ d * 40 + math.dist(*s) * .2); n = fora(a, b); r = lado(a, b, y, n); L = r.L; w = min(L * .55, 30); u = (L - w) / 2
+    if nome == 'CONTINENTE':       # ripado de madeira por baixo da faixa escura e guarda-ventos de vidro na entrada
+        for a_, b_ in lados:
+            k_ = lado(a_, b_, y, fora(a_, b_)); caixa(D, k_, 0, k_.L, .5, alto - 1.3, 0, .05, (.27, .19, .13), .1, 'f')
+            if k_.n @ n > .5: [caixa(D, k_, v_, v_ + .1, .5, alto - 1.3, .05, .1, (.35, .25, .17), .1, 'fed') for v_ in np.arange(.15, k_.L, .45)]
+            caixa(D, k_, 0, k_.L, alto - 1.36, alto - 1.28, 0, .16, (.62, .63, .64), .4, 'fcb')
+        g_ = Ref(r.a + r.n * 2.6, r.a + r.n * 2.6 + r.t * L, y); caixa(D, g_, u + w * .36, u + w * .64, 0, 3.6, -2.6, 0, (.16, .20, .22), .9, 'fed'); [caixa(D, g_, u + w * k_, u + w * k_ + .1, 0, 3.6, 0, .05, (.75, .76, .77), .3, 'fed') for k_ in np.linspace(.36, .64, 5)]
+        c_ = Ref(r.a + r.n * 3.2, r.a + r.n * 3.2 + r.t * L, y); [caixa(D, c_, u + w * .72 + k_ * .32, u + w * .72 + k_ * .32 + .05, .2, 1., -.5, .5, (.62, .63, .64), .4, 'fctbed') for k_ in range(14)]       # carrinhos
     caixa(D, r, u, u + w, .15, 3.6, 0, .08, (.10, .13, .15), .9, 'fced')
     for q in np.arange(u, u + w + .01, w / 12): caixa(D, r, q - .05, q + .05, .15, 3.6, 0, .13, (.75, .76, .77), .3, 'fed')
     caixa(D, r, u - 1, u + w + 1, 3.6, 3.95, 0, 2.6, (.80, .80, .80), .1)
@@ -79,14 +86,24 @@ def _loja(m, B, g):
         if math.dist(a, b) < 3.2: continue
         r = lado(a, b, y, (a + b) / 2 - ce); caixa(D, r, .5, r.L - .5, .3, 2.6, 0, .05, (.08, .10, .12), .9, 'f'); caixa(D, r, 0, r.L, 2.9, 3.4, 0, .06, (.02, .16, .42) if nome else (.55, .03, .03), .1, 'f')
 def _piedade(m, B, g): import canedo_sitios; canedo_sitios.piedade(m, B, g)       # feita a parte, com as outras capelas de Canedo
+L_PERNAS = 99.
 def _dossel(m, q, alto, faixa, teto, esp, passo=0, pernas=.16):
     """Cobertura plana sobre pilares. Devolve o referencial e o chao."""
     c = np.asarray(q, float); g = Polygon(c); ce = c.mean(0); D = m.chunks[m.cid(*ce)]['detalhe']; ys = _solo(m, g); y = float(np.median(ys)); o = np.array(shapely.geometry.polygon.orient(g, -1).exterior.coords)[:-1]
     _tampa(m, D, o, y + alto + esp, teto); _tampa(m, D, o, y + alto, (.75, .76, .76), True)
     for a, b in zip(o, np.roll(o, -1, 0)): r = lado(a, b, y, (a + b) / 2 - ce); caixa(D, r, 0, r.L, alto, alto + esp + .03, -.03, .03, faixa, .2, 'f')
     e = max(((c[1] - c[0]), (c[2] - c[1])), key=lambda v: np.hypot(*v)); L = float(np.hypot(*e)); e = e / L; n = max(2, round(L / passo) + 1) if passo else 2
-    for k in range(n): p = ce + e * (k / (n - 1) - .5) * (L - (3.4 if not passo else 1)); caixa(D, Ref(p - e * pernas, p + e * pernas, y), 0, pernas * 2, -1, alto, -pernas, pernas, CINZ, .3, 'fted')
+    for k in range(n if pernas else 0): p = ce + e * (k / (n - 1) - .5) * (L - (3.4 if not passo else 1)); caixa(D, Ref(p - e * pernas, p + e * pernas, y), 0, pernas * 2, -1, alto, -pernas, pernas, CINZ, .3, 'fted')
     return D, ce, e, L, y
+def _solar(m, q):
+    """Cobertura de paineis solares, com pernas brancas em V entre as duas filas de lugares."""
+    BRA = (.84, .84, .83); D, ce, e, L, y = _dossel(m, q, 3.1, (.25, .26, .28), (.03, .04, .07), .15, L_PERNAS, 0.); f = np.array([-e[1], e[0]]); W = Polygon(q).area / L
+    for k in np.linspace(-.5, .5, 4):
+        p = ce + e * k * (L - 1.6)
+        for s in (1, -1):
+            b = p + f * s * W * .32; g = .09
+            for z in (1, -1): face(D, [(*(p - e * g)[:1], y - .3, (p - e * g)[1]), (*(p + e * g)[:1], y - .3, (p + e * g)[1]), (*(b + e * g)[:1], y + 3.1, (b + e * g)[1]), (*(b - e * g)[:1], y + 3.1, (b - e * g)[1])], (f[0] * z, 0, f[1] * z), (*BRA, .3)); face(D, [(*(p - f * g)[:1], y - .3, (p - f * g)[1]), (*(p + f * g)[:1], y - .3, (p + f * g)[1]), (*(b + f * g)[:1], y + 3.1, (b + f * g)[1]), (*(b - f * g)[:1], y + 3.1, (b - f * g)[1])], (e[0] * z, 0, e[1] * z), (*BRA, .3))
+    for k in np.arange(-L / 2 + 1.7, L / 2, 1.7): a, b = ce + e * k - f * W / 2, ce + e * k + f * W / 2; t_ = e * .03; face(D, [(*(a - t_)[:1], y + 3.27, (a - t_)[1]), (*(a + t_)[:1], y + 3.27, (a + t_)[1]), (*(b + t_)[:1], y + 3.27, (b + t_)[1]), (*(b - t_)[:1], y + 3.27, (b - t_)[1])], (0, 1, 0), (.45, .47, .50, .4))
 def _bomba(m, q, nome, cor):
     D, ce, e, L, y = _dossel(m, q, 4.9, cor, (.86, .87, .87), .75); f = np.array([-e[1], e[0]]); W = Polygon(q).area / L
     for s in (-1, 1):
@@ -99,36 +116,38 @@ def _bomba(m, q, nome, cor):
         r = Ref(p - f * .8, p + f * .8, y); caixa(D, r, 0, 1.6, -.6, 5.6, -.15, .15, (.78, .79, .80), .3); caixa(D, r, -.03, 1.63, 4.2, 5.7, -.18, .18, cor, .3); [caixa(D, r, .15, 1.45, v, v + .5, -.17, .17, ESC, .5, 'ft') for v in (1.6, 2.4, 3.2)]
 
 def _barco(m):
-    """Barco de madeira do rio, com mastro, verga e o leme comprido atras. O desenho e aproximado."""
-    x, z = BARCO; B = m.chunks[m.cid(x, z)]; D = B['detalhe']; y = float(m.bil(m.H, np.array([x]), np.array([z]))[0]) + .62; e = RUMO / np.hypot(*RUMO); f = np.array([-e[1], e[0]]); C, W = 8.6, 2.1; MAD, CLARA, VERM = (.22, .11, .06), (.46, .28, .14), (.38, .06, .04)
-    w = lambda t: W * max(0, 1 - abs(t) ** 2.3) + .05; topo = lambda t: 1.35 + (2. if t > 0 else 1.5) * abs(t) ** 2.4; fundo = lambda t: 1.2 * abs(t) ** 3.2; P = lambda t, k, s, d=0.: (*(np.array([x, z]) + e * t * C + f * s * max(.02, w(t) * (.55 + .45 * k ** .6) - d)), fundo(t) + (topo(t) - fundo(t)) * k); T = np.linspace(-1, 1, 25); q3 = lambda p: (p[0], y + p[2], p[1])
+    """Esqueleto de barco do rio em madeira, como esta hoje na rotunda: quilha, cavernas em fila, mastro com verga e dois remos compridos cruzados. O desenho e aproximado."""
+    B = m.chunks[m.cid(*BARCO)]; D, M = B['detalhe'], B['mobil']; o = np.array(BARCO, float); y = float(m.bil(m.H, o[[0]], o[[1]])[0]) + .35; e = RUMO / np.hypot(*RUMO); f = np.array([-e[1], e[0]]); C, W = 9.4, 2.3; MAD, CLARA, ESCU = (.30, .19, .11), (.46, .32, .19), (.17, .10, .06)
+    P = lambda t, w, h: (*(o + e * t * C + f * w)[:1], y + h, (o + e * t * C + f * w)[1])
+    def viga(a, b, g, cor, D=D):
+        """Barrote de seccao quadrada entre dois pontos do espaco."""
+        a, b = np.array(a, float), np.array(b, float); d = b - a; d /= np.linalg.norm(d); u = np.cross(d, [0, 1, 0]); u = u / np.linalg.norm(u) if np.linalg.norm(u) > .05 else np.array([1., 0, 0]); v = np.cross(u, d); u, v = u * g, v * g; c = [u + v, v - u, -u - v, u - v]
+        for k in range(4): face(D, [a + c[k], b + c[k], b + c[(k + 1) % 4], a + c[(k + 1) % 4]], c[k] + c[(k + 1) % 4], (*cor, .05))
+    larg = lambda t: W * max(0., 1 - abs(t) ** 2.4); fundo = lambda t: .25 + 2.1 * abs(t) ** 3.4; topo = lambda t: 2.05 + 1.5 * abs(t) ** 2.4; T = np.linspace(-1.06, 1.06, 15)
     for a, b in zip(T[:-1], T[1:]):
+        viga(P(a, 0, fundo(a)), P(b, 0, fundo(b)), .13, ESCU)       # quilha, a levantar nas pontas
         for s in (1, -1):
-            n = (f[0] * s, .15, f[1] * s)
-            for k0, k1, cor in ((0, .4, MAD), (.4, .78, CLARA), (.78, 1, VERM)):
-                face(D, [q3(P(a, k0, s)), q3(P(b, k0, s)), q3(P(b, k1, s)), q3(P(a, k1, s))], n, (*cor, .1)); face(D, [q3(P(a, k0, s, .07)), q3(P(b, k0, s, .07)), q3(P(b, k1, s, .07)), q3(P(a, k1, s, .07))], (-n[0], .2, -n[2]), (*MAD, 0))
-            face(D, [q3(P(a, 1, s, -.05)), q3(P(b, 1, s, -.05)), q3(P(b, 1, s, .12)), q3(P(a, 1, s, .12))], (0, 1, 0), (*MAD, .1))
-        for v, up_ in ((.12, 1), (0, -1)): face(D, [q3((*P(a, 0, 1)[:2], fundo(a) + v)), q3((*P(b, 0, 1)[:2], fundo(b) + v)), q3((*P(b, 0, -1)[:2], fundo(b) + v)), q3((*P(a, 0, -1)[:2], fundo(a) + v))], (0, up_, 0), (*MAD, 0))
-    pt = lambda t, o=0.: np.array([x, z]) + e * t * C + f * o
-    for t in (-.45, 0, .42): r = Ref(pt(t, -w(t) + .05), pt(t, w(t) - .05), y); caixa(D, r, 0, r.L, 1., 1.1, -.16, .16, CLARA, 0)
-    M = pt(.12); tubo(D, *M, y + .1, y + 10., .12, CLARA, .1, 8); r = Ref(M - f * 3.2, M + f * 3.2, y); caixa(D, r, 0, 6.4, 8.6, 8.78, -.09, .09, CLARA, 0); caixa(D, r, .2, 6.2, 8.2, 8.62, -.18, .18, (.72, .68, .58), 0)
-    def corda(a, ya, b, yb, g=.026, cor=(.10, .09, .07)):
-        d = np.r_[b - a, 0]; k = np.array([-(b - a)[1], (b - a)[0]]); k = k / (np.hypot(*k) + 1e-9) * g
-        for n in (1, -1): face(D, [(a[0], ya - g, a[1]), (b[0], yb - g, b[1]), (b[0], yb + g, b[1]), (a[0], ya + g, a[1])], (k[0] * n, 0, k[1] * n), (*cor, 0)); face(D, [(a[0] - k[0], ya, a[1] - k[1]), (b[0] - k[0], yb, b[1] - k[1]), (b[0] + k[0], yb, b[1] + k[1]), (a[0] + k[0], ya, a[1] + k[1])], (0, n, 0), (*cor, 0))
-    for q, h in ((pt(.97), 3.2), (pt(-.97), 2.7), (pt(.05, 2.05), 1.35), (pt(.05, -2.05), 1.35)): corda(M, y + 9.7, q, y + h)
-    corda(pt(-.45, .1), y + 2.3, pt(-1.75, .35), y - .25, .07, CLARA); caixa(D, Ref(pt(-1.78, .3), pt(-1.55, .3), y), 0, 1.4, -.4, .15, 0, .06, CLARA, 0)       # espadela
-    for t in (-.55, .5): r = Ref(pt(t, -.9), pt(t, .9), y); caixa(D, r, 0, 1.8, -1.2, fundo(t) + .05, -.25, .25, PEDRA, 0)       # berco de pedra
-    m.wall_ring(B, 'muro_reboco', np.array(shapely.geometry.polygon.orient(Polygon([pt(.6, .5), pt(.6, -.5), pt(-.6, -.5), pt(-.6, .5)]), -1).exterior.coords)[:-1], y - 1.2, y + .05, (.55, .53, .48), .1, y - 1.2)
+            for k in (.62, 1.): viga(P(a, s * larg(a) * k ** .5, fundo(a) + (topo(a) - fundo(a)) * k), P(b, s * larg(b) * k ** .5, fundo(b) + (topo(b) - fundo(b)) * k), .07 if k < 1 else .09, CLARA)
+    for t in np.linspace(-.88, .88, 17):       # cavernas
+        for s in (1, -1):
+            q = [P(t, s * larg(t) * z ** .5, fundo(t) + (topo(t) - fundo(t)) * z + (.35 if z == 1 else 0)) for z in (0, .12, .45, 1.)]; [viga(a, b, .075, MAD) for a, b in zip(q[:-1], q[1:])]
+    for t in (-.55, 0, .45): viga(P(t, -larg(t), topo(t) - .15), P(t, larg(t), topo(t) - .15), .09, CLARA)
+    viga(P(.12, 0, .2), P(.12, 0, 9.6), .12, CLARA); viga(P(.12, -2.9, 8.2), P(.12, 2.9, 8.7), .08, CLARA)
+    for t, w, h in ((.98, 0, 3.3), (-.98, 0, 3.3), (.05, 2.2, 2.), (.05, -2.2, 2.)): viga(P(.12, 0, 9.3), P(t, w, h), .018, (.10, .09, .07))
+    for s in (1, -1):       # remos cruzados por cima da popa
+        a, b = P(-.2, s * 1.6, 2.6), P(-1.35, -s * 2.4, .5); viga(a, b, .07, CLARA); viga(P(-1.18, -s * 1.82, .8), b, .17, CLARA)
+    for t in (-.6, .55): caixa(M, Ref(o + e * t * C - f * .9, o + e * t * C + f * .9, y), 0, 1.8, -1.1, fundo(t), -.25, .25, PEDRA, 0)       # berco de pedra
+    p = o + f * 3.4 - e * 1.5; h = float(m.bil(m.H, p[[0]], p[[1]])[0]); tubo(D, *p, h - .2, h + 8.8, .09, (.55, .56, .57), .5, 8); r = Ref(p - e * 1.6, p + e * 1.6, h); caixa(D, r, 0, 3.2, 8.7, 8.8, -.05, .05, (.55, .56, .57), .5, 'fctb'); [caixa(D, r, u, u + .7, 8.62, 8.78, -.15, .15, (.30, .31, .32), .4, 'fctbed') for u in (-.35, 2.85)]
 
 def exteriores(m):
     cor = lambda c: lambda v: (*c, 0)
     if dentro(m, ILHA):
-        g = min(m.polys(ILHA.buffer(6).difference(ruas.alarga(m, .25))), key=lambda q: q.distance(Point(BARCO))); rio = RIO.buffer(.8).buffer(-.4).union(RIO).buffer(1.5, join_style=2).buffer(-1.5).intersection(g); m.drape(g.difference(rio), 'detalhe', .06, attr=cor((.42, .37, .29))); m.drape(rio, 'detalhe', .06, attr=cor((.15, .22, .08))); m.OCUPADO.append(g); _barco(m)
+        g = min(m.polys(ILHA.buffer(6).difference(ruas.alarga(m, .25))), key=lambda q: q.distance(Point(BARCO))); rio = RIO.buffer(.8).buffer(-.4).union(RIO).buffer(1.5, join_style=2).buffer(-1.5).intersection(g); m.drape(g.difference(rio), 'detalhe', .06, attr=cor((.52, .50, .455))); m.drape(rio, 'detalhe', .075, attr=cor((.13, .20, .15))); m.drape(rio.difference(rio.buffer(-.28)), 'detalhe', .10, attr=cor((.40, .39, .36))); m.OCUPADO.append(g); _barco(m)       # brita clara, o rio desenhado a verde-escuro com um cordao de pedra, e o barco
         if not hasattr(m, 'ilhas'): m.wall_line(np.array(g.buffer(-.02).segmentize(3).exterior.coords), .16, 'muro_reboco', (.70, .69, .66), .2)       # o lancil vem de ilhas.py, quando existe
     for g in LOTES:
         if dentro(m, g): m.drape(g.difference(m.RALL).difference(m.BU), 'asfalto', .028, attr=lambda v: np.tile([1., 0, 0, 1], (len(v), 1))); m.OCUPADO.append(g)
     for q in SOLAR:
-        if dentro(m, Polygon(q)): _dossel(m, q, 2.9, (.25, .26, .28), (.03, .04, .07), .15, 5., .08)
+        if dentro(m, Polygon(q)): _solar(m, q)
     if dentro(m, Polygon(LAVAGEM)): _dossel(m, LAVAGEM, 3.4, (.60, .61, .62), (.62, .63, .64), .3, 4.5, .1)
     for q in TOLDOS:
         if not dentro(m, Polygon(q)): continue

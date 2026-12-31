@@ -36,7 +36,10 @@ def edificios(m, bld):
     if feito(m): m.centro.troca(m, bld, LOJA, ((LOJA, 'saniluz', (190, 190, 188)),))
 def passeios(m):
     if not feito(m) or _rua(m) is None: return Polygon()
-    G = _lote(m); P = G['muro'][3:]; n = (A - D_) / 30; return Polygon([*P, *(P + n * 1.9)[::-1]]).buffer(0)
+    G = _lote(m); P = G['muro']; n = (A - D_) / 30; return Polygon([*P, *(P + n * 1.9)[::-1]]).buffer(0)       # segue a frente da entrada dos carros, rebaixado (entradas.py)
+def rebaixos(m):
+    if not feito(m) or _rua(m) is None: return []
+    P = _lote(m)['muro'][:5]; n = (A - D_) / 30; t = (P[1] - P[0]) / math.dist(P[0], P[1]); P = np.r_[[P[0] + t * .3], P[1:-1], [P[-1] - t * .5]]; return [Polygon([*(P - n * .05), *(P + n * 2.4)[::-1]]).buffer(0)]
 def limpo(): return LOJA.buffer(25).intersection(Polygon([*X((-450, 438), (-488, 446), (-481, 500), (-446, 497))]))
 def casa(m, g, qual):
     B = m.chunks[m.cid(g.centroid.x, g.centroid.y)]; D = m.chunks[m.cid(*((A + B_) / 2))]['detalhe']; c = np.array(orient(LOJA, -1).exterior.coords)[:-1]; f = lado(A, B_, 0, A - D_); f.y = y = max(_y(m, f.a + f.t * u + f.n * 1.) for u in (1, 12, 24)) + .06; W = f.L; y0 = min(_y(m, p) for p in c) - 1.
@@ -90,7 +93,7 @@ def exteriores(m, CHAO=None):
     for k in (0, 2, 3, 5, 7): q = o + tx * (2.78 + k * 2.75) + n * 2.6; m.props.append(dict(t='carro', x=round(float(q[0]), 2), y=round(_y(m, q) + .05, 2), z=round(float(q[1]), 2), r=round(math.atan2(-n[0], -n[1]) + rng.uniform(-.04, .04), 3), mod=int(rng.integers(4))))
     can = Polygon([P[i0], P[-1], P[-1] - n * 1.5, P[i0] - n * 1.5]).buffer(0).intersection(G['patio']); m.drape(can, 'detalhe', .06, attr=_cor((.25, .36, .15)))      # canteiro por dentro do muro
     for k in (5, 9, 12): q = P[k] - n * .8; marzido._iuca(m.chunks[m.cid(*q)]['detalhe'], q, _y(m, q), rng.uniform(1.1, 1.8), rng)
-    m.OCUPADO.append(G['patio'])
+    import entradas; entradas.guia(m, LineString(P).buffer(6)); m.OCUPADO.append(G['patio'])
 def relvados(m): return []
 def arvores(m):
     if not feito(m) or _rua(m) is None: return []

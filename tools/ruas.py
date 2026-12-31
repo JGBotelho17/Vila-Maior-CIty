@@ -345,14 +345,17 @@ def nomes_das_ruas(m, frentes):
                 if uso or H < 2.7 or d @ R.n < 1 or np.linalg.norm(d) > r.w / 2 + 9: continue
                 frentes[k][2] = True; u = .5 if (c - R.a) @ R.t < R.L / 2 else R.L - .5; out.append((nome, R.a + R.t * u + R.n * .03, R.y + 2.62, math.atan2(*R.n), None)); break
             else:
-                t = m.tang(r, s); d = np.array([-t[1], t[0]]); q = c + d * (r.w / 2 + .8); pt = Point(q)
+                t = m.tang(r, s); d = np.array([-t[1], t[0]]); q = c + d * (r.w / 2 + .8)
+                for k in np.arange(.8, 4.2, .2):       # o poste fica atras do passeio, e nao no meio dele
+                    if not m.SW.intersects(Point(c + d * (r.w / 2 + k)).buffer(.3)): q = c + d * (r.w / 2 + k); break
+                pt = Point(q)
                 if not m.RB.contains(pt) and not m.BB.contains(pt) and not m.DECKS.intersects(pt): out.append((nome, q, float(m.bil(m.H, *q)) + 2.0, math.atan2(-d[0], -d[1]), 1))
     return out
 def placas_rua(m, onde, nomes, y0):
     for nome, q, y, a, poste in onde:
         ONDE['rua_poste' if poste else 'rua'].append((float(q[0]), float(q[1]), float(a)))
-        B = m.chunks[m.cid(*q)]; cel = cel_rua(nomes.index(nome), y0); f = np.array([math.sin(a), math.cos(a)]); quadro(B['placas'], (q[0], y, q[1]), a, .60, .31, cel)
-        if poste: quadro(B['placas'], (q[0] - f[0] * .03, y, q[1] - f[1] * .03), a + math.pi, .60, .31, cel); p = q - f * .015; l = np.array([f[1], -f[0]]) * .26; [tubo(B['detalhe'], *(p + l * s), y - 2.4, y + .16, .02, INOX, .6, 4) for s in (1, -1)]
+        B = m.chunks[m.cid(*q)]; cel = cel_rua(nomes.index(nome), y0); f = np.array([math.sin(a), math.cos(a)]); L, A = (.48, .248) if poste else (.60, .31); quadro(B['placas'], (q[0], y, q[1]), a, L, A, cel)
+        if poste: quadro(B['placas'], (q[0] - f[0] * .03, y, q[1] - f[1] * .03), a + math.pi, L, A, cel); p = q - f * .015; l = np.array([f[1], -f[0]]) * .2; [tubo(B['detalhe'], *(p + l * s), y - 2.4, y + .16, .02, INOX, .6, 4) for s in (1, -1)]
 def rails(m):
     """Guardas metalicas onde o terreno cai junto a estrada: mais de 1,3 m a 4,5 m da berma, fora das zonas com casas. As das autoestradas estao em guardas.py."""
     km = 0; juntas = m.cKDTree(m.junc)
