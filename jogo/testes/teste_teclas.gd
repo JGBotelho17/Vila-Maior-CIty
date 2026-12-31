@@ -5,7 +5,9 @@ var t; var p; var e: Esplanada; var tele: Telemovel
 const JUNTAS := [["nitro", "sobe"]]      # so se usam em situacoes diferentes; ver _conduzir()
 func correr(teste, _op) -> void:
 	t = teste; p = t.principal; e = p.esplanada; tele = p.trab.tele; p.jogar(); p.transito.ligar(false); p.trab.dinheiro = 50
+	var antes: Dictionary = p.d.duplicate()      # algumas teclas gravam as definicoes: ficam como estavam, senao estraga os testes seguintes
 	for k in ["lista", "no_carro", "telemovel", "matricula", "resultados", "bar", "bar_no_comando", "bar_na_mota"]: print("-- ", k); await call(k)
+	p.d = antes; p.guardar_def()
 func tecla(k: int, seg := .05) -> void:
 	for v in [true, false]: var x := InputEventKey.new(); x.physical_keycode = k; x.keycode = k; x.pressed = v; Input.parse_input_event(x); Input.flush_buffered_events(); await espera(seg)
 func botao(b: int, seg := .05) -> void:

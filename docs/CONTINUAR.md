@@ -107,7 +107,7 @@ A 0.35 refez a casa 74 e a Travessa do Larvão e trouxe as matrículas no telem�
 
 ## 6. Trabalhar
 ### Uma alteração
-Um ramo por assunto, a partir do ramo principal atualizado; commits pequenos; testes; pedido de junção (pull request). Pormenores em `CONTRIBUIR.md`.
+Um ramo por assunto, a partir do ramo principal (`main`) atualizado; commits pequenos; testes; pedido de junção (pull request). Pormenores em `CONTRIBUIR.md`.
 
 ### Testes
 `python tools/testar.py` corre os rápidos, `completo` corre todos menos as missões. Um só: `python tools/testar.py "rota 60 3"`. Outro carro: `--carro 4`. Diretamente:
