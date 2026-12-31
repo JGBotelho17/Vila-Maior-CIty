@@ -1,4 +1,10 @@
 # Testes e limitações, versão 0.40.1 (31/12/2026)
+## Para a versão a seguir à 0.40.1: doze motores com gravações reais
+- A180, Punto, 118d, Golf 3, Leon, Corsa A, Canidio, S2000, A45, M2, Delta e Famel. Lista e licenças em `docs/LICENCAS.md`; o guião é `tools/som_gravacoes.py`.
+- Em Linux, sem placa de som nem gráfica: `som` (parte do carro) passou nos doze, 21 verificações em cada. Peso igual: o mesmo número de ficheiros e o mesmo tamanho.
+- Golf 3 e Famel só tinham ralenti gravado; a acelerar são sobretudo o modelo, com a cor da gravação. No A45 as gravações vão até às 2800 rpm, no 118d e no A180 até às 2700 e no Punto até às 1950: acima disso o tom é levado para cima e misturado com o modelo.
+- Por ver: ninguém ouviu ainda dentro do jogo; falta Windows.
+
 ## Para a versão a seguir à 0.40.1: o Canidio passa a ser um Civic EG6 1.6 VTi
 - Carroçaria nova, feita de raiz com as medidas do EG6, com as cores, as faixas e as letras de antes. Jantes de 15 polegadas, interior acertado, peças da garagem e motor refeitos. O id `canidio`, o nome e o índice 14 são os mesmos, por isso os jogos gravados continuam a servir.
 - 160 cv, corte às 8200 rpm; o som e a força mudam às 5400 rpm (VTEC). Este valor, o corte e a curva de binário são estimativas; o resto vem das fichas públicas em `dados.json`.
