@@ -86,7 +86,7 @@ lugar e carrega em F.
   Bombas        seis no mapa. As outras oficinas só reparam danos
 MISSÕES DAS OFICINAS: no início o Simão, o Socipais, o Tino, o Carlos e o Zé só reparam. O resto
 abre com missões: vai buscar a peça à loja que te indicarem e leva-a à oficina. No Simão e no
-Socipais são 3 para as pinturas e outras 4 para as peças; no Carlos 3; no Tino e no Zé 5.
+Socipais são 4: a terceira abre as pinturas e a quarta as peças. No Carlos 3; no Tino e no Zé 5.
 As peças frágeis partem-se se bateres, e a missão repete-se.
 O Honda Civic pode mudar de cor. A pintura branca, laranja e verde volta sempre de graça.
 O depósito esvazia mais depressa do que na realidade. Se acabares a gasolina, podes chamar o

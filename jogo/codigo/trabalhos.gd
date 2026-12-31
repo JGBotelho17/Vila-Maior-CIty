@@ -156,7 +156,9 @@ func _passo_trabalho(dt: float) -> void:
 	if q.get("fecha", false) or etapa == ativo.paragens.size() - 1:
 		if resta > 0: ativo.gorj += parte * .3 * clampf(resta / q.tempo * 2, 0, 1)
 		else: ativo.corte += parte * minf(.4, -resta / q.tempo * .5)
-	if etapa + 1 < ativo.paragens.size(): _seguinte(etapa + 1); p.som.toque("passagem"); p.gravar()
+	if etapa + 1 < ativo.paragens.size():
+		if q.get("fecha", false): var falta: int = ativo.paragens.slice(etapa + 1).filter(func(x): return x.get("fecha", false)).size(); aviso.emit("Feito! %s" % ("Falta 1" if falta == 1 else "Faltam %d" % falta))
+		_seguinte(etapa + 1); p.som.toque("passagem"); p.gravar()
 	else: _fim_trabalho()
 func _fim_trabalho() -> void:
 	var m := ativo; var dan := int(round(maxf(p.carro.dano - dano0, 0) * 600)); var gorj := maxi(0, int(m.gorj) - int(brusco * 12)); var pag := int(m.pag) - int(m.corte); var tot := maxi(0, pag + gorj - dan); var x: int = int(m.xp); feitos += 1; var li := [["Pagamento", eur(pag)], ["Gorjeta", eur(gorj)]]

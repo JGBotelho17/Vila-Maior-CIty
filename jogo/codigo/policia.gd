@@ -3,7 +3,7 @@ class_name Policia extends Node3D
 ## Nao multa durante provas nem na fuga a GNR; desliga-se em Definicoes (d.multas), e ai os radares desaparecem da rua e do mapa.
 signal multado(titulo: String, texto: String)
 ## sitio aproximado de cada radar: x, z e nome da rua. A posicao certa, o sentido e o limite vem da estrada do mapa
-const SITIOS := [[-1605, 268, "Rua do Padrão"], [-146, -302, "Ligação a Canedo"], [-1418, 2520, "Rua do Comércio"], [1516, -960, "Rua Principal, Sousanil"], [1153, -2052, "Rua do Rio Douro"]]
+const SITIOS := [[-1589, 281, "Rua do Padrão"], [-146, -302, "Ligação a Canedo"], [-1418, 2520, "Rua do Comércio"], [1516, -960, "Rua Principal, Sousanil"], [1153, -2052, "Rua do Rio Douro"]]
 const TOLERA := 5.0; const AVISO := 110.0      # km/h acima do limite sem multa; metros entre a placa e o radar
 const ESCALOES := [[20.0, 30], [40.0, 60], [60.0, 120], [INF, 200]]; const VERMELHO := 60      # euros
 const FOLGA := 6.0      # segundos sem multas depois de uma prova, para dar tempo de abrandar

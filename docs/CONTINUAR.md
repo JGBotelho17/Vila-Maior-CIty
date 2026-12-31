@@ -102,7 +102,7 @@ A 0.35 refez a casa 74 e a Travessa do Larvão e trouxe as matrículas no telem�
 - Se ele pedir um sítio, ele existe no mapa: procura-o e só diz se não o encontrares.
 - Letreiros com os nomes dados pelo dono do projeto em 31/12/2026, só em texto: sem logótipos, imagens nem contactos. Os que ele não nomeou continuam genéricos.
 - Simão, Carlos, Tino, Zé e Jorge entram no jogo porque ele pediu. Só o nome próprio.
-- As missões das oficinas não se somam entre grupos nem entre oficinas.
+- Missões das oficinas: 4 no total no Simão e no Socipais, 3 no Carlos, 5 no Tino e no Zé. As de uma não contam para outra.
 - O jogo não pode ser vendido: os modelos do Mercedes W176, do Seat Leon e do Volkswagen Polo são CC BY-NC.
 
 **Forma de trabalhar:** versões pequenas e frequentes, que se possam jogar, e respostas curtas.

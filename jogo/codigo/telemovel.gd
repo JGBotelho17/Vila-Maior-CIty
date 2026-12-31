@@ -49,7 +49,7 @@ func _novidade() -> void:
 	if tr.ativo.size() or tr.fase != "" or tr.missoes.perseguicao.ativa(): return
 	if _dica: _dica = false; avisar(Entregas.DEALER, "Tenho uma entrega para ti. Abre o telemóvel com Tab, ou B no comando.", {app = "dealer"}); return
 	if randf() < .3 and tr.entregas.feitas.size() < Entregas.MISSOES.size(): avisar(Entregas.DEALER, ["Há uma encomenda à espera de quem a leve.", "Tenho clientes impacientes. Estás livre?", "Paga-se bem hoje. Fala comigo."].pick_random(), {app = "dealer"}); return
-	var l := tr.marcas().filter(func(m): return REMETENTE.has(m.t) and not _ja.has(m.id))
+	var l := tr.marcas().filter(func(m): return REMETENTE.has(m.t) and not _ja.has(m.id) and not Turnos.HORAS.has(m.t))
 	if l.is_empty(): return
 	var m: Dictionary = l.pick_random(); _ja[m.id] = true; avisar(REMETENTE[m.t], "%s.%s Apareces?" % [m.titulo, " Pago até %s." % Trabalhos.eur(m.pag) if int(m.get("pag", 0)) > 0 else ""], {p = m.paragens[0].p, nome = m.titulo})
 func guardar() -> Dictionary:

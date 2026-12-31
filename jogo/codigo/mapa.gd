@@ -178,7 +178,7 @@ func _bt_saltar(bt: Callable) -> void:
 ## o que se faz numa oficina e quantas missoes faltam para abrir cada parte
 func _oficina(m: Dictionary) -> String:
 	var t: String = m.txt
-	for g in tr.encomendas.fechados(m.id): t += "\n%s: %s" % [g.n, Encomendas.faltam_txt(tr.encomendas.faltam(m.id, g))]
+	for g in tr.encomendas.fechados(m.id): t += "\nMissões: " + Encomendas.faltam_txt(tr.encomendas.faltam(m.id, g))
 	return t
 func _missao(m: Dictionary) -> String:
 	var t: String = tr.missoes.texto(m) + "\nInício: " + m.paragens[0].nome

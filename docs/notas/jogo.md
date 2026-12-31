@@ -9,13 +9,13 @@ Decidido: não se altera o carro no meio da estrada, cada oficina tem a sua espe
 
 ## Missões das oficinas (`encomendas.gd`)
 Pedidas pelo dono do projeto em 31/12/2026. No início as cinco oficinas com nome só reparam; o resto abre com missões: ir buscar uma peça à loja mais próxima por estrada e trazê-la.
-- Grupos e falas em `GRUPOS`: Simão e Socipais 3 (pinturas) + 4 (peças), Carlos 3, Tino 5, Zé 5. **As missões não se somam**: um grupo não conta para outro nem uma oficina para outra (decisão dele). São escritas uma a uma e saem sempre pela mesma ordem; não as sorteies nem repitas textos.
+- Missões e falas em `GRUPOS`: Simão e Socipais 4 no total (a 3.ª abre as pinturas e a 4.ª as peças, em `etapas`), Carlos 3, Tino 5, Zé 5. O segundo pedido do dono do projeto (documento de 31/12/2026) substitui o "3 + 4" do primeiro. As de uma oficina não contam para outra e, depois de feitas, não voltam. São escritas uma a uma e saem sempre pela mesma ordem; não as sorteies nem repitas textos.
 - `fragil`: um embate com a peça no carro (dano a mais que `ESTRAGA`) parte-a e a missão repete-se. `urgente`: menos tempo para a gorjeta.
 - `menus.por_local` tira de `faz` o que está fechado, por isso o resto dos menus não sabe das missões. O separador Missões mostra os cadeados. As casas de pneus e as oficinas que só reparam não têm missões.
 - Num jogo antigo o carro mantém o que tem montado, mas as oficinas começam fechadas.
 
 ## Os quatro trabalhos (`turnos.gd`)
-Taxista, refeições (Uber Eats), encomendas (Amazon Prime) e cartas (CTT). Substituem os trabalhos simples, e as missões das oficinas substituem o "levar peças". Há sempre um de cada; ao acabar nasce outro.
+Taxista, refeições (Uber Eats), encomendas (Amazon Prime) e cartas (CTT). Substituem os trabalhos simples, e as missões das oficinas substituem o "levar peças". Podem repetir-se: há sempre um de cada e ao acabar nasce outro. As missões das oficinas são as especiais, feitas uma só vez. Os quatro avisam no telemóvel; as refeições são três pedidos, cada um do seu restaurante quando há outros perto.
 - Horas em `HORAS`: táxi e encomendas 07-20, refeições 19-02 (passa da meia-noite), cartas 08-17. A hora só conta para começar: quem já começou acaba o turno.
 - O táxi começa em casa do Jorge e as cartas no Ponto CTT. As refeições e as encomendas chegam por mensagem e aceitam-se no telemóvel (página `servico`) ou à porta da loja.
 - Cada paragem traz `passo` (objetivo no ecrã), `quem`, `fala`, `tempo` e, se conta como entrega, `fecha`. `Trabalhos.iniciar_trabalho` e `_passo_trabalho` servem os turnos e as missões das oficinas.

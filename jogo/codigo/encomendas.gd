@@ -1,27 +1,19 @@
 class_name Encomendas extends RefCounted
 ## Missoes das oficinas: o mecanico pede uma encomenda, vai-se busca-la a loja de pecas mais proxima e traz-se de volta. Cada grupo de missoes abre funcoes dessa oficina; ate la so se repara.
-## Pedidas pelo dono do projeto em 31/12/2026: as missoes de um grupo nao contam para outro, nem as de uma oficina para outra, e saem sempre pela mesma ordem. Falas e carros inventados; dos mecanicos so o nome proprio.
+## Pedidas pelo dono do projeto em 31/12/2026: 4 missoes no total no Simao e no Socipais (a 3.a abre as pinturas e a 4.a as pecas), 3 no Carlos, 5 no Tino e no Ze. As de uma oficina nao contam para outra, saem sempre pela mesma ordem e nao voltam a aparecer. Falas e carros inventados; dos mecanicos so o nome proprio.
 ## abre: funcoes de 'faz' em locais.gd. pede: ao aceitar. da: na loja. recebe: ao entregar. fragil: um embate estraga a peca e a missao repete-se.
 const GRUPOS := {
 	of_vm = {quem = "Simão", grupos = [
-		{id = "pintura", n = "Pinturas", abre = ["pintura"], missoes = [
+		{id = "tudo", n = "Pinturas e peças", abre = ["pintura", "pecas"], etapas = {pintura = 3, pecas = 4}, missoes = [
 			{n = "A porta riscada", peca = "Primário", pede = "Um cliente riscou a porta num portão e eu fiquei sem primário. Vais buscar-me uma lata?", da = "Primário cinzento para o Simão. Leva-o direito, que a tampa não é grande coisa.", recebe = "É este mesmo. Ainda hoje dou a primeira de mão à porta."},
 			{n = "A cor certa", peca = "Tinta à medida", pede = "Tenho um para-choques lixado à espera e falta-me a tinta. Eles afinaram a cor pela tampa do depósito.", da = "Está aqui a tinta do Simão, afinada pela tampa. Diz-lhe que é a segunda amostra.", recebe = "Deixa ver ao sol... Bate certo. Nem se nota onde acaba uma peça e começa a outra."},
-			{n = "Entrega hoje", peca = "Verniz", urgente = true, pede = "O carro está pintado e o dono vem buscá-lo hoje. Falta o verniz! Não te demores.", da = "Verniz e endurecedor. O Simão já ligou duas vezes a perguntar por ti.", recebe = "Mesmo a tempo. Olha, já me safaste três vezes: a cabine é tua quando quiseres mudar de cor."}]},
-		{id = "pecas", n = "Peças", abre = ["pecas"], missoes = [
-			{n = "Grampos e parafusos", peca = "Caixa de grampos", pede = "Vou montar um para-choques e metade dos grampos partiu-se ao tirar o velho. Traz-me uma caixa deles.", da = "Grampos e parafusos de para-choques. Pus uns a mais, que se perdem sempre.", recebe = "Agora sim, isto fica preso sem fita-cola."},
-			{n = "O toque no cruzamento", peca = "Para-choques da frente", fragil = true, pede = "Um rapaz não parou no stop e ficou sem frente. O para-choques novo já chegou à loja. Vem com cuidado, que risca só de olhar.", da = "Cuidado com as pontas, é plástico por pintar.", recebe = "Inteiro e sem um risco. Vou dizer ao rapaz que os stops são para parar."},
-			{n = "As saias do vizinho", peca = "Par de saias laterais", fragil = true, pede = "Outro cliente encomendou um par de saias e quer vê-las no carro ao fim do dia. São compridas: nada de pancadas.", da = "São duas, esquerda e direita. Já as vi trocadas, por isso marquei-as.", recebe = "Esquerda, direita... certo. Assentam como uma luva."},
-			{n = "O primeiro aileron", peca = "Aileron", fragil = true, pede = "Vai ser o primeiro aileron que monto. Se correr bem, o próximo pode ser no teu. Traz-mo inteiro.", da = "Um aileron para o Simão. Ele disse para que carro é? Estava com uma voz nervosa.", recebe = "Ficou direito à primeira! Para-choques, saias, ailerons: agora escolhe tu o que queres no teu."}]}]},
+			{n = "Entrega hoje", peca = "Verniz", urgente = true, pede = "O carro está pintado e o dono vem buscá-lo hoje. Falta o verniz! Não te demores.", da = "Verniz e endurecedor. O Simão já ligou duas vezes a perguntar por ti.", recebe = "Mesmo a tempo. Já me safaste três vezes: a cabine é tua quando quiseres mudar de cor."},
+			{n = "O primeiro aileron", peca = "Aileron", fragil = true, pede = "Um cliente quer aileron, para-choques e saias, tudo de uma vez. Falta-me o aileron, o primeiro que monto. Traz-mo inteiro.", da = "Um aileron para o Simão. Ele disse para que carro é? Estava com uma voz nervosa.", recebe = "Ficou direito à primeira! Para-choques, saias, ailerons: agora escolhe tu o que queres no teu."}]}]},
 	of_lobao = {quem = "Socipais", grupos = [
-		{id = "pintura", n = "Pinturas", abre = ["pintura"], missoes = [
+		{id = "tudo", n = "Pinturas e peças", abre = ["pintura", "pecas"], etapas = {pintura = 3, pecas = 4}, missoes = [
 			{n = "A mala amolgada", peca = "Lixas e massa", pede = "Chegou um carro com a mala amolgada por um pilar de garagem. Precisamos de lixas e massa para a endireitar.", da = "Lixa de três grãos e uma lata de massa. Isso é para a mala que caiu em cima do pilar?", recebe = "Ótimo. Amanhã ninguém diz que aquela mala conheceu um pilar."},
 			{n = "A carrinha de trabalho", peca = "Quatro latas de tinta", pede = "Uma firma quer a carrinha toda pintada de branco, do tejadilho às portas. Uma lata não chega: traz as quatro.", da = "Quatro latas de branco. Ponham-nas bem encostadas na mala.", recebe = "Quatro latas, certinho. Segunda-feira a carrinha parece saída do stand."},
-			{n = "A cabine parada", peca = "Filtros da cabine", pede = "A cabine está parada: os filtros entupiram e o pó cola-se à tinta. Sem filtros novos ninguém pinta nada.", da = "Filtros de teto e de chão. Não os dobres, senão deixam passar o pó.", recebe = "Já respira! Com a cabine a trabalhar, podes trazer o teu para pintar."}]},
-		{id = "pecas", n = "Peças", abre = ["pecas"], missoes = [
-			{n = "Um acidente ligeiro", peca = "Farol e suporte", fragil = true, pede = "Um toque na N326: só se partiram o farol e o suporte. O senhor precisa do carro para trabalhar à noite.", da = "Farol e suporte. O vidro é fino, não o metas debaixo de nada.", recebe = "Acende à primeira. O homem já pode ir para o turno dele."},
-			{n = "Para-choques de trás", peca = "Para-choques de trás", fragil = true, pede = "Um para-choques de trás, dos caros. Conta é chegar aqui sem bater. Vem devagar se for preciso.", da = "Embrulhei-o em cartão, mas o cartão não faz milagres.", recebe = "Nem uma marca. Assim dá gosto trabalhar."},
-			{n = "A concentração", peca = "Saias laterais", urgente = true, pede = "Um cliente vai a uma concentração no fim de semana e quer as saias postas hoje. Ele já anda às voltas ao carro.", da = "Saias para o da concentração. Ele também cá veio perguntar por elas.", recebe = "Chegaram a horas. Vai ser o carro mais baixo do parque."},
+			{n = "A cabine parada", peca = "Filtros da cabine", pede = "A cabine está parada: os filtros entupiram e o pó cola-se à tinta. Sem filtros novos ninguém pinta nada.", da = "Filtros de teto e de chão. Não os dobres, senão deixam passar o pó.", recebe = "Já respira! Com a cabine a trabalhar, podes trazer o teu para pintar."},
 			{n = "O aileron trocado", peca = "Aileron certo", fragil = true, pede = "Mandaram-nos um aileron de outro modelo. Leva este de volta e traz o certo, antes que o cliente dê pela troca.", da = "Pois, trocámos as caixas. Fico com esse e aqui tens o certo. Pede desculpa por nós.", recebe = "Agora encaixa. A partir de hoje também te montamos peças no teu."}]}]},
 	of_fornos = {quem = "Carlos", grupos = [
 		{id = "tudo", n = "Motor, travões e suspensão", abre = ["motor", "travoes", "suspensao"], missoes = [
@@ -53,9 +45,12 @@ func faltam(of: String, g: Dictionary) -> int: return maxi(0, g.missoes.size() -
 ## grupos de uma oficina ainda por acabar
 func fechados(of: String) -> Array: return GRUPOS[of].grupos.filter(func(g): return faltam(of, g) > 0) if GRUPOS.has(of) else []
 func total(of: String) -> int: return fechados(of).reduce(func(a, g): return a + faltam(of, g), 0)
+## missoes que ainda faltam para abrir uma funcao: com 'etapas' cada funcao abre a sua altura, sem elas abre tudo no fim
+func faltam_para(of: String, g: Dictionary, k: String) -> int: return maxi(0, int(g.get("etapas", {}).get(k, g.missoes.size())) - int(feitas.get(chave(of, g), 0)))
 ## das funcoes que a oficina tem, as que ja se podem usar
 func abertas(of: String, faz: Array) -> Array:
-	var nao := []; for g in fechados(of): nao.append_array(g.abre)
+	var nao := []
+	for g in fechados(of): nao.append_array(g.abre.filter(func(k): return faltam_para(of, g, k) > 0))
 	return faz.filter(func(k): return not k in nao)
 func abrir_todas() -> void: for of in GRUPOS: for g in GRUPOS[of].grupos: feitas[chave(of, g)] = g.missoes.size()
 func proxima(of: String, g: Dictionary) -> Dictionary: return g.missoes[int(feitas.get(chave(of, g), 0))] if faltam(of, g) > 0 else {}
@@ -79,7 +74,7 @@ func aceitar(of: String, g: Dictionary) -> bool:
 		{p = o.paragens[0].p, nome = o.titulo},
 		{p = l.l.paragens[0].p, nome = l.l.titulo, passo = "Vai buscar: " + q.peca, quem = l.l.titulo, fala = q.da, tempo = passa},
 		{p = o.paragens[0].p, nome = o.titulo, passo = ("Leva sem bater: " if q.get("fragil", false) else "Leva: ") + q.peca, quem = n, fala = q.recebe, tempo = passa}]}
-	tr.iniciar_trabalho(m); tr.missoes.dizer(n, q.pede); return true
+	tr.iniciar_trabalho(m); tr.missoes.dizer(n, q.pede); tr.tele.avisar(n, "%s: vai buscar %s a %s e traz-me à oficina." % [q.n, q.peca.to_lower(), l.l.titulo], {app = "trabalhos"}); return true
 ## uma peca fragil parte-se com um embate a serio: a missao acaba e repete-se
 func partiu(m: Dictionary) -> bool: return m.get("fragil", false) and tr.etapa == 2 and p.carro.dano - tr.dano0 > ESTRAGA
 func estragou(m: Dictionary) -> void:
@@ -87,6 +82,8 @@ func estragou(m: Dictionary) -> void:
 ## chamado quando a encomenda chega a oficina: devolve as linhas para o resultado
 func entregou(m: Dictionary) -> Array:
 	var k: String = m.oficina + "/" + m.grupo; var g: Dictionary = GRUPOS[m.oficina].grupos.filter(func(x): return x.id == m.grupo)[0]; feitas[k] = mini(int(feitas.get(k, 0)) + 1, g.missoes.size()); var f := faltam(m.oficina, g)
+	var nomes := {pintura = "Pinturas", pecas = "Para-choques, ailerons e saias"}
+	if g.has("etapas"): return g.abre.map(func(x): return [nomes.get(x, x), "aberto" if faltam_para(m.oficina, g, x) == 0 else faltam_txt(faltam_para(m.oficina, g, x))])
 	return [[g.n, "aberto" if f == 0 else faltam_txt(f)]]
 func guardar() -> Dictionary: return feitas.duplicate()
 func ler(j: Variant) -> void:

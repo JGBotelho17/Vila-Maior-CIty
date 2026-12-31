@@ -242,10 +242,13 @@ func _garagem() -> void:
 func _missoes() -> void:
 	var tr: Trabalhos = p.trab; var e: Encomendas = tr.encomendas; var of: String = local.f.id; var l := e.loja(of)
 	for g in e.fechados(of):
-		var n := e.faltam(of, g); var c := _ct(coluna, g.n, {pintura = "Pintar o carro", pecas = "Para-choques, ailerons e saias"}.get(g.id, _funcoes(g.abre)), Encomendas.faltam_txt(n), func(): pass, 66); c.icone = "cadeado"; c.disabled = true; c.graus = Vector2i(g.missoes.size() - n, g.missoes.size())
+		var feitas: int = g.missoes.size() - e.faltam(of, g)
+		for q in (g.abre if g.has("etapas") else [""]):      # cada funcao fechada com o seu cadeado
+			var n := e.faltam_para(of, g, q); if n == 0: continue
+			var c := _ct(coluna, {pintura = "Pinturas", pecas = "Peças"}.get(q, g.n), {pintura = "Pintar o carro", pecas = "Para-choques, ailerons e saias"}.get(q, _funcoes(g.abre)), Encomendas.faltam_txt(n), func(): pass, 66); c.icone = "cadeado"; c.disabled = true; c.graus = Vector2i(feitas, feitas + n)
 		var m := e.proxima(of, g); _texto("%s: \"%s\"" % [Encomendas.quem(of), m.pede], 17)
 		_ct(coluna, m.n, "%s · %s · %s, a %s" % [m.peca, Trabalhos.eur(e.paga(of)), l.l.titulo, Telemovel._quilometros(l.d)], "Aceitar", func(): _aceitar_missao(of, g), 66).icone = "peca"
-	_texto("Entretanto, aqui só se repara. As missões de um grupo não contam para outro.", 15, Tema.SUAVE)
+	_texto("O que está com cadeado abre com estas missões. A reparação está sempre aberta.", 15, Tema.SUAVE)
 func _funcoes(abre: Array) -> String:
 	var l := Garagem.MELHORIAS.filter(func(q): return q[0] in abre).map(func(q): return q[1].to_lower()); if "vidros" in abre: l.append("vidros")
 	var t := ", ".join(PackedStringArray(l)); return t.left(1).to_upper() + t.substr(1)

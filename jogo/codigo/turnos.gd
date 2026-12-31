@@ -4,7 +4,7 @@ class_name Turnos extends Node3D
 const HORAS := {taxi = Vector2(7, 20), refeicao = Vector2(19, 2), encomenda = Vector2(7, 20), ctt = Vector2(8, 17)}
 const TITULO := {taxi = "Turno de táxi", refeicao = "Uber Eats: 3 entregas", encomenda = "Amazon Prime", ctt = "Volta dos CTT"}
 const REMETENTE := {taxi = "Jorge Taxista", refeicao = "Uber Eats", encomenda = "Amazon Prime", ctt = "Ponto CTT Canedo"}
-const REGRA := {taxi = "Começa em casa do Jorge, em Vila Maior. Vai buscar cada cliente e leva-o ao destino, com calma. O turno acaba ao fim de 4.", refeicao = "Vai buscar a comida e entrega-a em três casas antes que arrefeça.", encomenda = "Vai buscar as encomendas à loja e entrega-as em três casas.", ctt = "Começa no Ponto CTT de Canedo. São 8 cartas para 8 casas."}
+const REGRA := {taxi = "Começa em casa do Jorge, em Vila Maior. Vai buscar cada cliente e leva-o ao destino, com calma. O turno acaba ao fim de 4.", refeicao = "São três pedidos. Vai buscar cada um ao restaurante e entrega-o antes que arrefeça.", encomenda = "Vai buscar as encomendas à loja e entrega-as em três casas.", ctt = "Começa no Ponto CTT de Canedo. São 8 cartas para 8 casas."}
 const CLIENTES := 4; const CARTAS := 8; const REFEICOES := 3; const ENCOMENDAS := 3; const PERTO := 9.0
 const NOMES := ["Amélia", "Rosa", "Joaquim", "Fernanda", "Beatriz", "Alberto", "Lurdes", "Rui", "Sónia", "Manuel", "Teresa", "Diogo", "Conceição", "Hélder", "Inês", "Abílio", "Graça", "Tomás", "Celeste", "Vítor", "Márcia", "Armindo", "Patrícia", "Nuno", "Olinda", "Filipe", "Daniela", "Américo"]
 const HOMENS := ["Joaquim", "Alberto", "Rui", "Manuel", "Diogo", "Hélder", "Abílio", "Tomás", "Vítor", "Armindo", "Nuno", "Filipe", "Américo"]      # nas falas, {o} passa a "o" ou "a" conforme quem fala
@@ -95,12 +95,16 @@ func _gerar_taxi(r: RandomNumberGenerator) -> Dictionary:
 		var k := (par.size() + 1) / 2; var q: String = nomes[k]
 		a.passo = "Cliente %d de %d: vai buscar %s" % [k, CLIENTES, q]; a.quem = q; a.fala = fala(v.pede, q); b.passo = "Cliente %d de %d: leva %s" % [k, CLIENTES, q]; b.quem = q; b.fala = fala(v.fim, q); b.fecha = true; par.append(a); par.append(b); c = b.p
 	return {paragens = par, base = 60, km = 32.0} if par.size() == 1 + CLIENTES * 2 else {}
+## tres pedidos, cada um do seu restaurante quando ha outros perto: vai-se a um, entrega-se, e segue-se para o seguinte
 func _gerar_refeicao(r: RandomNumberGenerator) -> Dictionary:
-	var ks := PRATOS.keys(); var id: String = ks[r.randi() % ks.size()]; var o := _loja(id); if o.is_empty(): return {}
-	var l := _casas(r, o.p, REFEICOES, 250, 1900); if l.is_empty(): return {}
-	var nomes := _baralhar(NOMES, r); var ps := _baralhar(PRATOS[id], r); var fs := _baralhar(COMER, r); var par: Array = [o, {p = o.p, nome = o.nome, passo = "Vai buscar a comida", quem = o.nome, fala = "Três sacos para a Uber Eats. Leve-os direitos!"}]
-	for i in l.size(): var q: Dictionary = l[i]; q.rua = q.nome; q.nome = "%s, %s" % [nomes[i], q.nome]; q.passo = "Entrega %d de %d: %s" % [i + 1, l.size(), ps[i]]; q.quem = nomes[i]; q.fala = fala(fs[i], nomes[i]); q.fecha = true; par.append(q)
-	return {paragens = par, base = 55, km = 42.0, remoto = true, txt = "Tens %d entregas. Vai buscar a comida a: %s. Leva-a a %s." % [l.size(), o.nome, _lista(l.map(func(q): return "%s (%s)" % [q.quem, q.rua]))]}
+	var ks := _baralhar(PRATOS.keys(), r); var c := _loja(ks[0]).get("p", Vector3.INF) as Vector3; if c == Vector3.INF: return {}
+	var perto := ks.filter(func(k): return _loja(k).size() > 0 and _loja(k).p.distance_to(c) < 1900); var nomes := _baralhar(NOMES, r); var fs := _baralhar(COMER, r); var par: Array = []; var onde: Array = []; var usadas: Array = []
+	for i in REFEICOES:
+		var id: String = perto[i % perto.size()]; var o := _loja(id); var l := _casas(r, o.p, 1, 250, 1300).filter(func(q): return usadas.all(func(u): return u.distance_to(q.p) > 80)); if l.is_empty(): return {}
+		var ps := _baralhar(PRATOS[id], r); var q: Dictionary = l[0]; usadas.append(q.p); if par.is_empty(): par.append({p = o.p, nome = o.nome})
+		par.append({p = o.p, nome = o.nome, passo = "Pedido %d de %d: vai buscar %s" % [i + 1, REFEICOES, ps[0]], quem = o.nome, fala = ["Pedido da Uber Eats? Está aqui, ainda a fumegar.", "Saiu agora da cozinha. Leve-o direito!", "É este saco. O molho vai à parte."][i]})
+		q.rua = q.nome; q.nome = "%s, %s" % [nomes[i], q.nome]; q.passo = "Entrega %d de %d: %s" % [i + 1, REFEICOES, ps[0]]; q.quem = nomes[i]; q.fala = fala(fs[i], nomes[i]); q.fecha = true; par.append(q); onde.append("%s, para %s (%s)" % [o.nome, nomes[i], q.rua])
+	return {paragens = par, base = 55, km = 40.0, remoto = true, txt = "Tens %d entregas. %s." % [REFEICOES, "; ".join(PackedStringArray(onde))]}
 func _gerar_encomenda(r: RandomNumberGenerator) -> Dictionary:
 	var ks := LOJAS.keys(); var id: String = ks[r.rand_weighted(PackedFloat32Array(ks.map(func(k): return LOJAS[k].peso)))]; var q0: Dictionary = LOJAS[id]; var o := _loja(id); if o.is_empty(): return {}
 	var l := _casas(r, o.p, ENCOMENDAS, 300, 2300); if l.is_empty(): return {}
@@ -130,10 +134,11 @@ func aceitar(m: Dictionary) -> bool:
 func passo(dt: float) -> void:
 	_t += dt; if _t < 6: return
 	_t = 0; if tr.ativo.size() or tr.fase != "" or p.no_inicio or tr.missoes.perseguicao.ativa(): return
-	for t in ["refeicao", "encomenda"]:
+	for t in ["refeicao", "encomenda", "taxi", "ctt"]:
 		if _avisado.has(t) or not aberto(t, p.hora): continue
 		var m := oferta(t); if m.is_empty(): continue
-		_avisado[t] = true; tr.tele.avisar(REMETENTE[t], m.txt, {app = "servico", tipo = t}); _t = -40; return
+		_avisado[t] = true; if feitos.get(t, 0) > 0 and not m.get("remoto", false): continue      # quem ja fez o turno sabe onde comeca o proximo
+		tr.tele.avisar(REMETENTE[t], m.get("txt", {taxi = "Tenho clientes à espera de táxi. Passa por minha casa para começares o turno.", ctt = "Há oito cartas para distribuir. Começa no Ponto CTT de Canedo, até às 17:00."}.get(t, "")), {app = "servico", tipo = t}); _t = -40; return
 
 # ------------------------------------------------------------------ o taxi parado em casa do Jorge
 func _montar_taxi() -> void:
