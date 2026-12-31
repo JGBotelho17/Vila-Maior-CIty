@@ -6,7 +6,7 @@ class Roda:
 	var ponto := Vector3.ZERO; var frente := false; var esq := false
 	var vis_dir := 0.0; var vis := 0.0; var vis_ant := 0.0; var ang_ant := 0.0; var dir_ant := 0.0      # o que se ve: curso, rotacao e viragem no passo atual e no anterior
 	var w := 0.0; var ang := 0.0; var puxa := false; var comp := 0.0; var comp_ant := 0.0; var fz := 0.0; var u := Vector2.ZERO; var dir := 0.0
-	var toca := false; var sup := 1; var desliza := 0.0; var fx := 0.0; var fy := 0.0; var kappa := 0.0; var fw := Vector3.ZERO; var ld := Vector3.ZERO; var vx := 0.0; var vy := 0.0; var mufz := 0.0; var sy := 0.0; var res := 0.0; var somax := 0.0; var somay := 0.0; var motriz := false; var no: Node3D; var trav: Node3D; var contacto := Vector3.ZERO; var nrm := Vector3.UP
+	var lomba := 0.0; var toca := false; var sup := 1; var desliza := 0.0; var fx := 0.0; var fy := 0.0; var kappa := 0.0; var fw := Vector3.ZERO; var ld := Vector3.ZERO; var vx := 0.0; var vy := 0.0; var mufz := 0.0; var sy := 0.0; var res := 0.0; var somax := 0.0; var somay := 0.0; var motriz := false; var no: Node3D; var trav: Node3D; var contacto := Vector3.ZERO; var nrm := Vector3.UP
 
 const G := 9.81
 const SUP := {0: [0.52, .055, .012], 1: [1.0, .012, .0012], 2: [0.80, .017, .005], 3: [0.62, .030, .011], 4: [0.50, .065, .015], 5: [0.50, .070, .020], 6: [0.92, .012, .001]}  # aderencia, rolamento, rugosidade(m)
@@ -26,7 +26,7 @@ var turbo := 0.0; var dirc := 0.0; var calor := 0.0      # calor dos travoes, 0 
 var zonas := [0.0, 0.0, 0.0, 0.0]      # danos a frente, atras, a esquerda e a direita
 signal embateu(ponto: Vector3, normal: Vector3, forca: float)
 var abs_act := false; var tc_act := false; var esc_act := false
-const GASTA := 4.0      # o deposito esvazia quatro vezes mais depressa do que no carro verdadeiro, para as bombas fazerem falta (cerca de 60 km); o consumo mostrado e o verdadeiro
+const GASTA := 3.4      # o deposito esvazia 3,4 vezes mais depressa do que no carro verdadeiro, para as bombas fazerem falta (cerca de 70 km); o consumo mostrado e o verdadeiro
 var vel := 0.0; var comb := 0.0; var gasto := 0.0; var dist := 0.0; var dano := 0.0; var consumo_inst := 0.0
 var luz := 0; var pisca := 0; var fase := 0.0; var buzina := false; var motor_ligado := true; var acel_g := Vector3.ZERO; var v_ant := Vector3.ZERO
 var mats := {}; var interior: Node3D; var volante: Node3D; var farois: Array[SpotLight3D] = []
@@ -43,7 +43,8 @@ func preparar(dados: Dictionary, m: Mundo) -> void:
 	collision_layer = 4; collision_mask = 3; contact_monitor = true; max_contacts_reported = 6; var pm := PhysicsMaterial.new(); pm.friction = .35; pm.bounce = .08; physics_material_override = pm
 	for b in d.caixas: var cs := CollisionShape3D.new(); var bs := BoxShape3D.new(); bs.size = Vector3(b[3], b[4], b[5]); cs.shape = bs; cs.position = Vector3(b[0], b[1], b[2]); add_child(cs)
 	var cena: Node3D = load(d.modelo).instantiate(); add_child(cena); malha = cena.find_child("exterior", true, false); malha_orig = malha.mesh; interior = cena.find_child("interior", true, false); volante = cena.find_child("volante", true, false)
-	_materiais(cena); _matriculas(malha); _asa(); var r0: Node3D = cena.find_child("roda", true, false); var t0: Node3D = cena.find_child("travao", true, false)
+	_materiais(cena); _matriculas(malha); _asa(); if mats.has("capota"): capota = Capota.new(); add_child(capota); capota.preparar(self)
+	var r0: Node3D = cena.find_child("roda", true, false); var t0: Node3D = cena.find_child("travao", true, false)
 	for i in 4:
 		var r := Roda.new(); r.frente = i < 2; r.esq = i % 2 == 0; r.ponto = Vector3((-1 if r.esq else 1) * d.via * .5, .12 - ASSENTA[0 if r.frente else 1], (-1 if r.frente else 1) * d.eixos * .5); r.no = Node3D.new(); r.no.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF; add_child(r.no)
 		var g := Node3D.new(); r.no.add_child(g); var c := r0.duplicate(); g.add_child(c); r.trav = Node3D.new(); r.no.add_child(r.trav); r.trav.add_child(t0.duplicate())
@@ -55,6 +56,7 @@ func preparar(dados: Dictionary, m: Mundo) -> void:
 		var l := SpotLight3D.new(); l.position = Vector3(x, fa.y, fa.z); l.rotation = Vector3(-.045, -.02 * signf(x), 0); l.spot_range = 75; l.spot_angle = 34; l.spot_angle_attenuation = .55; l.spot_attenuation = .55; l.light_color = Color(.95, .96, 1); l.light_energy = 0; l.shadow_enabled = true; l.light_volumetric_fog_energy = .7; add_child(l); farois.append(l)
 	for x in [-ft.x, ft.x]: var l := OmniLight3D.new(); l.position = Vector3(x, ft.y, ft.z); l.omni_range = 5; l.light_color = Color(1, .08, .04); l.light_energy = 0; add_child(l); l.name = "tr%d" % int(x > 0)
 	if d.get("mota", false): mota = Mota.new(); add_child(mota); mota.preparar(self, cena)
+	elif interior and volante: condutor = Condutor.new(); interior.add_child(condutor); condutor.preparar(self)
 	# reflexos na pintura: a sonda capta o que rodeia o carro, uma face por fotograma, e so afeta a camada 2 (o proprio carro)
 	for g in find_children("*", "GeometryInstance3D", true, false): g.layers = 2
 	sonda = ReflectionProbe.new(); sonda.size = Vector3(6, 4, 7); sonda.position.y = 1.1; sonda.update_mode = ReflectionProbe.UPDATE_ONCE; sonda.max_distance = 90; sonda.cull_mask = 1; sonda.reflection_mask = 2; sonda.enable_shadows = false; sonda.box_projection = false; sonda.blend_distance = .2; add_child(sonda)
@@ -71,7 +73,7 @@ func _materiais(cena: Node) -> void:
 				if m.emission_enabled: m.emission = {luz_dia = Color(.85, .93, 1), luz_medios = Color(1, .97, .9), luz_travao = Color(1, .02, .01), luz_presenca = Color(1, .015, .01), luz_marcha_atras = Color.WHITE}.get(nm, Color(1, .4, .02))
 				if nm.begins_with("pintura"): m.clearcoat_enabled = true; m.clearcoat = 1; m.clearcoat_roughness = .03; m.metallic = .6 if not d.get("pintura_lisa", false) else .04; m.roughness = .34      # as outras cores de uma pintura unica (pintura_laranja...) ficam como vem no modelo
 				if nm == "pintura": m.albedo_color = Color(d.cor[0], d.cor[1], d.cor[2])
-				if nm == "matricula": m.albedo_color = Color(.55, .55, .53); m.roughness = .5
+				if nm == "matricula": m.albedo_color = Color(.02, .02, .022); m.roughness = .5
 				if nm in ["vidro", "farol", "preto_brilhante"]: m.roughness = .04; m.metallic_specular = .8
 				if nm == "jante" and d.has("jante"): m.albedo_color = Color(d.jante[0], d.jante[1], d.jante[2])
 			mi.set_surface_override_material(i, mats[nm])
@@ -82,18 +84,28 @@ func _asa() -> void:
 	var y: float = d.asa[0]; var z: float = d.asa[1]; var l: float = d.asa[2]; var m: Material = mats.get("preto_brilhante")
 	for q in [[Vector3(0, y, z), Vector3(l, .022, .24), -.12], [Vector3(-l * .5, y, z), Vector3(.012, .13, .28), 0.0], [Vector3(l * .5, y, z), Vector3(.012, .13, .28), 0.0], [Vector3(-l * .3, y - .1, z - .02), Vector3(.02, .2, .1), .2], [Vector3(l * .3, y - .1, z - .02), Vector3(.02, .2, .1), .2]]: var mi := MeshInstance3D.new(); var b := BoxMesh.new(); b.size = q[1]; mi.mesh = b; mi.material_override = m; mi.position = q[0]; mi.rotation.x = q[2]; add_child(mi); asas.append(mi)
 
-## escreve a matricula sobre as superficies com o material 'matricula'
+## poe uma chapa portuguesa (chapa.gd) por cima das superficies com o material 'matricula', com a inclinacao que elas tem
 func _matriculas(malha: MeshInstance3D) -> void:
 	for i in malha.mesh.get_surface_count():
 		var o := malha.mesh.surface_get_material(i)
 		if o == null or o.resource_name != "matricula": continue
-		var a := malha.mesh.surface_get_arrays(i)[Mesh.ARRAY_VERTEX] as PackedVector3Array
+		var ar := malha.mesh.surface_get_arrays(i); var a := ar[Mesh.ARRAY_VERTEX] as PackedVector3Array; var ns := ar[Mesh.ARRAY_NORMAL] as PackedVector3Array
 		for lado in [-1.0, 1.0]:
-			var cx := AABB(); var n := 0
-			for q in a:
-				if signf(q.z) == lado: cx = AABB(q, Vector3.ZERO) if n == 0 else cx.expand(q); n += 1
+			var cx := AABB(); var n := 0; var fora := Vector3.ZERO
+			for k in a.size():
+				if signf(a[k].z) != lado: continue
+				cx = AABB(a[k], Vector3.ZERO) if n == 0 else cx.expand(a[k]); n += 1
+				if ns[k].z * lado > .6: fora += ns[k]
 			if n == 0: continue
-			var l := Label3D.new(); l.text = "VM-26-VM"; l.font_size = 96; l.pixel_size = cx.size.x / 560.0; l.outline_size = 0; l.modulate = Color(.02, .02, .025); l.shaded = true; l.position = cx.get_center() + Vector3(0, 0, lado * (cx.size.z * .5 + .004)); l.rotation.y = 0.0 if lado > 0 else PI; l.layers = 2; add_child(l)
+			fora.x = 0; fora = fora.normalized() if fora.length() > .1 else Vector3(0, 0, lado); var c := cx.get_center(); var alem := 0.0
+			for q in a: if signf(q.z) == lado: alem = maxf(alem, (q - c).dot(fora))
+			var ch := Chapa.nova(c + fora * alem, fora, cx.size.x); add_child(ch); chapas.append(ch)
+	por_matricula(d.get("matricula", Garagem.MATRICULA))
+var pede_fumo := false      # tecla F carregada, nos carros com fumo_preto
+var capota: Capota      # so no S2000
+var condutor: Condutor      # em todos menos na mota, que tem piloto proprio
+var chapas: Array[Chapa] = []
+func por_matricula(t: String) -> void: for l in chapas: l.escrever(t)
 
 ## quanto as molas cedem com o carro parado, a frente e atras; a suspensao fica presa essa diferenca acima, para a roda assentar no sitio do modelo
 const ASSENTA := [.068, .056]
@@ -165,7 +177,7 @@ func _fisica(s: PhysicsDirectBodyState3D) -> void:
 	var esp := get_world_3d().direct_space_state; var forca := Vector3.ZERO; var bin := Vector3.ZERO; var k_anti := [d.barra[0], d.barra[1]]
 	var pf := Vector3(-b.z.x, 0, -b.z.z).normalized()      # o terreno sao triangulos de 2 m: o pneu le uma media ao longo da marcha e nao sente as arestas
 	for r in rodas:
-		var top := pos + b * (r.ponto + Vector3(0, d.raio + .28, 0)); var alc: float = d.raio + .28 + .12; var h := 1e9; r.toca = false; var y := (mundo.altura(top.x - pf.x * 1.1, top.z - pf.z * 1.1) + mundo.altura(top.x + pf.x * 1.1, top.z + pf.z * 1.1) + 2 * (mundo.altura(top.x - pf.x * .55, top.z - pf.z * .55) + mundo.altura(top.x + pf.x * .55, top.z + pf.z * .55) + mundo.altura(top.x, top.z))) * .125; r.nrm = (mundo.normal(top.x - pf.x, top.z - pf.z) + mundo.normal(top.x, top.z) + mundo.normal(top.x + pf.x, top.z + pf.z)).normalized(); r.sup = mundo.superficie(top.x, top.z)
+		var top := pos + b * (r.ponto + Vector3(0, d.raio + .28, 0)); var alc: float = d.raio + .28 + .12; var h := 1e9; r.toca = false; var y := (mundo.altura(top.x - pf.x * 1.1, top.z - pf.z * 1.1) + mundo.altura(top.x + pf.x * 1.1, top.z + pf.z * 1.1) + 2 * (mundo.altura(top.x - pf.x * .55, top.z - pf.z * .55) + mundo.altura(top.x + pf.x * .55, top.z + pf.z * .55) + mundo.altura(top.x, top.z))) * .125; r.lomba = Lombas.em(top.x, top.z); y += r.lomba; r.nrm = (mundo.normal(top.x - pf.x, top.z - pf.z) + mundo.normal(top.x, top.z) + mundo.normal(top.x + pf.x, top.z + pf.z)).normalized(); r.sup = mundo.superficie(top.x, top.z)
 		if mundo.no_mapa(top.x, top.z, 1): h = (top.y - y) / maxf(b.y.y, .3)
 		if h < 0.0: h = 0.0
 		if h > alc or h > .3:       # viadutos, passeios
@@ -399,7 +411,7 @@ func _process(_dt: float) -> void:
 	var f := 1.0 if freeze else Engine.get_physics_interpolation_fraction()
 	for r in rodas:
 		r.no.position = r.ponto + Vector3(0, d.raio - .12 + lerpf(r.vis_ant, r.vis, f), 0); r.no.rotation.y = lerpf(r.dir_ant, r.vis_dir, f) if r.frente else 0.0; r.no.get_meta("gira").rotation.x = -lerp_angle(r.ang_ant, r.ang, f)
-	if volante: volante.rotation = Vector3(volante.rotation.x, 0, 0); volante.basis = Basis(Vector3.RIGHT, .384) * Basis(Vector3.BACK, -direc * 4.2)
+	if volante: volante.basis = Basis(Vector3.RIGHT, -.384) * Basis(Vector3.BACK, -direc * 4.2)
 	var on := fmod(fase, .7) < .35; var E := func(n: String, e: float): if mats.has(n): mats[n].emission_energy_multiplier = e
 	E.call("luz_dia", 5.0); E.call("luz_medios", 14.0 if luz > 0 else 0.0); E.call("luz_travao", 9.0 if trav > .03 else (1.2 if luz else 0.0)); E.call("luz_presenca", 9.0 if trav > .03 and not mats.has("luz_travao") else (1.6 if luz else 0.0)); E.call("luz_pisca", 8.0 if on and pisca != 0 else 0.0); E.call("luz_marcha_atras", 5.0 if mudanca == -1 else 0.0); E.call("luz_pisca_esq", 8.0 if on and pisca in [-1, 2] else 0.0); E.call("luz_pisca_dir", 8.0 if on and pisca in [1, 2] else 0.0)
 	for l in farois: l.light_energy = [0, 9, 20][luz]; l.visible = luz > 0; l.spot_range = 75 if luz < 2 else 140; l.rotation.x = -.045 if luz < 2 else -.008

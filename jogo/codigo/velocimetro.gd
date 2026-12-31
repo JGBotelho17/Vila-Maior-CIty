@@ -2,7 +2,7 @@ class_name Velocimetro extends Control
 ## Mostrador do ecra de conducao: rotacoes em arco, velocidade e mudanca ao centro; ao lado combustivel, nitro, danos e avisos.
 ## O que nao muda (escala, caixas) esta em 'base' e so se desenha quando muda o carro.
 const R := 134.0; const A0 := 2.4434610; const A1 := 6.9813170      # 140 a 400 graus
-const ESCURO := Color(.035, .042, .052, .74); const VERM := Color(1, .22, .16); const FRACO := Color(1, 1, 1, .16)
+const ESCURO := Color(.050, .034, .085, .76); const VERM := Color(1, .22, .16); const FRACO := Color(1, 1, 1, .16)
 var carro: Carro; var base := Control.new(); var ult: Carro; var rot := 0.0
 func _ready() -> void: size = Vector2(520, 284); mouse_filter = MOUSE_FILTER_IGNORE; add_child(base); base.show_behind_parent = true; base.mouse_filter = MOUSE_FILTER_IGNORE; base.draw.connect(_base)
 func _c() -> Vector2: return Vector2(size.x - R - 6, size.y - R - 6)

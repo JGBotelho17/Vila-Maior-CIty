@@ -2,12 +2,12 @@ config_version=5
 
 [application]
 config/name="Real World Drive — Vila Maior"
-config/version="0.34"
+config/version="0.40"
 run/main_scene="res://principal.tscn"
 run/flush_stdout_on_print=true
 config/features=PackedStringArray("4.8", "Forward Plus")
 config/icon="res://icone.png"
-boot_splash/bg_color=Color(0.04, 0.045, 0.05, 1)
+boot_splash/bg_color=Color(0.1, 0.05, 0.22, 1)
 boot_splash/show_image=false
 
 [display]
@@ -37,6 +37,7 @@ lights_and_shadows/directional_shadow/size=4096
 lights_and_shadows/directional_shadow/soft_shadow_filter_quality=2
 lights_and_shadows/positional_shadow/atlas_size=2048
 environment/defaults/default_clear_color=Color(0.04, 0.045, 0.05, 1)
+limits/spatial_indexer/threaded_cull_minimum_instances=65536
 
 [shader_globals]
 noite={

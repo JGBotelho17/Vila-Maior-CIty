@@ -1,4 +1,4 @@
-REAL WORLD DRIVE - VILA MAIOR (protótipo 0.34)
+REAL WORLD DRIVE - VILA MAIOR (protótipo 0.40)
 =============================================
 
 COMO JOGAR
@@ -47,11 +47,19 @@ Não funciona a meio de trabalhos, provas ou da fuga à GNR. Desliga-se em Defin
 Nos ralis e contrarrelógios aparece o carro-fantasma do teu recorde (desliga-se em Definições).
 Há medalhas de bronze, prata e ouro. A reputação sobe o nível e abre carros e melhorias.
 
+RÁDIO DO CARRO (precisa de internet; o resto do jogo não)
+O liga e desliga, J passa à emissora seguinte, U volta à anterior, Page Up e Page Down mudam o volume.
+O jogo não traz emissoras: nenhuma deu autorização. A moto não tem rádio, e ainda não há botão para ele no comando.
+Junta as tuas no ficheiro radios.txt, na pasta dos jogos gravados, uma por linha: Nome = endereço.
+Só tocam as que emitem em MP3.
+
 TELEMÓVEL
 Tab (B no comando) abre e fecha o telemóvel, com o jogo sempre a andar. Setas ou cruzeta escolhem,
 Enter ou A abre, Backspace, Esc ou B volta atrás. Com ele aberto conduzes com W A S D. Também dá com o rato.
 Tem trabalhos, missões, corridas, locais com GPS, mensagens, contactos, banco, mapa e câmara. As
 fotografias ficam na pasta Imagens\VilaMaior.
+MATRÍCULA (aplicação Matrícula): escreve até 8 letras ou números e carrega em Enter. Cada carro tem a
+sua e muda-se de graça. Enquanto escreves, o teclado não conduz.
 ENTREGAS DO DEALER (aplicação Dealer)
 Aceita uma entrega, segue o GPS até à carrinha, para no círculo verde e leva a encomenda a cada
 cliente antes do tempo. Há quatro tipos; os que pagam mais só abrem quando ganhas confiança, e têm
@@ -67,13 +75,18 @@ lugar e carrega em F.
   Vila Maior    oficina de pinturas: vês a cor no carro antes de pagar
   Larvão        centralina, nitro, detetor de radares e vidros escuros
   Fornos        motor, travões e suspensão
-  Alto da Fonte ailerons, para-choques, saias, jantes e pneus
+  Lobão         pinturas, ailerons, para-choques e saias, na Rua Principal
+  Canedo        Zé MecanicoMunito, na Rua de Caracas: tudo o que há no Larvão e em Fornos,
+                e ailerons, para-choques e saias
+  Gião          pneus e jantes, na BP
   Bombas        seis no mapa. As outras oficinas só reparam danos
 O depósito esvazia mais depressa do que na realidade. Se acabares a gasolina, podes chamar o
 reboque; sem dinheiro, fica em dívida e desconta metade de cada pagamento.
 MOTO: uma KTM 450 EXC, em qualquer jogo, novo ou já gravado, com lugar só dela na garagem.
 Equilibra-se sozinha e deita-se nas curvas. Tecla X com o acelerador (ou o analógico esquerdo
-puxado para trás): empina. Espaço bloqueia só a roda de trás. S com ela parada anda para trás,
+puxado para trás): empina. Travar a fundo a mais de 40 km/h, a direito, saca uma égua: a roda de
+trás levanta, tanto mais quanto mais depressa fores, e pousa ao aliviar o travão ou ao parar.
+Espaço bloqueia só a roda de trás. S com ela parada anda para trás,
 devagar. Não leva jantes nem peças de carro. Modelo de Motocross 3D (CC BY 4.0), alterado.
 NITRO: depois de o comprares no Larvão, tecla N (ou Shift com a caixa automática; RB no
 comando). A garrafa enche-se sozinha.
@@ -85,8 +98,8 @@ Passar no vermelho custa 60 €. Em provas e na fuga à GNR não há multas. Des
 CONDUÇÃO
 No teclado, mantém a tecla da curva carregada para a curva mais apertada que os pneus
 aguentam a essa velocidade. Toques curtos fazem correções pequenas.
-Definições > Carro tem três níveis de ajuda. Para fazer drift: tração traseira (Vale
-Deriva ou Estrela), um toque no travão de mão e acelerador; larga a tecla da curva para
+Definições > Carro tem três níveis de ajuda. Para fazer drift: tração traseira (Honda
+S2000 ou Toyota Supra), um toque no travão de mão e acelerador; larga a tecla da curva para
 contrabrecar.
 Na terra, o Lancia de rali é o melhor de todos, a travar, a curvar e a subir. Os de tração às
 quatro vêm a seguir; os de tração atrás são os que mais custam a subir.
@@ -104,7 +117,9 @@ Rato              rodar a câmara              L  luzes
 , e .             piscas                      H  quatro piscas
 Tab               telemóvel
 B                 buzina                      I  ligar / desligar motor
-F                 aceitar trabalho, prova ou serviço, fechar resultados
+P                 abrir e fechar a capota do Honda S2000, parado ou devagar
+F                 aceitar trabalho, prova ou serviço, fechar resultados; sem nada para
+                  aceitar, deita fumo preto no Golf IV enquanto a carregares
 R                 repor o carro na estrada    M  mapa
 K                 controlo de tração ligado / desligado
 N                 nitro, se o carro tiver

@@ -13,7 +13,7 @@ def procura(m):
     CORPOS.clear()
     for g in m.polys(shapely.union_all([a.buffer(2, join_style=2) for a in q]).buffer(-2, join_style=2)) if q else []:
         h = m.H[m.na_grelha(g)]
-        if len(h) > 20: CORPOS.append((m.locais.centro.bairros.porto_carvoeiro.sem_agua(m, g) if m.locais.ativo(m) else g, float(np.percentile(h, 25))))
+        if len(h) > 20: CORPOS.append((m.locais.centro.bairros.ribeirinha.mais_agua(m, m.locais.centro.bairros.porto_carvoeiro.sem_agua(m, g)) if m.locais.ativo(m) else g, float(np.percentile(h, 25))))
     m.STATS['agua_ha'] = round(sum(g.intersection(m.AREA).area for g, _ in CORPOS) / 1e4, 1); m.STATS['agua_niveis'] = [round(n, 1) for _, n in CORPOS]
 def relevo(m):
     """Cava o leito e levanta as margens que ficavam abaixo da agua. As estradas em terra nao se mexem."""

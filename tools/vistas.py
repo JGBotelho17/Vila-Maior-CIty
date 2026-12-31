@@ -1,15 +1,16 @@
 """Casas e muros da frente como sao na realidade, nas ruas de Vila Maior que ainda tinham aspeto sorteado. Pedido pelo dono do projeto a 27/12/2026. Chamado por build_map.py.
 Real: sitio e planta (Ortofotos 2021 da DGT). Visto no Street View, so como referencia e sem copiar nada: numero de pisos, cor, material, tipo de muro, grade e portao. Estimado: alturas, tons e o sitio exato onde um muro muda.
-Os dados estao em dados/medidas/vistas.json: 'casas' [x, z, {cor, mat, pisos, garagem, porta, varanda, ...}] e 'muros' [[x, z], [x, z], {tipo, h, cor, topo, ferro}]. Uma casa e escolhida pelo ponto la dentro; um muro segue a linha da frente da rua entre os dois pontos ('nada' tira o muro sorteado). 'recua' [x, z, d] afasta a fachada d metros da berma, onde a planta da fonte trazia o jardim. 'passeios' [rua, lado, [x0, z0, x1, z1]]: lado 1 e a direita de quem segue a rua pela ordem dos dados. 'novas' [poligono, cor do telhado]: casas que faltavam. 'sem_mata': poligonos de quintais onde nao ha pinheiros nem eucaliptos."""
+Os dados estao em dados/medidas/vistas.json: 'casas' [x, z, {cor, mat, pisos, garagem, porta, varanda, ...}] e 'muros' [[x, z], [x, z], {tipo, h, cor, topo, ferro}]. Uma casa e escolhida pelo ponto la dentro; um muro segue a linha da frente da rua entre os dois pontos ('nada' tira o muro sorteado). 'recua' [x, z, d] afasta a fachada d metros da berma, onde a planta da fonte trazia o jardim. 'passeios' [rua, lado, [x0, z0, x1, z1]]: lado 1 e a direita de quem segue a rua pela ordem dos dados. 'novas' [poligono, cor do telhado, {class: industrial} se for pavilhao]: casas que faltavam. 'sem_mata': poligonos de quintais onde nao ha pinheiros nem eucaliptos."""
 import glob, math, random
 import numpy as np, shapely
 from shapely.geometry import LineString, Point
 import fidelidade, natureza
-from ruas import Ref, caixa, face, sorte, vaos
+from ruas import Ref, caixa, face, sorte, tubo, vaos
 from referencias import X, dentro
 CORES = ('salmao', 'creme', 'laranja', 'cimento', 'azulado', 'branco', 'amarelo', 'rosa', 'torrado', 'verde', 'castanho', 'sujo', 'antracite', 'bordeus', 'mostarda', 'azul')       # pela ordem de PAL2 em casa.gdshader
-RGB = dict(salmao=(.88, .66, .54), creme=(.90, .84, .64), laranja=(.84, .47, .22), cimento=(.56, .55, .52), azulado=(.52, .55, .60), branco=(.93, .93, .91), amarelo=(.88, .74, .36), rosa=(.78, .56, .48), torrado=(.82, .72, .54), verde=(.68, .76, .60), castanho=(.42, .31, .24), sujo=(.74, .72, .67), antracite=(.17, .18, .19), bordeus=(.42, .13, .10), mostarda=(.68, .57, .30), azul=(.60, .72, .82), pedra=(.86, .82, .76), xisto=(.55, .47, .38))
-FERRO = dict(preto=(.045, .045, .05), branco=(.80, .80, .78), verde=(.06, .20, .12), vermelho=(.36, .06, .06), castanho=(.24, .10, .05), cinza=(.30, .31, .33), antracite=(.10, .105, .11), ferrugem=(.24, .13, .08), azul=(.05, .09, .20), creme=(.70, .64, .50))
+RGB = dict(salmao=(.88, .66, .54), creme=(.90, .84, .64), laranja=(.84, .47, .22), cimento=(.56, .55, .52), azulado=(.52, .55, .60), branco=(.93, .93, .91), amarelo=(.88, .74, .36), rosa=(.78, .56, .48), torrado=(.82, .72, .54), verde=(.68, .76, .60), castanho=(.42, .31, .24), sujo=(.74, .72, .67), antracite=(.17, .18, .19), bordeus=(.42, .13, .10), mostarda=(.68, .57, .30), azul=(.60, .72, .82), pedra=(.86, .82, .76), xisto=(.55, .47, .38), chumbo=(.40, .42, .44))
+FERRO = dict(ocre=(.62, .46, .10), zinco=(.44, .455, .46), preto=(.045, .045, .05), branco=(.80, .80, .78), verde=(.06, .20, .12), vermelho=(.36, .06, .06), castanho=(.24, .10, .05), cinza=(.30, .31, .33), antracite=(.10, .105, .11), ferrugem=(.24, .13, .08), azul=(.05, .09, .20), creme=(.70, .64, .50))
+ACAB = {None: 1, 'blocos': .5, 'velho': .6}       # muro liso, em blocos a vista, ou velho e manchado
 MAT = dict(reboco=0, pedra=1, azulejo=2, dois=3, tijolo=4, moderna=5)
 AZUL = dict(azul=0, verde=1, ocre=2, grena=3, petroleo=4, cinza=5, mel=6, marinho=7)
 def dados(m):
@@ -24,7 +25,7 @@ def dados(m):
 def recua(m, bld):
     d = dados(m)
     if not d: return
-    bld += [[shapely.geometry.polygon.orient(shapely.Polygon(q), -1), {'medida': True, 'telha': c}] for q, c in d.get('novas', []) if m.cabe(q, 30)]       # casas da fotografia que faltavam: no fim, para nao mexer nas outras
+    bld += [[shapely.geometry.polygon.orient(shapely.Polygon(q), -1), {'medida': True, 'telha': c, **(k[0] if k else {})}] for q, c, *k in d.get('novas', []) if m.cabe(q, 30)]       # casas da fotografia que faltavam: no fim, para nao mexer nas outras
     d = d.get('recua', [])
     T = shapely.STRtree([b[0] for b in bld]); n = 0
     for x, z, k in d:
@@ -98,13 +99,16 @@ def frente(m, mb):
     m.STATS['muros_vistos_m'] = round(km); return mb.difference(shapely.union_all(feitos)) if feitos else mb
 def _alto(m, c, e): return m.bil(m.H, c[:, 0], c[:, 1]) + e
 def _muro(m, l, q, rr):
-    c = np.array(l.coords); h = q['h']; m.wall_line(c, h, 'muro_pedra' if q['tipo'] == 'pedra' else 'muro_reboco', RGB[q.get('cor', 'cimento')], .24); m.WV.append(l)
+    c = np.array(l.coords); h = q['h']; m.wall_line(c, h, 'muro_pedra' if q['tipo'] == 'pedra' else 'muro_reboco', RGB[q.get('cor', 'cimento')], .24, acab=ACAB[q.get('acab')]); m.WV.append(l)
     c = np.array(l.segmentize(2.2).coords); _, nn = m.frame(c); y = _alto(m, c, h); B = m.chunks[m.cid(*c[len(c) // 2])]; cap = q.get('capa', q['tipo'] != 'pedra'); s = 0.
     p = lambda i, o, v: (c[i][0] + nn[i][0] * o, y[i] + v, c[i][1] + nn[i][1] * o); topo = q.get('topo'); ht = q.get('ht', .8); fer = FERRO[q.get('ferro', 'preto')]
     for i in range(len(c) - 1):
         k = math.dist(c[i], c[i + 1]); n3 = np.array([nn[i][0], 0, nn[i][1]]); D = B['detalhe']
         if cap and m.detalhado(*c[0]): [face(D, v, n, (.60, .58, .54, 0)) for v, n in (((p(i, -.15, .05), p(i + 1, -.15, .05), p(i + 1, .15, .05), p(i, .15, .05)), (0, 1, 0)), ((p(i, .15, -.03), p(i + 1, .15, -.03), p(i + 1, .15, .05), p(i, .15, .05)), n3), ((p(i, -.15, -.03), p(i + 1, -.15, -.03), p(i + 1, -.15, .05), p(i, -.15, .05)), -n3))]
         if topo == 'grade': face(B['gradil'], (p(i, 0, .05), p(i + 1, 0, .05), p(i + 1, 0, ht), p(i, 0, ht)), (nn[i][0], 0, nn[i][1]), (*fer, 1), ((s, 0), (s + k, 0), (s + k, 1), (s, 1)))
+        elif topo == 'rede':        # vedacao em losangos, com postes
+            face(B['gradil'], (p(i, 0, .02), p(i + 1, 0, .02), p(i + 1, 0, ht), p(i, 0, ht)), (nn[i][0], 0, nn[i][1]), (*fer, .5), ((s, 0), (s + k, 0), (s + k, ht), (s, ht)))
+            a, b = p(i, 0, -.1), p(i, 0, ht + .06); tubo(B['detalhe'], a[0], a[2], a[1], b[1], .05 if q.get('postes') == 'betao' else .025, RGB['cimento'] if q.get('postes') == 'betao' else fer, .1, 4)
         elif topo == 'chapa': [face(B['chapa'], (p(i, 0, .05), p(i + 1, 0, .05), p(i + 1, 0, ht), p(i, 0, ht)), n3 * v, (*fer, .1), ((s, 0), (s + k, 0), (s + k, ht), (s, ht))) for v in (1, -1)]
         s += k
 def _portao(m, l, q, rr):

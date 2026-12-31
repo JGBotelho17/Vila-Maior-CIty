@@ -6,9 +6,9 @@ const MAPA := "res://mapas/vila_maior"
 const DEF := "user://definicoes.cfg"
 const JOGO := "user://jogo_%d.json"; const JOGO_ANTIGO := "user://jogo.json"
 var mundo: Mundo; var carro: Carro; var som: Som; var cam: Camara; var amb: WorldEnvironment; var sol: DirectionalLight3D; var ceu_mat: ShaderMaterial; var espelho: SubViewport; var vidro_esp: MeshInstance3D; var cam_esp: Camera3D
-var gar := Garagem.new(); var transito := Transito.new(); var locais := Locais.new(); var semaforos := Semaforos.new(); var policia := Policia.new(); var portagens := Portagens.new(); var efeitos := Efeitos.new(); var virado := 0.0; var hora := 16.4; var ritmo := 30.0; var jogando := false; var t_grava := 0.0; var fps_v := false
+var gar := Garagem.new(); var transito := Transito.new(); var locais := Locais.new(); var achados := Achados.new(); var semaforos := Semaforos.new(); var policia := Policia.new(); var portagens := Portagens.new(); var efeitos := Efeitos.new(); var virado := 0.0; var hora := 16.4; var ritmo := 30.0; var jogando := false; var t_grava := 0.0; var fps_v := false
 var ui: CanvasLayer; var hud: Control; var carrega: Control; var barra: ProgressBar; var rua: Label; var aviso: Label; var fps_l: Label; var teste: Node; var trab: Trabalhos; var menus: Menus; var mapa: MapaGrande; var painel: Painel; var espaco := 1; var no_inicio := true; var cabine: Array[Node] = []; var carro_atual := ""; var cortina: ColorRect; var corta_t := 0.0
-var d := {qualidade = 2, abs = true, tc = true, ajuda = 1, transito = 2, abano = 1.0, rato = 1.0, auto = true, fov = 62.0, vol = .8, vol_carro = 1.0, vol_rua = 1.0, vsync = true, escala = 0, ajuste = true, multas = true, saltar = true, fantasma = true}; var t_med := 0.0; var n_med := 0; var alivio := 0; var pendente := false; var q_ativa := 2; var esc_ativa := 0
+var d := {qualidade = 2, abs = true, tc = true, ajuda = 1, transito = 2, abano = 1.0, rato = 1.0, auto = true, fov = 62.0, vol = .8, vol_carro = 1.0, vol_rua = 1.0, vsync = true, ritmo = true, escala = 0, ajuste = true, multas = true, saltar = true, fantasma = true}; var t_med := 0.0; var n_med := 0; var alivio := 0; var pendente := false; var q_ativa := 2; var esc_ativa := 0
 
 func _ready() -> void:
 	_teclas(); var cf := ConfigFile.new()
@@ -19,8 +19,8 @@ func _ready() -> void:
 	mundo = Mundo.new(); add_child(mundo); await get_tree().process_frame; await get_tree().process_frame
 	mundo.abrir(MAPA); add_child(efeitos); efeitos.preparar(self); _trocar_carro(); aplicar()
 	var p: Array = mundo.info.partida; carro.repor(Vector3(p[0], p[1], p[2]), p[3])
-	trab = Trabalhos.new(); add_child(trab); add_child(semaforos); semaforos.preparar(mundo); add_child(transito); portagens.medir(self); trab.preparar(self); add_child(locais); locais.preparar(self); add_child(policia); policia.preparar(self); add_child(portagens); portagens.preparar(); transito.preparar(self); aplicar(); trab.aviso.connect(dizer)
-	var mini: Minimapa = hud.get_node("mini"); mini.tex = load(MAPA + "/mapa_grande.png"); mini.guia.preparar(trab.rede, mundo.info.ilhas); mini.tam = float(mundo.tam); mini.trab = trab
+	trab = Trabalhos.new(); add_child(trab); add_child(semaforos); semaforos.preparar(mundo); add_child(transito); portagens.medir(self); trab.preparar(self); add_child(locais); locais.preparar(self); add_child(achados); achados.preparar(self); add_child(policia); policia.preparar(self); add_child(portagens); portagens.preparar(); transito.preparar(self); aplicar(); trab.aviso.connect(dizer)
+	var mini: Minimapa = hud.get_node("mini"); mini.tex = load(MAPA + "/mapa_grande.png"); mini.volta = Volta.ler(MAPA); mini.guia.preparar(trab.rede, mundo.info.ilhas); mini.tam = float(mundo.tam); mini.trab = trab
 	painel = Painel.new(); hud.add_child(painel); painel.preparar(self); mapa = MapaGrande.new(); mapa.visible = false; mapa.theme = Tema.criar(); ui.add_child(mapa); mapa.preparar(self); menus = Menus.new(); menus.visible = false; ui.add_child(menus); menus.preparar(self); ui.move_child(carrega, -1)
 	mini.org = mundo.org; mini.med = mundo.med
 	var cn := CaixaNegra.new(); cn.name = "CaixaNegra"; add_child(cn); cn.preparar(self); _cam(0, true)
@@ -33,7 +33,9 @@ func _ready() -> void:
 ## cria o carro escolhido na garagem, na posicao do anterior
 func _trocar_carro() -> void:
 	if suspenso: _estado(false)
-	carro_atual = _assinatura(); var ant := carro; carro = Carro.new(); add_child(carro); carro.freeze = true; carro.preparar(gar.dados_atuais(), mundo); carro.por_pecas(gar.pecas()); som = Som.new(); carro.add_child(som); som.preparar(carro); efeitos.ligar(carro); carro.embateu.connect(_embate)
+	carro_atual = _assinatura(); var ant := carro; carro = Carro.new(); add_child(carro); carro.freeze = true; carro.preparar(gar.dados_atuais(), mundo); carro.por_pecas(gar.pecas());
+	if carro.capota: carro.capota.por(gar.meu().get("aberta", false) == true)
+	som = Som.new(); carro.add_child(som); som.preparar(carro); efeitos.ligar(carro); carro.embateu.connect(_embate)
 	for n in cabine: n.queue_free()
 	cabine.clear(); _cockpit(); hud.get_node("mini").alvo = carro
 	for c in hud.get_children():
@@ -123,14 +125,20 @@ func carregar(i: int) -> void:
 	var j := ler_espaco(i)
 	if j.is_empty(): return
 	var og: Array = j.get("origem", ORIGEM_08); j.p[0] += og[0] - mundo.info.origem_epsg3763[0]; j.p[2] -= og[1] - mundo.info.origem_epsg3763[1]      # o centro do mapa mudou depois da 0.8
-	_estado(false); var v := int(j.get("v", 1)); espaco = i; _ecra(menus, false); gar.ler(j.get("garagem", {meus = {vale = {}, estrela = {}}} if v == 2 else {meus = {vale = {}}})); atualizar_carro(); var ch: float = mundo.altura(j.p[0], j.p[2]); var al: float = ch + .1 if v < 4 and absf(j.p[1] - ch) < 4 else maxf(j.p[1], ch); carro.repor(Vector3(j.p[0], al + .2, j.p[2]), j.ry); carro.reparar(); efeitos.limpar(); carro.comb = clampf(j.comb, 0, carro.d.deposito); carro.dist = j.dist; carro.dano = j.dano; carro.zonas = [j.dano, j.dano, 0.0, 0.0] if not j.has("zonas") else j.zonas; hora = j.hora; trab.ler(j.get("trab", {}), v); await _carregar_zona(); transito.repovoar(); jogar()
+	_estado(false); var v := int(j.get("v", 1)); espaco = i; _ecra(menus, false); gar.ler(j.get("garagem", {meus = {vale = {}, estrela = {}}} if v == 2 else {meus = {vale = {}}})); atualizar_carro(); var ch: float = mundo.altura(j.p[0], j.p[2]); var al: float = ch + .1 if v < 4 and absf(j.p[1] - ch) < 4 else maxf(j.p[1], ch); carro.repor(Vector3(j.p[0], al + .2, j.p[2]), j.ry); carro.reparar(); efeitos.limpar(); carro.comb = clampf(j.comb, 0, carro.d.deposito); carro.dist = j.dist; carro.dano = j.dano; carro.zonas = [j.dano, j.dano, 0.0, 0.0] if not j.has("zonas") else j.zonas; hora = j.hora; trab.ler(j.get("trab", {}), v); await _carregar_zona(); transito.repovoar(); jogar(); _carros_saidos()
+## carros que deixaram de haver no jogo: entrega o dinheiro e explica o que aconteceu
+func _carros_saidos() -> void:
+	if gar.saidos.is_empty(): return
+	trab.dinheiro += gar.devolver_dinheiro; var t := []
+	for q in gar.saidos: t.append("%s passou a %s" % q if q[1] else "%s saiu do jogo" % q[0])
+	dizer(". ".join(t) + ". Recebeste %s €" % Trabalhos.num(gar.devolver_dinheiro), 9.0); gar.saidos = []; gar.devolver_dinheiro = 0
 func avancar_hora(h: float) -> void:
 	if h <= hora: trab.dia += 1; trab.novo_dia(); trab.missoes.novo_dia()
 	hora = h
 
 # ------------------------------------------------------------------ controlos
 func _teclas() -> void:
-	var T := {acel = [KEY_W, KEY_UP], trava = [KEY_S, KEY_DOWN], esq = [KEY_A, KEY_LEFT], dir = [KEY_D, KEY_RIGHT], mao = [KEY_SPACE], sobe = [KEY_E, KEY_SHIFT], desce = [KEY_Q, KEY_CTRL], camara = [KEY_C], luzes = [KEY_L], pisca_e = [KEY_COMMA], pisca_d = [KEY_PERIOD], quatro = [KEY_H], buzina = [KEY_B], repor = [KEY_R], mapa = [KEY_M], caixa = [KEY_G], hora = [KEY_T], fps = [KEY_F3], gravar = [KEY_F5], motor = [KEY_I], tras = [KEY_V], tracao = [KEY_K], nitro = [KEY_N], aceitar = [KEY_F]}
+	var T := {acel = [KEY_W, KEY_UP], trava = [KEY_S, KEY_DOWN], esq = [KEY_A, KEY_LEFT], dir = [KEY_D, KEY_RIGHT], mao = [KEY_SPACE], sobe = [KEY_E, KEY_SHIFT], desce = [KEY_Q, KEY_CTRL], camara = [KEY_C], luzes = [KEY_L], pisca_e = [KEY_COMMA], pisca_d = [KEY_PERIOD], quatro = [KEY_H], buzina = [KEY_B], repor = [KEY_R], mapa = [KEY_M], caixa = [KEY_G], hora = [KEY_T], fps = [KEY_F3], gravar = [KEY_F5], motor = [KEY_I], tras = [KEY_V], tracao = [KEY_K], nitro = [KEY_N], aceitar = [KEY_F], capota = [KEY_P]}
 	var B := {mao = JOY_BUTTON_A, sobe = JOY_BUTTON_RIGHT_SHOULDER, desce = JOY_BUTTON_LEFT_SHOULDER, camara = JOY_BUTTON_Y, luzes = JOY_BUTTON_DPAD_UP, pisca_e = JOY_BUTTON_DPAD_LEFT, pisca_d = JOY_BUTTON_DPAD_RIGHT, quatro = JOY_BUTTON_DPAD_DOWN, buzina = JOY_BUTTON_LEFT_STICK, repor = JOY_BUTTON_BACK, tras = JOY_BUTTON_RIGHT_STICK, aceitar = JOY_BUTTON_X}
 	for k in T:
 		InputMap.add_action(k, .05)
@@ -155,11 +163,15 @@ func _unhandled_input(e: InputEvent) -> void:
 	if e.is_action_pressed("quatro"): carro.pisca = 0 if carro.pisca == 2 else 2
 	if e.is_action_pressed("caixa"): d.auto = not d.auto; carro.auto = d.auto; dizer("Caixa automática" if d.auto else "Caixa manual: E sobe, Q desce"); guardar_def()
 	if e.is_action_pressed("tracao"): d.tc = not d.tc; ajudas(); guardar_def(); dizer("Controlo de tração ligado" if d.tc else "Controlo de tração desligado: carro livre")
+	if e.is_action_pressed("capota") and carro.capota: dizer(carro.capota.mudar()); if gar.emprestado.is_empty(): gar.meu().aberta = carro.capota.aberta
 	if e.is_action_pressed("motor"): carro.motor_ligado = not carro.motor_ligado
 	if e.is_action_pressed("hora"): avancar_hora(fmod(hora + 1.0, 24.0)); dizer("%02d:%02d" % [int(hora), int(fmod(hora, 1) * 60)])
 	if e.is_action_pressed("fps"): fps_v = not fps_v; fps_l.visible = fps_v
 	if e.is_action_pressed("gravar"): gravar(); dizer("Progresso gravado")
-	if e.is_action_pressed("aceitar"): trab.aceitar()
+	if e.is_action_pressed("aceitar"):      # F: primeiro o que houver para aceitar; sem nada, faz fumo no Golf IV enquanto estiver carregada
+		if trab.ha_que_aceitar() or carro.d.get("fumo_preto", 0.0) <= 0: trab.aceitar()
+		elif d.qualidade == 0: dizer("Na qualidade Baixa não há fumo")
+		else: carro.pede_fumo = true
 	if e.is_action_pressed("repor") and not trab.fase in ["contagem", "luzes"]: _repor_estrada()
 	if not carro.auto:
 		if e.is_action_pressed("sobe"): carro.mudar(carro.mudanca + 1)
@@ -222,6 +234,7 @@ func _conduzir(dt: float) -> void:
 		carro.pede_nitro = true
 		if carro.d.get("nitro", 0.0) > 0 and carro.acel > .5 and carro.vel > 4: som.toque("passagem", .75)
 	_ni = ni
+	if not Input.is_action_pressed("aceitar"): carro.pede_fumo = false
 	if carro.auto:      # travar parado engata a marcha-atras
 		if t > .1 and a < .05 and carro.vel < .6 and carro.mudanca > 0: carro.mudanca = -1
 		elif a > .1 and carro.mudanca == -1 and carro.vel > -.6: carro.mudanca = 1
@@ -231,13 +244,14 @@ func _conduzir(dt: float) -> void:
 
 # ------------------------------------------------------------------ camaras
 func _cam(m: int, seco := false) -> void:
-	cam.usar(m); carro.interior.visible = m == 2; for c in hud.get_children(): if c is Velocimetro: c.visible = m != 2
+	cam.usar(m); carro.interior.visible = m == 2 or (carro.capota != null and carro.capota.x > 0); for c in hud.get_children(): if c is Velocimetro: c.visible = m != 2
 	vidro_esp.visible = d.qualidade > 0; espelho.render_target_update_mode = SubViewport.UPDATE_ALWAYS if m == 2 and d.qualidade > 0 else SubViewport.UPDATE_DISABLED
 	if not seco: dizer(["Câmara exterior", "Câmara exterior afastada", "Câmara interior", "Câmara no capô"][m])
 
 func _cockpit() -> void:
 	var q := SubViewport.new(); q.size = Vector2i(640, 220); q.disable_3d = true; q.render_target_update_mode = SubViewport.UPDATE_ALWAYS; add_child(q); var fundo := ColorRect.new(); fundo.color = Color(.01, .012, .015); fundo.size = q.size; q.add_child(fundo); var m := Mostrador.new(); m.quadrante = true; m.carro = carro; m.size = q.size; q.add_child(m)
 	var mi := MeshInstance3D.new(); var qm := QuadMesh.new(); qm.size = Vector2(.32, .11); mi.mesh = qm; var mt := StandardMaterial3D.new(); mt.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED; mt.albedo_texture = q.get_texture(); mi.material_override = mt; cabine.append_array([q, mi]); mi.position = carro.v3("quadrante", Vector3(-.36, .925, -.537)); mi.scale = Vector3.ONE * (carro.d.quadrante[3] / .32 if carro.d.has("quadrante") else 1.0); mi.rotation.x = -.244; carro.interior.add_child(mi)
+	if carro.d.get("sem_quadrante", false): mi.visible = false; q.render_target_update_mode = SubViewport.UPDATE_DISABLED      # tem agulha a serio no modelo (mota.gd)
 	espelho = SubViewport.new(); espelho.size = Vector2i(512, 140); espelho.world_3d = get_world_3d(); add_child(espelho); cam_esp = Camera3D.new(); cam_esp.fov = 15; cam_esp.cull_mask &= ~2; cam_esp.near = .8; cam_esp.far = 600; espelho.add_child(cam_esp)
 	var me := MeshInstance3D.new(); var qe := QuadMesh.new(); qe.size = Vector2(.226, .058); me.mesh = qe; var me_m := StandardMaterial3D.new(); me_m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED; me_m.albedo_texture = espelho.get_texture(); me_m.uv1_scale = Vector3(-1, 1, 1); me.material_override = me_m; cabine.append(espelho); me.position = carro.v3("retrovisor", Vector3(0, 1.275, -.234)); carro.interior.add_child(me); vidro_esp = me
 	var l := OmniLight3D.new(); l.position = Vector3(0, 1.15, .1); l.omni_range = 1.6; l.light_energy = .12; l.light_specular = .1; carro.interior.add_child(l)
@@ -246,7 +260,7 @@ func _cockpit() -> void:
 func _ambiente() -> void:
 	amb = WorldEnvironment.new(); var e := Environment.new(); amb.environment = e; e.background_mode = Environment.BG_SKY; e.sky = Sky.new(); ceu_mat = ShaderMaterial.new(); ceu_mat.shader = load("res://shaders/ceu.gdshader"); ceu_mat.set_shader_parameter("ruido", load("res://texturas/ruido.png")); e.sky.sky_material = ceu_mat; e.sky.process_mode = Sky.PROCESS_MODE_INCREMENTAL; e.sky.radiance_size = Sky.RADIANCE_SIZE_256
 	e.ambient_light_source = Environment.AMBIENT_SOURCE_SKY; e.tonemap_mode = Environment.TONE_MAPPER_AGX; e.tonemap_white = 6; e.glow_enabled = true; e.glow_intensity = .55; e.glow_bloom = .02; e.glow_hdr_threshold = 1.3; e.fog_enabled = true; e.fog_aerial_perspective = .55; e.fog_sky_affect = 0; e.adjustment_enabled = true; e.adjustment_contrast = 1.06; e.adjustment_saturation = 1.08; add_child(amb)
-	sol = DirectionalLight3D.new(); sol.shadow_enabled = true; sol.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS; sol.directional_shadow_max_distance = 260; sol.directional_shadow_split_1 = .05; sol.directional_shadow_split_2 = .15; sol.directional_shadow_split_3 = .42; sol.directional_shadow_blend_splits = true; sol.light_angular_distance = .5; sol.shadow_blur = 1.0; sol.shadow_bias = .07; sol.shadow_normal_bias = 2.2; sol.shadow_opacity = .96; sol.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF; add_child(sol)
+	sol = DirectionalLight3D.new(); sol.shadow_enabled = true; sol.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS; sol.directional_shadow_max_distance = 260; sol.directional_shadow_split_1 = .05; sol.directional_shadow_split_2 = .15; sol.directional_shadow_split_3 = .42; sol.directional_shadow_blend_splits = true; sol.light_angular_distance = 0; sol.shadow_blur = 1.0; sol.shadow_bias = .07; sol.shadow_normal_bias = 2.2; sol.shadow_opacity = .96; sol.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF; add_child(sol)
 	cam = Camara.new(); cam.p = self; cam.far = 14000; cam.current = true; cam.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF; add_child(cam)
 
 func _ceu() -> void:
@@ -258,13 +272,19 @@ func _ceu() -> void:
 	for k in {zenite = ze, horizonte = hz, sol_cor = c_sol * maxf(dia, .02), escuro = nt, sol_dir = ds, nuvens = .46}.keys(): ceu_mat.set_shader_parameter(k, {zenite = ze, horizonte = hz, sol_cor = c_sol * maxf(dia, .02), escuro = nt, sol_dir = ds, nuvens = .46}[k])
 	e.ambient_light_energy = lerpf(1.45, 2.4, nt); e.fog_light_color = hz; e.fog_light_energy = 1.0; e.fog_density = lerpf(.00022, .0006, nt) + por * .00025; e.fog_sun_scatter = .15 * dia; e.volumetric_fog_density = lerpf(.0010, .0065, nt); e.volumetric_fog_albedo = Color(.9, .93, 1); e.tonemap_exposure = lerpf(1.0, 1.35, nt); mundo.luzes_publicas(carro.global_position, smoothstep(.35, .9, nt))
 
+## o sol anda devagar: refazer o ceu, a neblina e a luz umas dez vezes por segundo chega, em vez de em todas as imagens. Os candeeiros acompanham o carro, por isso de noite sao vistos sempre
+var _hora_ceu := -1.0
+func _ceu_se_mudou() -> void:
+	if absf(hora - _hora_ceu) > .0008: _hora_ceu = hora; _ceu()
+	elif mundo.noite > .02: mundo.luzes_publicas(carro.global_position, mundo.noite)
+
 func aplicar() -> void:
 	if vidro_esp: _cam(cam.modo, true)
 	var q: int = d.qualidade; var e := amb.environment; var v := get_viewport(); e.ssao_enabled = q >= 1; e.ssao_radius = 1.4; e.ssao_intensity = 2.0; e.ssr_enabled = q >= 3; e.ssil_enabled = q >= 3; e.sdfgi_enabled = q >= 3; e.sdfgi_use_occlusion = true; e.sdfgi_cascades = 4; e.volumetric_fog_enabled = q >= 2; e.volumetric_fog_length = 90
 	v.msaa_3d = [Viewport.MSAA_DISABLED, Viewport.MSAA_DISABLED, Viewport.MSAA_2X, Viewport.MSAA_4X][q]; v.scaling_3d_mode = Viewport.SCALING_3D_MODE_FSR2 if q < 2 or d.escala > 0 else Viewport.SCALING_3D_MODE_BILINEAR; q_ativa = q; esc_ativa = d.escala; alivio = 0; pendente = false; _escala(); v.use_taa = q >= 2 and d.escala == 0; if v.scaling_3d_mode == Viewport.SCALING_3D_MODE_FSR2: v.msaa_3d = Viewport.MSAA_DISABLED
 	mundo.raio = [700, 1000, 1400, 2000][q]; mundo.densidade_erva([0, 95, 150, 190][q]); mundo.mat_imp.set_shader_parameter("fim", [700.0, 1000.0, 1500.0, 2200.0][q]); sol.directional_shadow_max_distance = [110, 170, 260, 340][q]; sol.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS if q == 0 else DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS; RenderingServer.directional_shadow_atlas_set_size([2048, 3072, 4096, 6144][q], true); carro.sonda.visible = q >= 2; for l in carro.farois: l.shadow_enabled = q >= 1
 	var vs := DisplayServer.VSYNC_ENABLED if d.vsync else DisplayServer.VSYNC_DISABLED; if DisplayServer.window_get_vsync_mode() != vs: DisplayServer.window_set_vsync_mode(vs)
-	print("Graficos: qualidade %d, escala %d, automatico %s" % [q, d.escala, d.ajuste]); volumes(); ajudas(); transito.maximo = [0, 7, 14, 20][d.transito]; if q == 0: transito.maximo = mini(transito.maximo, 9)
+	Engine.max_fps = 0; t_cad = -4; n_cad = 0; g_cad = 0; j_cad = 0; calma = 1; print("Graficos: qualidade %d, escala %d, automatico %s, vsync %s, ritmo %s" % [q, d.escala, d.ajuste, d.vsync, d.ritmo]); volumes(); ajudas(); transito.maximo = [0, 7, 14, 20][d.transito]; if q == 0: transito.maximo = mini(transito.maximo, 9)
 ## os canais do carro e da rua leem d.vol_carro e d.vol_rua em som.gd, a cada imagem
 func volumes() -> void: AudioServer.lock(); AudioServer.set_bus_volume_db(0, linear_to_db(maxf(d.vol, .001))); AudioServer.unlock()
 ## ajudas a conducao: 0 completas, 1 desportivas (deixam derrapar e amparam), 2 desligadas
@@ -311,6 +331,32 @@ func aliviar() -> void:
 	elif d.escala == 1: d.escala = 2
 	else: d.ajuste = false; return
 	pendente = true; guardar_def()
+## Num ecra de 240 Hz com o jogo a 174 FPS, umas imagens ficam um ciclo do ecra e outras dois: ve-se como solucos, mesmo com a media alta.
+## E sem limite a placa grafica fica sempre a 100 %: qualquer outro programa a usa-la prende uma imagem. Quando nao se chega ao ritmo do ecra passa-se para metade ou um terco dele, desde que fique em 80 ou mais
+## No registo de 30/12 uma descida curta a 96 FPS punha o limite em 80 e ele nunca mais subia. Agora so desce abaixo de 80 % do limite, e volta a subir:
+## ao fim de 10 s se a placa tiver folga, ou de 60 s para experimentar. Se tiver de descer outra vez, espera o dobro ate tentar de novo
+var t_cad := 0.0; var n_cad := 0; var g_cad := 0.0; var j_cad := 0; var calma := 1
+func _cadencia(dt: float) -> void:
+	if not d.ritmo or teste or dt > .5: return
+	t_cad += dt; if t_cad > 0: var v := get_viewport().get_viewport_rid(); n_cad += 1; g_cad += maxf(RenderingServer.viewport_get_measured_render_time_gpu(v), RenderingServer.viewport_get_measured_render_time_cpu(v) + RenderingServer.get_frame_setup_time_cpu() + 2.0)
+	if t_cad < 5: return
+	var f := n_cad / t_cad; var g := g_cad / maxi(n_cad, 1); t_cad = 0; n_cad = 0; g_cad = 0; var n := passo_cad(DisplayServer.screen_get_refresh_rate(DisplayServer.window_get_current_screen()), f, Engine.max_fps, g)
+	if n != Engine.max_fps: print("Ritmo das imagens: %d por segundo, estava a %.0f FPS e %.1f ms por imagem" % [n, f, g]); Engine.max_fps = n; t_cad = -2
+## uma medida de 5 s: devolve o limite a usar a seguir
+func passo_cad(ecra: float, f: float, atual: int, g: float) -> int:
+	j_cad += 1; var n := cadencia(ecra, f, atual, g); if n == atual and atual > 0 and ecra / atual > 2.5 and j_cad >= 3 * calma: n = cadencia(ecra, f, atual, 0.0)
+	if atual > 0 and (n == 0 or n > atual) and j_cad * 2 < calma: return atual
+	if n > 0 and (atual == 0 or n < atual): calma = mini(calma * 2, 16)
+	if n != atual: j_cad = 0
+	return n
+## f: FPS medidos; atual: limite posto (0 nenhum); g: ms que cada imagem custa. Devolve o limite que serve
+static func cadencia(ecra: float, f: float, atual: int, g := 99.0) -> int:
+	if ecra < 100: return atual
+	if atual == 0: var n := roundi(ecra / ceilf(ecra * .8 / f)); return n if f < ecra * .8 and n >= 80 else 0
+	var k := roundi(ecra / atual); var menos := roundi(ecra / (k + 1))
+	if f < atual * .8: return menos if menos >= 80 else atual
+	if k > 1 and f > atual * .97 and g < .9 * 1000.0 * (k - 1) / ecra: return roundi(ecra / (k - 1)) if k > 2 else 0
+	return atual
 func _escala() -> void: get_viewport().scaling_3d_scale = [.67, .85, 1.0, 1.0][q_ativa] * [1.0, .77, .67][esc_ativa] * [1.0, .85, .72][alivio]
 
 # ------------------------------------------------------------------ ciclo
@@ -319,7 +365,7 @@ func _process(dt: float) -> void:
 	if carro == null or carrega.visible: return
 	CaixaNegra.fase = "ecra"
 	if jogando:
-		_ajustar(dt_real); hora += dt * ritmo / 3600.0
+		_ajustar(dt_real); _cadencia(dt_real); hora += dt * ritmo / 3600.0
 		if hora >= 24: hora -= 24; trab.dia += 1; trab.novo_dia(); trab.missoes.novo_dia()
 	var vis: Array = menus.vista(); cam.perto = vis[3]; cam.h_offset = vis[4]      # a garagem vira a camara para o que se esta a escolher
 	if vis[4] != 0.0 and cam.tapada(vis):      # ha um muro desse lado: mostra o carro do outro, ou sem desvio se os dois estiverem tapados
@@ -328,7 +374,7 @@ func _process(dt: float) -> void:
 	if no_inicio or menus.montra(): cam.orb = Vector2(vis[0] + sin(Time.get_ticks_msec() / 9000.0) * vis[1], vis[2]); cam.orb_t = 1
 	cam.passo(dt);
 	if cam.modo == 2: cam_esp.global_transform = carro.get_global_transform_interpolated() * Transform3D(Basis(Vector3.UP, PI), Vector3(0, 1.22, 1.2))
-	corta_t = maxf(0, corta_t - dt * 2.2); cortina.color.a = minf(corta_t, 1); _ceu(); mundo.relogio += dt_real
+	corta_t = maxf(0, corta_t - dt * 2.2); cortina.color.a = minf(corta_t, 1); _ceu_se_mudou(); mundo.relogio += dt_real
 	if mundo.relogio > .1: mundo.relogio = 0; CaixaNegra.fase = "zonas do mapa"; mundo.actualizar(cam.global_position if teste else carro.global_position)
 	else: CaixaNegra.fase = "malhas do mapa"; mundo.adiantar()
 	CaixaNegra.fase = "som"; som.actualizar(cam.modo == 2, mundo.noite); CaixaNegra.fase = "rua e gravacao"
@@ -351,7 +397,7 @@ func _physics_process(dt: float) -> void:
 # ------------------------------------------------------------------ interface
 ## escurece um instante o ecra, para os saltos de lugar nao parecerem um erro
 func corte() -> void: corta_t = 1.5
-func dizer(t: String) -> void: aviso.text = t; aviso.modulate.a = 1; var tw := create_tween(); tw.set_ignore_time_scale(); tw.tween_interval(1.4); tw.tween_property(aviso, "modulate:a", 0.0, .5)
+func dizer(t: String, tempo := 1.4) -> void: aviso.text = t; aviso.modulate.a = 1; var tw := create_tween(); tw.set_ignore_time_scale(); tw.tween_interval(tempo); tw.tween_property(aviso, "modulate:a", 0.0, .5)
 func _rot(t: String, s: int, c := Color.WHITE) -> Label: var l := Label.new(); l.text = t; l.add_theme_font_size_override("font_size", s); l.add_theme_color_override("font_color", c); l.add_theme_color_override("font_shadow_color", Color(0, 0, 0, .7)); return l
 func _interface() -> void:
 	ui = CanvasLayer.new(); add_child(ui); hud = Control.new(); hud.set_anchors_preset(Control.PRESET_FULL_RECT); hud.mouse_filter = Control.MOUSE_FILTER_IGNORE; hud.visible = false; ui.add_child(hud)
@@ -359,4 +405,4 @@ func _interface() -> void:
 	var mi := Minimapa.new(); mi.name = "mini"; mi.size = Vector2(290, 290); hud.add_child(mi); mi.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT, Control.PRESET_MODE_KEEP_SIZE, 28)
 	rua = _rot("", 24); rua.add_theme_font_override("font", Tema.letra(1)); rua.size = Vector2(500, 34); hud.add_child(rua); rua.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT, Control.PRESET_MODE_KEEP_SIZE, 28); rua.position.x += 304;
 	aviso = _rot("", 27); aviso.add_theme_font_override("font", Tema.letra(1)); aviso.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; aviso.size = Vector2(700, 40); hud.add_child(aviso); aviso.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP, Control.PRESET_MODE_KEEP_SIZE, 60); fps_l = _rot("", 16, Color(.7, 1, .7)); fps_l.position = Vector2(20, 190); fps_l.visible = false; hud.add_child(fps_l)
-	cortina = ColorRect.new(); cortina.color = Color(0, 0, 0, 0); cortina.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT); cortina.mouse_filter = Control.MOUSE_FILTER_IGNORE; ui.add_child(cortina); carrega = ColorRect.new(); carrega.color = Color(.04, .045, .05); carrega.set_anchors_preset(Control.PRESET_FULL_RECT); ui.add_child(carrega); var cx := VBoxContainer.new(); cx.custom_minimum_size = Vector2(520, 0); carrega.add_child(cx); cx.add_child(_rot("A carregar Vila Maior…", 28)); barra = ProgressBar.new(); barra.custom_minimum_size.y = 10; barra.show_percentage = false; cx.add_child(barra); cx.add_child(_rot("A primeira vez que abres uma versão nova pode demorar um ou dois minutos.", 17, Color(.68, .74, .79))); cx.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
+	cortina = ColorRect.new(); cortina.color = Color(0, 0, 0, 0); cortina.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT); cortina.mouse_filter = Control.MOUSE_FILTER_IGNORE; ui.add_child(cortina); carrega = Paisagem.new(); barra = carrega.barra; ui.add_child(carrega)

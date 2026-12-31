@@ -12,16 +12,17 @@ RAPIDOS = ['fisica', 'jogo', 'fluxo', 'garagem', 'ficha', 'ecras', 'guia', 'grav
 COMPLETO = RAPIDOS + ['arranque', 'balanco', 'solta', 'viragem', 'resposta', 'tracao', 'nitro', 'terra', 'choques', 'visual', 'camara', 'canidio', 'jantes', 'pecas', 'locais', 'saltar', 'visitar 0 3 1', 'visitar 1 3 1', 'visitar 2 3 1', 'policia', 'portagens lista verde', 'portagens paga', 'portagens fura isento', 'portagens transito', 'semaforos', 'ilhas', 'transito 60',
     'pontes', 'tabuleiros', 'obstaculos', 'montagem', 'zonas', 'sitios 0', 'sitios 1', 'sitios 8', 'acessos 0', 'acessos 2', 'acessos 4', 'faixas 0 4', 'faixas 1 4', 'faixas 2 4', 'faixas 3 4', 'eventos', 'provas contra', 'provas circuito', 'provas elimina arranque', 'provas velocidade drift estaciona'] + ['rota 60 %d' % s for s in range(2, 9)]
 CONHECIDAS = {}      # nome do teste: texto da falha antiga que se aceita. Ver Erros conhecidos em docs/CONTINUAR.md
-COMPLETO += [*('emendas %d %d %d' % (n, s_, v) for n in range(6) for s_ in range(2) for v in ((15, 35) if n == 5 else (25, 90))), 'porto', 'canedo', 'estadio', *('autoestradas %d 4' % k for k in range(4)), 'autoestrada_a_fundo']
-TEMPO_REAL = {'pausa', 'som'}      # sem --fixed-fps e sozinhos
+COMPLETO += [*('emendas %d %d %d' % (n, s_, v) for n in (*range(6), 7) for s_ in range(2) for v in {5: (15, 35), 7: (25, 50)}.get(n, (25, 90))), 'porto', 'ribeirinha', 'ribeirinha moto', 'canedo', 'estadio', *('autoestradas %d 4' % k for k in range(4)), 'autoestrada_a_fundo']
+TEMPO_REAL = {'pausa', 'som', 'radio'}      # sem --fixed-fps e sozinhos
 sys.stdout.reconfigure(errors='replace')
-RAPIDOS.append('mota modelo jogo'); COMPLETO += ['mota modelo jogo', 'mota pista', 'mota mundo', 'ligacao', *('ligacao %d %d' % (k, v) for k in (0, 1) for v in (20, 70))]
+COMPLETO += ['larvao', 'lombas', 'capota', 'condutor', 'fumo', 'gravacao_036']
+RAPIDOS.append('volta'); RAPIDOS.append('mota modelo jogo'); COMPLETO += ['volta', 'mota modelo jogo', 'mota modelo pista jogo xf17', 'mota mundo xf17', 'mota achado', 'mota pista', 'mota mundo', 'ligacao', *('ligacao %d %d' % (k, v) for k in (0, 1) for v in (20, 70))]
 p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
 p.add_argument('testes', nargs='*'); p.add_argument('--carro', default='0'); p.add_argument('--paralelo', type=int, default=max(1, (os.cpu_count() or 2) // 2)); p.add_argument('--limite', type=int, default=1200); a = p.parse_args()
 godot = os.environ.get('GODOT') or shutil.which('godot') or sys.exit('Falta o Godot 4.8: poe-no no PATH ou na variavel GODOT.')
 if not os.path.exists(os.path.join(RAIZ, 'jogo/mapas/vila_maior/mapa.json')): sys.exit('Falta o mapa em jogo/mapas/vila_maior/. Ver docs/CONTINUAR.md.')
 if not os.path.isdir(os.path.join(RAIZ, 'jogo/.godot/imported')): sys.exit('Corre primeiro: godot --headless --path jogo --import')
-lista = [t for x in (a.testes or ['rapidos']) for t in {'rapidos': RAPIDOS, 'completo': COMPLETO + ['pausa', 'som']}.get(x, [x])]
+lista = [t for x in (a.testes or ['rapidos']) for t in {'rapidos': RAPIDOS, 'completo': COMPLETO + ['pausa', 'som', 'radio']}.get(x, [x])]
 DIR = os.path.join(RAIZ, 'dist/testes'); os.makedirs(DIR, exist_ok=True)
 def corre(t):
     nome, *op = t.split(); real = nome in TEMPO_REAL

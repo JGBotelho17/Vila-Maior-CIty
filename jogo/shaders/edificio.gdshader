@@ -27,6 +27,13 @@ void fragment() {
 	} else if (tipo == 3) { float cn = min(p.x, dim.x - p.x); if (cn < 0.38 || p.y < 0.7 || abs(p.y - dim.y + 0.2) < 0.2) { a = gr * 0.95; pedra = true; } float nb = max(1.0, floor(dim.x / 4.5)), bw = dim.x / nb; vec2 q = vec2(p.x - (floor(p.x / bw) + 0.5) * bw, p.y - 3.6); float v = max(abs(q.x) - 0.45, q.y > 0.9 ? length(vec2(q.x, q.y - 0.9)) - 0.45 : abs(q.y) - 0.9); if (dim.y > 5.0 && dim.x > 2.5) { a = mix(a, gr, smoothstep(px, -px, v - 0.18)); float i = smoothstep(px, -px, v); a = mix(a, vec3(0.015, 0.02, 0.03), i); ro = mix(ro, 0.1, i); em = i * noite * vec3(1.0, 0.7, 0.4) * 0.5; } }
 	if (pedra) nn = texture(granito_n, p / 2.0 + s * 0.11).xyz * 2.0 - 1.0; if (em.r > 0.0 || ro < 0.3) nn = vec3(0.0, 0.0, 1.0);
 	if (tipo == 4 && COLOR.a < 0.25) { suj *= 0.12; esc *= 0.25; }       // casas feitas a mao: reboco limpo
+	if (tipo == 4 && cor.a > 0.47 && cor.a < 0.53) {       // muro em blocos de cimento a vista
+		vec2 q = p / vec2(0.5, 0.2); float fl = floor(q.y); q.x += 0.5 * mod(fl, 2.0); vec2 b = floor(q), g = abs(fract(q) - 0.5) * vec2(0.5, 0.2); float j = max(smoothstep(0.012 + px * 0.5, 0.004, 0.25 - g.x), smoothstep(0.012 + px * 0.5, 0.004, 0.1 - g.y)) * (1.0 - smoothstep(18.0, 60.0, d));
+		a *= mix(0.86 + 0.26 * hs(b), 1.0, smoothstep(25.0, 60.0, d)); a = mix(a, a * 0.55, j);
+	} else if (tipo == 4 && cor.a > 0.57 && cor.a < 0.63) {       // muro velho: reboco a cair, pedra a vista, musgo
+		float f = smoothstep(0.50, 0.66, r.g * 0.6 + rf.b * 0.4 + 0.06 - p.y * 0.04); vec2 c = p / vec2(0.46, 0.27) + (rf.rg - 0.5) * 0.9; vec2 b = floor(c), g = abs(fract(c) - 0.5); float j = smoothstep(0.30, 0.48, max(g.x, g.y));
+		a = mix(a, vec3(0.20, 0.165, 0.12) * (0.65 + 0.7 * hs(b)) * mix(1.0, 0.45, j), f * 0.85); a *= mix(vec3(1.0), vec3(0.50, 0.50, 0.42), smoothstep(0.40, 0.75, rf.r * 0.5 + r.r * 0.5)); suj = max(suj, smoothstep(0.9, 0.0, p.y) * 0.45); esc += 0.2 * r.b;
+	}
 	a = mix(a, vec3(0.085, 0.085, 0.06), clamp(suj + esc * (tipo == 5 ? 0.3 : 0.7), 0.0, 0.75) * (ro > 0.3 ? 1.0 : 0.0));
 	ALBEDO = a; ROUGHNESS = ro; METALLIC = me; SPECULAR = sp; EMISSION = em;
 	if (abs(nn.x) + abs(nn.y) > 0.001) { vec3 dpx = dFdx(VERTEX), dpy = dFdy(VERTEX); vec2 ux = dFdx(UV), uy = dFdy(UV); vec3 T = normalize(dpx * uy.y - dpy * ux.y + 1e-6), B = normalize(dpy * ux.x - dpx * uy.x + 1e-6); float dt = sign(ux.x * uy.y - ux.y * uy.x); NORMAL = normalize(NORMAL + (T * nn.x + B * nn.y) * dt * 0.8 * (1.0 - smoothstep(25.0, 70.0, d))); }

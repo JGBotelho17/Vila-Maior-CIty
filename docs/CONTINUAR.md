@@ -1,5 +1,5 @@
 # Continuar o projeto
-Guia para quem pega no projeto, com ou sem Claude. Versão descrita: **0.34** (29/12/2026).
+Guia para quem pega no projeto, com ou sem Claude. Versão descrita: **0.40** (30/12/2026).
 
 ## 1. O que instalar
 | Programa | Versão | Para quê | Obrigatório |
@@ -41,11 +41,11 @@ Não são precisos conectores, chaves nem contas pagas.
 2. **Sacar o mapa.** São mais de 300 MB que mudam inteiros em cada versão, por isso estão noutro ramo:
 
        git clone --depth 1 --filter=blob:none --sparse -b dados-do-mapa https://github.com/Loldarisu/Vila-Maior-CIty.git dados-do-mapa
-       git -C dados-do-mapa sparse-checkout set 0.34
+       git -C dados-do-mapa sparse-checkout set 0.40
 
-   Corre-os fora da pasta do projeto, para o mapa não ir parar a um commit. Assim só saca a versão precisa (cerca de 700 MB em disco, em vez de 2 GB com todas). Também podes sacar os três ZIP à mão, na página do ramo no GitHub.
+   Corre-os fora da pasta do projeto, para o mapa não ir parar a um commit. Assim só saca a versão precisa (cerca de 700 MB em disco, em vez de 2 GB com todas). Também podes sacar os quatro ZIP à mão, na página do ramo no GitHub.
 
-   Extrai todos os ZIP da pasta `0.34` para `jogo/mapas/`. Tem de ficar `jogo/mapas/vila_maior/mapa.json`. Os `.png.import` que já lá estão ficam como estão. O mapa tem de ser o da mesma versão do código. Em vez de o sacar podes gerá-lo (ponto 6).
+   Extrai todos os ZIP da pasta `0.40` para `jogo/mapas/`. Tem de ficar `jogo/mapas/vila_maior/mapa.json`. Os `.png.import` que já lá estão ficam como estão. O mapa tem de ser o da mesma versão do código. Em vez de o sacar podes gerá-lo (ponto 6).
 3. `godot --headless --path jogo --import`. A primeira vez demora até alguns minutos.
 4. `python tools/testar.py`. Têm de passar todos.
 5. Para jogar: abre `jogo/project.godot` no Godot e carrega em F5, ou `godot --path jogo`.
@@ -62,7 +62,15 @@ Não são precisos conectores, chaves nem contas pagas.
 O código tem linhas compridas e poucos comentários, em português. Segue o estilo do ficheiro.
 
 ## 4. Ponto de situação
-A 0.34 trouxe Guisande, com o Campo de Jogos "Oliveira e Santos" e a Capelinha do Senhor do Bonfim; o mapa mudou. A 0.33 trouxe Porto Carvoeiro, com a descida até ao Douro, o cais e a marina; o mapa mudou. A 0.32 trouxe Gaêta, com o trajeto pela Castanheira, a ponte e a casa em castelo; o mapa mudou. A 0.31 trouxe a ligação Cavadinhas–Mosteiro, em Sandim. A 0.30 trouxe a moto, com física e piloto próprios. A 0.29 trouxe o telemóvel (tecla Tab) e as entregas do dealer, aceites por ele. O mapa é o mesmo da 0.28 nas duas. A 0.28 trouxe a escola de Canedo refeita, o posto da GNR, as cinco capelas e a igreja de Canedo com a forma real, e fachadas e muros do centro. A 0.27 trouxe o separador, as guardas e as placas das autoestradas, os cortes das estradas sem saída, o Papillon, a Saniluz e o pré refeitos, as lojas Sieta, o Bar dos Costinhas e a casa 37 com rampa e pátio. A 0.26 trouxe o Mini Cooper D, o Volkswagen Polo 1.4 TDI, as casas do Praino e de São João, os cafés e o estádio de Lobão, a sensibilidade da câmara, e passou a abrir em DirectX 12. A 0.25 trouxe o Honda Civic Canidio, que passou a ser o carro com que se começa. A 0.24 trouxe a garagem, os stands, o mapa com filtros, os menus e as definições no estilo novo, e menos perda de força com o carro batido. A 0.23 trouxe o ecrã de condução novo, a pausa suave e o nitro mais forte. O mapa foi gerado de novo na 0.28. Nada ficou a meio no código.
+A 0.40 traz o condutor refeito, o volante do S2000 direito e a correção das paragens na primeira abertura. O mapa é o mesmo desde a 0.38 e está na pasta `0.40` do ramo `dados-do-mapa`. As versões 0.35 a 0.39 foram só de ensaio e não têm pasta.
+A 0.39 traz o condutor dentro dos carros, o piloto das motas com movimento, a égua, o Grande Punto redesenhado, o fumo do Golf IV na tecla F e o aviso das paragens (causa por provar).
+A 0.38 traz a Famel XF-17 no cais da Rua da Ribeirinha, mais ruas pequenas de Vila Maior, o cruzeiro à escala, a matrícula portuguesa e o rádio sem emissoras incluídas.
+
+A 0.37 refaz mais ruas a partir dos vídeos (Fonte Fria, Avenida do Padrão, Doutor Ferreira Pinto, Lobel, Cedofeita, Cruz, a estrada da outra ponte da A32, Agras, Quintã, Fontenário, Serrão e Marzido), traz o Golf IV PD150, o Golf 3, o Grande Punto e o Supra no lugar de quatro carros antigos, menus novos, o verde à volta do mapa e um limite de FPS que volta a subir.
+
+A 0.36 melhora o aspeto das ruas a partir dos vídeos do dono do projeto, a começar pela Rua do Larvão. O mapa mudou.
+
+A 0.35 refez a casa 74 e a Travessa do Larvão e trouxe as matrículas no telemóvel, duas lombas em Lobão, uma oficina nova, outra que mudou de sítio, as bombas de Gião refeitas, um desenho mais leve do mapa e um rádio à experiência; o mapa mudou. A 0.34 trouxe Guisande, com o Campo de Jogos "Oliveira e Santos" e a Capelinha do Senhor do Bonfim; o mapa mudou. A 0.33 trouxe Porto Carvoeiro, com a descida até ao Douro, o cais e a marina; o mapa mudou. A 0.32 trouxe Gaêta, com o trajeto pela Castanheira, a ponte e a casa em castelo; o mapa mudou. A 0.31 trouxe a ligação Cavadinhas–Mosteiro, em Sandim. A 0.30 trouxe a moto, com física e piloto próprios. A 0.29 trouxe o telemóvel (tecla Tab) e as entregas do dealer, aceites por ele. O mapa é o mesmo da 0.28 nas duas. A 0.28 trouxe a escola de Canedo refeita, o posto da GNR, as cinco capelas e a igreja de Canedo com a forma real, e fachadas e muros do centro. A 0.27 trouxe o separador, as guardas e as placas das autoestradas, os cortes das estradas sem saída, o Papillon, a Saniluz e o pré refeitos, as lojas Sieta, o Bar dos Costinhas e a casa 37 com rampa e pátio. A 0.26 trouxe o Mini Cooper D, o Volkswagen Polo 1.4 TDI, as casas do Praino e de São João, os cafés e o estádio de Lobão, a sensibilidade da câmara, e passou a abrir em DirectX 12. A 0.25 trouxe o Honda Civic Canidio, que passou a ser o carro com que se começa. A 0.24 trouxe a garagem, os stands, o mapa com filtros, os menus e as definições no estilo novo, e menos perda de força com o carro batido. A 0.23 trouxe o ecrã de condução novo, a pausa suave e o nitro mais forte. O mapa foi gerado de novo na 0.28. Nada ficou a meio no código.
 
 **Testado:** em Linux, sem placa gráfica. A 0.34, que junta tudo desde a 0.27, foi experimentada pelo Fábio num PC com Windows e funcionou bem. **Por ver:** os FPS da 0.34 não foram medidos. A 0.25 parou uma vez em Vulkan, reabriu sozinha em DirectX 12 e correu assim 160 minutos, a 100 FPS de média. Os testes das missões voltaram a correr na 0.27 e passam.
 
@@ -95,7 +103,7 @@ A 0.34 trouxe Guisande, com o Campo de Jogos "Oliveira e Santos" e a Capelinha d
 
 **Forma de trabalhar:** versões pequenas e frequentes, que se possam jogar, e respostas curtas.
 
-**Ideias em aberto:** peões e trânsito mais vivo, compra de garagens pelo mapa, rivais com jantes variadas, mais relevo (precisa do LiDAR da DGT, grátis, com registo pessoal em cdd.dgterritorio.gov.pt), Golf R32 (já previsto no fim de `tools/build_golf.py`).
+**Ideias em aberto:** peões e trânsito mais vivo, compra de garagens pelo mapa, rivais com jantes variadas, mais relevo (precisa do LiDAR da DGT, grátis, com registo pessoal em cdd.dgterritorio.gov.pt).
 
 ## 6. Trabalhar
 ### Uma alteração

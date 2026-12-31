@@ -13,7 +13,9 @@ Se mexeres em `carro.gd`, corre estes testes antes e depois. `resposta` e `virag
 | Carro batido perdia força demais | no máximo 15 %, só a partir de 40 % de danos à frente | `fisica` |
 | A câmara desfazia todas as voltas dadas com o rato ao regressar | `passo()` em `camara.gd` guarda só a direção, entre -180° e 180° | `camara` |
 
-- **Moto** (`mota_fisica.gd`): não usa nada da física do carro. São duas rodas com mola própria; quem conduz pede uma curva, a moto deita-se até ao ângulo que a equilibra e é a inclinação que a faz virar. O equilíbrio (`_equilibrio`) é uma mola que nunca passa do alvo: não mexas nos ganhos sem correr `mota pista`. Testes: `mota modelo pista mundo jogo`.
+- **Moto** (`mota_fisica.gd`): não usa nada da física do carro. São duas rodas com mola própria; quem conduz pede uma curva, a moto deita-se até ao ângulo que a equilibra e é a inclinação que a faz virar. O equilíbrio (`_equilibrio`) é uma mola que nunca passa do alvo: não mexas nos ganhos sem correr `mota pista`. Testes: `mota modelo pista mundo jogo`; com `xf17` no fim usam a Famel em vez da KTM.
+- **Égua da moto** (`_egua`): travão acima de 90 %, a direito, a mais de `EGUA_V`, em alcatrão ou cubos. O ângulo máximo é a chave `egua` de `dados.json` (em radianos); acima disso a caixa de colisão da frente toca no chão das pontes. É o piloto que segura o ângulo, por isso nunca capota. `_vai_bater` pousa a roda quando já não há distância para parar. Imagens: `mota filme_egua`.
+- **Travar em curva na moto**: o travão tira aderência à curva (`ay` em `passo()`), a moto endireita-se um pouco e abre a trajetória. O guiador vai primeiro para o lado contrário ao deitar (contra-guiar); é só desenho, não muda a curva.
 - Com `custom_integrator = true` o Jolt não aplica `apply_central_force`, `apply_torque` nem a gravidade: em `_integrate_forces` somam-se as velocidades à mão.
 - `repor()` apaga os toques pendentes; sem isso um toque do sítio antigo contava como dano no novo.
 - Pisos em `superficie.u8`: 3 é terra; 0, 4 e 5 também são soltos.
@@ -28,7 +30,9 @@ A imagem para dentro do desenho; as tarefas e o som continuam. Nunca foi repetid
 
 ## Outras armadilhas
 - GDScript: um `if` de uma linha que acaba noutro `if` prende o `elif`/`else` da linha seguinte ao de dentro. Já causou dois erros. Num `func(): ...` de uma linha, tudo o que vem depois de `;` fica dentro da função.
-- O Godot 4.8 pode fechar-se (signal 11 no áudio) ao mudar volumes. Muda-os só com `Som.volume()` e dentro de `AudioServer.lock()`/`unlock()`, e não retires essa tranca de `som.gd` e `ambiente.gd`.
+- O Godot 4.8 pode fechar-se (signal 11 no áudio) ao mudar volumes. Muda-os só com `Som.volume()` e dentro de `AudioServer.lock()`/`unlock()`, e não retires essa tranca de `som.gd` e `ambiente.gd`. A tranca só abre no fim da mistura e prende a imagem até lá: por isso os sons contínuos calados ficam parados (`Som.lacos`) e os volumes só mudam 60 vezes por segundo no carro e 30 na rua. `AudioServer.get_time_since_last_mix()` espera pela mesma tranca.
+- Soluços: `CaixaNegra.fase` soma o tempo de cada parte do jogo. O registo do jogador diz, de 2 em 2 s, a imagem mais demorada e de onde veio ("pior imagem"). `--teste=engasgos SEGUNDOS`, com `TRANS=2` para haver trânsito, mostra as 25 piores. Colisões entram repartidas (`Mundo._repartir`): o motor só as prepara ao entrarem no mundo.
 - Ecrãs em 2D: não redesenhes muitas linhas em cada imagem. O mapa aberto descia de 110 para 40 FPS por isso.
 - Trânsito: quem cede para antes da zona de cruzamento; quem contorna o jogador só volta à faixa depois de o passar.
 - "Illegal instruction" ao fazer imagens sem placa gráfica: apaga `~/.cache/mesa_shader_cache`, que é de outro processador.
+- Não apagues `threaded_cull_minimum_instances=65536` de `project.godot`: sem ela, em primeiras aberturas em DirectX 12, os fios do motor prendiam a imagem 50 a 200 ms, com "preparar" alto e "placa" baixo. Mede sempre em primeiras aberturas (`tools/medir`): ao reabrir o problema não aparece.

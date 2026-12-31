@@ -1,0 +1,174 @@
+{
+ "nome": "Volkswagen Golf 3 GT TDI",
+ "modelo": "golf3.glb",
+ "cor": [
+  0.006,
+  0.006,
+  0.008
+ ],
+ "_fontes": "Modelo 3D feito de raiz para este jogo (tools/build_golf3.py). Medidas da ficha publica do Golf III: 4,020 x 1,695 x 1,425 m, 2,475 m entre eixos, Cx cerca de 0,33. O 1.9 TDI de fabrica tem 90 ou 110 cv; este tem 130 cv, como o dono do projeto pediu. Curva de binario, embraiagem, caixa, molas, amortecedores, inercias e CG sao estimativas.",
+ "massa": 1190,
+ "peso_frente": 0.63,
+ "cg_altura": 0.5,
+ "inercia": [
+  1720,
+  1880,
+  440
+ ],
+ "eixos": 2.475,
+ "via": 1.45,
+ "raio": 0.3005,
+ "traccao": "frente",
+ "binario": [
+  [
+   0,
+   55
+  ],
+  [
+   900,
+   105
+  ],
+  [
+   1400,
+   190
+  ],
+  [
+   1800,
+   272
+  ],
+  [
+   2000,
+   290
+  ],
+  [
+   2500,
+   284
+  ],
+  [
+   3000,
+   268
+  ],
+  [
+   3500,
+   248
+  ],
+  [
+   4000,
+   228
+  ],
+  [
+   4300,
+   190
+  ],
+  [
+   4600,
+   115
+  ],
+  [
+   4850,
+   0
+  ]
+ ],
+ "rpm_ralenti": 880,
+ "rpm_max": 4700,
+ "inercia_motor": 0.15,
+ "embraiagem": 480,
+ "caixa": [
+  3.78,
+  2.12,
+  1.36,
+  0.97,
+  0.76
+ ],
+ "marcha_atras": 3.6,
+ "final": 3.16,
+ "tempo_mudanca": 0.19,
+ "inercia_roda": 1.0,
+ "mola": [
+  32000,
+  27000
+ ],
+ "amort_comp": [
+  2050,
+  1750
+ ],
+ "amort_ext": [
+  3750,
+  3200
+ ],
+ "barra": [
+  14000,
+  10500
+ ],
+ "aderencia": 1.02,
+ "travao_max": 5400,
+ "travao_frente": 0.7,
+ "travao_mao": 2200,
+ "viragem_max": 0.6,
+ "cx": 0.33,
+ "area": 1.99,
+ "sustent": 0.02,
+ "deposito": 55,
+ "caixas": [
+  [
+   0,
+   0.56,
+   0,
+   1.68,
+   0.6,
+   3.94
+  ],
+  [
+   0,
+   1.1,
+   0.35,
+   1.18,
+   0.5,
+   2.1
+  ]
+ ],
+ "rival": 0.98,
+ "turbo": 0.32,
+ "pedal": 4.1,
+ "ader_tras": 1.03,
+ "farol": [
+  0.64,
+  0.652,
+  -1.93
+ ],
+ "farolim": [
+  0.64,
+  0.8,
+  1.85
+ ],
+ "capo": [
+  0,
+  1.08,
+  -1.0
+ ],
+ "alavanca": [0.02, 0.69, -0.2],
+ "olhos": [
+  -0.35,
+  1.165,
+  0.17
+ ],
+ "quadrante": [
+  -0.3515,
+  0.934,
+  -0.4805,
+  0.304
+ ],
+ "retrovisor": [
+  0,
+  1.21,
+  -0.178
+ ],
+ "vel_mostrador": 240,
+ "rpm_mostrador": 6000,
+ "som": "golf3",
+ "escape": [
+  -0.486,
+  0.222,
+  1.955
+ ]
+}

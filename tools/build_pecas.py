@@ -27,17 +27,17 @@ CARROS = {
     "clio": dict(tipo="teto", z=1.16, fim=1.33, alt=.15, frente=[.18, .55], tras=[.20, .54]),
     "corsaa": dict(tipo="teto", z=1.02, fim=1.20, alt=.13, frente=[.17, .50], tras=[.20, .52]),
     "canidio": dict(tipo="teto", z=1.40, fim=1.60, alt=.13, frente=[.17, .50], tras=[.20, .56]),
-    "punto": dict(tipo="teto", z=1.16, fim=1.36, alt=.15, frente=[.18, .52], tras=[.20, .56]),
+    "punto": dict(tipo="teto", z=1.36, fim=1.56, alt=.13, frente=[.18, .54], tras=[.20, .60]),
     "serie1": dict(tipo="teto", z=1.50, fim=1.74, alt=.13, frente=[.17, .54], tras=[.20, .62]),
     "golf": dict(tipo="teto", z=1.42, fim=1.66, alt=.14, frente=[.17, .54], tras=[.19, .60]),
     "mini": dict(tipo="teto", z=1.06, fim=1.38, alt=.12, frente=[.19, .50], tras=[.28, .60]),
     "polo": dict(tipo="teto", z=1.32, fim=1.56, alt=.13, frente=[.18, .50], tras=[.21, .58]),
     "s2000": dict(tipo="mala", z=1.70, fim=1.88, alt=.19, frente=[.17, .52], tras=[.24, .56]),
     "leon": dict(tipo="teto", z=1.36, fim=1.60, alt=.14, frente=[.18, .54], tras=[.28, .60], saia=(.064, .064)),
-    "vale180": dict(tipo="teto", z=1.50, fim=1.76, alt=.13, frente=[.20, .56], tras=[.22, .62]),
     "m2": dict(tipo="mala", z=2.02, fim=2.20, alt=.20, frente=[.18, .54], tras=[.26, .62]),
     "r34": dict(tipo="mala", z=2.00, fim=2.18, alt=.21, frente=[.17, .54], tras=[.21, .60]),
-    "estrela": dict(tipo="mala", z=1.70, fim=1.86, alt=.22, frente=[.17, .52], tras=[.19, .56]),
+    "supra": dict(tipo="mala", z=1.84, fim=2.06, alt=.20, frente=[.17, .52], tras=[.22, .62]),
+    "golf3": dict(tipo="teto", z=1.38, fim=1.60, alt=.14, frente=[.18, .54], tras=[.26, .58]),
     "lancia": dict(tipo="teto", z=1.08, fim=1.22, alt=.16, frente=[.27, .58], tras=[.29, .58]),
 }
 FORA = {"matricula", "emblema", "junta"}      # nao contam para a forma da carrocaria (a antena e 'junta')
@@ -602,6 +602,7 @@ TIRAR = {
     "w176": [["preto", [-.62, 1.235, 1.44, .62, 1.40, 1.83]], ["pintura", [-.62, 1.235, 1.44, -.52, 1.40, 1.80]], ["pintura", [.52, 1.235, 1.44, .62, 1.40, 1.80]]],
     "clio": [["junta", [-.05, 1.30, .9, .05, 1.70, 1.60]]],
     "r34": [["pintura", [-.72, 1.06, 1.88, .72, 1.17, 2.20]], ["pintura", [-.505, .96, 1.89, -.445, 1.11, 2.12], 200], ["pintura", [.445, .96, 1.89, .505, 1.11, 2.12], 200], ["preto", [-.72, 1.02, 2.0, .72, 1.17, 2.20]]],
+    "supra": [["pintura", [-.66, .90, 1.68, .66, 1.23, 2.20]]],
     "lancia": [["pintura", [-.62, 1.19, 1.13, .62, 1.46, 1.34]], ["preto", [.2, 1.34, 1.2, .45, 1.43, 1.32]], ["detalhe", [-.62, 1.26, 1.18, .62, 1.38, 1.28]]],
 }
 

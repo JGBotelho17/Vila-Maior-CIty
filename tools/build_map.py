@@ -229,6 +229,7 @@ for a, b in q.T:
         k_ = lambda r, i: (r.xz[min(i + 1, len(r.v) - 1)] - r.xz[max(i - 1, 0)]); a_, b_ = k_(U, iu), k_(D, idn); c_ = abs(float(a_ @ b_)) / (np.hypot(*a_) * np.hypot(*b_) + 1e-9); s_ = max(math.sqrt(max(1 - c_ * c_, 0)), .4)       # num cruzamento obliquo o vao e mais comprido
         for a_, j, _ in _segue(U, iu, max(9, (D.w / 2 + 9) / s_ + U.w / 2 * c_ / s_)): a_.br[j] = True
 A_ = sparse.csr_matrix((vals, (rows, cols)), (ne, nv)); hv = spsolve((A_.T @ A_).tocsc(), A_.T @ np.array(rhs)); autoestradas.perfil(M_, roads, hv, _cruz)
+if locais.ativo(M_): locais.centro.bairros.ribeirinha.perfil(M_, roads, hv)
 for r in roads:
     r.h = hv[r.v]
     # tabuleiro real so onde ha sinalizacao de ponte
@@ -539,6 +540,9 @@ jt = cKDTree(junc); jw = np.array([vjw[v] for v, dg in deg.items() if dg >= 3])
 SEM_MARCAS = getattr(M_, 'SEM_MARCAS', Polygon())      # cruzamentos com pinturas proprias
 def strip(r, s0, s1, off_, wid, layer='marcas', col=(1, 1, 1, 1), dy=.045):
     if s1 - s0 < .15 or SEM_MARCAS.contains(Point(*[np.interp((s0 + s1) / 2, r.t, r.xz[:, k]) for k in (0, 1)])): return
+    for c_, viés, meia in getattr(r, 'lombas', ()):       # as marcas param na pedra das lombas
+        c_ += off_ * viés
+        if s0 < c_ + meia - 1e-6 and s1 > c_ - meia + 1e-6: strip(r, s0, min(s1, c_ - meia), off_, wid, layer, col, dy); strip(r, max(s0, c_ + meia), s1, off_, wid, layer, col, dy); return
     s = np.linspace(s0, s1, max(2, int((s1 - s0) / 1.6) + 1)); xz = np.c_[np.interp(s, r.t, r.xz[:, 0]), np.interp(s, r.t, r.xz[:, 1])]
     if not cabe(xz, 3): return
     _, nn = frame(xz); a, b = xz + nn * (off_ - wid / 2), xz + nn * (off_ + wid / 2); dk = np.interp(s, r.t, r.deck.astype(float)) > .4
@@ -546,6 +550,7 @@ def strip(r, s0, s1, off_, wid, layer='marcas', col=(1, 1, 1, 1), dy=.045):
     n = len(s); v = np.empty((2 * n, 3)); v[0::2] = np.c_[a[:, 0], yy(a), a[:, 1]]; v[1::2] = np.c_[b[:, 0], yy(b), b[:, 1]]
     u = np.empty((2 * n, 2)); u[0::2] = np.c_[s, 0 * s]; u[1::2] = np.c_[s, 0 * s + wid]; o = np.arange(n - 1)[:, None] * 2
     ix = (o + np.array([0, 1, 3, 0, 3, 2])).ravel(); chunks[cid(*xz[n // 2])][layer].add(v, (0, 1, 0), u, 0, col, up(v[:, [0, 2]], ix))
+GASTA = {False: (1, 1, 1, 1), True: (.8, .8, .8, 1)}       # nas ruas pequenas a tinta esta mais gasta (marcas.gdshader)
 def spans(r, margin=2.5):
     s = np.arange(0, r.L, 1.0); xz = np.c_[np.interp(s, r.t, r.xz[:, 0]), np.interp(s, r.t, r.xz[:, 1])]
     d_, k_ = jt.query(xz); ok_ = (d_ > jw[k_] / 2 + margin) & ~shapely.contains_xy(SEM_MARCAS, xz[:, 0], xz[:, 1]); out, i = [], 0
@@ -559,7 +564,7 @@ def at(r, s): return np.array([np.interp(s, r.t, r.xz[:, 0]), np.interp(s, r.t, 
 def tang(r, s): d_ = at(r, min(s + 1, r.L)) - at(r, max(s - 1, 0)); return d_ / (np.linalg.norm(d_) + 1e-9)
 PRACAS = MultiPoint([(-115, 2167), (-2866, -2348), (-724, -647)]) if locais.ativo(M_) else MultiPoint(); VIAS_PRACA = [r for r in roads if r.cls == 'motorway' and PRACAS.distance(r.g) < 130] if locais.ativo(M_) else []      # Giao, Sandim e Canedo, as mesmas de portagens.gd
 for r in roads:
-    if r.surf != 1 or r.w < 5.4 and r.cls != 'motorway': continue
+    if r.surf != 1 or r.w < 5.4 and r.cls != 'motorway' and not getattr(r, 'linha_estreita', False): continue
     if r.cls == 'motorway':
         for o_ in (r.w / 2 - 2.2, -(r.w / 2 - .5)):
             for a in np.arange(0, r.L, 40):
@@ -576,10 +581,10 @@ for r in roads:
         if not r.oneway:
             s_ = a
             while s_ < b:
-                tight = np.interp(s_ + 2, r.t, ndimage.uniform_filter1d(cur, 5)) > .012
-                e_ = min(s_ + (6 if tight else 3), b); strip(r, s_, e_, 0, .12); s_ += 6 if tight else 8
-        if r.cls != 'tertiary':
-            for s_ in np.arange(a, b, 30): [strip(r, s_, min(s_ + 30, b), o_, .12) for o_ in (r.w / 2 - .3, -(r.w / 2 - .3))]
+                tight = np.interp(s_ + 2, r.t, ndimage.uniform_filter1d(cur, 5)) > .012 and getattr(r, 'marca', False) != 'eixo'
+                e_ = min(s_ + (6 if tight else 3), b); strip(r, s_, e_, 0, .12, col=GASTA[r.cls == 'residential']); s_ += 6 if tight else 8
+        if r.cls != 'tertiary' and getattr(r, 'marca', False) != 'eixo':
+            for s_ in np.arange(a, b, 30): [strip(r, s_, min(s_ + 30, b), o_, .12, col=GASTA[r.cls == 'residential']) for o_ in (r.w / 2 - .3, -(r.w / 2 - .3))]
 infra = load('infrastructure'); rt = STRtree([r.g for r in roads]); props = []
 def snap(pt, maxd=12, car=True):
     best = None
@@ -649,7 +654,7 @@ for g, p in infra:
         for a, b in zip(c, c[1:]):
             if not cabe((a, b), 2) or not 3 < math.dist(a, b) < 600: continue
             A, B_ = pole(*a, tall), pole(*b, tall); wires.append((A, B_, tall))
-wn = 0
+wn = 0; import postes
 for A, B_, tall in wires:
     A, B_ = np.array(A[:3]), np.array(B_[:3]); d_ = B_ - A; L = np.hypot(d_[0], d_[2]); s_ = np.array([-d_[2], 0, d_[0]]) / max(L, .1); ht = 24 if tall else 8.6
     for o_ in ((-3.4, 0, 3.4) if tall else (-.45, 0, .45)):
@@ -658,12 +663,12 @@ for A, B_, tall in wires:
         chunks[cid(*(q[n // 2][[0, 2]]))]['cabos'].add(v, t_, u, 0, (1, 1, 1, 1), (o__ + np.array([0, 1, 3, 0, 3, 2])).ravel()); wn += 1
 lamps = 0; UP = urban; shapely.prepare(UP); lk = []
 for r in roads:
-    if r.cls not in ('primary', 'secondary', 'tertiary', 'residential') or r.link: continue
+    if r.cls not in ('primary', 'secondary', 'tertiary', 'residential') or r.link or getattr(r, 'postes_a_mao', False): continue
     for s_ in np.arange(9, r.L - 3, 34):
         c = at(r, s_); t_ = tang(r, s_); sd = 1 if hash(r.id) % 2 == 0 else -1; sd = 1 if int(r.id[:4], 16) % 2 else -1; n_ = np.array([-t_[1], t_[0]]) * sd; q = c + n_ * (r.w / 2 + (.55 if r.w < 5.9 else .75)); pt = Point(q)
         if np.interp(s_, r.t, r.deck.astype(float)) > 0 or not UP.contains(pt) or RB.contains(pt) or BB.contains(pt): continue
         if lk and min(math.dist(q, z_) for z_ in lk[-400:]) < 22: continue
-        lk.append(q); lamps += prop('candeeiro', *q, math.atan2(n_[0], n_[1])) or 0
+        lk.append(q); lamps += prop('candeeiro', *q, math.atan2(n_[0], n_[1]), **postes.betao(M_, r)) or 0
 STATS.update(nreal); STATS['candeeiros_procedurais'] = lamps; log('sinais/postes', dict(nreal), 'cabos', wn, 'candeeiros', lamps)
 
 # ---------------------------------------------------------------- edificios (geometria)
@@ -812,11 +817,11 @@ fr_ = unary_union([Polygon(q.exterior, [h for h in q.interiors if Polygon(h).are
 mb = fr_.boundary.intersection(hz).difference(BU.buffer(1.2)).difference(unary_union([RALL.buffer(.4), DECKS.buffer(2)]))
 track_b = unary_union([l.buffer(3) for r in roads if r.cls in ('track', 'motorway') for l in r.gp]); mb = shapely.line_merge(mb.difference(track_b)) if mb.geom_type != 'LineString' else mb
 small_i = [i for i, b in enumerate(bld) if 45 < b[0].area < 500]; ct_ = cKDTree([(bld[i][0].centroid.x, bld[i][0].centroid.y) for i in small_i]); mlen = 0
-def wall_line(cs, hgt, style, col, thick=.26, passo=2.2):
+def wall_line(cs, hgt, style, col, thick=.26, passo=2.2, acab=1):       # acab: .5 blocos a vista, .6 muro velho manchado (edificio.gdshader)
     global mlen
     l = LineString(cs)
     if l.length < 1.2: return
-    c = np.array(l.simplify(.05).segmentize(passo).coords); _, nn = frame(c); L_ = np.r_[0, np.cumsum(np.hypot(*np.diff(c, axis=0).T))]; mlen += L_[-1]; a, b = c + nn * thick / 2, c - nn * thick / 2; y = bil(H, c[:, 0], c[:, 1]); B = chunks[cid(*c[len(c) // 2])][style]; col = (*col, 1)
+    c = np.array(l.simplify(.05).segmentize(passo).coords); _, nn = frame(c); L_ = np.r_[0, np.cumsum(np.hypot(*np.diff(c, axis=0).T))]; mlen += L_[-1]; a, b = c + nn * thick / 2, c - nn * thick / 2; y = bil(H, c[:, 0], c[:, 1]); B = chunks[cid(*c[len(c) // 2])][style]; col = (*col, acab)
     for i in range(len(c) - 1):
         uv = ((L_[i], 0), (L_[i + 1], 0), (L_[i + 1], hgt), (L_[i], hgt)); n3 = np.array([nn[i][0], 0, nn[i][1]])
         B.quad((b[i][0], y[i] - .4, b[i][1]), (b[i + 1][0], y[i + 1] - .4, b[i + 1][1]), (b[i + 1][0], y[i + 1] + hgt, b[i + 1][1]), (b[i][0], y[i] + hgt, b[i][1]), -n3, uv=uv, col=col)
@@ -850,7 +855,7 @@ for bi, q in TERR.items():
     for l in lines(g_):
         if l.length > (5 if perto else 2.5) and cabe(l.coords, 2): wall_line(np.array(l.coords), hg, st, cor_, .2, 3.4); WV.append(l); novo.append(l)
     if novo: u_ = unary_union(novo).buffer(1.8); o_ = (u_.bounds, u_); [_ja[k_].append(o_) for k_ in _cel(u_.bounds)]
-STATS['muros_km_entre_vizinhos'] = round((mlen - m1) / 1000, 1); STATS['muros_km_reconstruidos'] = round(mlen / 1000, 1); m0 = mlen; WR = []; _r3 = fidelidade.Partido(M_, RALL.buffer(.5)); _sm = unary_union(([locais.centro.bairros.eleito.SEM_MURO, locais.centro.bairros.estadio_lobao.SEM_MURO] if locais.ativo(M_) else []) + [locais.centro.bairros.guisande.SEM_MURO])       # muros da fonte que ja estao feitos a mao
+STATS['muros_km_entre_vizinhos'] = round((mlen - m1) / 1000, 1); STATS['muros_km_reconstruidos'] = round(mlen / 1000, 1); m0 = mlen; WR = []; _r3 = fidelidade.Partido(M_, RALL.buffer(.5)); _sm = unary_union(([locais.centro.bairros.eleito.SEM_MURO, locais.centro.bairros.estadio_lobao.SEM_MURO] if locais.ativo(M_) else []) + [locais.centro.bairros.guisande.SEM_MURO, locais.centro.bairros.estadio_canedo.SEM_MURO])       # muros da fonte que ja estao feitos a mao
 for g, p in infra:
     if p.get('class') in ('wall', 'city_wall', 'retaining_wall'):
         for l in lines(g if 'Line' in g.geom_type else g.boundary):
@@ -863,7 +868,7 @@ if locais.ativo(M_): locais.exteriores(M_)
 if cortes.ativo(M_): cortes.remates(M_)
 
 # ---------------------------------------------------------------- sinais, placas, abrigos, rails e contentores (ruas.py)
-MUROS = WV + WR; MUROS_T = fidelidade.Perto(MUROS); equipamentos.exteriores(M_); jardins.exteriores(M_)
+MUROS = WV + WR; MUROS_T = fidelidade.Perto(MUROS); equipamentos.exteriores(M_); jardins.exteriores(M_); postes.cabos(M_)
 STATS['sinais'] = dict(ruas.sinalizacao(M_)); nr_ = ruas.nomes_das_ruas(M_, FRENTES); _dn = C.defaultdict(lambda: 1e9)
 for q in nr_: _dn[q[0]] = min(_dn[q[0]], float(np.hypot(*(q[1] - np.array(CFG.get('detalhe_zona', [0, 0])[:2])))))
 ln_ = sorted({p['n'] for p in props if p['t'] == 'localidade'}); _cabe = (ruas.AH - 512 - math.ceil(len(ln_) / 4) * 96) // 88 * 12
@@ -960,7 +965,7 @@ json.dump(rj, open(OUT + '/estradas.json', 'w', encoding='utf-8'), ensure_ascii=
 # ponto de partida: na via da direita da estrada indicada
 sp_ = FWD.transform(*CFG['partida_lonlat']); sn = snap(Point(sp_[0] - E0, N0 - sp_[1]), 150); r, s0 = sn[1], np.clip(sn[2], 8, sn[1].L - 8); t_ = tang(r, s0); q = at(r, s0) + np.array([-t_[1], t_[0]]) * r.w / 4
 loc = [dict(n=name(p), x=round(g.x), z=round(g.y), c=p.get('class')) for g, p in load('division') if p.get('subtype') == 'locality']
-json.dump(dict(nome=CFG['nome'], rio=getattr(M_, 'RIO', []), tamanho=SIZE, origem=[X0, Z0], medida=[LX, LZ], faixas=[list(f) for f in FAIXAS], grelha=G, bloco=CH, origem_epsg3763=[E0, N0], partida=[round(float(q[0]), 2), round(float(bil(H, *q)) + .5, 2), round(float(q[1]), 2), round(math.atan2(-t_[0], -t_[1]), 4)], localidades=loc, adereços=props, pontos=pois, moradas=addr_out, locais_jogo=getattr(M_, 'LOCAIS_JOGO', []), ilhas=ilhas.lista() if ilhas.ativo(M_) else [], atribuicao=CFG['atribuicao']), open(OUT + '/mapa.json', 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
+json.dump(dict(nome=CFG['nome'], rio=getattr(M_, 'RIO', []), rios=getattr(M_, 'RIOS', []), tamanho=SIZE, origem=[X0, Z0], medida=[LX, LZ], faixas=[list(f) for f in FAIXAS], grelha=G, bloco=CH, origem_epsg3763=[E0, N0], partida=[round(float(q[0]), 2), round(float(bil(H, *q)) + .5, 2), round(float(q[1]), 2), round(math.atan2(-t_[0], -t_[1]), 4)], localidades=loc, adereços=props, pontos=pois, moradas=addr_out, locais_jogo=getattr(M_, 'LOCAIS_JOGO', []), ilhas=ilhas.lista() if ilhas.ativo(M_) else [], atribuicao=CFG['atribuicao']), open(OUT + '/mapa.json', 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
 json.dump(STATS, open(OUT + '/estatisticas.json', 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
 # minimapa
 f = 2048 / SIZE; M = round(LX * f), round(LZ * f); im = Image.new('RGB', M, (52, 58, 52)); dr = ImageDraw.Draw(im); q = lambda c: [((a - X0) * f, (b - Z0) * f) for a, b in np.asarray(c)]
@@ -976,4 +981,4 @@ ar = np.zeros((M[1], M[0], 3), np.float32) + (46, 54, 58); mk = lambda m: ndimag
 im = Image.fromarray(np.clip(ar, 0, 255).astype(np.uint8)); dr = ImageDraw.Draw(im); agua.pinta(dr, q, (34, 60, 86))
 for g, _ in bld: c_ = np.array(q(g.exterior.coords)); dr.polygon([tuple(v) for v in c_ + 2], fill=(26, 31, 35))
 for g, _ in bld: dr.polygon(q(g.exterior.coords), fill=(106, 114, 122))
-faixas.recorta(M_, im, f).save(OUT + '/mapa_grande.png'); import sitios; sitios.escreve(M_, snap, at); log('pronto', json.dumps(STATS, ensure_ascii=False))
+faixas.recorta(M_, im, f).save(OUT + '/mapa_grande.png'); import sitios, volta; sitios.escreve(M_, snap, at); volta.faz(CFG, BASE, OUT); log('pronto', json.dumps(STATS, ensure_ascii=False))

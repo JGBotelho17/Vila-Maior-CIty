@@ -2,10 +2,15 @@ class_name Mundo extends Node3D
 ## Carrega um mapa produzido por tools/build_map.py e faz o streaming dos blocos de 256 m.
 
 const SOLIDOS := ["tabuleiro", "betao", "fachada", "anexo", "nave", "igreja", "muro_pedra", "muro_reboco", "passeio", "lancil", "relva"]
-const DETALHES := ["detalhe", "gradil", "chapa", "mobil", "placas"]       # so se desenham de perto
+const DETALHES := ["detalhe", "gradil", "chapa", "mobil", "placas", "lancil"]       # so se desenham de perto
+const CHAO := ["asfalto", "terra", "paralelo", "passeio", "relva", "agua"]      # rente ao terreno: nao faz sombra que se veja e desenha-la nas quatro sombras do sol era trabalho perdido
+const RENTE := ["marcas", "tampas"]       # pintado no chao: sem sombra e, alem de ALCANCE_RENTE, mais fino do que um ponto do ecra
+const GRUPOS := ["solidos", "outros", "detalhes", "chao", "rente"]
 const COLISAO := ["gradil", "chapa", "mobil", "rail"]       # alem dos solidos
 const ALCANCE_DET := 300.0
+const ALCANCE_RENTE := 450.0
 const ALCANCE_ARV := 95.0
+const DESCE_SOMBRA := .25      # a malha do terreno que faz sombra e mais grossa: fica um pouco abaixo, para nao manchar a que se ve
 
 var pasta := ""
 var info := {}
@@ -16,6 +21,7 @@ var nz := 2049            # linhas da grelha
 var org := Vector2i(-2048, -2048)      # canto noroeste das grelhas: igual ao do quadrado, a nao ser que haja faixas coladas (tools/faixas.py)
 var med := Vector2i(4096, 4096)        # largura e altura das grelhas, em metros
 var rio: Array = []      # retangulo onde ha o Douro e o nivel da agua: [x0, z0, x1, z1, y]
+var rios: Array = []      # todos os retangulos com agua funda, o do Douro incluido: quem la cair volta a estrada
 var zonas: Array[Rect2] = []           # o quadrado e as faixas, cada um a avancar por dentro dos vizinhos para a emenda nao contar como limite
 var ha_bloco := {}                     # blocos de 256 m que existem
 var alt: PackedFloat32Array
@@ -28,6 +34,7 @@ var trinco := Mutex.new()
 var mat_terreno: ShaderMaterial; var mat_hor: ShaderMaterial
 var malhas_lod: Array[ArrayMesh] = []
 var arv_malhas: Array[ArrayMesh] = []
+var arv_sombra: Array[ArrayMesh] = []      # as mesmas arvores com um terco dos triangulos, so para as sombras
 var arv_ext: Array = []
 var imp_malha: ArrayMesh
 var mat_arv: ShaderMaterial
@@ -43,6 +50,8 @@ var cand_bloco := {}       # candeeiros por quadrado de 256 m
 var luzes: Array[SpotLight3D] = []
 var adereços_bloco := {}
 var malha_cand: ArrayMesh
+var malha_cand_b: ArrayMesh       # candeeiro em poste de betao, das ruas de casas
+var malha_madeira: ArrayMesh
 var malha_poste: ArrayMesh
 var malha_torre: ArrayMesh
 var relogio := 0.0
@@ -67,11 +76,12 @@ func abrir(p: String) -> void:
 	RenderingServer.global_shader_parameter_set("alturas", ImageTexture.create_from_image(Image.create_from_data(n, nz, false, Image.FORMAT_RF, b)))
 	RenderingServer.global_shader_parameter_set("rebaixo", ImageTexture.create_from_image(Image.create_from_data(n, nz, false, Image.FORMAT_RG8, reb)))
 	RenderingServer.global_shader_parameter_set("coberto", load(p + "/coberto.png"))
-	_ler_quintais(); _materiais(); _malhas_terreno(); _horizonte(); _arvores(); _adereços(); _indice_estradas()
+	_ler_quintais(); _materiais(); _malhas_terreno(); Lombas.desenhar(self); _horizonte(); _arvores(); _adereços(); _indice_estradas()
 
 ## o quadrado do mapa e as faixas coladas a ele. A mesma conta esta em tools/faixas.py (estica)
 func _zonas() -> void:
-	rio = info.get("rio", []); var m := tam * .5; var l: Array[Rect2] = [Rect2(-m, -m, tam, tam)]; for f in info.get("faixas", []): l.append(Rect2(f[0], f[1], f[2] - f[0], f[3] - f[1]))
+	rio = info.get("rio", []); rios = info.get("rios", []).duplicate(); if rio.size() > 4: rios.append(rio)
+	var m := tam * .5; var l: Array[Rect2] = [Rect2(-m, -m, tam, tam)]; for f in info.get("faixas", []): l.append(Rect2(f[0], f[1], f[2] - f[0], f[3] - f[1]))
 	var o: Array = info.get("origem", [-tam / 2, -tam / 2]); var d: Array = info.get("medida", [tam, tam]); org = Vector2i(int(o[0]), int(o[1])); med = Vector2i(int(d[0]), int(d[1])); zonas = []; ha_bloco = {}
 	var tem := func(p: Vector2) -> bool: return l.any(func(r): return r.has_point(p))
 	for r in l:
@@ -115,7 +125,7 @@ func _materiais() -> void:
 	mats.muro_pedra = sh("simples", {alb = tex("f_pedra_a"), nrm = tex("f_pedra_n"), ruido = r, escala = Vector2(2.2, 2.2), musgo = 0.8, ganho = 1.25, relevo = 1.2, rug = 1.0})
 	mats.cobertura = sh("simples", {alb = tex("f_betao_a"), nrm = tex("f_betao_n"), ruido = r, escala = Vector2(3, 3), ganho = 1.6})
 	mats.metal = sh("simples", {alb = tex("telha_a"), nrm = tex("telha_n"), ruido = r, escala = Vector2(3, 90), rug = 0.45, metal = 0.5, ganho = 0.8, musgo = 0.15, relevo = 0.4})
-	var t := StandardMaterial3D.new(); t.albedo_color = Color(0.10, 0.095, 0.09); t.metallic = 0.6; t.roughness = 0.6; mats.tampas = t
+	var t := StandardMaterial3D.new(); t.albedo_color = Color(0.17, 0.165, 0.155); t.metallic = 0.25; t.roughness = 0.75; mats.tampas = t
 	mats.agua = sh("agua", {ruido = r}); mats.cabos = sh("cabos"); mats.grade = sh("grade"); mats.gradil = mats.grade
 	mat_arv = sh("arvore", {folha = tex("folhagem"), casca0 = tex("casca0"), casca1 = tex("casca1"), casca2 = tex("casca2"), ruido = r, alcance = ALCANCE_ARV})
 	mat_imp = sh("impostor", {tex = tex("impostores"), alcance = ALCANCE_ARV, fim = 1500.0})
@@ -165,7 +175,7 @@ func _sup_arrays(raw: PackedByteArray, o: int, nv: int, ni: int) -> Array:
 func _arvores() -> void:
 	var d := _ler_bin("res://texturas/arvores.bin"); var o: int = d.o; arv_ext = d.h.ext
 	for s in d.h.s:
-		var m := ArrayMesh.new(); m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, _sup_arrays(d.b, o, s[1], s[2])); m.surface_set_material(0, mat_arv)
+		var ar := _sup_arrays(d.b, o, s[1], s[2]); var m := ArrayMesh.new(); m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, ar); m.surface_set_material(0, mat_arv); arv_sombra.append(_arvore_sombra(ar))
 		o += int(s[1]) * 56 + int(s[2]) * 4; arv_malhas.append(m)
 	var ar := []; ar.resize(Mesh.ARRAY_MAX); ar[Mesh.ARRAY_VERTEX] = PackedVector3Array([Vector3(-1, 0, 0), Vector3(1, 0, 0), Vector3(1, 1, 0), Vector3(-1, 1, 0)]); ar[Mesh.ARRAY_NORMAL] = PackedVector3Array([Vector3.UP, Vector3.UP, Vector3.UP, Vector3.UP]); ar[Mesh.ARRAY_INDEX] = PackedInt32Array([0, 1, 2, 0, 2, 3])
 	imp_malha = ArrayMesh.new(); imp_malha.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, ar); imp_malha.surface_set_material(0, mat_imp)
@@ -176,6 +186,26 @@ func _arvores() -> void:
 		for q in [[-1, 0], [1, 0], [1, 1], [-1, 0], [1, 1], [-1, 1]]: st.set_normal(Vector3.UP); st.set_uv(Vector2(q[0] * .5 + .5, 1 - q[1])); st.add_vertex(dx * q[0] * 0.8 + Vector3(0, q[1] * 0.9, 0))
 	var em := st.commit(); em.surface_set_material(0, sh("erva", {origem = Vector2(org), medida = Vector2(med), quintais = quintais, quintais_i = quintais_i, quintal = quintal, quintal_m = quintal_m, folha = tex("erva"), ruido = tex("ruido")}))
 	erva = MultiMeshInstance3D.new(); erva.layers = 4; erva.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; erva.custom_aabb = AABB(Vector3(-60, -300, -60), Vector3(120, 900, 120)); erva.multimesh = MultiMesh.new(); erva.multimesh.transform_format = MultiMesh.TRANSFORM_3D; erva.multimesh.mesh = em; add_child(erva); erva.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF; densidade_erva(150)
+
+## arvore para as sombras: o tronco, sem os ramos finos, e os cartoes de folhas direitos (2 triangulos em vez de 4), sem o segundo cartao em metade dos tufos.
+## Conta com a ordem de tools/build_vegetation.py: primeiro o tronco; cada tufo sao dois cartoes de 6 pontos seguidos
+func _arvore_sombra(ar: Array) -> ArrayMesh:
+	var v: PackedVector3Array = ar[Mesh.ARRAY_VERTEX].duplicate(); var uv: PackedVector2Array = ar[Mesh.ARRAY_TEX_UV]; var ix: PackedInt32Array = ar[Mesh.ARRAY_INDEX]; var q := PackedInt32Array(); var topo := -1; var tronco := true; var cartao := 0
+	for t in range(0, ix.size(), 3):
+		var a := mini(ix[t], mini(ix[t + 1], ix[t + 2]))
+		if uv[ix[t]].x < -.5:
+			if topo >= 0 and a > topo: tronco = false
+			topo = maxi(topo, maxi(ix[t], maxi(ix[t + 1], ix[t + 2]))); if tronco: q.append_array([ix[t], ix[t + 1], ix[t + 2]])
+		elif ix[t] > topo:      # primeiro triangulo de um cartao
+			topo = maxi(topo, ix[t] + 5); cartao += 1; if cartao % 4 == 0: continue
+			var b := ix[t]; var meio := (v[b] + v[b + 2] + v[b + 3] + v[b + 5]) / 4; for k in [0, 2, 3, 5]: v[b + k] = meio + (v[b + k] - meio) * 1.12
+			q.append_array([b, b + 2, b + 5, b, b + 5, b + 3])
+	var novo := {}; var n := []; n.resize(Mesh.ARRAY_MAX); var li := PackedInt32Array(); for i in q: if not novo.has(i): novo[i] = li.size(); li.append(i)
+	for k in [Mesh.ARRAY_VERTEX, Mesh.ARRAY_NORMAL, Mesh.ARRAY_TEX_UV, Mesh.ARRAY_TEX_UV2, Mesh.ARRAY_COLOR]:
+		var de = v if k == Mesh.ARRAY_VERTEX else ar[k]; var x = de.duplicate(); x.resize(li.size()); for i in li.size(): x[i] = de[li[i]]
+		n[k] = x
+	for i in q.size(): q[i] = novo[q[i]]
+	n[Mesh.ARRAY_INDEX] = q; var m := ArrayMesh.new(); m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, n); m.surface_set_material(0, mat_arv); return m
 
 func densidade_erva(lado: int) -> void:
 	erva.visible = lado > 0
@@ -193,8 +223,10 @@ func altura(x: float, z: float) -> float:
 	if fu + fv <= 1.0: var a := alt[k]; return a + (b - a) * fu + (c - a) * fv
 	var d := alt[k + n + 1]; return d + (c - d) * (1 - fu) + (b - d) * (1 - fv)
 
-## o carro esta dentro do Douro? So conta onde o chao fica debaixo de agua
-func no_rio(p: Vector3) -> bool: return rio.size() > 4 and p.y < float(rio[4]) - .3 and p.x > rio[0] and p.z > rio[1] and p.x < rio[2] and p.z < rio[3]
+## o carro esta dentro do Douro ou do Inha? So conta onde o chao fica debaixo de agua
+func no_rio(p: Vector3) -> bool:
+	for r in rios: if p.y < float(r[4]) - .3 and p.x > r[0] and p.z > r[1] and p.x < r[2] and p.z < r[3]: return true
+	return false
 func normal(x: float, z: float) -> Vector3:
 	var u := clampf((x - org.x) * 0.5, 0, n - 1.001); var v := clampf((z - org.y) * 0.5, 0, nz - 1.001); var j := int(u); var i := int(v); var fu := u - j; var fv := v - i; var k := i * n + j; var a := alt[k]; var b := alt[k + 1]; var c := alt[k + n]; var d := alt[k + n + 1]
 	return Vector3(-lerpf(b - a, d - c, fv), 2.0, -lerpf(c - a, d - b, fu)).normalized()
@@ -257,6 +289,12 @@ func _adereços() -> void:
 	st = SurfaceTool.new(); st.begin(Mesh.PRIMITIVE_TRIANGLES); _prim(st, _cil(.17, .10, 9.2, 8), Transform3D(Basis(), Vector3(0, 4.6, 0)), betao); _prim(st, _cx(Vector3(1.15, .08, .08)), Transform3D(Basis(), Vector3(0, 8.5, 0)), aço)
 	for x in [-.45, 0, .45]: _prim(st, _cil(.035, .035, .16, 6), Transform3D(Basis(), Vector3(x, 8.6, 0)), Color(.35, .2, .15))
 	malha_poste = st.commit(); malha_poste.surface_set_material(0, mv)
+	# poste de betao com furos e o braco da luz a altura do candeeiro de aco; o de madeira e o dos telefones
+	st = SurfaceTool.new(); st.begin(Mesh.PRIMITIVE_TRIANGLES); _prim(st, _cil(.19, .115, 8.4, 4), Transform3D(Basis(Vector3.UP, PI / 4), Vector3(0, 4.2, 0)), Color(.33, .31, .27))
+	for j in 9: var hy := 1.3 + j * .74; var la := lerpf(.27, .165, hy / 8.4); _prim(st, _cx(Vector3(la + .006, .30, la * .34)), Transform3D(Basis(), Vector3(0, hy, 0)), Color(.12, .11, .10))
+	_prim(st, _cil(.028, .028, 1.62, 6), Transform3D(Basis(Vector3.RIGHT, PI / 2 - .12), Vector3(0, 7.62, -.84)), aço); _prim(st, _cx(Vector3(.22, .08, .55)), Transform3D(Basis(Vector3.RIGHT, .1), Vector3(0, 7.74, -1.7)), Color(.36, .37, .38)); _prim(st, _cx(Vector3(.36, .05, .05)), Transform3D(Basis(), Vector3(0, 8.02, 0)), aço); malha_cand_b = st.commit(); malha_cand_b.surface_set_material(0, mv)
+	st = SurfaceTool.new(); st.begin(Mesh.PRIMITIVE_TRIANGLES); _prim(st, _cx(Vector3(.17, .07, .42)), Transform3D(Basis(Vector3.RIGHT, .1), Vector3(0, 7.67, -1.72)), Color.WHITE); st.commit(malha_cand_b); malha_cand_b.surface_set_material(1, lamp)
+	st = SurfaceTool.new(); st.begin(Mesh.PRIMITIVE_TRIANGLES); _prim(st, _cil(.125, .085, 7.9, 8), Transform3D(Basis(), Vector3(0, 3.95, 0)), Color(.23, .18, .125)); _prim(st, _cx(Vector3(.16, .22, .10)), Transform3D(Basis(), Vector3(0, 6.9, -.13)), Color(.10, .10, .10)); malha_madeira = st.commit(); malha_madeira.surface_set_material(0, mv)
 	st = SurfaceTool.new(); st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	for k in 4:
 		var a := k * PI / 2 + PI / 4; var p0 := Vector3(cos(a), 0, sin(a)) * 2.6; var p1 := Vector3(cos(a) * .5, 27, sin(a) * .5); var d := (p1 - p0).normalized(); _prim(st, _cx(Vector3(.14, p0.distance_to(p1), .14)), Transform3D(Basis(Quaternion(Vector3.UP, d)), (p0 + p1) / 2), aço)
@@ -362,16 +400,16 @@ func _construir(c: Vector2i) -> void:
 	if d.is_empty(): d = {h = {s = [], arv = 0}, b = PackedByteArray(), o = 0}
 	var o: int = d.o; var sup := []; var faces := PackedVector3Array()
 	for s in d.h.s:
-		var m := "solidos" if s[0] in SOLIDOS else "detalhes" if s[0] in DETALHES else "outros"
+		var m := "chao" if s[0] in CHAO else "rente" if s[0] in RENTE else "detalhes" if s[0] in DETALHES else "solidos" if s[0] in SOLIDOS else "outros"
 		var ar := _sup_arrays(d.b, o, s[1], s[2])
-		if m == "solidos" or s[0] in COLISAO: var vt: PackedVector3Array = ar[Mesh.ARRAY_VERTEX]; for ii in ar[Mesh.ARRAY_INDEX]: faces.append(vt[ii])
+		if s[0] in SOLIDOS or s[0] in COLISAO: var vt: PackedVector3Array = ar[Mesh.ARRAY_VERTEX]; for ii in ar[Mesh.ARRAY_INDEX]: faces.append(vt[ii])
 		_partir(sup, m, s[0], ar); o += int(s[1]) * 56 + int(s[2]) * 4
 	r.sup = sup; var a: PackedFloat32Array = d.b.slice(o, o + int(d.h.arv) * 24).to_float32_array(); a = Locais.sem_arvores(livres, a, Vector2(c.x * 256 - tam * .5 + 128, c.y * 256 - tam * .5 + 128)); r.arv = a
 	var buf := PackedFloat32Array(); buf.resize(a.size() / 6 * 16)
 	for i in a.size() / 6:
 		var p := i * 6; var q := i * 16; var sc := a[p + 4]; var e := int(a[p + 5]) % 10; buf[q + 15] = 1.0 if a[p + 5] >= 10 else 0.0; buf[q] = sc; buf[q + 5] = sc; buf[q + 10] = sc; buf[q + 3] = a[p]; buf[q + 7] = a[p + 1]; buf[q + 11] = a[p + 2]; buf[q + 12] = e; buf[q + 13] = arv_ext[e][0]; buf[q + 14] = arv_ext[e][1]
 	# colisoes e arvores proximas ficam preparadas aqui, para a rua seguinte entrar sem parar o jogo
-	r.faces = faces
+	r.faces = []; _repartir(faces, r.faces)
 	var cel := {}
 	for i in a.size() / 6:
 		var p := i * 6; var k := Vector3i(floori(a[p] / 64), floori(a[p + 2] / 64), int(a[p + 5]))
@@ -380,61 +418,91 @@ func _construir(c: Vector2i) -> void:
 	r.cel = cel
 	r.imp = buf; trinco.lock(); prontos.append(r); trinco.unlock()
 
+## reparte os triangulos das colisoes por sitios. O motor so prepara uma colisao quando ela entra no mundo, e um bloco inteiro de uma vez parava o jogo 10 a 20 ms
+const PARTE_COL := 1500
+static func _repartir(f: PackedVector3Array, saida: Array) -> void:
+	if f.size() <= PARTE_COL * 3:
+		if f.size(): saida.append(f)
+		return
+	var cx := AABB(f[0], Vector3.ZERO); for v in f: cx = cx.expand(v)
+	var e := 0 if cx.size.x > cx.size.z else 2; var m := PackedFloat32Array(); m.resize(f.size() / 3); for i in m.size(): m[i] = minf(f[i * 3][e], minf(f[i * 3 + 1][e], f[i * 3 + 2][e]))
+	var o := m.duplicate(); o.sort(); var meio := o[o.size() / 2]; var a := PackedVector3Array(); var b := PackedVector3Array()
+	for i in m.size():
+		if m[i] < meio: a.append(f[i * 3]); a.append(f[i * 3 + 1]); a.append(f[i * 3 + 2])
+		else: b.append(f[i * 3]); b.append(f[i * 3 + 1]); b.append(f[i * 3 + 2])
+	if a.is_empty() or b.is_empty(): saida.append(f); return
+	_repartir(a, saida); _repartir(b, saida)
+
 ## poe na placa grafica as malhas de um bloco, uma parte por fotograma; devolve true quando acabou
 func _malhas(r: Dictionary, tudo := true) -> bool:
 	var t0 := Time.get_ticks_usec()
 	if not r.has("solidos"):
-		for k in ["solidos", "outros", "detalhes"]: r[k] = ArrayMesh.new()
+		for k in GRUPOS: r[k] = ArrayMesh.new()
 	while r.sup.size():
 		if not tudo and Time.get_ticks_usec() - t0 > 1500: return false
 		var q: Array = r.sup.pop_back(); var m: ArrayMesh = r[q[0]]; m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, q[2], [], {}, formato(q[1])); m.surface_set_material(m.get_surface_count() - 1, mats[q[1]])
-	if r.has("faces"):
+	if not r.has("formas"): r.formas = []
+	while r.faces.size():
 		if not tudo and Time.get_ticks_usec() - t0 > 1500: return false
-		if r.faces.size(): r.forma = ConcavePolygonShape3D.new(); r.forma.backface_collision = true; r.forma.set_faces(r.faces)
-		r.erase("faces")
+		CaixaNegra.fase = "mapa: colisoes"; var fo := ConcavePolygonShape3D.new(); fo.backface_collision = true; fo.set_faces(r.faces.pop_back()); r.formas.append(fo)
 	return true
-func _montar(r: Dictionary) -> void:
-	_malhas(r)
+var a_por: Array = []      # placas, lojas e outros aderecos com malha propria que ainda faltam: [no do bloco, adereco]
+func _montar(r: Dictionary, tudo := true) -> void:
+	_malhas(r); CaixaNegra.fase = "mapa: montar zona"
 	var c: Vector2i = r.c; if pedidos.has(c): WorkerThreadPool.wait_for_task_completion(pedidos[c])
-	pedidos.erase(c); var no := Node3D.new(); no.position = Vector3(c.x * 256 - tam * .5 + 128, 0, c.y * 256 - tam * .5 + 128); add_child(no); var b := {no = no, r = r, perto = false, passo = 0}
-	b.ter = MeshInstance3D.new(); b.ter.mesh = malhas_lod[3]; b.lod = 3; b.ter.custom_aabb = AABB(Vector3(-128, -10, -128), Vector3(256, 420, 256)); b.ter.set_instance_shader_parameter("lod", 3.0); no.add_child(b.ter)
-	for k in ["solidos", "outros"]:
-		if r[k].get_surface_count(): var mi := MeshInstance3D.new(); mi.mesh = r[k]; mi.gi_mode = GeometryInstance3D.GI_MODE_STATIC; no.add_child(mi)
+	pedidos.erase(c); var no := Node3D.new(); no.position = Vector3(c.x * 256 - tam * .5 + 128, 0, c.y * 256 - tam * .5 + 128); add_child(no); var b := {no = no, c = c, r = r, perto = false, passo = 0, parte = 0}; r.cel_k = r.cel.keys()
+	b.ter = MeshInstance3D.new(); b.ter.mesh = malhas_lod[3]; b.lod = 3; b.ter.custom_aabb = AABB(Vector3(-128, -10, -128), Vector3(256, 420, 256)); b.ter.set_instance_shader_parameter("lod", 3.0); b.ter.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; no.add_child(b.ter)
+	b.som = MeshInstance3D.new(); b.som.mesh = malhas_lod[3]; b.som.custom_aabb = b.ter.custom_aabb; b.som.gi_mode = GeometryInstance3D.GI_MODE_DISABLED; b.som.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY; b.som.set_instance_shader_parameter("lod", 3.0); b.som.set_instance_shader_parameter("desce", DESCE_SOMBRA); no.add_child(b.som)
+	for k in ["solidos", "outros", "chao"]:
+		if r[k].get_surface_count() == 0: continue
+		var mi := MeshInstance3D.new(); mi.mesh = r[k]; mi.gi_mode = GeometryInstance3D.GI_MODE_STATIC; no.add_child(mi)
+		if k == "chao": mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	if r.detalhes.get_surface_count(): var mi := MeshInstance3D.new(); mi.mesh = r.detalhes; mi.gi_mode = GeometryInstance3D.GI_MODE_DISABLED; mi.visibility_range_end = ALCANCE_DET; mi.visibility_range_end_margin = 20; no.add_child(mi)
+	if r.rente.get_surface_count(): var mi := MeshInstance3D.new(); mi.mesh = r.rente; mi.gi_mode = GeometryInstance3D.GI_MODE_DISABLED; mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; mi.visibility_range_end = ALCANCE_RENTE; mi.visibility_range_end_margin = 20; no.add_child(mi)
 	if r.imp.size():
+		CaixaNegra.fase = "mapa: arvores ao longe"
 		var mm := MultiMesh.new(); mm.transform_format = MultiMesh.TRANSFORM_3D; mm.use_custom_data = true; mm.mesh = imp_malha; mm.instance_count = r.imp.size() / 16; mm.buffer = r.imp
 		var mi := MultiMeshInstance3D.new(); mi.multimesh = mm; mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; mi.custom_aabb = AABB(Vector3(-134, -5, -134), Vector3(268, 440, 268)); mi.gi_mode = GeometryInstance3D.GI_MODE_DISABLED; no.add_child(mi)
-	var g := {candeeiro = [], poste = [], torre = []}
+	CaixaNegra.fase = "mapa: postes"; var g := {candeeiro = [], betao = [], madeira = [], poste = [], torre = []}
 	for a in adereços_bloco.get(c, []):
 		if a.t in ["stop", "give_way", "paragem", "localidade", "semaforo"]: continue      # ja vem no bloco, desenhados por tools/ruas.py
-		if g.has(a.t): g[a.t].append(Transform3D(Basis(Vector3.UP, a.r), Vector3(a.x, a.y, a.z) - no.position))
-		else: no.add_child(_no_adereço(a, no.position))
+		if g.has(a.t): g["betao" if a.has("b") else a.t].append(Transform3D(Basis(Vector3.UP, a.r), Vector3(a.x, a.y, a.z) - no.position))
+		elif tudo: no.add_child(_no_adereço(a, no.position))
+		else: a_por.append([no, a])
 	for k in g:
 		if g[k].is_empty(): continue
-		var mm := MultiMesh.new(); mm.transform_format = MultiMesh.TRANSFORM_3D; mm.mesh = {candeeiro = malha_cand, poste = malha_poste, torre = malha_torre}[k]; mm.instance_count = g[k].size()
+		var mm := MultiMesh.new(); mm.transform_format = MultiMesh.TRANSFORM_3D; mm.mesh = {candeeiro = malha_cand, betao = malha_cand_b, madeira = malha_madeira, poste = malha_poste, torre = malha_torre}[k]; mm.instance_count = g[k].size()
 		for i in g[k].size(): mm.set_instance_transform(i, g[k][i])
 		var mi := MultiMeshInstance3D.new(); mi.multimesh = mm; mi.visibility_range_end = 900 if k != "torre" else 0; no.add_child(mi)
 	r.erase("imp"); blocos[c] = b
 
-## colisoes e arvores completas, em tres fases (uma por chamada, a nao ser com 'tudo'): muros e casas, troncos, copas
+## colisoes e arvores completas, em tres fases: muros e casas, troncos, copas. Sem 'tudo' faz so um pedaco por chamada; quem chama e adiantar()
+var a_juntar: Array[Vector2i] = []
 func _perto(b: Dictionary, sim: bool, tudo := true) -> void:
 	if not sim:
 		if b.perto: b.det.queue_free()
-		b.perto = false; b.passo = 0; return
+		b.perto = false; b.passo = 0; b.parte = 0; a_juntar.erase(b.c); return
 	if b.perto and b.passo >= 3: return
 	if not b.perto: b.det = Node3D.new(); b.no.add_child(b.det); b.perto = true; b.passo = 0
 	while b.passo < 3:
-		b.passo += 1; var a: PackedFloat32Array = b.r.arv
-		if b.passo == 1 and b.r.has("forma"):
-			var corpo := StaticBody3D.new(); corpo.collision_layer = 2; corpo.collision_mask = 0; var cs := CollisionShape3D.new(); cs.shape = b.r.forma; corpo.add_child(cs); b.det.add_child(corpo)
-		elif b.passo == 2 and a.size():
-			var tr := StaticBody3D.new(); tr.collision_layer = 2; tr.collision_mask = 0; var tronco := CylinderShape3D.new(); tronco.radius = .2; tronco.height = 5; tr.set_meta("forma", tronco)
-			for i in a.size() / 6: if int(a[i * 6 + 5]) % 10 < 3: PhysicsServer3D.body_add_shape(tr.get_rid(), tronco.get_rid(), Transform3D(Basis(), Vector3(a[i * 6], a[i * 6 + 1] + 2, a[i * 6 + 2])))
-			b.det.add_child(tr)      # so entra no mundo depois de completo: cada tronco juntado a um corpo ativo refaz o corpo todo
-		elif b.passo == 3:
-			for k in b.r.cel:
+		var a: PackedFloat32Array = b.r.arv; CaixaNegra.fase = ["mapa: muros", "mapa: troncos", "mapa: arvores"][b.passo]
+		if b.passo == 0:
+			if b.parte < b.r.formas.size():
+				var corpo := StaticBody3D.new(); corpo.collision_layer = 2; corpo.collision_mask = 0; var cs := CollisionShape3D.new(); cs.shape = b.r.formas[b.parte]; corpo.add_child(cs); b.det.add_child(corpo)
+			b.parte += 1; if b.parte >= b.r.formas.size(): b.passo = 1; b.parte = 0
+		elif b.passo == 1:
+			b.passo = 2; if a.size():
+				var tr := StaticBody3D.new(); tr.collision_layer = 2; tr.collision_mask = 0; var tronco := CylinderShape3D.new(); tronco.radius = .2; tronco.height = 5; tr.set_meta("forma", tronco)
+				for i in a.size() / 6: if int(a[i * 6 + 5]) % 10 < 3: PhysicsServer3D.body_add_shape(tr.get_rid(), tronco.get_rid(), Transform3D(Basis(), Vector3(a[i * 6], a[i * 6 + 1] + 2, a[i * 6 + 2])))
+				b.det.add_child(tr)      # so entra no mundo depois de completo: cada tronco juntado a um corpo ativo refaz o corpo todo
+		else:
+			if b.parte < b.r.cel_k.size():
+				var k: Vector3i = b.r.cel_k[b.parte]
 				var mm := MultiMesh.new(); mm.transform_format = MultiMesh.TRANSFORM_3D; mm.mesh = arv_malhas[k.z % 10]; mm.instance_count = b.r.cel[k].size() / 12; mm.buffer = b.r.cel[k]
-				var mi := MultiMeshInstance3D.new(); mi.multimesh = mm; mi.set_instance_shader_parameter("roxa", 1.0 if k.z >= 10 else 0.0); mi.visibility_range_end = ALCANCE_ARV + 60; b.det.add_child(mi)
+				var mi := MultiMeshInstance3D.new(); mi.multimesh = mm; mi.set_instance_shader_parameter("roxa", 1.0 if k.z >= 10 else 0.0); mi.visibility_range_end = ALCANCE_ARV + 50; mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; b.det.add_child(mi)
+				CaixaNegra.fase = "mapa: sombras das arvores"; var ms := MultiMesh.new(); ms.transform_format = MultiMesh.TRANSFORM_3D; ms.mesh = arv_sombra[k.z % 10]; ms.instance_count = mm.instance_count; ms.buffer = b.r.cel[k]
+				var so := MultiMeshInstance3D.new(); so.multimesh = ms; so.visibility_range_end = ALCANCE_ARV + 50; so.gi_mode = GeometryInstance3D.GI_MODE_DISABLED; so.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY; b.det.add_child(so)
+			b.parte += 1; if b.parte >= b.r.cel_k.size(): b.passo = 3
 		if not tudo: return
 
 ## chamado em cada fotograma: junta ao mapa o que as threads ja prepararam, aos bocados
@@ -442,15 +510,20 @@ func adiantar(tudo := false) -> void:
 	trinco.lock(); fila.append_array(prontos); prontos.clear(); trinco.unlock()
 	while fila.size():
 		if not tudo and not _malhas(fila[0], false): return
-		_montar(fila.pop_front())
+		_montar(fila.pop_front(), tudo)
 		if not tudo: return
+	var t0 := Time.get_ticks_usec()
+	while a_por.size() and (tudo or Time.get_ticks_usec() - t0 < 700):
+		CaixaNegra.fase = "mapa: aderecos"; var q: Array = a_por.pop_back(); if is_instance_valid(q[0]) and not q[0].is_queued_for_deletion(): q[0].add_child(_no_adereço(q[1], q[0].position))
+	while a_juntar.size() and Time.get_ticks_usec() - t0 < 700:
+		var b: Dictionary = blocos.get(a_juntar[0], {}); if b.is_empty() or b.passo >= 3: a_juntar.pop_front()
+		else: _perto(b, true, false)
 
 func ocupado() -> int: return pedidos.size()
 
 func actualizar(pos: Vector3, tudo := false) -> void:
 	erva.global_position = Vector3(snappedf(pos.x, erva.get_meta("passo")), 0, snappedf(pos.z, erva.get_meta("passo")))
 	adiantar(tudo)
-	var feitos := 0
 	for c0 in blocos.keys():       # o que ficou longe sai; depois so se percorre a zona a volta
 		if Vector2((c0.x + .5) * 256 - tam * .5 - pos.x, (c0.y + .5) * 256 - tam * .5 - pos.z).length() > raio + 800: blocos[c0].no.queue_free(); blocos.erase(c0)
 	var al := int((raio + 260) / 256) + 1; var oc := bloco_em(pos.x, pos.z)
@@ -462,8 +535,10 @@ func actualizar(pos: Vector3, tudo := false) -> void:
 				var b: Dictionary = blocos[c]
 				if d > raio + 250: b.no.queue_free(); blocos.erase(c); continue
 				var l := 0 if d < 230 else 1 if d < 520 else 2 if d < 1000 else 3
-				if l != b.lod: b.lod = l; b.ter.mesh = malhas_lod[l]; b.ter.set_instance_shader_parameter("lod", float(l))
-				if b.passo < 3 and d < 170 and (feitos == 0 or tudo or d < 15): _perto(b, true, tudo or d < 15); feitos += 1
+				if l != b.lod: b.lod = l; b.ter.mesh = malhas_lod[l]; b.ter.set_instance_shader_parameter("lod", float(l)); b.som.mesh = malhas_lod[maxi(l, 1)]; b.som.set_instance_shader_parameter("lod", float(maxi(l, 1)))
+				if b.passo < 3 and d < 170:
+					if tudo or d < 15: _perto(b, true)
+					elif c not in a_juntar: a_juntar.append(c)
 				elif b.perto and d > 240: _perto(b, false)
 			elif d < raio and not pedidos.has(c): pedidos[c] = WorkerThreadPool.add_task(_construir.bind(c), true)
 

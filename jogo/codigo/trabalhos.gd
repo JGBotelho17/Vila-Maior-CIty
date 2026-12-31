@@ -94,6 +94,7 @@ func dist_rota() -> float: return Rede.comprimento(rota)
 func perto() -> Dictionary:
 	var c: Vector3 = p.carro.global_position
 	if missoes.perseguicao.ativa(): return {}
+	var ac: Dictionary = p.achados.aqui(c) if ativo.is_empty() else {}; if ac.size(): return ac
 	var sv := {}; var ds := Locais.RAIO      # a oficina, o stand, a garagem ou as bombas onde o carro esta
 	for m in servicos + missoes.garagens: var d: float = m.paragens[0].p.distance_to(c); if d < ds: ds = d; sv = m
 	if p.carro.comb > 0: for m in marcas(): var d: float = m.paragens[0].p.distance_to(c); if d < 9 and (sv.is_empty() or d < ds): return m
@@ -118,6 +119,7 @@ var _bp := {}
 var divida := 0      # reboque e gasolina fiados: metade de cada pagamento seguinte abate
 func _pagar_ou_fiar(x: int) -> void: var a := mini(x, dinheiro); dinheiro -= a; divida += x - a
 func _servico(m: Dictionary) -> void:
+	if m.t == "achado": p.achados.levar(m.id); return
 	if m.t == "oficina" and not m.f.has("faz"):
 		if reparar(): p.som.toque("passagem", .9); p.gravar()
 	elif m.t in ["garagem", "stand", "oficina"]: p.abrir_local(m)
@@ -132,6 +134,8 @@ func reparar() -> bool:
 	var pr := preco_servico("oficina")
 	if pr > dinheiro: aviso.emit("Falta dinheiro para a reparação"); return false
 	dinheiro -= pr; p.carro.reparar(); aviso.emit("Carro reparado"); return true
+## se a tecla F tem agora alguma coisa a fazer nos trabalhos e servicos
+func ha_que_aceitar() -> bool: var m := perto(); return resultado.size() > 0 or m.size() > 0 and (ativo.is_empty() or m.has("preco"))
 func aceitar() -> void:
 	if resultado.size(): resultado = {}; return
 	var m := perto()

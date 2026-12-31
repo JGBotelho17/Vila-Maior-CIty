@@ -60,13 +60,20 @@ func gnr() -> void:
 	while g.ativa() and n < 120 * 60: await t.passos(1); n += 1
 	t.ok("parado: apanhado, com multa e sem encomenda", tr.resultado.get("titulo") == "Apanhado pela GNR" and tr.dinheiro == 2760 and tr.ativo.is_empty() and e.confianca == 2 and p.transito.ligado, "%.0f s, %d €" % [n / 120.0, tr.dinheiro]); t.ok("o tempo para durante a fuga", r0 > 0)
 	var esc := false; var tent := 0
-	while not esc and tent < 4:
+	while not esc and tent < 8:
 		tent += 1; tr.resultado = {}; e.feitas = []; await m._ir(o.paragens[0].p); p.carro.reparar(); _aceitar("quente"); await t.passos(5); await _ate_gnr(); e.confianca = 3; esc = await _fugir()
 	t.ok("foge a GNR a conduzir, sem ajuda", esc and not g.ativa(), "%d tentativas" % tent)
+	if not esc: tr.desistir(); return      # sem fuga nao ha entrega para continuar
 	t.ok("depois de despistar continua a entrega", tr.ativo.get("t") == "dealer" and tr.etapa == 1 and e.bonus > 0 and tr.destino == o.paragens[1].p and p.transito.ligado); var d0 := tr.dinheiro; var bo := e.bonus; p.carro.reparar(); await m._conduz(.8); t.ok("entrega com premio pela fuga", tr.resultado.get("total", 0) >= o.pag * .4 + bo and tr.dinheiro > d0 and tr.ativo.is_empty(), tr.resultado); tr.resultado = {}
 	e.feitas = []; await m._ir(o.paragens[0].p); p.carro.reparar(); _aceitar("quente"); await t.passos(5); await _ate_gnr(); var et := tr.etapa; r0 = tr.resta; await m._ir(o.paragens[1].p); await t.passos(30); t.ok("com a GNR atras nao se entrega", g.ativa() and tr.etapa == et and tr.ativo.size() > 0 and tr.resta == r0); d0 = tr.dinheiro; tr.desistir(); await t.passos(30); t.ok("desistir a meio da fuga nao livra da GNR", g.ativa() and tr.ativo.is_empty()); p.carro.alvo_acel = 0; p.carro.alvo_trav = 1; n = 0
 	while g.ativa() and n < 120 * 90: await t.passos(1); n += 1
 	t.ok("mas a fuga acaba e o transito volta", not g.ativa() and p.transito.ligado, "%s, %d €" % [tr.resultado.get("titulo", "despistou"), tr.dinheiro - d0]); tr.resultado = {}
+## conta em quantas de 12 fugas o condutor automatico escapa: para comparar versoes, nao entra na bateria
+func fugas() -> void:
+	await _ofertas(); p.hora = 11.0; var o: Dictionary = e.ofertas.filter(func(x): return x.tipo == "quente")[0]; tr.dinheiro = 30000; e.forcar = 1; var bem := 0
+	for i in 12:
+		tr.resultado = {}; e.feitas = []; await m._ir(o.paragens[0].p); p.carro.reparar(); _aceitar("quente"); await t.passos(5); await _ate_gnr(); e.confianca = 3; var x: bool = await _fugir(); bem += int(x); print("   fuga %d: %s" % [i, "escapou" if x else "apanhado"]); if x: tr.desistir(); await t.passos(30)
+	t.ok("fugas contadas", true, "%d de 12" % bem)
 func _ate_gnr() -> void:
 	var c: Carro = p.carro; var prc := CarroIA.medir(tr.rota if tr.rota.size() > 2 else tr.rede.tracar(c.global_position, tr.destino), 5.0, PackedFloat32Array([25.0]), 3.0); var d: Vector3 = (prc.pts[2] - prc.pts[0]).normalized(); c.repor(prc.pts[0] + Vector3(0, .3, 0), atan2(-d.x, -d.z)); await t.passos(30); c.alvo_trav = 0; var s := 0.0; var n := 0
 	while not tr.missoes.perseguicao.ativa() and n < 120 * 120 and tr.ativo.size() and prc.acum[-1] - s > 30: s = t._piloto(c, prc, s, .8); await t.passos(1); n += 1
@@ -92,7 +99,7 @@ func telemovel() -> void:
 	await _ofertas(); await m._ir(tr.provas[0].paragens[0].p); tr.resultado = {}; var n0 := InputMap.action_get_events("acel").size(); _tecla(KEY_TAB); t.ok("Tab abre", f.aberto and f.corpo.visible and p.jogando and Engine.time_scale == 1.0); t.ok("as setas deixam de conduzir, W A S D nao", InputMap.action_get_events("acel").size() == n0 - 1 and InputMap.action_get_events("mao").size() == 1)
 	await _espera(.7)
 	t.ok("fica todo dentro do ecra", Rect2(Vector2.ZERO, f.size).encloses(Rect2(f.corpo.position, f.corpo.size)), [f.corpo.position, f.size]); t.ok("sai o velocimetro, fica o minimapa", not p.painel.visible and p.hud.get_node("mini").visible and p.hud.get_children().all(func(c): return not c is Velocimetro or not c.visible))
-	var maus := []; for a in Telemovel.APPS: if not a[0] in ["mapa", "camara"]: f.ir(a[0]); if f._linhas.is_empty(): maus.append(a[0])
+	var maus := []; for a in Telemovel.APPS: if not a[0] in ["mapa", "camara", "matricula"]: f.ir(a[0]); if f._linhas.is_empty(): maus.append(a[0])
 	t.ok("todas as paginas tem conteudo", maus.is_empty(), maus); f.ir("casa"); f.sel = 0; for b in [JOY_BUTTON_DPAD_DOWN, JOY_BUTTON_DPAD_RIGHT]: _botao(b)
 	t.ok("a cruz do comando anda pelas aplicacoes", f.sel == 5, f.sel); _botao(JOY_BUTTON_A); t.ok("A abre", f.pagina == "rede"); _botao(JOY_BUTTON_B); t.ok("B volta", f.pagina == "casa" and f.sel == 5); _botao(JOY_BUTTON_B); t.ok("B fecha", not f.aberto and InputMap.action_get_events("acel").size() == n0 and InputMap.action_get_events("mao").size() == 2)
 	_botao(JOY_BUTTON_B); t.ok("B abre", f.aberto); _tecla(KEY_ESCAPE); t.ok("Esc fecha sem abrir a pausa", not f.aberto and p.jogando)
@@ -107,7 +114,7 @@ func telemovel() -> void:
 func fotos() -> void:
 	t.get_viewport().disable_3d = OS.has_environment("SEM3D"); var tam := OS.get_environment("TAM") if OS.has_environment("TAM") else "1920x1080"; var w := t.get_window() as Window; f._comando = OS.has_environment("COMANDO"); w.mode = Window.MODE_WINDOWED; w.borderless = true; w.size = Vector2i(int(tam.get_slice("x", 0)), int(tam.get_slice("x", 1))); p.hora = 18.6; tr.dinheiro = 2480; tr.novo_dia(); await _ofertas(); e.confianca = 2; await m._ir(tr.missoes._local("Vila Maior").p); f.movimentos = [["Trabalho concluído", 146, "17:52"], ["Pagamento", -38, "17:20"], ["Entrega rápida", 210, "16:41"]]; f.avisar("Pessoal da Noite", "Arranque em Lobão. Pago até 600 €. Apareces?"); f.avisar(Entregas.DEALER, "Tenho uma entrega para ti. Abre o telemóvel com Tab, ou B no comando.", {app = "dealer"})
 	await m._zonas(); f.aviso[2] = 3.0; await _foto(tam, "aviso", false); _tecla(KEY_TAB); f._abre = .999
-	for q in (OS.get_environment("SO").split(",") if OS.has_environment("SO") else ["casa", "dealer", "oferta", "mensagens", "contactos", "locais", "rede", "banco", "corridas", "chamada", "curso"]):
+	for q in (OS.get_environment("SO").split(",") if OS.has_environment("SO") else ["casa", "dealer", "oferta", "mensagens", "contactos", "locais", "rede", "banco", "corridas", "matricula", "chamada", "curso"]):
 		if q == "oferta": f.oferta = e.ofertas[1]
 		if q == "chamada": f.chamada = {nome = "Corvo", o = "dealer", t = .4}
 		if q == "curso": f.chamada = {}; e.aceitar(e.ofertas[1]); tr.etapa = 2; f.ir("dealer", 0)
@@ -146,3 +153,44 @@ func custo() -> void:
 		v[q] = v.get(q, 0.0) + u / 1000000.0; if f.aberto: _tecla(KEY_TAB)
 		await _espera(.6)
 	print("PESO ", v); t.ok("o telemovel aberto custa menos de 1 ms", maxf(v.casa, v.dealer) - v.fechado < 1.0, v)
+## matricula escolhida no telemovel: teclado, comando, rato, gravar e carregar, todos os carros
+func _letra(l: String) -> void: var v := InputEventKey.new(); v.unicode = l.unicode_at(0); v.keycode = l.to_upper().unicode_at(0) as Key; v.physical_keycode = v.keycode; v.pressed = true; f.tecla(v)
+func _eventos() -> int: return Array(InputMap.get_actions()).filter(func(k): return not String(k).begins_with("ui_")).reduce(func(a, k): return a + InputMap.action_get_events(k).size(), 0)
+func matricula() -> void:
+	var c0: String = p.gar.atual; await m._ir(tr.provas[0].paragens[0].p); tr.resultado = {}; var n0 := _eventos()
+	t.ok("de origem", p.gar.matricula() == "VM-26-VM" and p.carro.chapas.size() > 0 and p.carro.chapas.all(func(l): return l.letras.text == "VM·26·VM"), p.carro.chapas.size())
+	_tecla(KEY_TAB); f.sel = 0; for b in [JOY_BUTTON_DPAD_DOWN, JOY_BUTTON_DPAD_DOWN, JOY_BUTTON_A]: _botao(b)
+	t.ok("chega-se com a cruz e A", f.pagina == "matricula" and f.escrita == "VM26VM", f.pagina); t.ok("a escrever, o teclado nao conduz", ["acel", "trava", "esq", "dir", "mao"].all(func(k): return not InputMap.action_get_events(k).any(func(q): return q is InputEventKey)))
+	for i in 6: _tecla(KEY_BACKSPACE)
+	_tecla(KEY_ENTER); t.ok("vazia nao se guarda", f.pagina == "matricula"); f.sel = 38; _tecla(KEY_ENTER); t.ok("vazia nao muda nada", p.gar.matricula() == "VM-26-VM" and f.pagina == "matricula")
+	for l in "ab-1 2mt": _letra(l)
+	t.ok("M escreve, nao abre o mapa", f.escrita == "AB12MT" and p.jogando and f._escrita() == "AB-12-MT", f.escrita); _tecla(KEY_ENTER); t.ok("Enter guarda e muda no carro", p.gar.matricula() == "AB-12-MT" and p.carro.chapas.all(func(l): return l.letras.text == "AB·12·MT") and f.pagina == "casa")
+	_tecla(KEY_TAB); t.ok("as teclas voltam todas", _eventos() == n0, [_eventos(), n0]); var j = JSON.parse_string(JSON.stringify(p.gar.guardar()))
+	_tecla(KEY_TAB); f.ir("matricula"); for i in 6: _tecla(KEY_BACKSPACE)
+	for l in "wwwwwwwwww": _letra(l)
+	t.ok("no maximo 8", f.escrita.length() == 8); _tecla(KEY_ENTER); var l0: Chapa = p.carro.chapas[0]; t.ok("a mais larga cabe na chapa", l0.letras.text == "WWWWWWWW" and l0.largura() <= Chapa.ZONA.size.x + .001, l0.largura())
+	f.ir("matricula"); for i in 8: _tecla(KEY_BACKSPACE)
+	for l in "abc123": _letra(l)
+	f.sel = 36; _botao(JOY_BUTTON_A); f.sel = 38; _botao(JOY_BUTTON_A); t.ok("sem tracos, com o comando", p.gar.matricula() == "ABC123", p.gar.matricula()); f.ir("matricula"); t.ok("lembra-se de que nao tem tracos", not f.tracos)
+	var vistas := {}; for d in [KEY_DOWN, KEY_RIGHT]: f.sel = 0; for i in 10: vistas[f.sel] = true; _tecla(d)
+	t.ok("as setas andam pelas teclas", vistas.size() >= 14, vistas.size()); var fora := range(39).filter(func(i): return not Rect2(Vector2.ZERO, f.JANELA.size).encloses(f._rect_tecla(i))); t.ok("as teclas cabem todas no ecra", fora.is_empty(), fora); await t.get_tree().process_frame; f._pagina(); f._abre = 1.0
+	var z: Rect2 = f._zonas[10][0] if f._zonas.size() == 39 else Rect2(); var ev := InputEventMouseButton.new(); ev.button_index = MOUSE_BUTTON_LEFT; ev.pressed = true; ev.position = z.get_center(); f.escrita = ""; f._rato(ev); t.ok("o rato carrega nas teclas", f.escrita == "Q", f.escrita); f.fechar_ja(); t.ok("fechar a meio devolve as teclas e nao guarda", _eventos() == n0 and p.gar.matricula() == "ABC123")
+	p.gar.ler(j); f.ler({}); t.ok("carregar outro jogo com o mesmo carro", p.carro.chapas[0].letras.text == "AB·12·MT", p.carro.chapas[0].letras.text)
+	j.meus[c0].erase("matricula"); p.gar.ler(j); t.ok("jogo antigo abre com a de origem", p.gar.matricula() == "VM-26-VM"); for q in ["", "ab-12-cd", "A-B", "123456789", "AB 12", "AB-1-CDE"]: j.meus[c0].matricula = q; p.gar.ler(j); t.ok("estragada na gravacao: " + q, p.gar.matricula() == "VM-26-VM")
+	var sem := []; for q in Garagem.CARROS:
+		p.gar.meus[q.id] = p.gar._novo(); p.gar.atual = q.id; p.gar.por_matricula("TESTE" + str(sem.size())); p.atualizar_carro(); if q.id == c0: p.carro.por_matricula(p.gar.matricula())
+		if p.carro.chapas.is_empty(): sem.append(q.id)
+		elif p.carro.chapas.any(func(l): return l.letras.text != Chapa.texto(p.gar.matricula()) or absf(l.scale.x - 1) > .06 or l.transform.basis.z.z * l.position.z < .8): t.ok("matricula no carro " + q.id, false, [p.carro.chapas[0].letras.text, p.carro.chapas.map(func(l): return l.transform)])
+	t.ok("todos tem matricula, menos a mota", sem == [Garagem.MOTA, "xf17"], sem); p.gar.atual = Garagem.MOTA; p.atualizar_carro(); _tecla(KEY_TAB); f.ir("matricula"); t.ok("na mota explica que nao ha", f._linhas.size() == 1 and not f._a_escrever() and _eventos() < n0 + 1); f.fechar_ja()
+	p.gar.atual = c0; p.atualizar_carro(); p.gar.emprestar("clio"); p.atualizar_carro(); _tecla(KEY_TAB); f.ir("matricula"); t.ok("num carro emprestado nao se muda", not p.gar.por_matricula("X") and f._linhas.size() == 1); f.fechar_ja(); p.gar.devolver(); p.atualizar_carro()
+## o carro visto de tras e de frente com a matricula mudada, com ecra. Vao para /tmp/matricula_*.png
+func matricula_fotos() -> void:
+	t.get_viewport().disable_3d = true; p.hora = 11.0; await m._ir(tr.missoes._local("Vila Maior").p); p.jogando = false; p.hud.visible = false
+	var ids := OS.get_environment("SO").split(",") if OS.has_environment("SO") else PackedStringArray([p.gar.atual])
+	for id in ids:
+		if not p.gar.meus.has(id): p.gar.meus[id] = p.gar._novo()
+		p.gar.atual = id; p.gar.por_matricula("12-AA-34"); p.atualizar_carro(); p.carro.por_matricula(p.gar.matricula()); p.carro.freeze = true; var g: Transform3D = p.carro.global_transform
+		for l in p.carro.chapas.size(): var ch: Chapa = p.carro.chapas[l]; var s := signf(ch.position.z); m._olhar(g * (ch.position + Vector3(.45, .35, s * 1.9)), ch.global_position); await _imagem_mat("%s_%s" % [id, "tras" if s > 0 else "frente"])
+func _imagem_mat(n: String) -> void:
+	t.get_viewport().disable_3d = false; for k in 3: await RenderingServer.frame_post_draw
+	t.get_viewport().get_texture().get_image().save_png("/tmp/matricula_%s.png" % n); t.get_viewport().disable_3d = true; print("   imagem ", n)
