@@ -4,6 +4,7 @@ var t; var p; var tr: Trabalhos; var e: Encomendas; var tu: Turnos
 func correr(teste, op) -> void:
 	t = teste; p = t.principal; tr = p.trab; e = tr.encomendas; tu = tr.turnos; p.jogar(); p.transito.ligar(false); t.manda = true
 	if op.size() and op[0] == "fotos": await fotos(op[1]); return
+	if op.size() and op[0] == "ver": await ver(op[1], Array(op).slice(2)); return
 	for k in (["textos", "horarios", "oficinas", "trabalhos", "gravar", "antigo", "telemovel", "civic"] if op.is_empty() else Array(op)): print("-- ", k); await call(k)
 func _ir(q: Vector3) -> void: p.carro.repor(q + Vector3(0, .3, 0), 0); p.carro.alvo_acel = 0; p.carro.alvo_trav = 1; await t.passos(70)
 func _serv(id: String) -> Dictionary: return tr.servicos.filter(func(s): return s.id == id)[0]
@@ -104,3 +105,13 @@ func fotos(pasta: String) -> void:
 func _foto(pasta: String, n: String) -> void:
 	for i in 40: await t.get_tree().process_frame
 	await RenderingServer.frame_post_draw; t.get_viewport().get_texture().get_image().save_jpg(pasta + "/" + n + ".jpg", .9)
+## camara livre, com ecra: --teste=turnos ver PASTA nome,x,z,altura,olha_x,olha_z,olha_altura ... (alturas acima do chao). Serve para as imagens de antes e depois do mesmo angulo
+func ver(pasta: String, l: Array) -> void:
+	p.hora = 11.0; p.hud.visible = false; var m: Mundo = p.mundo
+	for s in l:
+		var a: PackedStringArray = s.split(","); var v := Array(a.slice(1)).map(func(x): return float(x)); var q := Vector3(v[3], m.altura(v[3], v[4]), v[4]); var ed: Dictionary = m.estrada_proxima(q, 90.0); await t._carregado(ed.p if ed.size() else q); p.carro.repor((ed.p if ed.size() else q) + Vector3(0, .3, 0), 0); p.carro.visible = false
+		p.set_process(false); var o := Vector3(v[0], m.altura(v[0], v[1]) + v[2], v[1]); var alvo := q + Vector3(0, v[5], 0); p.cam.global_position = o; p.cam.look_at(alvo, Vector3.FORWARD if Vector2(o.x - alvo.x, o.z - alvo.z).length() < 1 else Vector3.UP); p.cam.fov = 62; p.cam.h_offset = 0
+		for i in 300:
+			m.actualizar(q, true); m.adiantar(); await t.get_tree().process_frame
+			if m.pedidos.is_empty() and i > 90: break
+		await _foto(pasta, a[0]); p.set_process(true); p.carro.visible = true

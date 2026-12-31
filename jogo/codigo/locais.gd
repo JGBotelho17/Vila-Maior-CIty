@@ -18,7 +18,7 @@ const STANDS := [
 ## desenho: 1 = uma bomba simples ao lado do carro, 2 = ilha com cobertura; as outras ja estao desenhadas no mapa
 const BOMBAS := [
 	{id = "po_giao", n = "Bombas da BP em Gião", p = [-1245.2, 1245.5, .783]}, {id = "po_canedo", n = "Bombas da Prio em Canedo", p = [188.0, -153.5, 3.029]},
-	{id = "po_super", n = "Bombas do Intermarché em Canedo", p = [-90.5, 401.5, -1.232]}, {id = "po_eleito", n = "Bombas de Canídio", p = [-79.5, 162.2, -1.326]}, {id = "po_fornos", n = "Bombas da BP em Guisande", desenho = 2, p = [-1384.5, 3435.5, .303]}, {id = "po_vicente", n = "Bombas da Cepsa em São Vicente", desenho = 1, p = [586.0, 3191.5, .422]}]
+	{id = "po_super", n = "Bombas do Intermarché em Canedo", p = [-90.5, 401.5, -1.232]}, {id = "po_eleito", n = "Bombas de Canídio", p = [-79.5, 162.2, -1.326]}, {id = "po_fornos", n = "Bombas da BP em Guisande", p = [-1375.6, 3417.2, 1.249]}, {id = "po_vicente", n = "Bombas da Cepsa em São Vicente", p = [580.8, 3200.4, -1.983]}]
 ## lojas, restaurantes e sitios onde comecam os trabalhos, pedidos pelo dono do projeto em 31/12/2026. tipo: pecas (missoes das oficinas), comer, compras, taxi e ctt. p: onde se para o carro
 const LOJAS := [
 	{id = "lo_centrauto", n = "Centrauto", tipo = "pecas", txt = "Peças para automóveis", p = [-846.0, -72.0, 0.0]},

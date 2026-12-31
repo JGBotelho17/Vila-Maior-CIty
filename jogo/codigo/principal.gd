@@ -2,7 +2,7 @@ extends Node3D
 ## Arranque, ligacao entre sistemas, controlos, ceu/hora do dia, definicoes graficas e gravacao.
 
 const ORIGEM_08 := [-29488.1830, 148920.8688]
-const MAPA := "res://mapas/vila_maior"
+static var MAPA := "res://mapas/" + (OS.get_environment("MAPA") if OS.has_environment("MAPA") else "vila_maior")      # MAPA=ensaio_x abre um mapa pequeno, feito por tools/build_map.py, para experimentar um sitio
 const DEF := "user://definicoes.cfg"
 const JOGO := "user://jogo_%d.json"; const JOGO_ANTIGO := "user://jogo.json"
 var mundo: Mundo; var carro: Carro; var som: Som; var cam: Camara; var amb: WorldEnvironment; var sol: DirectionalLight3D; var ceu_mat: ShaderMaterial; var espelho: SubViewport; var vidro_esp: MeshInstance3D; var cam_esp: Camera3D
