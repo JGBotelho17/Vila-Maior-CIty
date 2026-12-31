@@ -10,7 +10,9 @@
 - Jardim Bar (pedido 20): senhora do café, finos e operação stop. O fino pede-se também no Ritual e no Docinho, onde aparece logo na mesa.
 - Mapa: `tools/negocios.py` (lojas de peças, restaurantes, churrasqueiras, Cepsa, BP de Guisande, casa do Jorge, CTT, campo do Vale), O Quim da Rampinha refeito, casas e muros das ruas de Gião e de Lobão à volta das escolas.
 
-**Testado em Windows, RTX 3060 Ti, com o mapa da 0.41:** `turnos` (todas as partes), `jogo fluxo garagem ficha ecras guia volta teclas canidio saltar eventos esplanada parque gravacao_antiga gravacao_036`, `rota 60 1`, `policia lista`, `locais bombas pinturas`, e a condução e peças do A 180. Resultado do mapa novo: ver a secção seguinte.
+**Testado em Windows, RTX 3060 Ti, com o mapa da 0.41:** `turnos` (todas as partes), `jogo fluxo garagem ficha ecras guia volta teclas canidio saltar eventos esplanada parque gravacao_antiga gravacao_036`, `rota 60 1`, `policia lista`, `locais bombas pinturas`, e a condução e peças do A 180. No Jardim Bar: `esplanada operacao teclas fluxo`. No BMW F20: `fisica visual arranque montagem`.
+
+**Por testar:** o mapa completo novo nunca foi aberto no jogo; os sítios foram vistos em mapas pequenos de ensaio, e o Cardoso, a cobertura da BP de Guisande e as ruas de Gião e de Lobão nem isso. Faltam a bateria completa, os testes do mapa e os FPS.
 
 **Limitações**
 - As 11 imagens de referência não chegaram a quem fez isto. Os sítios foram vistos no Google Maps e no Street View. Por confirmar com o dono do projeto: o sítio do radar de Sousanil, o pavilhão da oficina da Zona Industrial, o do Jaimito e a casa da Rua do Marco 324, feita pela descrição escrita (o Street View só tem uma vista de 2009).
