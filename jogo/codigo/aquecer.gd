@@ -36,13 +36,13 @@ func _mostrar(p) -> void:
 	for k in ["preto", "cor0", "cor1", "cor2"]: var am := ArrayMesh.new(); am.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, Pecas.amostra()); i += 1; _por(_amostra(am, Pecas.material(k, p.carro), GeometryInstance3D.GI_MODE_DISABLED), i)      # pecas da garagem
 	i += 1; _por(Condutor.amostra(), i)
 	for f in p.efeitos.fumo: f.emitting = true; f.global_position = global_position
-	p.efeitos.preto.emitting = true; p.efeitos.preto.global_position = global_position
+	var pr: GPUParticles3D = p.efeitos.preto; var bola := pr.draw_pass_1; pr.draw_pass_1 = p.efeitos.bola[1]; pr.emitting = true; pr.global_position = global_position      # a do Golf IV; a normal e igual a dos pneus
 	for l in get_tree().get_nodes_in_group("luz_loja"): l.visible = true
 	var t := Time.get_ticks_msec(); var antes := -1; var iguais := 0
 	for k in 60:
 		await get_tree().process_frame; var c := contas(); iguais = iguais + 1 if c == antes else 0; antes = c
 		if k > 5 and iguais >= 4: break
-	print("Materiais preparados no carregamento: %d em %.1f s" % [contas(), (Time.get_ticks_msec() - t) / 1000.0]); queue_free()
+	print("Materiais preparados no carregamento: %d em %.1f s" % [contas(), (Time.get_ticks_msec() - t) / 1000.0]); pr.draw_pass_1 = bola; queue_free()
 static func contas() -> int:
 	var s := 0
 	for m in [Performance.PIPELINE_COMPILATIONS_MESH, Performance.PIPELINE_COMPILATIONS_SURFACE, Performance.PIPELINE_COMPILATIONS_DRAW, Performance.PIPELINE_COMPILATIONS_SPECIALIZATION]: s += int(Performance.get_monitor(m))

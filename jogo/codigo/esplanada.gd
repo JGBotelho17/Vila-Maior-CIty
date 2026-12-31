@@ -1,9 +1,8 @@
 class_name Esplanada extends Node3D
-## Pausa no Jardim Bar, em Canedo: sair do carro, andar a pe ate a esplanada, sentar, beber um expresso e fumar um cigarro. Pedido do dono do projeto.
-## So se anda a volta da esplanada. O sitio vem da placa do mapa; as medidas das mesas, das cadeiras e da guarda sao as de tools/canedo.py (_jardim).
+## Pausa para cafe no Jardim Bar (Canedo), no Ritual (Lobao) e no Docinho (Vila Maior): sair do carro, andar a pe ate a esplanada, sentar, beber um expresso e fumar um cigarro. Pedido do dono do projeto.
+## So se anda a volta da esplanada. O sitio vem da placa do mapa; as medidas das mesas, das cadeiras e da guarda sao as de tools/canedo.py (_jardim), tools/lobao.py (_mesa) e tools/locais.py (esplanada do cafe).
+## Um cafe novo e mais uma entrada em _sitios(): a placa, as mesas e, se houver, o piso levantado. Fica ativo o mais perto do carro (_escolher).
 ## Referencial da esplanada: u ao longo da parede, a contar da Rua Principal; o para fora da parede; h acima do piso.
-const PLACA := "JARDIM BAR"; const PLACA_U := 19.4; const PLACA_H := 2.62
-const U0 := 14.6; const U1 := 22.8; const FUNDO := 6.2
 const PERTO := 30.0; const LONGE := 35.0      # ate onde se sai do carro e ate onde se anda
 const OLHOS := 1.66; const OLHOS_S := 1.17; const RAIO := .2; const DEGRAU := .42
 const PRECO := 1; const GOLES := 6; const PASSAS := 12
@@ -11,7 +10,8 @@ const T_GOLE := 2.7; const T_PASSA := 3.6; const T_ACENDE := 3.4
 const PELE := Color(.78, .55, .42); const MANGA := Color(.10, .12, .16)
 
 var p; var existe := false; var estado := ""      # "" no carro, "pe" ou "sentado"
-var o0 := Vector3.ZERO; var eu := Vector3.RIGHT; var en := Vector3.BACK; var chao := 0.0; var cadeiras: Array = []; var tapos: Array[Rect2] = []
+var sitios: Array = []; var qual := -1; var nome := ""      # os cafes que o mapa tem e o que esta ativo; as variaveis da linha de baixo sao as desse
+var o0 := Vector3.ZERO; var eu := Vector3.RIGHT; var en := Vector3.BACK; var chao := 0.0; var piso := Rect2(); var meio := Vector2.ZERO; var tampo := .74; var cadeiras: Array = []; var tapos: Array = []
 var pos := Vector3.ZERO; var quer := Vector3.ZERO; var rumo := 0.0; var incl := 0.0      # quer: direcao pedida pelos testes
 var lugar := -1; var goles := 0; var pediu := false; var passas := 0; var acao := ""; var t := 0.0
 var _modo := 0; var _motor := true; var _desv := Vector3.ZERO; var _y := 0.0; var _passada := 0.0; var _bal := 0.0; var _t_aviso := 0.0; var _tocou := 0; var _mostra_f := 0.0
@@ -20,27 +20,65 @@ var mesa: Node3D; var chavena: Node3D; var cafe: MeshInstance3D; var mao_c: Node
 
 func preparar(principal) -> void:
 	p = principal; visible = false; physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
-	for a in p.mundo.info["adereços"]:
-		if a.get("tx", "") != PLACA: continue
-		existe = true; en = Vector3(sin(a.r), 0, cos(a.r)); eu = Vector3(-en.z, 0, en.x); chao = a.y - PLACA_H; o0 = Vector3(a.x, chao, a.z) - en * .06 - eu * PLACA_U; break
+	_sitios(); existe = sitios.size() > 0
 	if not existe: return
-	for u in [21.3, 18.9, 16.4]:
-		for o in [2.0, 4.4]:
-			tapos.append(Rect2(u - .35, o - .35, .7, .7))
-			for s in [-1.0, 1.0]: cadeiras.append({u = u + s * .76, o = o, s = s}); tapos.append(Rect2(u + s * .76 - .22, o - .2, .44, .4))
-	tapos.append(Rect2(U0, 6.0, U1 - U0, .2)); tapos.append(Rect2(U0 - .05, 0, .12, FUNDO))      # guarda
-	_fazer()
+	_usar(0); _fazer()
+
+# ------------------------------------------------------------------ os cafes
+## d: da mesa para quem se senta, em (u, o); m: centro da mesa; y: altura do chao ai, a contar de 'chao'
+static func _cadeira(m: Vector2, d: Vector2, longe: float, y := 0.0) -> Dictionary: var c := m + d * longe; return {u = c.x, o = c.y, d = d, m = m, y = y}
+## a placa no mapa: pelo nome ou, se ainda nao o tiver, pelo tipo e pelo sitio
+func _placa(tx: String, tipo := "", perto := Vector2.ZERO) -> Dictionary:
+	for a in p.mundo.info["adereços"]: if a.get("tx", "") == tx: return a
+	if tipo != "": for a in p.mundo.info["adereços"]: if a.get("k", "") == tipo and Vector2(a.x, a.z).distance_to(perto) < 12: return a
+	return {}
+## referencial a partir da placa, que fica em (u, 'fora' da parede, h)
+func _base(a: Dictionary, n: String, u: float, fora: float, h: float) -> Dictionary: var f := Vector3(sin(a.r), 0, cos(a.r)); var l := Vector3(-f.z, 0, f.x); return {n = n, en = f, eu = l, chao = a.y - h, o0 = Vector3(a.x, a.y - h, a.z) - f * fora - l * u, piso = Rect2(), tampo = .74, cad = [], tapos = []}
+func _sitios() -> void:
+	var a := _placa("JARDIM BAR")
+	if a.size():
+		var s := _base(a, "Jardim Bar", 19.4, .06, 2.62); s.piso = Rect2(14.6, 0, 8.2, 6.2); s.meio = Vector2(18.7, 3.1)
+		for u in [21.3, 18.9, 16.4]:
+			for o in [2.0, 4.4]:
+				s.tapos.append(Rect2(u - .35, o - .35, .7, .7))
+				for k in [-1.0, 1.0]: s.cad.append(_cadeira(Vector2(u, o), Vector2(k, 0), .76)); s.tapos.append(Rect2(u + k * .76 - .22, o - .2, .44, .4))
+		s.tapos.append(Rect2(14.6, 6.0, 8.2, .2)); s.tapos.append(Rect2(14.55, 0, .12, 6.2)); sitios.append(s)      # guarda
+	a = _placa("RITUAL IMAGINÁRIO")
+	if a.size():      # terraco em frente ao cafe, com quatro mesas redondas de quatro cadeiras. Em lobao.py o u cresce para o outro lado e a placa esta em (3,9, 0,1)
+		var s := _base(a, "Ritual", 0, .1, 2.8); s.piso = Rect2(-11.5, -1.8, 15.7, 5.4); s.meio = Vector2(-1.0, 1.6); s.tampo = .75
+		for q in [[1.4, 1.2, .3], [3.9, 2.4, .8], [5.6, 1.0, .1], [8.6, 1.6, .5]]:
+			var m := Vector2(3.9 - q[0], q[1]); s.tapos.append(Rect2(m - Vector2(.27, .27), Vector2(.54, .54)))
+			for k in 4: var w := Vector3(cos(q[2] + k * PI / 2), 0, sin(q[2] + k * PI / 2)); var c := _cadeira(m, Vector2(w.dot(s.eu), w.dot(s.en)), .75); s.cad.append(c); s.tapos.append(Rect2(c.u - .2, c.o - .2, .4, .4))
+		sitios.append(s)
+	a = _placa("DOCINHO", "cafe", Vector2(-1669.9, 61.3))
+	if a.size():      # duas mesas com guarda-sol no separador da avenida, em frente a porta
+		var s := _base(a, "Docinho", 0, 1.36, 3.42); var ms := [Vector3(-1670.3, 0, 52.43), Vector3(-1667.7, 0, 51.13)]; s.chao = p.mundo.altura(ms[0].x, ms[0].z); s.o0.y = s.chao; s.meio = Vector2.ZERO
+		for w in ms:
+			var d: Vector3 = w - s.o0; var m := Vector2(d.dot(s.eu), d.dot(s.en)); var y: float = p.mundo.altura(w.x, w.z) - s.chao; s.meio += m / 2; s.tapos.append(Rect2(m - Vector2(.38, .38), Vector2(.76, .76)))
+			for k in [-1.0, 1.0]: var c := _cadeira(m, Vector2(k * s.eu.x, k * s.en.x), .95, y); s.cad.append(c); s.tapos.append(Rect2(c.u - .22, c.o - .22, .44, .44))
+		sitios.append(s)
+func _usar(i: int) -> void:
+	if i == qual: return
+	qual = i; var s: Dictionary = sitios[i]; nome = s.n; o0 = s.o0; eu = s.eu; en = s.en; chao = s.chao; piso = s.piso; meio = s.meio; tampo = s.tampo; cadeiras = s.cad; tapos = s.tapos
+	if luz: luz.position = g(meio.x, meio.y, 2.4)
+## o cafe mais perto do carro; a pe nunca muda
+func _escolher() -> void:
+	if ativa() or not existe: return
+	var m := 0; var melhor := INF; var c: Vector3 = p.carro.global_position
+	for i in sitios.size(): var s: Dictionary = sitios[i]; var d: float = (s.o0 + s.eu * s.meio.x + s.en * s.meio.y).distance_squared_to(c); if d < melhor: melhor = d; m = i
+	_usar(m)
 
 ## ponto da esplanada no mapa, e o contrario
 func g(u: float, o: float, h: float) -> Vector3: return o0 + eu * u + en * o + Vector3.UP * h
 func local(q: Vector3) -> Vector2: var d := q - o0; return Vector2(d.dot(eu), d.dot(en))
 func ativa() -> bool: return estado != ""
-func _centro() -> Vector3: return g((U0 + U1) / 2, FUNDO / 2, 0)
+func _centro() -> Vector3: return g(meio.x, meio.y, 0)
 
 # ------------------------------------------------------------------ sair do carro e voltar
 func pode_sair() -> bool:
 	if not existe or ativa() or not p.jogando or p.trab.fase != "" or p.trab.ativo.size() or p.trab.resultado.size() or p.trab.missoes.perseguicao.ativa(): return false
-	return p.carro.linear_velocity.length() < .6 and p.carro.global_position.distance_to(_centro()) < PERTO and p.trab.perto().is_empty()
+	if p.carro.linear_velocity.length() >= .6: return false
+	_escolher(); return p.carro.global_position.distance_to(_centro()) < PERTO and p.trab.perto().is_empty()
 func sai() -> void:
 	var c: Carro = p.carro; var onde := Vector3.INF
 	for k in [Vector3(-1.6, 0, .2), Vector3(1.6, 0, .2), Vector3(0, 0, 3.2), Vector3(0, 0, -3.2)]:
@@ -63,7 +101,7 @@ func perto_carro() -> bool:
 ## altura do chao: passeios e degraus vem das colisoes do mapa
 func solo(q: Vector3) -> float:
 	var l := local(q)
-	if l.x > U0 and l.x < U1 and l.y > .05 and l.y < FUNDO and q.y > chao - DEGRAU: return chao + .02
+	if piso.has_area() and l.x > piso.position.x and l.x < piso.end.x and l.y > piso.position.y + .05 and l.y < piso.end.y and q.y > chao - DEGRAU: return chao + .02
 	var y: float = p.mundo.altura(q.x, q.z); var h := get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(q + Vector3.UP * .5, q + Vector3.DOWN * 3, 2)); return maxf(y, h.position.y) if h else y
 func livre(q: Vector3) -> bool:
 	if absf(q.y - chao) < 1.2:
@@ -92,19 +130,19 @@ const ALCANCE := 1.45
 ## a cadeira ao alcance; entre varias, conta mais aquela para onde se olha
 func perto_cadeira() -> int:
 	var m := -1; var melhor := INF; var l := local(pos); var olhar := -Basis(Vector3.UP, rumo).z; var ol := Vector2(olhar.dot(eu), olhar.dot(en))
-	if absf(pos.y - chao) > .3 or l.x > U1 + .3: return -1
+	if absf(pos.y - chao) > .45: return -1
 	for i in cadeiras.size():
 		var d := Vector2(cadeiras[i].u, cadeiras[i].o) - l; var n := d.length() - .6 * ol.dot(d.normalized())
 		if d.length() < ALCANCE and n < melhor: melhor = n; m = i
 	return m
 ## sitio livre ao lado da cadeira, para onde se levanta
 func _lado(i: int) -> Vector3:
-	var c: Dictionary = cadeiras[i]; var m := signf(3.2 - c.o)      # primeiro o corredor do meio
-	for k in [Vector2(0, .72 * m), Vector2(0, -.72 * m), Vector2(c.s * .6, .6 * m), Vector2(c.s * .6, -.6 * m), Vector2(c.s * .72, 0)]: var q := g(c.u + k.x, c.o + k.y, .02); if livre(q): return q
-	return g(c.u, 3.2, .02)
+	var c: Dictionary = cadeiras[i]; var d: Vector2 = c.d; var l := Vector2(-d.y, d.x); var aqui := Vector2(c.u, c.o); if l.dot(meio - aqui) < 0: l = -l      # primeiro o lado do meio da esplanada
+	for k in [l * .72, l * -.72, d * .6 + l * .6, d * .6 - l * .6, d * .72, d * .9 + l * .5, d * .9 - l * .5]: var q := g(aqui.x + k.x, aqui.y + k.y, c.y + .02); q.y = solo(q); if livre(q): return q
+	return g(aqui.x + d.x * .9, aqui.y + d.y * .9, c.y + .02)
 func senta(i: int) -> void:
-	var antes := _olho(); lugar = i; _limpo(true); estado = "sentado"; goles = 0; pediu = false; passas = 0; acao = ""; _mostra_f = 0; var c: Dictionary = cadeiras[i]; pos = g(c.u + c.s * .02, c.o, .02); _desv = antes - _olho(); _t_aviso = 9; toca("senta")
-	mesa.global_transform = Transform3D(Basis(en * c.s, Vector3.UP, eu * c.s), g(c.u - c.s * .76, c.o, .74)); mesa.visible = false; olha(g(c.u - c.s * 1.5, c.o, .62))      # na mesa, x fica a direita de quem se senta e z aponta para quem se senta
+	var antes := _olho(); lugar = i; _limpo(true); estado = "sentado"; goles = 0; pediu = false; passas = 0; acao = ""; _mostra_f = 0; var c: Dictionary = cadeiras[i]; var d: Vector2 = c.d; pos = g(c.u + d.x * .02, c.o + d.y * .02, c.y + .02); _desv = antes - _olho(); _t_aviso = 9; toca("senta")
+	var z := eu * d.x + en * d.y; var longe: float = Vector2(c.u, c.o).distance_to(c.m); mesa.global_transform = Transform3D(Basis(Vector3.UP.cross(z), Vector3.UP, z), g(c.m.x, c.m.y, c.y + tampo) + z * (longe - .76)); mesa.visible = false; olha(g(c.m.x - d.x * .74, c.m.y - d.y * .74, c.y + .62))      # na mesa, x fica a direita de quem se senta e z aponta para quem se senta
 func levanta() -> void: _limpo(false); var antes := _olho(); pos = _lado(lugar); _y = pos.y; estado = "pe"; lugar = -1; acao = ""; mesa.visible = false; mao_c.visible = false; mao_f.visible = false; fio.emitting = false; _desv = antes - _olho(); toca("senta")
 func pede() -> void:
 	if pediu: return
@@ -141,10 +179,10 @@ func tecla(e: InputEvent) -> void:
 		elif e.is_action_pressed("camara") or e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_RIGHT: passa()
 func linha() -> Dictionary:
 	match estado:
-		"": return {titulo = "Jardim Bar", txt = "Entra na esplanada e senta-te a tomar um café", tecla = "F para sair do carro"} if pode_sair() else {}
+		"": return {titulo = nome, txt = "Senta-te na esplanada a tomar um café", tecla = "F para sair do carro"} if pode_sair() else {}
 		"pe":
-			if perto_cadeira() >= 0: return {titulo = "Mesa livre", txt = "Jardim Bar", tecla = "F para sentar"}
-			return {titulo = "O teu carro", txt = "Segue viagem", tecla = "F para entrar"} if perto_carro() else {}
+			if perto_cadeira() >= 0: return {titulo = "Mesa livre", txt = nome, tecla = "F para sentar"}
+			return {titulo = "A tua mota" if p.carro.mota else "O teu carro", txt = "Segue viagem", tecla = "F para entrar"} if perto_carro() else {}
 	if not pediu: return {titulo = "Pedir um expresso  ·  " + Trabalhos.eur(PRECO), txt = "Y: fumar  ·  Back: levantar" if p.comando else "Botão direito: fumar  ·  R: levantar", tecla = "F para pedir"}
 	if _t_aviso <= 0: return {}
 	return {titulo = ("A: beber" if p.comando else "Botão esquerdo: beber") if goles else "O café acabou", txt = "Y: fumar" if p.comando else "Botão direito: fumar", tecla = "F para levantar"}
@@ -153,7 +191,7 @@ func linha() -> Dictionary:
 func _roda(v: Vector2) -> void: rumo = wrapf(rumo - v.x, -PI, PI); incl = clampf(incl - v.y, -1.25, 1.1); _limita()
 func _limita() -> void:      # sentado, a cabeca nao da a volta toda
 	if estado == "sentado": var f := _frente(); rumo = f + clampf(wrapf(rumo - f, -PI, PI), -1.9, 1.9); incl = clampf(incl, -.95, .9)
-func _frente() -> float: var d: Vector3 = -eu * cadeiras[lugar].s; return atan2(-d.x, -d.z)
+func _frente() -> float: var c: Vector2 = cadeiras[lugar].d; var d: Vector3 = -(eu * c.x + en * c.y); return atan2(-d.x, -d.z)
 func olha(q: Vector3) -> void: var d := q - _olho(); rumo = atan2(-d.x, -d.z); incl = atan2(d.y, Vector2(d.x, d.z).length()); _limita()
 func _olho() -> Vector3: return pos + Vector3.UP * OLHOS_S if estado == "sentado" else Vector3(pos.x, _y + OLHOS, pos.z)
 
@@ -259,7 +297,7 @@ func _fazer() -> void:
 	var deitado := Basis(Vector3.RIGHT, PI / 2); _malha(func(st): w._prim(st, w._cil(.0040, .0040, .026, 14), Transform3D(deitado, Vector3(0, 0, -.007)), Color(.80, .52, .26)), _cor, mao_f)
 	papel = _malha(func(st): w._prim(st, w._cil(.0039, .0039, 1, 14), Transform3D(), Color(.94, .93, .90)), _cor, mao_f); papel.basis = deitado; brasa = _malha(func(st): w._prim(st, w._cil(.0038, .0032, .005, 14), Transform3D(deitado, Vector3.ZERO), Color.WHITE), _brasa_m, mao_f); _papel(1)
 	fio = _fumo(90, 2.6, .055, Vector2(.08, .10), 3, .11); sopro = _fumo(64, 2.4, .34, Vector2(.5, .8), 9, .22); sopro.process_material.direction = Vector3.FORWARD; sopro.process_material.damping_min = .35; sopro.process_material.damping_max = .55; vapor = _fumo(20, 1.6, .06, Vector2(.03, .05), 8, .05); vapor.reparent(chavena, false); vapor.position = Vector3(0, .05, 0)
-	luz = OmniLight3D.new(); luz.light_color = Color(1, .80, .56); luz.omni_range = 7; luz.light_specular = .3; luz.position = g((U0 + U1) / 2, FUNDO / 2, 2.4); luz.visible = false; add_child(luz); mao_c.visible = false; mao_f.visible = false
+	luz = OmniLight3D.new(); luz.light_color = Color(1, .80, .56); luz.omni_range = 7; luz.light_specular = .3; luz.position = g(meio.x, meio.y, 2.4); luz.visible = false; add_child(luz); mao_c.visible = false; mao_f.visible = false
 	for n in ["passo_0", "passo_1", "passo_2", "passo_3", "pousa", "pega", "gole", "isqueiro", "puxa", "sopra", "senta"]: var a := AudioStreamPlayer.new(); a.stream = load("res://sons/cafe_%s.wav" % n); a.bus = "Rua"; add_child(a); _sons[n] = a
 ## um exemplar de cada material, para aquecer.gd
 func amostras() -> Array:

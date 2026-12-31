@@ -58,6 +58,7 @@ func _vol(n: String) -> float: return db_to_linear(s.p[n].volume_db)
 func _motor() -> float:
 	var x := 0.0
 	for l in s.cam: for j in 2: x += db_to_linear(l[1 + j].volume_db)
+	if s.p.has("limitador"): x += _vol("limitador")      # no corte, o som gravado toma o lugar das camadas
 	return x
 func _n(q: String) -> int:
 	var x := 0

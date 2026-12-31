@@ -133,7 +133,7 @@ func _servico(m: Dictionary) -> void:
 func reparar() -> bool:
 	var pr := preco_servico("oficina")
 	if pr > dinheiro: aviso.emit("Falta dinheiro para a reparação"); return false
-	dinheiro -= pr; p.carro.reparar(); aviso.emit("Carro reparado"); return true
+	dinheiro -= pr; p.carro.reparar(); aviso.emit("Veículo reparado"); return true
 ## se a tecla F tem agora alguma coisa a fazer nos trabalhos e servicos
 func ha_que_aceitar() -> bool: var m := perto(); return resultado.size() > 0 or m.size() > 0 and (ativo.is_empty() or m.has("preco"))
 func aceitar() -> void:
@@ -141,7 +141,7 @@ func aceitar() -> void:
 	var m := perto()
 	if ativo.size() and not m.has("preco"): return
 	if m.is_empty(): return
-	if absf(p.carro.vel) > 2: aviso.emit("Para o carro para começar"); return
+	if absf(p.carro.vel) > 2: aviso.emit("Para o veículo para começar"); return
 	if m.has("preco"): _servico(m); return
 	if m.t in Missoes.TIPOS: missoes.comecar(m); return
 	if m.t in Provas.TIPOS and m.t != "estaciona" and p.carro.comb < gasta(m) and _pouca != m.id: _pouca = m.id; aviso.emit("Tens pouca gasolina para esta prova. F outra vez para arriscar"); return
@@ -162,7 +162,7 @@ var _res := 2
 ## avisa uma vez quando entra na reserva e outra quando acaba
 func _reserva() -> void:
 	var c: Carro = p.carro; var k := 0 if c.comb <= 0 else 1 if c.comb < c.d.deposito * .15 else 2
-	if k < _res: aviso.emit("Ficaste sem gasolina. Para o carro e carrega em F para chamar o reboque" if k == 0 else "Estás na reserva. As bombas estão no mapa")
+	if k < _res: aviso.emit("Ficaste sem gasolina. Para o veículo e carrega em F para chamar o reboque" if k == 0 else "Estás na reserva. As bombas estão no mapa")
 	_res = k
 func passo(dt: float) -> void:
 	t_rota -= dt; _reserva()

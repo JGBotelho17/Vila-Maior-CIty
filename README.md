@@ -46,13 +46,14 @@ Se correr lento, escolhe uma qualidade mais baixa em **Definições**. Num port�
 |---|---|
 | W A S D ou setas | Acelerar, travar, virar |
 | Espaço | Travão de mão |
+| Z | Travão de estacionamento; no comando, segura o A com o veículo parado |
 | E / Q | Subir / descer mudança |
 | G | Caixa automática ou manual |
 | C / V | Mudar de câmara / olhar para trás |
 | L, vírgula, ponto, H | Luzes, piscas, quatro piscas |
 | B / I | Buzina / motor |
 | P | Abrir e fechar a capota do Honda S2000, parado ou devagar |
-| F | Aceitar trabalho, prova ou serviço. Sem nada para aceitar, deita fumo preto no Golf IV |
+| F | Aceitar trabalho, prova ou serviço. Sem nada para aceitar, deita fumo preto no Golf 3 e no Golf IV |
 | M | Mapa |
 | R | Repor o carro na estrada |
 | K | Controlo de tração |

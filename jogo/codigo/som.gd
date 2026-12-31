@@ -21,7 +21,7 @@ const TIPOS := {
 	s2000 = {alto = 2.1, turbo = 0.0, valvula = 0.0, caixa = .16, estouros = 0},
 	m2 = {alto = 1.85, turbo = .12, valvula = .20, caixa = .16, estouros = 4, tom_t = .9, tom_v = .9, tom_e = .75},
 	lancia = {alto = 2.0, turbo = .34, valvula = .60, caixa = .30, estouros = 9, tom_t = 1.15, tom_v = .95, tom_e = 1.2},
-	golf = {alto = 1.7, turbo = .20, valvula = 0.0, caixa = .13, estouros = 0, tom_t = .95, limitador = 1.5},      # Golf IV PD150: gravacao do carro do dono do projeto
+	golf = {alto = 1.7, turbo = .20, valvula = 0.0, caixa = .13, estouros = 0, tom_t = .95, limitador = 1.85},      # Golf IV PD150: gravacao do carro do dono do projeto
 	golf3 = {alto = 1.65, turbo = .15, valvula = 0.0, caixa = .14, estouros = 0, tom_t = 1.05},      # Golf 3 GT TDI
 	vale = {alto = 1.55, turbo = .10, valvula = 0.0, caixa = .10, estouros = 0, tom_t = 1.25},      # A180 1.5 dCi
 	supra = {alto = 1.95, turbo = .30, valvula = .52, caixa = .2, estouros = 5, tom_t = .88, tom_v = .84, tom_e = .85}}
@@ -120,7 +120,7 @@ func _motor(dt: float) -> void:
 	var x := clampf(log(maxf(_r, 200) / cam[k][0]) / log(cam[k + 1][0] / cam[k][0]), 0, 1); var corte := 1.0
 	if _r > rmax - 90 and c.acel > .6: corte = .92 + .08 * signf(sin(c.fase * TAU * 16))      # no limitador vibra um pouco, sem parecer que o motor falha
 	var alto: float = TIPOS[tipo].alto * lerpf(.42, 1.0, smoothstep(700, 3200, _r + 1500 * g)); var lim := 0.0
-	if p.has("limitador"): lim = _s("lim", float(_r > rmax - 110 and c.acel > .6 and c.motor_ligado), dt, .04, .07); v("limitador", lim * TIPOS[tipo].limitador * viva); alto *= 1 - .8 * lim      # som gravado do corte de rotacao
+	if p.has("limitador"): lim = _s("lim", float(_r > rmax - 110 and c.acel > .6 and c.motor_ligado), dt, .04, .07); volume(p.limitador, linear_to_db(clampf(lim * TIPOS[tipo].limitador * viva, .0001, 4))); alto *= 1 - .8 * lim      # som gravado do corte de rotacao
 	var com := pow(g, .7) * corte; var sem := pow(1 - g, .7) * 1.25
 	for i in n:
 		var w := pow(1 - x, .7) if i == k else pow(x, .7) if i == k + 1 else 0.0; var l: Array = cam[i]; var tom := clampf(_r / l[0] * (1 - .28 * _lento), .12, 4)

@@ -38,7 +38,7 @@ func _draw() -> void:
 	elif tr.ativo.is_empty() or not tr.ativo.t in Provas.TIPOS:
 		var m := tr.perto()
 		if m.size(): var B := Rect2(W / 2 - 330, size.y - 200, 660, 92); draw_style_box(Tema.caixa(Color(.055, .038, .095, .86), 12, 0), B); Icones.desenhar(self, m.t, B.position + Vector2(50, 46), 24); _tx(B.position + Vector2(96, 40), m.titulo, 24); _tx(B.position + Vector2(96, 70), _linha_perto(m), 18, Tema.SUAVE, false); _tx(B.end - Vector2(30, 36), p.dica("F para entrar" if m.t in ["garagem", "stand"] or m.t == "oficina" and m.f.has("faz") else "F para falar" if m.has("loja") or m.t == "mario" else "F para começar" if not m.has("preco") else "F para chamar" if m.has("reboque") else "F para abastecer" if m.t == "posto" else "F para reparar"), 20, Tema.REALCE, true, 2)
-	elif not tr.ativo.t in Provas.TIPOS and tr.ativo.t != "fuga" and tr.ativo.paragens[tr.etapa].p.distance_to(p.carro.global_position) < 9 and absf(p.carro.vel) >= 1: _tx(Vector2(W / 2, size.y - 150), "Para o carro aqui", 26, Icones.COR.destino, true, 1)
+	elif not tr.ativo.t in Provas.TIPOS and tr.ativo.t != "fuga" and tr.ativo.paragens[tr.etapa].p.distance_to(p.carro.global_position) < 9 and absf(p.carro.vel) >= 1: _tx(Vector2(W / 2, size.y - 150), "Para o veículo aqui", 26, Icones.COR.destino, true, 1)
 ## linha propria de cada missao: velocidade do reboque, toques, conforto dos clientes
 func _extra(o: Vector2, m: Dictionary) -> void:
 	var ms: Missoes = tr.missoes; var a := Color(1, .5, .35)
@@ -50,7 +50,7 @@ func _extra(o: Vector2, m: Dictionary) -> void:
 func _gnr(W: float) -> void:
 	var g: Perseguicao = tr.missoes.perseguicao
 	if not g.ativa(): return
-	var az := Color(.45, .66, 1); draw_style_box(Tema.caixa(Color(.055, .038, .095, .78), 10, 0), Rect2(W / 2 - 170, 96, 340, 62)); _tx(Vector2(W / 2, 122), "Para o carro e és apanhado!" if g.apanhar > .4 else "GNR a perder-te de vista" if g.fugir > 0 else "GNR a %.0f m" % g.dist, 20, Color(1, .5, .35) if g.apanhar > .4 else az, true, 1)
+	var az := Color(.45, .66, 1); draw_style_box(Tema.caixa(Color(.055, .038, .095, .78), 10, 0), Rect2(W / 2 - 170, 96, 340, 62)); _tx(Vector2(W / 2, 122), "Para o veículo e és apanhado!" if g.apanhar > .4 else "GNR a perder-te de vista" if g.fugir > 0 else "GNR a %.0f m" % g.dist, 20, Color(1, .5, .35) if g.apanhar > .4 else az, true, 1)
 	draw_rect(Rect2(W / 2 - 150, 136, 300, 8), Color(1, 1, 1, .15)); draw_rect(Rect2(W / 2 - 150, 136, 300 * clampf(g.fugir / Perseguicao.T_ESCAPAR, 0, 1), 8), Color(.45, .95, .6)); if g.apanhar > .4: draw_rect(Rect2(W / 2 - 150, 136, 300 * clampf(g.apanhar / Perseguicao.T_APANHAR, 0, 1), 8), Color(1, .4, .3))
 ## garrafa de nitro, so nos carros que a tem
 func _nitro() -> void:

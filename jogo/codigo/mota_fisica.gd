@@ -110,7 +110,7 @@ func passo(s: PhysicsDirectBodyState3D) -> void:
 
 	# ---- travoes. O da frente faz quase tudo: a fundo e depressa levanta a traseira (_egua), mas nunca chega a virar a mota; o de tras (travao de mao) bloqueia a roda e solta a traseira
 	var fmax: float = d.travao_max * float(d.get("travao_ader", 1.0)) / raio * (1 - .35 * smoothstep(.55, 1.0, c.calor)); c.calor = clampf(c.calor + (c.trav * fmax * va / 6.0e5 * d.get("travao_calor", 1.0) - c.calor * (.03 + va * .002)) * dt, 0, 1)
-	var cap := mu * (frente.n + tras.n) * sobra * (.98 if c.abs_on else .86); var tomba := peso * absf(frente.z - cz) / h_cg * .90; var pede := c.trav * fmax; c.abs_act = c.abs_on and pede > cap and va > 2.5
+	var cap := mu * (frente.n + tras.n) * sobra * (.98 if c.abs_on else .86); var tomba := peso * absf(frente.z - cz) / h_cg * .90; var pede := maxf(c.trav, .6 * float(c.parque)) * fmax; c.abs_act = c.abs_on and pede > cap and va > 2.5
 	presa = move_toward(presa, float(c.mao > .5 and tras.toca), dt * 8); var trava := minf(pede, minf(cap, tomba)) * float(chao) * (.92 if egua else 1.0) + presa * mu * tras.n * .8
 	trava += c._rola(sup) * (frente.n + tras.n) * lerpf(1.0, .5, float(d.get("terra", 0.0))) + (float(d.get("trava_motor", 260.0)) * (1 - c.acel) * smoothstep(1.5, 5, va) * float(c.mudanca != 0 and tras.toca))
 	var trav_f := minf(trava, va * m / dt * .5) if va > .05 or trava > absf(fx) else 0.0; var solo := fx - signf(vf) * trav_f
