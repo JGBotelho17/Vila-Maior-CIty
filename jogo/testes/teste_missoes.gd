@@ -1,5 +1,5 @@
 extends RefCounted
-## Testes das missoes: godot --headless --path jogo --fixed-fps 120 -- --teste=missoes [lista|mario|reboque|teste|raro|encontro|fuga|corrida|gravar|perto]
+## Testes das missoes: godot --headless --path jogo --fixed-fps 120 -- --teste=missoes [lista|mario|reboque|teste|raro|encontro|fuga|corrida|gravar|perto|dealer_lista|dealer|dealer_falhar|dealer_gnr|dealer_gravar|telemovel|matricula]
 var t; var p; var tr: Trabalhos; var ms: Missoes; var voltas := 0
 func correr(teste, op: PackedStringArray) -> void:
 	Engine.max_physics_steps_per_frame = 60; t = teste; p = t.principal; tr = p.trab; ms = tr.missoes; p.jogar(); p.hora = 10.0
@@ -22,6 +22,22 @@ func _conduz(per: float, vmax := 25.0, cada := Callable()) -> float:
 		if OS.has_environment("TRACO") and n % 600 == 0: print("   T %d s %.0f/%.0f em %s vel %.1f acel %.2f trav %.2f dir %.2f mud %d toca %s" % [n / 120, s, prc.acum[-1], c.global_position.round(), c.vel, c.alvo_acel, c.alvo_trav, c.alvo_dir, c.mudanca, c.get_colliding_bodies()])
 	c = p.carro; c.alvo_acel = 0; c.alvo_trav = 1; return n / 120.0
 
+## telemovel e entregas do dealer: ver teste_dealer.gd
+func _d() -> RefCounted: return load("res://testes/teste_dealer.gd").new(self)
+func dealer_lista() -> void: await _d().lista()
+func dealer() -> void: await _d().jogar()
+func dealer_a() -> void: await _d().jogar(["rapida", "ronda"])
+func dealer_b() -> void: await _d().jogar(["quente", "volta"])
+func dealer_falhar() -> void: await _d().tempo()
+func dealer_gnr() -> void: await _d().gnr()
+func dealer_fugas() -> void: await _d().fugas()
+func dealer_gravar() -> void: await _d().gravar()
+func dealer_fotos() -> void: await _d().sitios()
+func telemovel() -> void: await _d().telemovel()
+func matricula() -> void: await _d().matricula()
+func matricula_fotos() -> void: await _d().matricula_fotos()
+func telemovel_peso() -> void: await load("res://testes/teste_dealer.gd").new(self).custo()
+func telemovel_fotos() -> void: await _d().fotos()
 func so_garagem() -> void: tr.dinheiro = 1000; p.gar.garagens = ["vm", "fagilde"]; await _garagem_de_noite()
 func garagens() -> void:
 	for g in ms.garagens: t.ok("%s longe das provas e dos postos" % g.titulo, (tr.provas + tr.servicos).all(func(m): return m.paragens[0].p.distance_to(g.paragens[0].p) > 24), g.paragens[0])
@@ -41,13 +57,13 @@ func mario(de := 0) -> void:
 		var m := _m("mario"); await _ir(m.paragens[0].p); tr.aceitar(); t.ok("abre a conversa %d" % (k + 1), p.menus.visible and p.menus.atual == "mario" and not p.jogando); await t.passos(3); var b: Array = p.menus.coluna.get_children().filter(func(q): return q is Button and q.text == "Aceitar"); b[0].pressed.emit(); t.ok("servico %d comeca" % (k + 1), p.jogando and tr.ativo.get("t") == "mario"); var d0 := tr.dinheiro; var seg := 0.0
 		while tr.ativo.size(): var e := tr.etapa; seg += await _conduz(.72); if tr.ativo.size() and tr.etapa == e: break
 		t.ok("servico %d do Mario" % (k + 1), ms.etapa_mario == k + 1 and tr.dinheiro > d0, "%.0f s de %.0f, +%d €, brusco %.1f, %s" % [seg, m.tempo, tr.dinheiro - d0, ms.brusco, tr.resultado.get("titulo")]); tr.resultado = {}
-	t.ok("primeira garagem ganha", p.gar.garagens == ["vm"] and p.gar.lugares() == p.gar.base + 2); var x := _m("mario"); print("   hora %.1f" % p.hora); p.hora = 10.0; await _ir(x.paragens[0].p); tr.dinheiro = 10000; tr.aceitar(); await t.passos(3); t.ok("loja de garagens", p.menus.atual == "mario" and p.menus.visible); p.menus._garagem_nova("fagilde"); p.menus._garagem_nova("giao"); t.ok("compra uma e nao chega para a outra", p.gar.garagens == ["vm", "fagilde"] and tr.dinheiro == 1000, tr.dinheiro); p.menus.voltar(); t.ok("sair volta ao jogo", p.jogando and not p.menus.visible)
+	t.ok("primeira garagem ganha", p.gar.garagens == ["vm"] and p.gar.lugares() == p.gar.base + 2 + p.gar.meus.keys().filter(p.gar.e_mota).size(), "%s, %d lugares, base %d, meus %s" % [p.gar.garagens, p.gar.lugares(), p.gar.base, p.gar.meus.keys()]); var x := _m("mario"); print("   hora %.1f" % p.hora); p.hora = 10.0; await _ir(x.paragens[0].p); tr.dinheiro = 10000; tr.aceitar(); await t.passos(3); t.ok("loja de garagens", p.menus.atual == "mario" and p.menus.visible); p.menus._garagem_nova("fagilde"); p.menus._garagem_nova("giao"); t.ok("compra uma e nao chega para a outra", p.gar.garagens == ["vm", "fagilde"] and tr.dinheiro == 1000, tr.dinheiro); p.menus.voltar(); t.ok("sair volta ao jogo", p.jogando and not p.menus.visible)
 	await _garagem_de_noite(); return
 func _garagem_de_noite() -> void:
 	p.hora = 23.0; p.carro.dano = .3; await _ir(ms.garagens[2].paragens[0].p); var pt := tr.perto(); tr.aceitar(); t.ok("garagem abre e nao repara", pt.get("t") == "garagem" and p.carro.dano > .29 and tr.dinheiro == 1000 and p.menus.atual == "garagem", pt.get("titulo")); p.menus.voltar(); t.ok("sair da garagem", p.jogando)
-	var meus: Dictionary = p.gar.meus; p.gar.meus = {vale = p.gar._novo()}; p.gar.garagens = []; p.gar.base = 3; p.gar.xp = 99999; var n := 0; for f in Garagem.CARROS: if p.gar.comprar_carro(f.id, 999999) >= 0: n += 1
+	var meus: Dictionary = p.gar.meus; p.gar.meus = {vale = p.gar._novo()}; p.gar.meus[Garagem.MOTA] = p.gar._novo(); p.gar.garagens = []; p.gar.base = 3; p.gar.xp = 99999; var n := 0; for f in Garagem.CARROS: if not f.get("achado", false) and p.gar.comprar_carro(f.id, 999999) >= 0: n += 1
 	t.ok("sem garagem ha 3 lugares", n == 2 and p.gar.razao.begins_with("Não tens lugar"), n); p.gar.garagens = ["vm", "fagilde", "giao"]; for f in Garagem.CARROS: p.gar.comprar_carro(f.id, 999999)
-	t.ok("com as tres cabem todos", p.gar.meus.size() == Garagem.CARROS.size()); p.gar.meus = meus; p.gar.atual = meus.keys()[0]; p.atualizar_carro()
+	t.ok("com as tres cabem todos", p.gar.meus.size() == Garagem.CARROS.filter(func(q): return not q.get("achado", false)).size()); p.gar.meus = meus; p.gar.atual = meus.keys()[0]; p.atualizar_carro()
 func reboque() -> void:
 	p.hora = 10.0; var m := _m("reboque"); await _ir(m.paragens[0].p, m.dir); await t.passos(80); t.ok("carro avariado a vista", ms.avariado != null); tr.aceitar(); t.ok("engatado", tr.ativo.get("t") == "reboque" and ms.avariado.carro == p.carro); var d := [99.0, 0.0, 0.0, 0.0]; var c: Carro = p.carro; var fundo := [0.0]
 	var seg := await _conduz(.8, 15.0, func():
@@ -163,7 +179,7 @@ func corrida() -> void:
 func gravar() -> void:
 	ms.etapa_mario = 2; ms.vencidos = {ze = 2}; ms.fugas = 3; ms.feitas = ["raro"]; p.gar.garagens = ["vm"]; var a = JSON.parse_string(JSON.stringify(tr.guardar())); var b = JSON.parse_string(JSON.stringify(p.gar.guardar())); ms.etapa_mario = 0; ms.vencidos = {}; p.gar.garagens = []; tr.ler(a); p.gar.ler(b); t.ok("gravar e ler missoes", ms.etapa_mario == 2 and int(ms.vencidos.ze) == 2 and ms.fugas == 3 and p.gar.garagens == ["vm"] and not ms.lista.any(func(m): return m.t == "raro"))
 	tr.ler({dia = 4, dinheiro = 777}); var g := Garagem.new(); var ms_ := {}; for f in Garagem.CARROS.slice(0, 7): ms_[f.id] = {}
-	g.ler({meus = ms_, atual = "leon", xp = 100}); t.ok("jogo antigo: abre sem missoes e fica com os carros", ms.etapa_mario == 0 and tr.dinheiro == 777 and g.meus.size() == 8 and g.lugares() == 9 and ms.lista.size() == 6, [g.meus.size(), g.lugares(), ms.lista.size()])
+	g.ler({meus = ms_, atual = "leon", xp = 100}); t.ok("jogo antigo: abre sem missoes e fica com os carros", ms.etapa_mario == 0 and tr.dinheiro == 777 and g.meus.size() == 9 and g.lugares() == 10 and ms.lista.size() == 6, [g.meus.size(), g.lugares(), ms.lista.size()])
 	p.hora = 23.0; ms.novo_dia(); var m := _m("raro"); await _ir(m.paragens[0].p); tr.aceitar(); await t.passos(10); p.gar.ler({}); p.atualizar_carro(); tr.ler({}); await t.passos(10); t.ok("carregar um jogo a meio de uma missao", tr.ativo.is_empty() and p.gar.atual == Garagem.INICIAL and p.gar.emprestado.is_empty() and ms.guardado.is_empty()); p.hora = 10.0
 ## com ecra: imagens de cada missao em /tmp/missao_*.jpg
 ## tudo o que se ve a volta, antes de fotografar ou contar

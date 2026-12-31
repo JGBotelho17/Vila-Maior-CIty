@@ -1,8 +1,8 @@
 class_name Minimapa extends Control
 ## Minimapa redondo, virado para onde o carro vai, com o percurso e a proxima manobra do GPS por cima.
 ## As ruas ficam desenhadas em metros num no a parte: em cada imagem so muda a posicao dele, e so se voltam a desenhar de 60 em 60 metros.
-var alvo: Node3D; var tex: Texture2D; var tam := 4096.0; var locais: Array = []; var trab: Trabalhos; var guia := Guia.new()
-var fundo := Node2D.new(); var ruas := Node2D.new(); var linha := Node2D.new(); var topo := Control.new(); var mat := ShaderMaterial.new(); var formas := {}; var onde := Vector2.INF; var visto := []; var k := 1.6
+var alvo: Node3D; var tex: Texture2D; var tam := 4096.0; var org := Vector2(-2048, -2048); var med := Vector2(4096, 4096); var locais: Array = []; var trab: Trabalhos; var guia := Guia.new()
+var fundo := Node2D.new(); var ruas := Node2D.new(); var linha := Node2D.new(); var topo := Control.new(); var mat := ShaderMaterial.new(); var formas := {}; var volta: Volta; var onde := Vector2.INF; var visto := []; var k := 1.6
 const ALCANCE := 260.0; const COR := {motorway = Color(.36, .60, .92), primary = Color(.95, .74, .36), secondary = Color(.90, .82, .56), tertiary = Color(.86, .87, .86), track = Color(.50, .45, .36), pedestrian = Color(.46, .48, .50)}
 const ORDEM := ["pedestrian", "track", "", "tertiary", "secondary", "primary", "motorway"]
 func _ready() -> void:
@@ -20,13 +20,18 @@ func _process(dt: float) -> void:
 		guia.passo(dt, trab.rota if trab.fase == "" else PackedVector3Array(), alvo)
 	topo.queue_redraw(); CaixaNegra.fase = "resto da imagem"
 func _fundo() -> void:
-	var a := Vector2.ONE * ALCANCE; var q := Rect2(onde - a, a * 2); fundo.draw_rect(q, Color(.07, .085, .10, .95)); if tex: fundo.draw_texture_rect_region(tex, q, Rect2((q.position / tam + Vector2(.5, .5)) * tex.get_size(), q.size / tam * tex.get_size()), Color(1, 1, 1, .95))
+	var a := Vector2.ONE * ALCANCE; var q := Rect2(onde - a, a * 2); fundo.draw_rect(q, Color(volta.cor if volta else Color(.07, .085, .10), .95)); if volta and volta.tex: var e := volta.tex.get_size() / volta.area.size; fundo.draw_texture_rect_region(volta.tex, q, Rect2((q.position - volta.area.position) * e, q.size * e))
+	if tex: fundo.draw_texture_rect_region(tex, q, Rect2((q.position - org) / med * tex.get_size(), q.size / med * tex.get_size()), Color.WHITE if volta and volta.tex else Color(1, 1, 1, .95))
 func _ruas() -> void:
 	if trab == null: return
 	var w: Mundo = trab.p.mundo; var c := Vector2i(floori(onde.x / 64), floori(onde.y / 64)); var l := {}
 	for i in range(-4, 5): for j in range(-4, 5): for e in w.grelha_estr.get(c + Vector2i(i, j), []): l[e[0]] = 1
 	var por := l.keys().map(func(i): var e: Dictionary = w.estradas[i]; return [maxi(ORDEM.find(e.c), 0) if e.c in ORDEM else 2, i]); por.sort()
+	var perto := Rect2(onde, Vector2.ZERO).grow(ALCANCE)
 	for passo in 2:
+		if volta:
+			for r in volta.ruas:
+				if perto.intersects(r.r): ruas.draw_polyline_colors(r.v, r.escuro_perto if passo == 0 else r.cores_perto, maxf(r.w, 5.5) + (2.4 if passo == 0 else 0.0), true)
 		for x in por:
 			var e: Dictionary = w.estradas[x[1]]; if not formas.has(x[1]): var v := PackedVector2Array(); for q in e.p: v.append(Vector2(q[0], q[2])); formas[x[1]] = v
 			var lg := maxf(float(e.w), 2.5 if x[0] < 2 else 5.5); ruas.draw_polyline(formas[x[1]], Color(.03, .04, .05, .9) if passo == 0 else COR.get(e.c, Color(.62, .66, .70)), lg + 2.4 if passo == 0 else lg, true)

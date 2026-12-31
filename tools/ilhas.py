@@ -117,7 +117,7 @@ def relevo(m):
     """As rotundas grandes tem o meio um pouco mais alto do que a estrada."""
     for i in PLANO:
         if i.tipo != 'rotunda' or i.furo.is_empty or i.op.get('livre'): continue
-        a, b, c, d = i.furo.bounds; k = (slice(int((b + m.HALF) // m.G), int((d + m.HALF) // m.G) + 2), slice(int((a + m.HALF) // m.G), int((c + m.HALF) // m.G) + 2)); X, Z = m.X[k], m.Z[k]
+        a, b, c, d = i.furo.bounds; k = (slice(int((b - m.Z0) // m.G), int((d - m.Z0) // m.G) + 2), slice(int((a - m.X0) // m.G), int((c - m.X0) // m.G) + 2)); X, Z = m.X[k], m.Z[k]
         e = np.where(shapely.contains_xy(i.furo, X, Z), shapely.distance(i.furo.boundary, shapely.points(X, Z)), 0); R = max(_raio(i.furo), 5.); u = np.clip((e - 2.4) / (R * .6), 0, 1); m.H[k] += min(.9, R * .05) * u * u * (3 - 2 * u)
 def limpo(): return _une([i.nucleo.buffer(.6) if i.furo.is_empty else i.mi for i in PLANO])
 

@@ -8,14 +8,14 @@ const MARIO := Vector2(-2331.6, -501.6)      # em frente ao portao do 651, tools
 ## donos dos carros do encontro: cada vitoria torna-os um pouco mais rapidos, ate a terceira
 const DONOS := [
 	{id = "mane", n = "Tó Mané", carro = "clio", cor = 4, pericia = .84, destino = ["Hollywood", "São Miguel", "Gião"], txt = "O meu Clio é pequeno, mas conhece estas ruas todas."},
-	{id = "sandra", n = "Sandra", carro = "turbo", cor = 9, pericia = .89, destino = ["Hollywood", "Corga de Lobão", "Vila Maior"], txt = "Só paro quando te vir no retrovisor."},
+	{id = "sandra", n = "Sandra", carro = "golf3", cor = 9, pericia = .89, destino = ["Hollywood", "Corga de Lobão", "Vila Maior"], txt = "Só paro quando te vir no retrovisor."},
 	{id = "ze", n = "Zé Pedro", carro = "r34", cor = 3, pericia = .93, destino = ["Hollywood", "Azevedo", "Gião", "Fagilde"], txt = "Um Skyline não se empresta nem se vende. Ganha-se-lhe, se puderes."},
 	{id = "nelo", n = "Nelo", carro = "lancia", cor = 1, pericia = .97, destino = ["Hollywood", "Corga de Lobão", "Vila Maior", "Fagilde"], txt = "Aqui ninguém me ganha há dois anos. Traz dinheiro."}]
 const APOSTAS := [100, 250, 500, 1000]
 ## noites do Hollywood: roda uma por dia, e nessa o premio leva mais metade da aposta. Os tres modos estao sempre abertos
 const MODOS := [["desafio", "Corrida", "Noite de corridas"], ["arranque", "Arranque", "Noite de arranques"], ["drift", "Drift", "Noite de drift"]]
 const REI := {id = "rei", n = "Os quatro"}; const REI_ENTRADA := 1000; const REI_PREMIO := 4000
-const RAROS := ["estrela", "lancia", "r34", "m2", "corsa"]
+const RAROS := ["supra", "lancia", "r34", "m2", "a45"]
 const TOQUE := .15      # parte do pagamento que se perde em cada toque no carro raro
 const VEL_CORDA := 70.0; const CORDA_AGUENTA := 6.0      # km/h com um carro a reboque, e segundos acima disso ate a corda partir
 var p; var tr: Trabalhos; var lista: Array = []; var garagens: Array = []; var rng := RandomNumberGenerator.new()
@@ -83,7 +83,7 @@ func _reboque(r: RandomNumberGenerator) -> Dictionary:
 	return {}
 func _teste(r: RandomNumberGenerator) -> Dictionary:
 	var of: Array = tr.servicos.filter(func(q): return q.t == "stand").map(func(q): return q.paragens[0].p); var nomes := ["Fagilde", "Framil", "Póvoas", "Gião", "Vila Maior", "Canedinho", "Corga de Lobão"]
-	var ids := Garagem.CARROS.map(func(c): return c.id).filter(func(i): return not i in ["vale", "corsa", Garagem.INICIAL]); var id: String = ids[r.randi() % ids.size()]
+	var ids := Garagem.CARROS.map(func(c): return c.id).filter(func(i): return not i in ["vale", Garagem.INICIAL] and not Garagem.e_mota(i)); var id: String = ids[r.randi() % ids.size()]
 	for _k in 80:
 		var o: Vector3 = of[r.randi() % of.size()]; var st := _ponto(o.x + r.randf_range(-70, 70), o.z + r.randf_range(-70, 70), "Stand")      # na rua do stand, sem tapar a marca dele
 		if st.is_empty() or _perto_de_marca(st.p, 25): continue
@@ -94,7 +94,7 @@ func _teste(r: RandomNumberGenerator) -> Dictionary:
 	return {}
 func _raro(r: RandomNumberGenerator) -> Dictionary:
 	var loc: Array = p.mundo.info.localidades.filter(func(l): return p.mundo.no_mapa(l.x, l.z, 300)); var id: String = RAROS[r.randi() % RAROS.size()]
-	for _k in 400:
+	for _k in 1200:      # so 1 em cada 40 sorteios serve: com 400 havia dias sem carro raro
 		var a: Dictionary = loc[r.randi() % loc.size()]; var b: Dictionary = loc[r.randi() % loc.size()]
 		if not p.mundo.na_zona(a.x, a.z, 100) or Vector2(a.x - b.x, a.z - b.z).length() < 2600: continue
 		var o := _ponto(a.x, a.z, a.n)
@@ -265,6 +265,7 @@ func _falhar(t: String, porque: String, custo := 0) -> void:
 	custo = mini(custo, tr.dinheiro); tr.dinheiro -= custo; tr.resultado = {titulo = t, linhas = [[porque, ""]], total = -custo}; tr._limpar(); p.gravar()
 ## chamado pela perseguicao. Pode acontecer durante uma corrida, em passeio ou na missao de fuga.
 func fim_fuga(escapou: bool, tempo: float) -> void:
+	if tr.entregas.em_curso(): tr.entregas.fim_fuga(escapou); return
 	var missao: bool = tr.ativo.size() and tr.ativo.t == "fuga"
 	if escapou:
 		fugas += 1; var x := 40; var e: int = (int(tr.ativo.pag) if missao else 150)

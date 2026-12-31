@@ -47,14 +47,15 @@ func sai() -> void:
 		var q: Vector3 = c.global_transform * k; q.y = c.global_position.y; q.y = solo(q)
 		if livre(q): onde = q; break
 	if onde == Vector3.INF: p.dizer("Não há espaço para abrir a porta"); return
+	p.trab.tele.fechar_ja(); c.pede_fumo = false; c.esvaziar(true)      # o telemovel aberto prendia teclas que a pe tambem se usam
 	estado = "pe"; pos = onde; _y = pos.y; quer = Vector3.ZERO; _limpa_mesa(); bebeu = 0; passas = 0; acao = ""; _desv = Vector3.ZERO; _mostra_f = 0
 	_modo = p.cam.modo; _motor = c.motor_ligado; p._cam(0, true); p.cam.near = .04; c.motor_ligado = false; c.pede_nitro = false; visible = true; mesa.visible = false
 	for x in p.hud.get_children(): if x is Velocimetro: x.visible = false
-	olha(_centro() + Vector3.UP * 1.2); toca("senta"); p.dizer("W A S D para andar  ·  R volta ao carro")
+	olha(_centro() + Vector3.UP * 1.2); toca("senta"); p.dizer("Analógico esquerdo para andar  ·  Back volta ao carro" if p.comando else "W A S D para andar  ·  R volta ao carro")
 ## acaba a pausa e volta ao volante. Tambem e chamada quando o jogo muda de sitio (ver principal._estado)
 func voltar() -> void:
 	if not ativa(): return
-	estado = ""; visible = false; acao = ""; _limpo(false); _devolve(); _limpa_mesa(); mao_g.visible = false; senhora.some(); p.carro.motor_ligado = _motor; p.carro.mao = 0; p._cam(_modo, true)
+	estado = ""; visible = false; acao = ""; _limpo(false); p.carro.esvaziar(false); _devolve(); _limpa_mesa(); mao_g.visible = false; senhora.some(); p.carro.motor_ligado = _motor; p.carro.mao = 0; p._cam(_modo, true)
 ## entra no carro. Se bebeu finos, a GNR aparece pelo caminho (operacao.gd)
 func _entra() -> void: var b := bebeu; voltar(); toca("senta"); bebeu = 0; if b > 0: p.operacao.armar()
 func perto_carro() -> bool:
@@ -81,7 +82,7 @@ func _andar(dt: float) -> void:
 		var x := Input.get_action_strength("dir") - Input.get_action_strength("esq"); var z := Input.get_action_strength("trava") - Input.get_action_strength("acel"); var jy := Input.get_joy_axis(0, JOY_AXIS_LEFT_Y)
 		if absf(jy) > .15: z = jy
 		v = (Basis(Vector3.UP, rumo) * Vector3(x, 0, z)).limit_length(1)
-	var vel := 3.1 if Input.is_physical_key_pressed(KEY_SHIFT) else 1.7; var d := v * vel * dt; var antes := pos
+	var vel := 3.1 if Input.is_physical_key_pressed(KEY_SHIFT) or Input.is_joy_button_pressed(0, JOY_BUTTON_RIGHT_SHOULDER) else 1.7; var d := v * vel * dt; var antes := pos
 	if d.length() > .0001 and not _tenta(d):      # encostado a uma parede, mesa ou carro, desliza ao longo dele
 		for k in [25, -25, 50, -50, 70, -70, 86, -86]: if _tenta(d.rotated(Vector3.UP, deg_to_rad(k)) * cos(deg_to_rad(k))): break
 	var andou := Vector2(pos.x - antes.x, pos.z - antes.z).length(); _passada += andou; _bal = lerpf(_bal, minf(andou / maxf(dt, .001) / 1.7, 1.3), 1 - exp(-dt * 8))
@@ -183,9 +184,9 @@ func linha() -> Dictionary:
 			return {titulo = "O teu carro", txt = "Segue viagem", tecla = "F para entrar"} if perto_carro() else {}
 	if pediu and _t_aviso <= 0 or acao in ["gole", "fino"]: return {}      # a beber, nada tapa o copo
 	var k := qual(); var vem: String = a_vir if a_vir != "" else fila[0] if fila.size() else ""; var ti := "Pedir alguma coisa"
-	if k != "": ti = "Botão esquerdo: beber o " + BEBIDAS[k].n
+	if k != "": ti = ("A: beber o " if p.comando else "Botão esquerdo: beber o ") + BEBIDAS[k].n
 	elif vem != "": ti = "O %s vem já" % BEBIDAS[vem].n
-	return {titulo = ti, txt = "Botão direito: fumar  ·  R: levantar", tecla = "F café %s  ·  E fino %s" % [Trabalhos.eur(BEBIDAS.cafe.preco), Trabalhos.eur(BEBIDAS.fino.preco)]}
+	return {titulo = ti, txt = "Y: fumar  ·  Back: levantar" if p.comando else "Botão direito: fumar  ·  R: levantar", tecla = ("X café %s  ·  RB fino %s" if p.comando else "F café %s  ·  E fino %s") % [Trabalhos.eur(BEBIDAS.cafe.preco), Trabalhos.eur(BEBIDAS.fino.preco)]}
 
 # ------------------------------------------------------------------ olhar
 func _roda(v: Vector2) -> void: rumo = wrapf(rumo - v.x, -PI, PI); incl = clampf(incl - v.y, -1.25, 1.1); _limita()

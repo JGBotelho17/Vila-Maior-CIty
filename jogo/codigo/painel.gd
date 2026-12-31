@@ -1,7 +1,7 @@
 class_name Painel extends Control
 ## Informacao de jogo: dinheiro, nivel, objetivo, tempo, posicao, drift, premios, avisos de inicio e resultados.
 const METAL := [Color(.55, .6, .65), Color(.80, .50, .28), Color(.78, .82, .86), Color(1, .80, .25)]
-const CAIXA := Color(.035, .042, .052, .74)
+const CAIXA := Color(.050, .034, .085, .76)
 var pops: Array = []; var mostrado := 0.0; var xp_m := 0.0; var pass_t := 0.0; var pass_txt := ""
 var p; var tr: Trabalhos; var multa := ["", ""]; var multa_t := 0.0; var clarao := 0.0
 func preparar(principal) -> void: p = principal; tr = p.trab; p.portagens.cobrado.connect(func(a, b): multa = [a, b, true]; multa_t = 3.5); p.policia.multado.connect(func(a, b): multa = [a, b]; multa_t = 5.0; clarao = .35 if "Excesso" in a else 0.0); set_anchors_and_offsets_preset(PRESET_FULL_RECT); mouse_filter = MOUSE_FILTER_IGNORE; tr.premio.connect(func(e, x, _t): if e > 0: pops.append(["+" + Trabalhos.eur(e), 2.6, Color(.55, .95, .62)]); if x > 0: pops.append(["+%d reputação" % x, 2.6, Color(.55, .80, 1)]); p.som.toque("premio")); tr.passagem.connect(_passagem); tr.prova.deriva.connect(func(n): pops.append(["Drift %s" % Trabalhos.num(n), 1.8, Icones.COR.drift]))
@@ -34,10 +34,10 @@ func _draw() -> void:
 	_copiloto(W); _semaforo(W); _gnr(W); _policia(W); _fala(W); _nitro(); _gps()
 	var pausa: Dictionary = p.operacao.linha() if p.operacao.ativa() else p.esplanada.linha()
 	if tr.resultado.size(): _res()
-	elif pausa.size(): var B := Rect2(W / 2 - 330, size.y - 200, 660, 92); draw_style_box(Tema.caixa(Color(.04, .05, .065, .86), 12, 0), B); _tx(B.position + Vector2(30, 40), pausa.titulo, 24); _tx(B.position + Vector2(30, 70), pausa.txt, 18, Tema.SUAVE, false); _tx(B.end - Vector2(30, 36), pausa.tecla, 20, Tema.REALCE, true, 2)
+	elif pausa.size(): var B := Rect2(W / 2 - 330, size.y - 200, 660, 92); draw_style_box(Tema.caixa(Color(.04, .05, .065, .86), 12, 0), B); _tx(B.position + Vector2(30, 40), pausa.titulo, 24); _tx(B.position + Vector2(30, 70), pausa.txt, 18, Tema.SUAVE, false); _tx(B.end - Vector2(30, 36), p.dica(pausa.tecla), 20, Tema.REALCE, true, 2)
 	elif tr.ativo.is_empty() or not tr.ativo.t in Provas.TIPOS:
 		var m := tr.perto()
-		if m.size(): var B := Rect2(W / 2 - 330, size.y - 200, 660, 92); draw_style_box(Tema.caixa(Color(.04, .05, .065, .86), 12, 0), B); Icones.desenhar(self, m.t, B.position + Vector2(50, 46), 24); _tx(B.position + Vector2(96, 40), m.titulo, 24); _tx(B.position + Vector2(96, 70), _linha_perto(m), 18, Tema.SUAVE, false); _tx(B.end - Vector2(30, 36), "F para entrar" if m.t in ["garagem", "stand"] or m.t == "oficina" and m.f.has("faz") else "F para falar" if m.has("loja") or m.t == "mario" else "F para começar" if not m.has("preco") else "F para chamar" if m.has("reboque") else "F para abastecer" if m.t == "posto" else "F para reparar", 20, Tema.REALCE, true, 2)
+		if m.size(): var B := Rect2(W / 2 - 330, size.y - 200, 660, 92); draw_style_box(Tema.caixa(Color(.055, .038, .095, .86), 12, 0), B); Icones.desenhar(self, m.t, B.position + Vector2(50, 46), 24); _tx(B.position + Vector2(96, 40), m.titulo, 24); _tx(B.position + Vector2(96, 70), _linha_perto(m), 18, Tema.SUAVE, false); _tx(B.end - Vector2(30, 36), p.dica("F para entrar" if m.t in ["garagem", "stand"] or m.t == "oficina" and m.f.has("faz") else "F para falar" if m.has("loja") or m.t == "mario" else "F para começar" if not m.has("preco") else "F para chamar" if m.has("reboque") else "F para abastecer" if m.t == "posto" else "F para reparar"), 20, Tema.REALCE, true, 2)
 	elif not tr.ativo.t in Provas.TIPOS and tr.ativo.t != "fuga" and tr.ativo.paragens[tr.etapa].p.distance_to(p.carro.global_position) < 9 and absf(p.carro.vel) >= 1: _tx(Vector2(W / 2, size.y - 150), "Para o carro aqui", 26, Icones.COR.destino, true, 1)
 ## linha propria de cada missao: velocidade do reboque, toques, conforto dos clientes
 func _extra(o: Vector2, m: Dictionary) -> void:
@@ -50,7 +50,7 @@ func _extra(o: Vector2, m: Dictionary) -> void:
 func _gnr(W: float) -> void:
 	var g: Perseguicao = tr.missoes.perseguicao
 	if not g.ativa(): return
-	var az := Color(.45, .66, 1); draw_style_box(Tema.caixa(Color(.04, .05, .065, .78), 10, 0), Rect2(W / 2 - 170, 96, 340, 62)); _tx(Vector2(W / 2, 122), "Para o carro e és apanhado!" if g.apanhar > .4 else "GNR a perder-te de vista" if g.fugir > 0 else "GNR a %.0f m" % g.dist, 20, Color(1, .5, .35) if g.apanhar > .4 else az, true, 1)
+	var az := Color(.45, .66, 1); draw_style_box(Tema.caixa(Color(.055, .038, .095, .78), 10, 0), Rect2(W / 2 - 170, 96, 340, 62)); _tx(Vector2(W / 2, 122), "Para o carro e és apanhado!" if g.apanhar > .4 else "GNR a perder-te de vista" if g.fugir > 0 else "GNR a %.0f m" % g.dist, 20, Color(1, .5, .35) if g.apanhar > .4 else az, true, 1)
 	draw_rect(Rect2(W / 2 - 150, 136, 300, 8), Color(1, 1, 1, .15)); draw_rect(Rect2(W / 2 - 150, 136, 300 * clampf(g.fugir / Perseguicao.T_ESCAPAR, 0, 1), 8), Color(.45, .95, .6)); if g.apanhar > .4: draw_rect(Rect2(W / 2 - 150, 136, 300 * clampf(g.apanhar / Perseguicao.T_APANHAR, 0, 1), 8), Color(1, .4, .3))
 ## garrafa de nitro, so nos carros que a tem
 func _nitro() -> void:
@@ -62,9 +62,9 @@ func _policia(W: float) -> void:
 	if clarao > 0: draw_rect(Rect2(Vector2.ZERO, size), Color(1, 1, 1, clarao))
 	if multa_t > 0:
 		var a := clampf(multa_t * 2, 0, 1); var ft := Tema.letra(2); var w := maxf(ft.get_string_size(multa[0], HORIZONTAL_ALIGNMENT_LEFT, -1, 22).x, Tema.letra(1).get_string_size(multa[1], HORIZONTAL_ALIGNMENT_LEFT, -1, 18).x) + 56
-		draw_style_box(Tema.caixa(Color(.04, .05, .065, .84 * a), 10, 0), Rect2(W / 2 - w / 2, 104, w, 72)); draw_rect(Rect2(W / 2 - w / 2, 114, 4, 52), Color(.16, .75, .34, a) if multa.size() > 2 else Color(.9, .16, .18, a)); _tx(Vector2(W / 2, 134), multa[0], 22, Color(.62, 1, .72, a) if multa.size() > 2 else Color(1, .62, .55, a), true, 1); _tx(Vector2(W / 2, 162), multa[1], 18, Color(Tema.SUAVE, a), false, 1)
+		draw_style_box(Tema.caixa(Color(.055, .038, .095, .84 * a), 10, 0), Rect2(W / 2 - w / 2, 104, w, 72)); draw_rect(Rect2(W / 2 - w / 2, 114, 4, 52), Color(.16, .75, .34, a) if multa.size() > 2 else Color(.9, .16, .18, a)); _tx(Vector2(W / 2, 134), multa[0], 22, Color(.62, 1, .72, a) if multa.size() > 2 else Color(1, .62, .55, a), true, 1); _tx(Vector2(W / 2, 162), multa[1], 18, Color(Tema.SUAVE, a), false, 1)
 	elif p.portagens.info != "":
-		var w := Tema.letra(2).get_string_size(p.portagens.info, HORIZONTAL_ALIGNMENT_LEFT, -1, 22).x + 56; draw_style_box(Tema.caixa(Color(.04, .05, .065, .84), 10, 0), Rect2(W / 2 - w / 2, 104, w, 46)); _tx(Vector2(W / 2, 134), p.portagens.info, 22, Color.WHITE, true, 1)
+		var w := Tema.letra(2).get_string_size(p.portagens.info, HORIZONTAL_ALIGNMENT_LEFT, -1, 22).x + 56; draw_style_box(Tema.caixa(Color(.055, .038, .095, .84), 10, 0), Rect2(W / 2 - w / 2, 104, w, 46)); _tx(Vector2(W / 2, 134), p.portagens.info, 22, Color.WHITE, true, 1)
 	var q: Dictionary = p.policia.perto
 	if q.size():
 		var c := Vector2(366, size.y - 118); var r: bool = absf(p.carro.vel) * 3.6 > q.lim + Policia.TOLERA; draw_circle(c, 30, Color(.80, .08, .11), true, -1, true); draw_circle(c, 23, Color(.95, .95, .93), true, -1, true); var t := "%d" % int(q.lim); var f := Tema.letra(2); draw_string(f, c + Vector2(-f.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, 24).x / 2, 9), t, HORIZONTAL_ALIGNMENT_LEFT, -1, 24, Color(.05, .05, .06))
@@ -73,7 +73,7 @@ func _policia(W: float) -> void:
 func _fala(W: float) -> void:
 	var f: Dictionary = tr.missoes.fala
 	if f.is_empty() or tr.resultado.size(): return
-	var ft := Tema.letra(1); var w := maxf(ft.get_string_size(f.t, HORIZONTAL_ALIGNMENT_LEFT, -1, 20).x, 200) + 48; var a := clampf(f.resta * 2, 0, 1); var B := Rect2(W / 2 - w / 2, size.y - 290, w, 74); draw_style_box(Tema.caixa(Color(.04, .05, .065, .84 * a), 12, 0), B); _tx(B.position + Vector2(24, 28), f.n, 17, Color(Tema.REALCE, a)); _tx(B.position + Vector2(24, 56), f.t, 20, Color(1, 1, 1, a), false)
+	var ft := Tema.letra(1); var w := maxf(ft.get_string_size(f.t, HORIZONTAL_ALIGNMENT_LEFT, -1, 22).x, 200) + 48; var a := clampf(f.resta * 2, 0, 1); var B := Rect2(W / 2 - w / 2, size.y - 290, w, 74); draw_style_box(Tema.caixa(Color(.055, .038, .095, .84 * a), 12, 0), B); _tx(B.position + Vector2(24, 28), f.n, 17, Color(Tema.REALCE, a)); _tx(B.position + Vector2(24, 56), f.t, 20, Color(1, 1, 1, a), false)
 func _linha_perto(m: Dictionary) -> String: return "Reparar os danos · " + Trabalhos.eur(m.preco) if m.t == "oficina" and not m.f.has("faz") else m.txt if m.has("local") and m.t != "posto" else "Reboque até: %s · %s" % [m.bomba.titulo, Trabalhos.eur(m.preco)] if m.has("reboque") else "Encher o depósito · " + Trabalhos.eur(m.preco) if m.t == "posto" else tr.missoes.texto(m) if m.t in Missoes.TIPOS else Trabalhos.eur(m.preco) if m.has("preco") else "%sPrémio até %s · melhor marca: %s" % ["Taça · " if tr.eventos.e_da_taca(m) else "", Trabalhos.eur(m.pag * (2 if tr.eventos.dobra(m) else 1)), Trabalhos.marca_txt(m.t, tr.recordes.get(m.id, -1.0))] if m.t in Provas.TIPOS else "%.1f km · %s" % [m.dist / 1000, Trabalhos.eur(m.pag)]
 func _prova(o: Vector2, m: Dictionary) -> void:
 	var v: Provas = tr.prova; var cor: Color = Icones.COR[m.t].lightened(.3); _tx(o + Vector2(10, 0), m.titulo, 22); var baixo := ""
@@ -94,7 +94,7 @@ func _prova(o: Vector2, m: Dictionary) -> void:
 func _copiloto(W: float) -> void:
 	var v: Provas = tr.prova; if v.fase != "prova" or v.notas.is_empty(): return
 	var l := Copiloto.proximas(v.notas, v.s_nota); if l.is_empty() or l[0].s - v.s_nota > 220: return
-	var q: Dictionary = l[0]; var cor := Color(.95, .30, .25) if q.n in [0, 1] else Color(1, .62, .25) if q.n in [2, 3] else Color(.62, .90, .55) if q.n > 3 else Color(.85, .70, .45); var B := Rect2(W / 2 - 170, 186, 340, 74); draw_style_box(Tema.caixa(Color(.04, .05, .065, .78), 10, 0), B); _curva(B.position + Vector2(44, 38), q, cor, 24)
+	var q: Dictionary = l[0]; var cor := Color(.95, .30, .25) if q.n in [0, 1] else Color(1, .62, .25) if q.n in [2, 3] else Color(.62, .90, .55) if q.n > 3 else Color(.85, .70, .45); var B := Rect2(W / 2 - 170, 186, 340, 74); draw_style_box(Tema.caixa(Color(.055, .038, .095, .78), 10, 0), B); _curva(B.position + Vector2(44, 38), q, cor, 24)
 	_tx(B.position + Vector2(86, 34), Copiloto.texto(q).left(1).to_upper() + Copiloto.texto(q).substr(1), 22); var d := int(maxf(q.s - v.s_nota, 0) / 10) * 10; _tx(B.position + Vector2(86, 60), ("a %d m" % d if d > 0 else "agora") + (", depois " + Copiloto.texto(l[1]).to_lower() if l.size() > 1 and l[1].s - q.fim < 60 else ""), 16, Tema.SUAVE, false)
 func _curva(c: Vector2, q: Dictionary, cor: Color, r: float) -> void:
 	if q.lado == 0: draw_circle(c, r * .45, cor, true, -1, true); return
@@ -105,7 +105,7 @@ func _curva(c: Vector2, q: Dictionary, cor: Color, r: float) -> void:
 ## luzes da partida dos arranques
 func _semaforo(W: float) -> void:
 	var v: Provas = tr.prova; if v.tipo() != "arranque" or not (v.fase == "luzes" or v.fase == "prova" and v.t_cor < 1.2): return
-	draw_style_box(Tema.caixa(Color(.03, .035, .045, .88), 14, 0), Rect2(W / 2 - 124, 176, 248, 84)); var cs := [Color(.95, .16, .12), Color(1, .72, .15), Color(.25, .95, .35)]
+	draw_style_box(Tema.caixa(Color(.045, .030, .080, .88), 14, 0), Rect2(W / 2 - 124, 176, 248, 84)); var cs := [Color(.95, .16, .12), Color(1, .72, .15), Color(.25, .95, .35)]
 	for i in 3: draw_circle(Vector2(W / 2 + (i - 1) * 76, 218), 28, cs[i] if i == v.luz else Color(.12, .13, .15), true, -1, true)
 ## contador de drift: so aparece enquanto o carro desliza
 func _drift(W: float) -> void:
@@ -113,10 +113,10 @@ func _drift(W: float) -> void:
 	if v.der_p < 40: return
 	var a := clampf(v.der_fim / .9, .35, 1); _tx(Vector2(W / 2, size.y * .22), Trabalhos.num(v.der_p), 40, Color(Icones.COR.drift.lightened(.25), a), true, 1); _tx(Vector2(W / 2, size.y * .22 + 26), "x%.1f   %.0f°" % [v.multiplicador(), rad_to_deg(v.der_ang)], 18, Color(1, 1, 1, a), false, 1)
 func _res() -> void:
-	var r := tr.resultado; var B := Rect2(size.x / 2 - 260, size.y * .25, 520, 190 + r.linhas.size() * 36); draw_style_box(Tema.caixa(Color(.04, .05, .065, .92), 14, 0), B); _tx(Vector2(size.x / 2, B.position.y + 58), r.titulo, 34, Color.WHITE, true, 1); var y := B.position.y + 104
+	var r := tr.resultado; var B := Rect2(size.x / 2 - 260, size.y * .25, 520, 190 + r.linhas.size() * 36); draw_style_box(Tema.caixa(Color(.055, .038, .095, .92), 14, 0), B); _tx(Vector2(size.x / 2, B.position.y + 58), r.titulo, 34, Color.WHITE, true, 1); var y := B.position.y + 104
 	if r.has("medalha") and r.medalha > 0: draw_circle(Vector2(B.position.x + 50, B.position.y + 48), 17, METAL[r.medalha], true, -1, true); draw_arc(Vector2(B.position.x + 50, B.position.y + 48), 11, 0, TAU, 24, Color(0, 0, 0, .35), 2, true)
 	for l in r.linhas: _tx(Vector2(B.position.x + 44, y), l[0], 20, Tema.SUAVE, false); _tx(Vector2(B.end.x - 44, y), l[1], 20, Color.WHITE, true, 2); y += 36
-	_tx(Vector2(size.x / 2, y + 16), ("+" if r.total >= 0 else "") + Trabalhos.eur(r.total), 32, Color(.55, .95, .62) if r.total >= 0 else Color(1, .5, .4), true, 1); _tx(Vector2(size.x / 2, y + 48), "F para continuar", 17, Tema.REALCE, false, 1)
+	_tx(Vector2(size.x / 2, y + 16), ("+" if r.total >= 0 else "") + Trabalhos.eur(r.total), 32, Color(.55, .95, .62) if r.total >= 0 else Color(1, .5, .4), true, 1); _tx(Vector2(size.x / 2, y + 48), p.dica("F para continuar"), 17, Tema.REALCE, false, 1)
 ## proxima manobra do GPS, por cima do minimapa
 func _gps() -> void:
 	var g: Guia = p.hud.get_node("mini").guia; if tr.fase != "" or tr.rota.size() < 2 or g.m.is_empty(): return

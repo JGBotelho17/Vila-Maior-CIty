@@ -1,20 +1,22 @@
 class_name Locais extends Node3D
 ## Sitios onde se para com o carro, todos fora da estrada: garagens, oficinas com especialidade, stands e bombas.
 ## x, z = centro do lugar e r = rotacao do carro ali parado. Se o mapa trouxer 'locais_jogo' com o mesmo id, vale a posicao do mapa.
-## As especialidades, os nomes e a divisao dos carros pelos stands sao inventados; os sitios das quatro oficinas e dos dois stands foram escolhidos pelo dono do projeto.
+## As especialidades, os nomes e a divisao dos carros pelos stands sao inventados; os sitios das cinco oficinas e dos dois stands foram escolhidos pelo dono do projeto.
 const OFICINAS := [
 	{id = "of_vm", n = "Oficina de Vila Maior", faz = ["pintura"], txt = "Pintura: vê as cores no carro antes de pagar", p = [-2025.0, -262.0, -2.783]},
 	{id = "of_larvao", n = "Oficina do Larvão", faz = ["centralina", "nitro", "detetor", "vidros"], txt = "Nitro, centralina, detetor de radares e vidros escuros", p = [-1042.5, 281.0, 2.750]},
-	{id = "of_fonte", n = "Oficina do Alto da Fonte", faz = ["pecas", "jantes", "pneus"], txt = "Ailerons, para-choques, saias, jantes e pneus", p = [1260.0, -383.0, 0.0]},
+	{id = "of_fonte", n = "Zé MecanicoMunito", faz = ["motor", "travoes", "suspensao", "centralina", "nitro", "detetor", "vidros", "pecas"], txt = "Mecânica, nitro, vidros, ailerons, para-choques e saias", p = [1145.6, -199.2, 2.836]},
 	{id = "of_fornos", n = "Oficina de Fornos", faz = ["motor", "travoes", "suspensao"], txt = "Motor, travões e suspensão", p = [-1387.0, 3447.0, 0.0]},
+	{id = "of_lobao", n = "Oficina de Lobão", faz = ["pintura", "pecas"], txt = "Pintura, ailerons, para-choques e saias", p = [-2120.4, 1789.0, -.555]},
+	{id = "of_giao", n = "Pneus e jantes de Gião", faz = ["pneus", "jantes"], txt = "Pneus e jantes", p = [-1229.0, 1277.0, 2.398]},
 	{id = "rep_lobao", n = "Oficina", p = [-2720.0, 3096.0, 2.4]}, {id = "rep_antonio", n = "Oficina", p = [-1777.0, 3445.0, .104]}, {id = "rep_fornos", n = "Oficina", p = [-1403.5, 3310.0, -1.875]}, {id = "rep_tiago", n = "Oficina", p = [-2520.0, 2922.5, .530]},
-	{id = "rep_uima", n = "Oficina", p = [-3215.0, 2462.0, 1.707]}, {id = "rep_giao", n = "Oficina", p = [-1241.0, 1224.0, 2.633]}, {id = "rep_industrial", n = "Oficina da Zona Industrial", p = [-822.5, -133.0, 2.827]}, {id = "rep_facho", n = "Oficina", p = [576.5, -2772.0, -1.449]}, {id = "rep_fontanheira", n = "Oficina", p = [1628.5, -3529.0, .217]}]
+	{id = "rep_uima", n = "Oficina", p = [-3215.0, 2462.0, 1.707]}, {id = "rep_giao", n = "Oficina", p = [-1241.0, 1224.0, 2.633]}, {id = "rep_industrial", n = "Oficina da Zona Industrial", p = [-822.5, -133.0, 2.827]}, {id = "rep_facho", n = "Oficina", p = [576.5, -2772.0, -1.449]}, {id = "rep_fontanheira", n = "Oficina", p = [1629.0, -3536.0, 1.772]}]
 const STANDS := [
-	{id = "st_canedo", n = "Stand de Canedo", txt = "Carros do dia a dia", carros = ["clio", "corsaa", "punto", "serie1", "golf", "leon", "vale", "turbo", "mini", "polo"], p = [62.0, 282.5, 1.551]},
-	{id = "st_giao", n = "Stand de Gião", txt = "Desportivos", carros = ["deriva", "s2000", "a45", "m2", "r34", "estrela", "lancia", "corsa"], p = [-880.5, 562.0, 1.381]}]
+	{id = "st_canedo", n = "Stand de Canedo", txt = "Carros do dia a dia", carros = ["clio", "corsaa", "punto", "serie1", "golf", "leon", "vale", "golf3", "mini", "polo"], p = [62.0, 282.5, 1.551]},
+	{id = "st_giao", n = "Stand de Gião", txt = "Desportivos", carros = ["r34", "s2000", "a45", "m2", "supra", "lancia"], p = [-880.5, 562.0, 1.381]}]
 ## desenho: 1 = uma bomba simples ao lado do carro, 2 = ilha com cobertura; as outras ja estao desenhadas no mapa
 const BOMBAS := [
-	{id = "po_vm", n = "Bombas de Vila Maior", desenho = 1, p = [-1777.0, 329.5, -2.826]}, {id = "po_giao", n = "Bombas de Gião", p = [-1229.0, 1277.0, 2.398]}, {id = "po_canedo", n = "Bombas de Canedo", p = [188.0, -153.5, 3.029]},
+	{id = "po_giao", n = "Bombas de Gião", p = [-1245.2, 1245.5, .783]}, {id = "po_canedo", n = "Bombas de Canedo", p = [188.0, -153.5, 3.029]},
 	{id = "po_super", n = "Bombas do supermercado", p = [-90.5, 401.5, -1.232]}, {id = "po_fornos", n = "Bombas de Fornos", desenho = 2, p = [-1384.5, 3435.5, .303]}, {id = "po_vicente", n = "Bombas de São Vicente", desenho = 1, p = [586.0, 3191.5, .422]}]
 const RAIO := 6.0      # a que distancia do centro do lugar ja se e atendido
 const CASA := 6.0; const FUNDO := 5.6      # a garagem fica a esta distancia a frente do carro
@@ -30,6 +32,8 @@ static func zonas_livres(info: Dictionary) -> PackedVector3Array:
 	for f in Garagem.GARAGENS + OFICINAS + STANDS + BOMBAS:
 		var o := lugar(info, f); r.append(Vector3(o[0], o[1], 4.5))
 		if f in Garagem.GARAGENS: for d in [-7.0, 5.0]: r.append(Vector3(o[0] + sin(o[2]) * d, o[1] + cos(o[2]) * d, 4.5))
+	for f in Achados.LISTA: var o := lugar(info, f); r.append(Vector3(o[0], o[1], 4.0))
+	for q in Entregas.PONTOS: r.append(Vector3(q.p.x, q.p.y, 11))      # a carrinha do dealer
 	return r
 ## 'a' tem seis valores por arvore, com a posicao relativa ao centro 'o' do bloco. Corre numa thread: so faz contas
 static func sem_arvores(zonas: PackedVector3Array, a: PackedFloat32Array, o: Vector2) -> PackedFloat32Array:
@@ -40,7 +44,7 @@ static func sem_arvores(zonas: PackedVector3Array, a: PackedFloat32Array, o: Vec
 	for i in range(0, a.size(), 6): if not ca.any(func(z): return Vector2(a[i] - z.x, a[i + 2] - z.y).length() < z.z): r.append_array(a.slice(i, i + 6))
 	return r
 ## o chao a frente de cada garagem e a volta das bombas desenhadas aqui fica em saibro ate a rua: sem erva e com aderencia de terra batida. Corre antes de as texturas do terreno serem criadas
-static func preparar_chao(info: Dictionary, estradas: Array, n: int, tam: int, reb: PackedByteArray, sup: PackedByteArray) -> void:
+static func preparar_chao(info: Dictionary, estradas: Array, org: Vector2i, med: Vector2i, reb: PackedByteArray, sup: PackedByteArray) -> void:
 	for g in Garagem.GARAGENS + BOMBAS.filter(func(b): return b.has("desenho")):
 		var bomba: bool = g.has("desenho"); var o := lugar(info, g); var c := Vector2(o[0], o[1]); var tr := Vector2(sin(o[2]), cos(o[2])); var d := 99.0; var rua := c + tr * 8
 		for e in estradas:
@@ -51,10 +55,10 @@ static func preparar_chao(info: Dictionary, estradas: Array, n: int, tam: int, r
 		for t in [[c - tr * (5.0 if bomba else 3.2), c + tr * (5.0 if bomba else 2.0)], [c, rua]]:
 			var larg := 4.5 if bomba else 2.6; var r := Rect2(t[0], Vector2.ZERO).expand(t[1]).grow(5)
 			for x in range(int(r.position.x), int(r.end.x) + 1): for z in range(int(r.position.y), int(r.end.y) + 1):
-				var v := Vector2(x, z); var a := Geometry2D.get_closest_point_to_segment(v, t[0], t[1]).distance_to(v); var i := (z + tam / 2) * tam + x + tam / 2
+				var v := Vector2(x, z); var a := Geometry2D.get_closest_point_to_segment(v, t[0], t[1]).distance_to(v); var i := (z - org.y) * med.x + x - org.x
 				if a > larg or i < 0 or i >= sup.size(): continue
 				if sup[i] in [0, 4, 5]: sup[i] = 3
-				var j := (roundi((z + tam / 2) * .5) * n + roundi((x + tam / 2) * .5)) * 2 + 1; reb[j] = maxi(reb[j], 250)
+				var j := (roundi((z - org.y) * .5) * (med.x / 2 + 1) + roundi((x - org.x) * .5)) * 2 + 1; reb[j] = maxi(reb[j], 250)
 
 func preparar(principal) -> void:
 	p = principal; _malha()

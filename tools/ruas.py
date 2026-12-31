@@ -266,7 +266,7 @@ def poste_sinal(m, nome, x, z, ang, alto=2.2, tam=.62):
 def sinalizacao(m):
     """Sinais verticais. Reais: STOP, cedencia, paragens, passadeiras, sentidos unicos, limites do OSM, curvas (geometria). A posicao exacta do poste e estimada."""
     S = C.Counter(); URB = m.urban; ocup = [(p['x'], p['z']) for p in m.props if p['t'] in ('stop', 'give_way', 'paragem')]; dono = m.STRtree([r.g for r in m.roads])
-    def livre(q, r, folga=2.5): pt = Point(q); return max(abs(q[0]), abs(q[1])) < m.HALF - 4 and not m.RB.contains(pt) and not m.BB.contains(pt) and not m.DECKS.intersects(pt.buffer(1)) and m.MUROS_T.distance(pt) > .25 and all(math.dist(q, o) > folga for o in ocup)
+    def livre(q, r, folga=2.5): pt = Point(q); return m.cabe(q, 4) and not m.RB.contains(pt) and not m.BB.contains(pt) and not m.DECKS.intersects(pt.buffer(1)) and m.MUROS_T.distance(pt) > .25 and all(math.dist(q, o) > folga for o in ocup)
     def por(nome, r, s, sg, dentro=True, tam=.62):      # sg: sentido de quem le (+1 = sentido do troco)
         s = float(np.clip(s, 0, r.L)); t = m.tang(r, s) * sg; d = np.array([-t[1], t[0]])
         for o in (.62, .9, 1.7):
@@ -315,6 +315,7 @@ def paragem(m, p, S):
     for sg in (1, -1): c = np.array([x, z]) + lado * sg * .045; b = math.atan2(lado[0] * sg, lado[1] * sg); quadro(B['placas'], (c[0], y + 2.45, c[1]), b, .55, .55, cel_sinal('paragem'))      # lida por quem chega dos dois lados
     q0 = np.array([x, z]) - f * .75; r_ = zlib.crc32(f'{x}{z}'.encode()) % 100      # abrigo atras do poste, de frente para a rua
     corp = Polygon([q0 - lado * 1.8, q0 + lado * 1.8, q0 + lado * 1.8 - f * 1.3, q0 - lado * 1.8 - f * 1.3])
+    if p.get('abrigo') == 'proprio': return       # ja tem um feito a mao
     if not p.get('abrigo') and (r_ > 55 or m.RALL_D.distance(corp) < .5) or m.BB.intersects(corp) or m.DECKS.intersects(corp) or not m.AREA.contains(corp): return
     S['abrigos'] += 1; ONDE['abrigo'].append((float(x), float(z), float(a))); m.OCUPADO.append(corp); D = B['mobil']; r = Ref(q0 - f * 1.3 - lado * 1.7, q0 - f * 1.3 + lado * 1.7, y); 
     if r.n @ f < 0: r = Ref(r.a + r.t * r.L, r.a, y)
@@ -338,7 +339,7 @@ def nomes_das_ruas(m, frentes):
         n = C.Counter(v for r in rs for v in (r.v[0], r.v[-1])); pts = [r_e for r in rs for r_e in ((r, 0) if n[r.v[0]] == 1 else None, (r, 1) if n[r.v[-1]] == 1 else None) if r_e][:3] or [(rs[0], 0)]
         for r, e in pts:
             s = min(12, r.L / 2) if e == 0 else max(r.L - 12, r.L / 2); c = m.at(r, s)
-            if max(abs(c)) > m.HALF - 15: continue
+            if not m.cabe(c, 15): continue
             for k in ft.query_ball_point(c, 26):
                 R, H, uso = frentes[k]; u = float(np.clip((c - R.a) @ R.t, .6, R.L - .6)); q = R.a + R.t * u; d = c - q
                 if uso or H < 2.7 or d @ R.n < 1 or np.linalg.norm(d) > r.w / 2 + 9: continue
@@ -353,14 +354,14 @@ def placas_rua(m, onde, nomes, y0):
         B = m.chunks[m.cid(*q)]; cel = cel_rua(nomes.index(nome), y0); f = np.array([math.sin(a), math.cos(a)]); quadro(B['placas'], (q[0], y, q[1]), a, .60, .31, cel)
         if poste: quadro(B['placas'], (q[0] - f[0] * .03, y, q[1] - f[1] * .03), a + math.pi, .60, .31, cel); p = q - f * .015; l = np.array([f[1], -f[0]]) * .26; [tubo(B['detalhe'], *(p + l * s), y - 2.4, y + .16, .02, INOX, .6, 4) for s in (1, -1)]
 def rails(m):
-    """Guardas metalicas onde o terreno cai junto a estrada: mais de 1,3 m a 4,5 m da berma, fora das zonas com casas."""
+    """Guardas metalicas onde o terreno cai junto a estrada: mais de 1,3 m a 4,5 m da berma, fora das zonas com casas. As das autoestradas estao em guardas.py."""
     km = 0; juntas = m.cKDTree(m.junc)
     for r in m.roads:
-        if r.cls not in ('primary', 'secondary', 'tertiary', 'motorway') or r.L < 30: continue
+        if r.cls not in ('primary', 'secondary', 'tertiary') or r.L < 30: continue
         s = np.arange(0, r.L, 2.); p = np.array([m.at(r, q) for q in s]); _, nn = m.frame(p) if len(p) > 1 else (0, 0); dk = np.interp(s, r.t, r.deck.astype(float)) > 0; jd = juntas.query(p)[0]
         for sg in (1, -1):
             e = p + nn * sg * (r.w / 2 + .95); lo = p + nn * sg * (r.w / 2 + 4.5); pt = shapely.points(e); cai = m.bil(m.H, p[:, 0], p[:, 1]) - m.bil(m.H, lo[:, 0], lo[:, 1]) > 1.3
-            ok = (cai | ((r.cls == 'motorway') & (sg > 0))) & (np.abs(e).max(1) < m.HALF - 4) & ~dk & (jd > r.w / 2 + 9) & (m.RALL_D.distancias(pt) > .45) & (shapely.distance(m.DECKS, pt) > 2) & ~shapely.contains(m.BB, pt) & (True if r.cls == 'motorway' else ~shapely.contains(m.urban, pt))
+            ok = cai & m.cabem(e, 4) & ~dk & (jd > r.w / 2 + 9) & (m.RALL_D.distancias(pt) > .45) & (shapely.distance(m.DECKS, pt) > 2) & ~shapely.contains(m.BB, pt) & ~shapely.contains(m.urban, pt)
             i = 0
             while i < len(s):
                 if not ok[i]: i += 1; continue
@@ -369,8 +370,8 @@ def rails(m):
                 if j - i >= 7: ONDE['rail'].append((*map(float, e[(i + j) // 2]), float(math.atan2(*(nn[(i + j) // 2] * -sg))))); rail(m, e[i:j + 1], nn[i:j + 1] * -sg); km += (j - i) * 2
                 i = j + (0 if j - i >= 60 else 1)
     return round(km / 1000, 1)
-def rail(m, e, n):
-    y = m.bil(m.H, e[:, 0], e[:, 1]); B = m.chunks[m.cid(*e[len(e) // 2])]; R = B['rail']; P = ((.42, .0), (.50, .05), (.58, .0), (.66, .05), (.74, .0)); k = len(e); y = y.copy(); y[0] -= .35; y[-1] -= .35      # extremidades enterradas
+def rail(m, e, n, ini=True, fim=True):
+    y = m.bil(m.H, e[:, 0], e[:, 1]); B = m.chunks[m.cid(*e[len(e) // 2])]; R = B['rail']; P = ((.42, .0), (.50, .05), (.58, .0), (.66, .05), (.74, .0)); k = len(e); y = y.copy(); y[0] -= .35 * ini; y[-1] -= .35 * fim      # extremidades enterradas; ini e fim a falso quando a guarda continua noutro pedaco
     for a in range(k - 1):
         for (h0, o0), (h1, o1) in zip(P, P[1:]):
             q = lambda i, h, o: (e[i][0] + n[i][0] * o, y[i] + h, e[i][1] + n[i][1] * o); face(R, (q(a, h0, o0), q(a + 1, h0, o0), q(a + 1, h1, o1), q(a, h1, o1)), (n[a][0], (o0 - o1) * 8, n[a][1]), (.50, .51, .52, .8))

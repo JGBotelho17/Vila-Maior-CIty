@@ -1,5 +1,5 @@
 """Bombas BP de Giao, na N223 com a Rua Agostinho da Mota Pereira, pedidas pelo dono do projeto com capturas a 26/12/2026. Chamado por bairros.py.
-Real, medido nas Ortofotos 2021 da DGT: contorno da cobertura, da loja, da lavagem, do armazem e do muro em curva. Aproximado, visto nas capturas: altura e curva da cobertura, bombas, totem, letreiros, escada das traseiras. O ponto onde se abastece no jogo nao muda: vem do sitio das bombas no OpenStreetMap."""
+Real, medido nas Ortofotos 2021 da DGT: contorno da cobertura, da loja, da lavagem, do armazem e do muro em curva. Aproximado, visto nas capturas: altura e curva da cobertura, bombas, totem, letreiros, escada das traseiras. Abastece-se ao lado da ilha do meio (po_giao, em locais.gd); no compartimento do meio da lavagem trocam-se pneus e jantes (of_giao). As mangueiras e as pilhas de pneus sao inventadas."""
 import math
 import numpy as np, shapely
 from shapely.geometry import Polygon, LineString, Point
@@ -28,7 +28,7 @@ def edificios(m, bld):
 def relevo(m):
     """Plataforma das bombas, plana, segura pelo muro em curva; o patio das traseiras acompanha a rua."""
     if not feito(m): return
-    g = LOTE.union(HELAR); x0, z0, x1, z1 = g.buffer(14).bounds; s = np.s_[int((z0 + m.HALF) // m.G):int((z1 + m.HALF) // m.G) + 2, int((x0 + m.HALF) // m.G):int((x1 + m.HALF) // m.G) + 2]; x, z, h = m.X[s], m.Z[s], m.H[s]; p0 = G((230, 450))[0]; y0 = _y(m, p0); k = shapely.contains_xy(g, x, z); c = np.linalg.lstsq(np.c_[x[k] - p0[0], z[k] - p0[1]], h[k] - y0, rcond=None)[0]; f = min(1, .015 / max(np.hypot(*c), 1e-6)); alvo = y0 + f * (c[0] * (x - p0[0]) + c[1] * (z - p0[1]))
+    g = LOTE.union(HELAR); x0, z0, x1, z1 = g.buffer(14).bounds; s = np.s_[int((z0 - m.Z0) // m.G):int((z1 - m.Z0) // m.G) + 2, int((x0 - m.X0) // m.G):int((x1 - m.X0) // m.G) + 2]; x, z, h = m.X[s], m.Z[s], m.H[s]; p0 = G((230, 450))[0]; y0 = _y(m, p0); k = shapely.contains_xy(g, x, z); c = np.linalg.lstsq(np.c_[x[k] - p0[0], z[k] - p0[1]], h[k] - y0, rcond=None)[0]; f = min(1, .015 / max(np.hypot(*c), 1e-6)); alvo = y0 + f * (c[0] * (x - p0[0]) + c[1] * (z - p0[1]))
     p = shapely.points(x, z); d = shapely.distance(g, p); ruas = shapely.union_all([r.g.buffer(r.w / 2) for r in m.roads if r.g.distance(g) < 20]); e = shapely.distance(ruas, p); w = np.clip(1 - d / 5, 0, 1) * np.clip((e - .8) / 5, 0, 1); w = w * w * (3 - 2 * w); h += (alvo - h) * w
 def casa(m, g, qual): c = g.centroid; {'bp_loja': _loja, 'bp_helar': _helar}[qual](m, m.chunks[m.cid(c.x, c.y)])
 def _paredes(m, B, g, alto, cor, telhado, y=None):
@@ -48,6 +48,16 @@ def _helar(m, B):
         [caixa(D, r, u, u + .03, 0 if not frente else 4.2, 7.4, 0, .02, (.19, .20, .195), .2, 'f') for u in np.arange(.5, r.L, .5)]; caixa(D, r, 0, r.L, 7.3, 7.5, -.1, .08, (.40, .41, .41), .4, 'fcb')
         if frente: caixa(D, r, 0, r.L, 0, 4.2, 0, .12, PT, .1, 'fced'); caixa(D, r, 1., r.L - 1., .2, 2.9, .12, .15, VIDRO, .9, 'f'); [caixa(D, r, u, u + .08, .2, 2.9, .15, .2, (.20, .20, .20), .2, 'fed') for u in np.linspace(1., r.L - 1., 9)]; caixa(D, r, r.L * .5 - 2.6, r.L * .5 + 2.6, 2.9, 4.3, .12, .3, LR, .2, 'fctbed'); _placa(m, *r.p(r.L * .5, 3.6, .34), r.n, 3.6, .9, 'helar', LR, (.05, .05, .05))
         elif chao < -1.2: caixa(D, r, 0, r.L, chao - .3, .3, 0, .1, (.70, .70, .68), .1, 'fced'); r.L > 8 and [caixa(D, r, u, u + 1.8, chao, chao + 2.2, .1, .13, (.10, .10, .11), .2, 'f') for u in (r.L * .3, r.L * .65)]
+def _mangueiras(D, r):
+    """Duas mangueiras com pistola de cada lado da bomba: saem do topo, fazem a barriga quase no chao e voltam ao descanso."""
+    V = ((0, 1.86, .30), (.01, 1.92, .42), (.03, 1.66, .50), (.07, 1.1, .54), (.13, .60, .53), (.21, .38, .48), (.29, .50, .44), (.31, .80, .41), (.28, 1.06, .39))
+    for s in (1, -1):
+        for c, k in ((1.06, 1), (2.34, -1)):
+            Q = [np.array(r.p(c + k * a, v, s * o)) for a, v, o in V]
+            for a, b in zip(Q[:-1], Q[1:]):
+                d = (b - a) / np.linalg.norm(b - a); u = r.d3(1, 0, 0); u = u - d * (u @ d); u = u / np.linalg.norm(u); v = np.cross(d, u)
+                for w, n in ((u, v), (v, u)): [face(D, [a - w * .022, b - w * .022, b + w * .022, a + w * .022], n * z, (.03, .03, .035, .2)) for z in (1, -1)]
+            h = c + k * .28; caixa(D, r, h - .10, h + .10, .94, 1.22, *sorted((s * .3, s * .34)), (.62, .64, .20), .3, 'ftced'); caixa(D, r, h - .04, h + .04, 1.0, 1.24, *sorted((s * .34, s * .45)), (.05, .32, .12), .2, 'ftced')
 def _cobertura(m):
     """Cobertura verde em asa: baixa junto a loja, a subir em curva para a ponta virada a estrada."""
     D = m.chunks[m.cid(*COBERT.centroid.coords[0])]['detalhe']; y = _y(m, W * .5 + S * .5 + uh * 9); h = lambda u, v: y + 4.75 + 4.1 * max(1 - u / (LU * .8), 0) ** 1.9 * (1 - .35 * v / LV); P = lambda u, v, b=0: (*(W + uh * u + vh * v)[:1], h(u, v) - b, (W + uh * u + vh * v)[1]); us, vs = np.linspace(0, LU, 13), np.linspace(0, LV, 5)
@@ -61,7 +71,7 @@ def _cobertura(m):
     for u, v in ((5.5, 3.6), (5.5, 13.2), (15.5, 3.6), (15.5, 13.2)): p = W + uh * u + vh * v; tubo(m.chunks[m.cid(*p)]['mobil'], *p, _y(m, p) - .3, h(u, v) - .25, .16, (.02, .12, .06), .4, 8)
     for u in (8.5, 14.2):       # duas ilhas de bombas
         for v in (5.2, 11.6):
-            p = W + uh * u + vh * v; yb = _y(m, p); r = Ref(p - vh * 1.7, p + vh * 1.7, yb); B = m.chunks[m.cid(*p)]['mobil']; caixa(B, r, 0, 3.4, -.2, .14, -.55, .55, (.62, .62, .60), .1, 'fcted'); caixa(B, r, 1., 2.4, .14, 1.05, -.3, .3, (.78, .79, .78), .4, 'fted'); caixa(B, r, 1., 2.4, 1.05, 1.9, -.3, .3, (.04, .10, .06), .4, 'fcted'); [caixa(B, r, 1.25, 2.15, 1.3, 1.65, o, o + .015, (.30, .42, .36), .8, 'ft') for o in (.3, -.315)]; [caixa(B, r, k, k + .1, .5, 1.3, -.36, .36, (.05, .05, .05), .1, 'ftced') for k in (1.05, 2.25)]
+            p = W + uh * u + vh * v; yb = _y(m, p); r = Ref(p - vh * 1.7, p + vh * 1.7, yb); B = m.chunks[m.cid(*p)]['mobil']; caixa(B, r, 0, 3.4, -.2, .14, -.55, .55, (.62, .62, .60), .1, 'fcted'); caixa(B, r, 1., 2.4, .14, 1.05, -.3, .3, (.78, .79, .78), .4, 'fted'); caixa(B, r, 1., 2.4, 1.05, 1.9, -.3, .3, (.04, .10, .06), .4, 'fcted'); [caixa(B, r, 1.25, 2.15, 1.3, 1.65, o, o + .015, (.30, .42, .36), .8, 'ft') for o in (.3, -.315)]; _mangueiras(m.chunks[m.cid(*p)]['detalhe'], r)
 def _totem(m):
     p = G((372, 372))[0]; y = _y(m, p); r = Ref(p - uh * .85, p + uh * .85, y); D = m.chunks[m.cid(*p)]['mobil']; caixa(D, r, 0, 1.7, -.3, 6., -.22, .22, VD, .4, 'fcted'); BRC = (.86, .87, .85); a = np.linspace(0, 2 * math.pi, 17)
     for s in (1, -1):
@@ -71,6 +81,9 @@ def _totem(m):
 def _lavagem(m):
     c = LAVA; t, n = (c[1] - c[0]) / math.dist(c[0], c[1]), (c[3] - c[0]) / math.dist(c[3], c[0]); L, Q = math.dist(c[0], c[1]), math.dist(c[0], c[3]); y = max(_y(m, p) for p in c) + .05; r = Ref(c[0], c[1], y); s = 1 if r.n @ n > 0 else -1; D = m.chunks[m.cid(*c.mean(0))]['mobil']; o0, o1 = sorted((0, s * Q))
     caixa(D, r, -.2, L + .2, 3.3, 3.9, o0 - .2, o1 + .2, VD, .4, 'fctbed'); [caixa(D, r, u - .08, u + .08, -.3, 3.3, o0 + .2, o1 - .2, (.70, .72, .70) if 0 < i < 4 else VD, .2, 'fted') for i, u in enumerate(np.linspace(.1, L - .1, 5))]
+    # compartimento dos pneus e jantes: letreiro dos dois lados e pilhas de pneus no compartimento ao lado
+    for o, k in ((o0 - .2, -1), (o1 + .2, 1)): _placa(m, *r.p(L / 2 + 2, 3.6, o + .05 * k), r.n * k, 3.7, .46, 'PNEUS E JANTES', [round(x ** 2.2, 4) for x in VD], (.93, .93, .91))
+    for u, o, k in ((12.75, .8, 5), (12.75, 1.55, 4), (12.75, 2.3, 5), (12.75, 3.05, 3), (15.4, 1., 4), (15.4, 1.8, 5)): q = r.p(u, 0, o0 + o); [tubo(D, q[0], q[2], y + .23 * i, y + .23 * i + .21, .33 - .015 * (i % 2), (.045, .045, .05), .1, 14) for i in range(k)]
 def exteriores(m, CHAO):
     if not feito(m): return
     m.OCUPADO += [LOTE, BAIXO, HELAR]; _cobertura(m); _totem(m); _lavagem(m); livre = lambda p, d=.4: not shapely.union_all([r.g.buffer(r.w / 2 + d) for r in m.roads if r.g.distance(Point(p)) < 12]).contains(Point(p))

@@ -5,14 +5,14 @@ const DIA := Vector2(7, 20); const NOITE := Vector2(21, 5)
 const LITRO := 1.75; const REPARAR := 1800.0; const REBOQUE := 40; const REBOQUE_KM := 10.0; const FIADO := 10.0; const LITROS_KM := 1.0      # euros por chamada e por km; litros que se metem mesmo sem dinheiro
 var p; var rede := Rede.new(); var dia := 1; var dinheiro := 500; var medalhas := {}; var feitos := 0; var vitorias := 0; var recordes := {}
 var lista: Array = []; var servicos: Array = []; var ativo := {}; var etapa := 0; var resta := 0.0; var destino := Vector3.INF; var destino_nome := ""; var rota := PackedVector3Array(); var t_rota := 0.0; var dano0 := 0.0
-var prova := Provas.new(); var missoes := Missoes.new(); var eventos := Eventos.new(); var feixes: Array[MeshInstance3D] = []; var mat := {}; var resultado := {}; var brusco := 0.0
+var prova := Provas.new(); var missoes := Missoes.new(); var eventos := Eventos.new(); var entregas := Entregas.new(); var tele := Telemovel.new(); var feixes: Array[MeshInstance3D] = []; var mat := {}; var resultado := {}; var brusco := 0.0
 var provas: Array:
 	get: return prova.lista
 var fase: String:
 	get: return prova.fase
 
 func preparar(principal) -> void:
-	p = principal; rede.preparar(p.mundo.estradas, p.mundo.grelha_estr); add_child(prova); _servicos(); prova.preparar(p, self); eventos.preparar(p, self); add_child(missoes); missoes.preparar(p, self); novo_dia(); missoes.novo_dia()
+	p = principal; rede.preparar(p.mundo.estradas, p.mundo.grelha_estr); add_child(prova); _servicos(); prova.preparar(p, self); eventos.preparar(p, self); add_child(missoes); missoes.preparar(p, self); add_child(entregas); entregas.preparar(p, self); novo_dia(); missoes.novo_dia(); p.hud.add_child(tele); tele.preparar(p, self)
 	for i in 24: var m := MeshInstance3D.new(); var c := CylinderMesh.new(); c.top_radius = 3.2; c.bottom_radius = 3.2; c.height = 14; c.cap_top = false; c.cap_bottom = false; c.radial_segments = 24; m.mesh = c; m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; m.visible = false; add_child(m); feixes.append(m)
 func de_dia() -> bool: return p.hora >= DIA.x and p.hora < DIA.y
 func de_noite() -> bool: return p.hora >= NOITE.x or p.hora < NOITE.y
@@ -38,6 +38,7 @@ func _lugar(q: Vector3) -> String:
 		if k < m: m = k; n = l.n
 	return "Rua em " + n
 func novo_dia() -> void:
+	entregas.novo_dia()
 	var r := RandomNumberGenerator.new(); r.seed = 7919 * dia + 13; lista = []; var pt: Array = p.mundo.info.pontos; var mor: Array = p.mundo.info.moradas; var loc: Array = p.mundo.info.localidades.filter(func(l): return p.mundo.na_zona(l.x, l.z, 60)); var pi := pt.filter(func(q): return p.mundo.na_zona(q.x, q.z, 60))
 	var tipos := [["encomenda", ["mercado", "farmacia"]], ["refeicao", ["restaurante", "cafe", "padaria"]], ["taxi", []], ["peca", ["oficina"]]]
 	for n in 10:
@@ -93,6 +94,7 @@ func dist_rota() -> float: return Rede.comprimento(rota)
 func perto() -> Dictionary:
 	var c: Vector3 = p.carro.global_position
 	if missoes.perseguicao.ativa(): return {}
+	var ac: Dictionary = p.achados.aqui(c) if ativo.is_empty() else {}; if ac.size(): return ac
 	var sv := {}; var ds := Locais.RAIO      # a oficina, o stand, a garagem ou as bombas onde o carro esta
 	for m in servicos + missoes.garagens: var d: float = m.paragens[0].p.distance_to(c); if d < ds: ds = d; sv = m
 	if p.carro.comb > 0: for m in marcas(): var d: float = m.paragens[0].p.distance_to(c); if d < 9 and (sv.is_empty() or d < ds): return m
@@ -117,6 +119,7 @@ var _bp := {}
 var divida := 0      # reboque e gasolina fiados: metade de cada pagamento seguinte abate
 func _pagar_ou_fiar(x: int) -> void: var a := mini(x, dinheiro); dinheiro -= a; divida += x - a
 func _servico(m: Dictionary) -> void:
+	if m.t == "achado": p.achados.levar(m.id); return
 	if m.t == "oficina" and not m.f.has("faz"):
 		if reparar(): p.som.toque("passagem", .9); p.gravar()
 	elif m.t in ["garagem", "stand", "oficina"]: p.abrir_local(m)
@@ -131,6 +134,8 @@ func reparar() -> bool:
 	var pr := preco_servico("oficina")
 	if pr > dinheiro: aviso.emit("Falta dinheiro para a reparação"); return false
 	dinheiro -= pr; p.carro.reparar(); aviso.emit("Carro reparado"); return true
+## se a tecla F tem agora alguma coisa a fazer nos trabalhos e servicos
+func ha_que_aceitar() -> bool: var m := perto(); return resultado.size() > 0 or m.size() > 0 and (ativo.is_empty() or m.has("preco"))
 func aceitar() -> void:
 	if resultado.size(): resultado = {}; return
 	var m := perto()
@@ -150,8 +155,9 @@ func gasta(m: Dictionary) -> float: return m.dist / 1000.0 * LITROS_KM * float(p
 func desistir() -> void:
 	if ativo.is_empty(): return
 	if ativo.t == "fuga": missoes.perseguicao.parar()
+	if ativo.t == "dealer": entregas.desistiu()
 	_limpar(); aviso.emit("Desististe")
-func _limpar() -> void: prova.limpar(); missoes.limpar(); ativo = {}; limpar_destino(); p.carro.freeze = p.parado()
+func _limpar() -> void: prova.limpar(); missoes.limpar(); entregas.limpar(); ativo = {}; limpar_destino(); p.carro.freeze = p.parado()
 var _res := 2
 ## avisa uma vez quando entra na reserva e outra quando acaba
 func _reserva() -> void:
@@ -163,8 +169,8 @@ func passo(dt: float) -> void:
 	if destino != Vector3.INF and fase == "" and t_rota < 0:
 		t_rota = 1.5; _gps()
 		if ativo.is_empty() and p.carro.global_position.distance_to(destino) < 9: limpar_destino(); aviso.emit("Chegaste ao destino")
-	prova.passo(dt); missoes.passo(dt)
-	if ativo.size() and not ativo.t in Provas.TIPOS and not ativo.t in Missoes.TIPOS: _passo_trabalho(dt)
+	prova.passo(dt); missoes.passo(dt); entregas.passo(dt)
+	if ativo.size() and not ativo.t in Provas.TIPOS and not ativo.t in Missoes.TIPOS and ativo.t != "dealer": _passo_trabalho(dt)
 	_feixes()
 func _passo_trabalho(dt: float) -> void:
 	resta -= dt; if ativo.t == "taxi" and p.carro.acel_g.length() > .75: brusco += dt
@@ -223,9 +229,10 @@ func _feixes() -> void:
 		if i < l.size(): feixes[i].global_position = l[i][0] + Vector3(0, 6.5, 0); feixes[i].scale = Vector3(l[i][2], 1, l[i][2]); feixes[i].material_override = _mat(l[i][1])
 
 # ------------------------------------------------------------------ gravacao
-func guardar() -> Dictionary: return {dia = dia, dinheiro = dinheiro, divida = divida, feitos = feitos, vitorias = vitorias, recordes = recordes, medalhas = medalhas, restantes = lista.map(func(m): return m.id), missoes = missoes.guardar(), eventos = eventos.guardar(), multas = p.policia.guardar()}
+func guardar() -> Dictionary: return {dia = dia, dinheiro = dinheiro, divida = divida, feitos = feitos, vitorias = vitorias, recordes = recordes, medalhas = medalhas, restantes = lista.map(func(m): return m.id), missoes = missoes.guardar(), eventos = eventos.guardar(), multas = p.policia.guardar(), dealer = entregas.guardar(), telemovel = tele.guardar()}
 ## 'v' e a versao do jogo gravado: ate a 2 o dinheiro valia dez vezes menos
 func ler(j: Dictionary, v := 3) -> void:
 	_limpar(); missoes.arrumar(); resultado = {}; dia = int(j.get("dia", 1)); dinheiro = int(j.get("dinheiro", 500 if v > 2 else 50)) * (1 if v > 2 else 10); divida = maxi(0, int(j.get("divida", 0))); feitos = int(j.get("feitos", 0)); vitorias = int(j.get("vitorias", 0)); recordes = j.get("recordes", {}); medalhas = j.get("medalhas", {}); novo_dia()
 	missoes.ler(j.get("missoes", {})); eventos.ler(j.get("eventos", {})); p.policia.ler(j.get("multas", {}))
 	if j.has("restantes"): lista = lista.filter(func(m): return m.id in j.restantes)
+	tele.ler(j.get("telemovel", {})); entregas.ler(j.get("dealer", {}))      # por fim: pode por uma entrega em curso

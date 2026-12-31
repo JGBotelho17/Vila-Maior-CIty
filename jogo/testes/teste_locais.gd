@@ -5,7 +5,7 @@ func correr(teste, op) -> void:
 	t = teste; p = t.principal; tr = p.trab; p.jogar(); p.transito.ligar(false)
 	if op.size() and op[0] == "procura": await _procura(op.slice(1)); return
 	if op.size() and op[0] == "imagens": await foto_de(Array(op).slice(1)); return
-	for k in (["lista", "bombas", "oficinas", "stands", "pinturas", "clandestinas"] if op.is_empty() else Array(op)): print("-- ", k); await call(k)
+	for k in (["lista", "bombas", "oficinas", "stands", "pinturas", "clandestinas", "marzido"] if op.is_empty() else Array(op)): print("-- ", k); await call(k)
 ## a que distancia do alcatrao mais proximo fica o ponto (negativo = em cima dele)
 func _da_rua(q: Vector3) -> float:
 	var m: Mundo = p.mundo; var c := Vector2i(floori(q.x / 64.0), floori(q.z / 64.0)); var v := Vector2(q.x, q.z); var r := 99.0
@@ -77,20 +77,20 @@ func _botao(tx: String) -> Button:
 func _textos() -> String: return " | ".join(PackedStringArray(p.menus.coluna.find_children("*", "Button", true, false).map(func(x): return x.text.replace("\n", " "))))
 ## todos os lugares: livres, planos, fora do alcatrao, com caminho ate a rua, e longe das partidas das provas
 func lista() -> void:
-	var do_mapa: Array = p.mundo.info.get("locais_jogo", []).map(func(x): return x.id)      # nestes a entrada nao e a direito: quem a conduz e o teste 'sitios 20' a '25'
+	var do_mapa: Array = p.mundo.info.get("locais_jogo", []).map(func(x): return x.id)      # nestes a entrada nao e a direito: quem a conduz e o teste 'sitios 20' a '26'
 	for m in tr.servicos + tr.missoes.garagens:
-		var q: Vector3 = m.paragens[0].p; await _pronto(q); casa = false; alpendre = m.t == "posto"; var v := avaliar(q.x, q.z, m.r); var tocam := _toca(Transform3D(Basis(Vector3.UP, m.r), q + Vector3(0, 1.3, 0)), Vector3(2.4, 1.7, 5.0)); t.ok("%s: livre e com entrada" % m.id, v.size() > 0 or porque == 9 and m.id in do_mapa, v if v.size() else "regra %d, desnivel %.2f, a %.1f m do alcatrao, toca %s" % [porque, _plano(q, Basis(Vector3.UP, m.r)), _da_rua(q), tocam.map(func(x): return x.collider.get_class())])
+		var q: Vector3 = m.paragens[0].p; await _pronto(q); casa = false; alpendre = m.t == "posto" or m.id == "of_giao"; var v := avaliar(q.x, q.z, m.r); var tocam := _toca(Transform3D(Basis(Vector3.UP, m.r), q + Vector3(0, 1.3, 0)), Vector3(2.4, 1.7, 5.0)); t.ok("%s: livre e com entrada" % m.id, v.size() > 0 or porque == 9 and m.id in do_mapa, v if v.size() else "regra %d, desnivel %.2f, a %.1f m do alcatrao, toca %s" % [porque, _plano(q, Basis(Vector3.UP, m.r)), _da_rua(q), tocam.map(func(x): return x.collider.get_class())])
 		var e: Array = (tr.provas + tr.missoes.lista).filter(func(x): return x.paragens[0].p.distance_to(q) < 15).map(func(x): return x.titulo); t.ok("%s: sem partidas em cima" % m.id, e.is_empty(), e)
 		await _ir(q, m.r); t.ok("%s: o carro fica parado e direito" % m.id, p.carro.linear_velocity.length() < .4 and p.carro.global_transform.basis.y.y > .97 and p.carro.global_position.distance_to(q) < 1.5, "%.2f m/s, %.2f m" % [p.carro.linear_velocity.length(), p.carro.global_position.distance_to(q)])
 	var ids := []; for s in Locais.STANDS: ids.append_array(s.carros)
-	t.ok("cada carro vende-se num so stand", Garagem.CARROS.all(func(c): return ids.count(c.id) == (0 if c.id == Garagem.INICIAL else 1)) and ids.size() == Garagem.CARROS.size() - 1)
+	t.ok("cada carro vende-se num so stand", Garagem.CARROS.all(func(c): return ids.count(c.id) == (0 if c.id in [Garagem.INICIAL, Garagem.MOTA, "xf17"] else 1)) and ids.size() == Garagem.CARROS.size() - 3)
 	var fz := []; for o in Locais.OFICINAS: fz.append_array(o.get("faz", []))
-	t.ok("cada servico numa so oficina", ["motor", "travoes", "suspensao", "pneus", "jantes", "pintura", "pecas", "vidros", "centralina", "nitro", "detetor"].all(func(k): return fz.count(k) == 1) and fz.size() == 11)
+	t.ok("pneus e jantes so em Giao, tudo o resto em duas oficinas", ["motor", "travoes", "suspensao", "pneus", "jantes", "pintura", "pecas", "vidros", "centralina", "nitro", "detetor"].all(func(k): return fz.count(k) == (1 if k in ["pneus", "jantes"] else 2)) and fz.size() == 20)
 func bombas() -> void:
 	var c: Carro = p.carro; tr.dinheiro = 500; tr.divida = 0
 	for m in tr.servicos.filter(func(x): return x.t == "posto"):
 		await _ir(m.paragens[0].p, m.r); c = p.carro; c.comb = 20; var d := tr.dinheiro; tr.aceitar(); t.ok("abastece em " + m.titulo, c.comb > c.d.deposito - .1 and tr.dinheiro < d, "%d €" % (d - tr.dinheiro)); tr.dinheiro = 500
-	var po: Dictionary = tr.servicos.filter(func(x): return x.id == "po_vm")[0]; var e: Dictionary = p.mundo.estrada_proxima(po.paragens[0].p + Vector3(40, 0, 60), 60); await _ir(e.p); c.comb = 20; t.ok("na estrada nao ha gasolina", tr.perto().get("t") != "posto")
+	var po: Dictionary = tr.servicos.filter(func(x): return x.id == "po_giao")[0]; var e: Dictionary = p.mundo.estrada_proxima(po.paragens[0].p + Vector3(40, 0, 60), 60); await _ir(e.p); c.comb = 20; t.ok("na estrada nao ha gasolina", tr.perto().get("t") != "posto")
 	c.comb = c.d.deposito * .16; tr._res = 2; tr.passo(.01); t.ok("sem aviso acima da reserva", tr._res == 2); c.comb = c.d.deposito * .1; tr.passo(.01); t.ok("avisa na reserva", tr._res == 1 and p.aviso.text.contains("reserva"), p.aviso.text)
 	c.comb = 0; tr.passo(.01); t.ok("avisa quando acaba", p.aviso.text.contains("Ficaste sem gasolina")); var m := tr.perto(); t.ok("oferece o reboque", m.get("reboque", false) and m.preco >= 40, "%s, %d €, %.0f m" % [m.bomba.titulo, m.preco, m.dist]); var d0 := tr.dinheiro; await tr.aceitar(); await _salto(); t.ok("reboque leva as bombas e cobra", p.carro.global_position.distance_to(m.bomba.paragens[0].p) < 3 and tr.dinheiro == d0 - m.preco and p.jogando, p.aviso.text); tr.aceitar(); t.ok("e depois abastece", p.carro.comb > p.carro.d.deposito - .1)
 	tr.dinheiro = 7; await _ir(e.p); p.carro.comb = 0; m = tr.perto(); await tr.aceitar(); await _salto(); var dv := tr.divida; t.ok("sem dinheiro fica fiado, com 10 litros", tr.dinheiro == 0 and p.carro.comb >= 9.99 and dv == m.preco + ceili(10 * Trabalhos.LITRO) - 7, "deve %d €" % dv)
@@ -102,7 +102,7 @@ func _salto() -> void:
 	await t.passos(60)
 func oficinas() -> void:
 	tr.dinheiro = 90000; p.gar.xp = 99999; p.gar.meus = {vale = p.gar._novo(), clio = p.gar._novo()}; p.gar.atual = "vale"; p.atualizar_carro(); p.pausa(); t.ok("a garagem saiu do menu de pausa", _botao("Garagem") == null and not _textos().contains("epósito"), _textos()); p.jogar()
-	var tem := {of_vm = ["Azul Atlântico"], of_larvao = ["Centralina", "Nitro", "Detetor", "Vidros"], of_fonte = ["Peças", "Jantes"], of_fornos = ["Motor", "Travões", "Suspensão"]}; var todos := ["Travões", "Suspensão", "Motor", "Azul Atlântico", "Nitro", "Centralina", "Jantes"]
+	var tem := {of_vm = ["Azul Atlântico"], of_lobao = ["Azul Atlântico", "Peças"], of_larvao = ["Centralina", "Nitro", "Detetor", "Vidros"], of_fonte = ["Motor", "Travões", "Suspensão", "Centralina", "Nitro", "Detetor", "Peças"], of_giao = ["Pneus", "Jantes"], of_fornos = ["Motor", "Travões", "Suspensão"]}; var todos := ["Travões", "Suspensão", "Motor", "Azul Atlântico", "Nitro", "Centralina", "Jantes"]
 	for m in tr.servicos.filter(func(x): return x.t == "oficina" and x.f.has("faz")):
 		await _ir(m.paragens[0].p, m.r); p.carro.dano = .1; tr.aceitar(); await t.passos(2); var tx := _textos(); t.ok("%s faz o que diz" % m.titulo, p.menus.montra() and tem[m.id].all(func(k): return tx.contains(k)) and not todos.any(func(k): return tx.contains(k) and not k in tem[m.id]), tx); var d := tr.dinheiro; var b := _botao("Reparar danos"); if b: b.pressed.emit()
 		t.ok("e repara a pagar", p.carro.dano == 0 and tr.dinheiro < d and _botao("Reparar danos") == null, "%d €" % (d - tr.dinheiro)); p.menus.voltar(); t.ok("sair volta ao jogo", p.jogando)
@@ -135,7 +135,7 @@ func clandestinas() -> void:
 	var d0 := Garagem.dados("vale"); var d3 := Garagem.dados("vale", {centralina = 3}); var r0 := Garagem.resumo(d0); var r3 := Garagem.resumo(d3); t.ok("a centralina da forca e gasta mais", r3.cv > r0.cv * 1.12 and d3.gasta > 1.3, "%.0f para %.0f cv" % [r0.cv, r3.cv])
 func stands() -> void:
 	tr.dinheiro = 90000; p.gar.xp = 99999; p.gar.meus = {vale = p.gar._novo(), clio = p.gar._novo()}; p.gar.garagens = []; p.gar.base = 3; p.gar.atual = "vale"; p.atualizar_carro()
-	var ca: Dictionary = tr.missoes.garagens[0]; await _ir(ca.paragens[0].p, ca.r); var c: Carro = p.carro; c.comb = c.d.deposito * .5; c.dano = .2; tr.aceitar(); await t.passos(2); t.ok("garagem inicial aberta a todos, so com os meus carros", p.menus.montra() and _botao("A 180") != null and _botao("Clio") != null and _botao("Punto") == null, _textos())
+	var ca: Dictionary = tr.missoes.garagens[0]; await _ir(ca.paragens[0].p, ca.r); var c: Carro = p.carro; c.comb = c.d.deposito * .5; c.dano = .2; tr.aceitar(); await t.passos(2); t.ok("garagem inicial aberta a todos, so com os meus carros", p.menus.montra() and _botao("Mercedes A180") != null and _botao("Clio") != null and _botao("Punto") == null, _textos())
 	p.menus._ver_carro("clio"); await t.passos(5); t.ok("troca de carro, cada um com o seu deposito e danos", p.gar.atual == "clio" and p.carro.dano == 0 and p.carro.comb > p.carro.d.deposito * .99); p.menus._ver_carro("vale"); await t.passos(5); t.ok("e volta como estava", absf(p.carro.comb / p.carro.d.deposito - .5) < .01 and absf(p.carro.dano - .2) < .001); p.menus.voltar()
 	var ids := []
 	for m in tr.servicos.filter(func(x): return x.t == "stand"):
@@ -171,3 +171,44 @@ func preparados() -> void:
 		for i in 4: await t.get_tree().process_frame
 		var b: Array = t._prep(); print("   preparou ", range(5).map(func(i): return b[i] - a[i])); maus += b[3] - a[3]
 	t.ok("garagens e bombas sem nada por preparar", maus == 0, maus)
+## Casa 37 da Rua do Marzido: entra pelo portao, desce a rampa, da a volta no patio e volta a subir, com o carro mais baixo, com um carro normal e com a mota. Sem bater, sem raspar por baixo e sem solavancos
+const M37_O := Vector2(-1792.4, -701.04); const M37_A := Vector2(.5628, -.8266); const M37_F := Vector2(-.8266, -.5628)
+func _m37(f: float, a: float) -> Vector3: var q := M37_O + M37_F * f + M37_A * a; return Vector3(q.x, p.mundo.altura(q.x, q.y), q.y)
+func _folga_baixo() -> float:      # distancia do fundo da carrocaria ao chao, em pontos entre as rodas e nas pontas
+	var c: Carro = p.carro; var r := 9.0; var y := 9.0; var l := 0.0
+	for q in c.d.caixas: y = minf(y, float(q[1]) - float(q[4]) / 2); l = maxf(l, absf(float(q[2])) + float(q[5]) / 2)
+	for x in ([-.12, 0.0, .12] if c.mota else [-.7, 0.0, .7]): for k in 9: var w: Vector3 = c.global_transform * Vector3(x, y, lerpf(-l, l, k / 8.0)); r = minf(r, w.y - p.mundo.altura(w.x, w.z))
+	return r
+func _segue37(pts: Array, v: float, fim: float) -> bool:
+	var c: Carro = p.carro; var r := PackedVector3Array(); for q in pts: r.append(_m37(q[0], q[1]))
+	var prc := CarroIA.medir(r, 1.0, PackedFloat32Array([v]), 2.0); var s := 0.0; var n := 0
+	while s < prc.acum[-1] - fim and n < 3600: s = t._piloto(c, prc, s, 1.0); await _passo37(); n += 1
+	c.alvo_acel = 0; c.alvo_trav = 1
+	for i in 120: await _passo37()
+	return n < 3600
+var m37 := {}
+func _passo37() -> void:
+	await t.passos(1); m37.folga = minf(m37.folga, _folga_baixo()); m37.salto = maxf(m37.salto, absf(p.carro.acel_g.y)); m37.toca += int(p.carro.get_colliding_bodies().size() > 0)
+func marzido() -> void:
+	var baixo := ""; var menor := 9.0
+	for i in Garagem.CARROS.size():       # o mais baixo de todos, com a suspensao no maximo
+		var id: String = Garagem.CARROS[i].id; p.gar.meus[id] = p.gar.meus.get(id, p.gar.meus[p.gar.atual].duplicate(true)); p.gar.meus[id].suspensao = 3; p.gar.atual = id; p._trocar_carro(); await _ir(_m37(24, 9), atan2(-M37_A.x, -M37_A.y)); var g := _folga_baixo()
+		if g < menor: menor = g; baixo = id
+	print("   mais baixo: ", baixo, " %.3f m" % menor)
+	for id in [baixo, "serie1", "ktm"]:
+		p.gar.atual = id; p._trocar_carro(); var c: Carro = p.carro; c.auto = true; await _pronto(_m37(2, 1.5)); await _ir(_m37(-1.5, 1.45), atan2(-M37_F.x, -M37_F.y)); c.dano = 0; m37 = {folga = 9.0, salto = 0.0, toca = 0}
+		t.olha = 2.5; var desce := await _segue37([[-1.5, 1.45], [6, 1.45], [12, 1.4], [18, 1.4], [21.5, 1.7], [23.4, 3.6], [24.2, 7], [24.3, 11], [24.3, 14]], 3.0, .6); t.ok("marzido, " + id + ": desce a rampa ate ao patio", desce, _onde37())
+		# inversao de marcha: em frente a virar para a casa e para tras a virar para o outro lado, ate apontar para a rampa
+		var man := 0; var alvo := Vector3(-M37_A.x, 0, -M37_A.y); c.auto = false
+		while man < 8 and -c.global_basis.z.dot(alvo) < .93:
+			var fr := man % 2 == 0; c.mudar(1 if fr else -1); c.alvo_trav = 0; var n := 0; var preso := 0
+			while n < 1200 and preso < 40 and -c.global_basis.z.dot(alvo) < .93:
+				var o := _onde37(); var nariz := c.global_position + c.global_basis * Vector3(0, 0, -2.5 if fr else 2.5); var q := Vector2(nariz.x, nariz.z) - M37_O
+				if q.dot(M37_F) < 18.9 or q.dot(M37_F) > 26.0 or q.dot(M37_A) > 20.2 or o.y < 1: break
+				c.guiar(1 if fr else -1, 1 / 120.0, false); c.alvo_acel = clampf((1.3 - absf(c.vel)) * .6, 0, .5); await _passo37(); n += 1; preso = preso + 1 if n > 120 and absf(c.vel) < .05 else 0
+			c.alvo_acel = 0; c.alvo_trav = 1; man += 1
+			for i in 100: await _passo37()
+		t.ok("marzido, " + id + ": da a volta no patio", -c.global_basis.z.dot(alvo) >= .93, "%d manobras, em %s" % [man, _onde37()]); c.mudar(1); c.auto = true; c.alvo_trav = 0; await t.passos(60)
+		var o := _onde37(); var sobe := await _segue37([[o.x, o.y], [lerpf(o.x, 23.5, .5), lerpf(o.y, 5.5, .5)], [23.4, 5.0], [21.6, 2.4], [18.5, 1.45], [10, 1.4], [2, 1.45], [-3.5, 1.45]], 3.5, 1.5); t.ok("marzido, " + id + ": volta a subir ate a rua", sobe, _onde37())
+		t.ok("marzido, " + id + ": sem bater nem raspar", c.dano == 0 and m37.folga > .02 and m37.salto < 1.2 and m37.toca == 0, "dano %.3f, folga por baixo %.3f m, vertical max %.2f g, %d passos encostado" % [c.dano, m37.folga, m37.salto, m37.toca]); t.olha = 5.0
+func _onde37() -> Vector2: var q := Vector2(p.carro.global_position.x, p.carro.global_position.z) - M37_O; return Vector2(snappedf(q.dot(M37_F), .1), snappedf(q.dot(M37_A), .1))

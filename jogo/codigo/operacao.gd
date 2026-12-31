@@ -11,7 +11,7 @@ func preparar(principal) -> void:
 	agente = Agente.new(); add_child(agente); agente.preparar(p.esplanada)
 	som = AudioStreamPlayer3D.new(); som.stream = load("res://sons/sirene.wav"); som.unit_size = 11; som.max_distance = 420; som.volume_db = -9; add_child(som); pneus = AudioStreamPlayer3D.new(); pneus.stream = Som.laco("chiar_tras"); pneus.unit_size = 9; pneus.max_distance = 200; pneus.volume_db = -3; add_child(pneus)
 	for i in 2:
-		var f: GPUParticles3D = p.efeitos.fumo[0].duplicate(); f.process_material = p.efeitos.fumo[0].process_material.duplicate(); f.process_material.color = Color(.025, .025, .028, .95); f.process_material.scale_max = 2.0; f.amount = 70; f.lifetime = 2.4; f.emitting = false; add_child(f); fumo.append(f)
+		var f: GPUParticles3D = p.efeitos.fumo[0].duplicate(); f.process_material = p.efeitos.fumo[0].process_material.duplicate(); f.process_material.color = Color(.025, .025, .028, .95); f.process_material.scale_min = 1.5; f.process_material.scale_max = 3.2; f.process_material.gravity = Vector3(0, 1.5, 0); f.process_material.initial_velocity_max = 2.6; f.amount = 130; f.lifetime = 2.6; f.emitting = false; add_child(f); fumo.append(f)
 func armar() -> void: if agente and estado == "": estado = "espera"; falta = randf_range(ESPERA.x, ESPERA.y)
 func ativa() -> bool: return not estado in ["", "espera"]
 func filma() -> bool: return estado in CENA and not _livre
@@ -54,8 +54,9 @@ func _aparece() -> void:
 	if o.is_empty(): falta = 3; return
 	p.transito.ligar(false); q = Perseguicao.Patrulha.new(); add_child(q); q.preparar(p, 1.7); q.nascer(o.p, p.carro.global_position); _por_dedo(); som.play(); rasto.clear(); perto = 0; parado = 0; _livre = false; _avisou = false; _muda("segue"); diz("GNR! Encoste a viatura, faça favor!", "Altifalante")
 func _por_dedo() -> void:
-	dedo = Node3D.new(); q.casca.add_child(dedo); dedo.visible = false; dedo.position = Vector3(-.885, .98, -.15); var a := MeshInstance3D.new(); a.mesh = Agente.malha_dedo(); a.material_override = p.esplanada._cor; dedo.add_child(a); a.basis = Basis(Vector3.BACK, PI + .32) * Basis(Vector3.UP, PI)
-	var b := MeshInstance3D.new(); b.mesh = agente.malha_braco(); b.material_override = p.esplanada._cor; b.position = Vector3(.285, 0, 0); b.basis = Basis(Vector3.BACK, -PI / 2); dedo.add_child(b)
+	dedo = Node3D.new(); q.casca.add_child(dedo); dedo.visible = false; dedo.position = Vector3(-1.02, 1.0, .10); dedo.scale = Vector3.ONE * 2.5;      # exagerado, para se ver de tras
+	var a := MeshInstance3D.new(); a.mesh = Agente.malha_dedo(); a.material_override = p.esplanada._cor; dedo.add_child(a); a.basis = Basis(Vector3.BACK, PI + .62) * Basis(Vector3.UP, PI)
+	var b := MeshInstance3D.new(); b.mesh = agente.malha_braco(); b.material_override = p.esplanada._cor; b.position = Vector3(.22, 0, 0); b.basis = Basis(Vector3.BACK, -PI / 2); dedo.add_child(b)
 func _e_segue(dt: float, _c: Carro, v: float, d: float) -> void:
 	q.passo(dt, [q], t)
 	if rasto.is_empty() or rasto[-1].distance_to(q.global_position) > .6: rasto.append(q.global_position); if rasto.size() > 200: rasto.remove_at(0)
@@ -85,10 +86,12 @@ func _frente(dt: float) -> void:
 		q.seguir(m); q.s = 0; q.projetar(q.global_position); return
 func _e_goza(dt: float, c: Carro, v: float, d: float) -> void:
 	_frente(dt); var frente := -q.eixo(c.global_position).y; q.ac = 10; q.tr = 9
-	if frente > -5 and d < 30: if _dedo_t == 0: diz("Olha, vai mas é…", "Agente da GNR"); _dedo_t += dt
-	if _dedo_t < 5.5: q.lado = -1.5; q.alvo_v = maxf(v + clampf((8.5 - frente) * 1.1, -5, 13), 2.5)
+	if frente > -5 and d < 30 and _dedo_t < 5.5:
+		if _dedo_t == 0: diz("Olha, vai mas é…")
+		_dedo_t += dt
+	if _dedo_t < 5.5: q.lado = -2.3; q.alvo_v = maxf(v + clampf((7.0 - frente) * 1.1, -5, 13), 2.5)
 	else: q.lado = .6; q.alvo_v = maxf(v + 16, 30)
-	q.alvo_v = minf(q.alvo_v, q.limite() * 1.4 + 2); dedo.rotation.x = .10 * sin(t * 9); dedo.position.y = .98 + .05 * absf(sin(t * 6))
+	q.alvo_v = minf(q.alvo_v, q.limite() * 1.4 + 2); dedo.rotation.x = .10 * sin(t * 9); dedo.position.y = 1.0 + .05 * absf(sin(t * 6))
 	if _dedo_t > 5.5 and (d > 130 or _dedo_t > 15) or t > 45: acabar()
 	elif _dedo_t > 5.5: _dedo_t += dt
 
@@ -127,7 +130,10 @@ func _queima(sim: bool, risca := true) -> void:
 ## ponto do caminho por onde veio, a x metros para tras
 func _atras(x: float) -> Vector3:
 	var a := q.global_position if rasto.is_empty() else rasto[-1]; var i := rasto.size() - 2
-	while i >= 0: var l := a.distance_to(rasto[i]); if l >= x: return a.lerp(rasto[i], x / maxf(l, .01)); x -= l; a = rasto[i]; i -= 1
+	while i >= 0:
+		var l := a.distance_to(rasto[i])
+		if l >= x: return a.lerp(rasto[i], x / maxf(l, .01))
+		x -= l; a = rasto[i]; i -= 1
 	var z := q.global_transform.basis.z; var r := a + z * x; r.y = p.mundo.altura(r.x, r.z) + a.y - p.mundo.altura(a.x, a.z); return r
 func _e_recua(dt: float, _c: Carro, _v: float, _d: float) -> void:
 	var x0 := 15.0 * smoothstep(.7, 3.2, t - dt); var x := 15.0 * smoothstep(.7, 3.2, t); q.v = -14.0 if t < 3.0 else 0.0; _queima(t < 3.3)
@@ -145,7 +151,7 @@ func camara(dt: float) -> void:
 	var g: Transform3D = p.carro.get_global_transform_interpolated(); var a := agente.global_position; var sitio := g * Vector3(-3.5, 1.45, -2.5); var alvo := a + Vector3.UP * 1.12
 	match estado:
 		"sai", "volta": sitio = g * Vector3(-3.7, 1.75, -4.0); alvo = a + Vector3.UP * .95
-		"mostra": alvo = a + Vector3.UP * 1.38
+		"mostra": sitio = g * Vector3(1.5, 1.85, -3.1); alvo = a + Vector3.UP * 1.45      # por cima do capo, para o palhaco ficar de frente
 		"recua": sitio = g * Vector3(-3.0, 1.8, -4.2); alvo = q.global_position + Vector3.UP * .5
 	var h := get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(alvo, sitio, 2)); if h: sitio = alvo.lerp(h.position, .88)
 	sitio.y = maxf(sitio.y, p.mundo.altura(sitio.x, sitio.z) + .5); var k := 1 - exp(-dt * 3.2); _cam = _cam.lerp(sitio, k); _olha = _olha.lerp(alvo, 1 - exp(-dt * 5)); p.cam.global_position = _cam; if _cam.distance_to(_olha) > .2: p.cam.look_at(_olha)

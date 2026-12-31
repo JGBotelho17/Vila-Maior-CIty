@@ -19,7 +19,7 @@ def dados(m):
     return d
 def anexos(m, bld):
     """Telhados vistos na fotografia que ainda nao tinham edificio."""
-    T = STRtree([b[0] for b in bld]); est = fidelidade.Partido(m, shapely.union_all([r.g.buffer(r.w / 2 + .4) for r in m.roads if r.g.length > .1])); L = shapely.union_all([m.locais.limpo(False), m.equipamentos.limpo()]); LC = m.locais.centro.limpo(); novos = []; fora = 0; FEITAS = ('talho', 'social', 'pre', 'palheira', 'papillon', 'escola', *m.locais.centro.bairros.bar75.NOMES, *m.locais.centro.bairros.quinta.NOMES, *m.locais.centro.bairros.capelas.NOMES, *[n for q in m.locais.centro.bairros.OUTROS for n in q.NOMES])
+    T = STRtree([b[0] for b in bld]); est = fidelidade.Partido(m, shapely.union_all([r.g.buffer(r.w / 2 + .4) for r in [*m.roads, *m.cortes.TIRADAS] if r.g.length > .1])); L = shapely.union_all([m.locais.limpo(False), m.equipamentos.limpo()]); LC = m.locais.centro.limpo(); novos = []; fora = 0; FEITAS = ('talho', 'social', 'pre', 'palheira', 'papillon', 'escola', *m.locais.centro.bairros.bar75.NOMES, *m.locais.centro.bairros.quinta.NOMES, *m.locais.centro.bairros.capelas.NOMES, *[n for q in m.locais.centro.bairros.OUTROS for n in q.NOMES])
     for q in dados(m)['anexos']:
         g = shapely.geometry.polygon.orient(Polygon(q['r']), -1)
         if g.is_valid and not est.perto(g).intersects(g) and not any(bld[i][1].get('local') not in FEITAS for i in T.query(g.buffer(-.3), predicate='intersects')) and not g.intersects(L) and not any(o[0].intersects(g) for o in novos):

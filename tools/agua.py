@@ -13,7 +13,7 @@ def procura(m):
     CORPOS.clear()
     for g in m.polys(shapely.union_all([a.buffer(2, join_style=2) for a in q]).buffer(-2, join_style=2)) if q else []:
         h = m.H[m.na_grelha(g)]
-        if len(h) > 20: CORPOS.append((g, float(np.percentile(h, 25))))
+        if len(h) > 20: CORPOS.append((m.locais.centro.bairros.ribeirinha.mais_agua(m, m.locais.centro.bairros.porto_carvoeiro.sem_agua(m, g)) if m.locais.ativo(m) else g, float(np.percentile(h, 25))))
     m.STATS['agua_ha'] = round(sum(g.intersection(m.AREA).area for g, _ in CORPOS) / 1e4, 1); m.STATS['agua_niveis'] = [round(n, 1) for _, n in CORPOS]
 def relevo(m):
     """Cava o leito e levanta as margens que ficavam abaixo da agua. As estradas em terra nao se mexem."""
@@ -27,7 +27,7 @@ def superficie(m):
         for i, j, q in m.tiles(g):
             for p in m.polys(q):
                 v, t = m.tri2d(p)
-                if len(t): m.chunks[m.cid(i * 128 - m.HALF + 64, j * 128 - m.HALF + 64)]['agua'].add(np.c_[v[:, 0], np.full(len(v), y), v[:, 1]], (0, 1, 0), v, 0, (1, 1, 1, 1), m.up(v, t))
+                if len(t): m.chunks[m.cid(i * 128 + m.X0 + 64, j * 128 + m.Z0 + 64)]['agua'].add(np.c_[v[:, 0], np.full(len(v), y), v[:, 1]], (0, 1, 0), v, 0, (1, 1, 1, 1), m.up(v, t))
         m.OCUPADO.append(g)
 def pinta(dr, q, cor):
     for g, _ in CORPOS:

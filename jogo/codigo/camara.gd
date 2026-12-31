@@ -29,11 +29,13 @@ func passo(dt: float) -> void:
 	for r in c.rodas: solta += .25 * float(r.toca and Carro.SUP[r.sup][2] > .004)
 	_terra = lerpf(_terra, solta, 1 - exp(-dt * 5)); var terra := _terra
 	var am := ab * (_abalo * _abalo * .16 + smoothstep(30.0, 75.0, sp) * .005 + terra * minf(sp / 20, 1) * .012); var tr := Vector3(sin(_t * 37.0) + sin(_t * 23.3), sin(_t * 41.0 + 1.7) + sin(_t * 29.1), 0) * am * .5
+	if c.mota and modo >= 2: b = c.mota.vista(b)
 	if modo < 2: _exterior(dt, c, t, tras, sp, g, ab, tr)
 	else:
 		var o := c.v3("olhos", Vector3(-.36, 1.17, .16)) if modo == 2 else c.v3("capo", Vector3(0, 1.13, -.72))
 		if modo == 2: _in = _in.lerp(Vector3(-g.x * .024, -g.y * .010, -g.z * .030).limit_length(.06) * ab, 1 - exp(-dt * 6)); o += _in
-		_olha = lerpf(_olha, (-c.direc * .16 + clampf(c.beta, -.5, .5) * -.45) * minf(sp / 8, 1), 1 - exp(-dt * 4)); global_transform = Transform3D(b * Basis(Vector3.UP, orb.x + tras + (_olha if tras == 0.0 else 0.0)) * Basis(Vector3.RIGHT, orb.y - .035), t * (o + tr * .35)); fov = p.d.fov + 4 + _abre * .5
+		if modo == 2 and c.mota: o += c.mota.desvio * .45      # a cabeca vai com o corpo, mas menos do que por fora, para nao enjoar
+		_olha = lerpf(_olha, (-c.direc * .16 + clampf(c.beta, -.5, .5) * -.45) * minf(sp / 8, 1), 1 - exp(-dt * 4)); global_transform = Transform3D(b * Basis(Vector3.UP, orb.x + tras + (_olha if tras == 0.0 else 0.0)) * Basis(Vector3.RIGHT, orb.y - float(c.d.get("olhar", .035))), t * (o + tr * .35)); fov = p.d.fov + 4 + _abre * .5
 	_seco = false
 
 func _exterior(dt: float, c: Carro, t: Transform3D, tras: float, sp: float, g: Vector3, ab: float, tr: Vector3) -> void:
@@ -43,6 +45,6 @@ func _exterior(dt: float, c: Carro, t: Transform3D, tras: float, sp: float, g: V
 	if _seco: _rumo = alvo; _w = 0; _y = chao; _vy = 0; _livre = 9; _recuo = 0
 	alvo = _rumo + wrapf(alvo - _rumo, -PI, PI); var q := mola(_rumo, _w, alvo, lerpf(5.0, 8.5, minf(sp / 25, 1)), dt); _rumo = q.x; _w = q.y; q = mola(_y, _vy, chao, 13.0, dt); _y = q.x; _vy = q.y; _y = clampf(_y, chao - .35, chao + .35)
 	_recuo = lerpf(_recuo, clampf(-g.z * .55, -.45, .55) * ab, 1 - exp(-dt * 3)); _olha = lerpf(_olha, clampf(-c.angular_velocity.y * .55, -.7, .7) * minf(sp / 10, 1), 1 - exp(-dt * 3.5)); _rola = lerpf(_rola, clampf(g.x * .012, -.014, .014) * ab, 1 - exp(-dt * 3))
-	var an := _rumo + orb.x + tras; var dq := Vector3(-sin(an), 0, -cos(an)); var ld := dq.cross(Vector3.UP); var foco := Vector3(t.origin.x, _y + 1.02, t.origin.z); var ds: float = DIST[modo] * perto + sp * .010 + _recuo; var el := .13 - orb.y; var dir := (-dq * cos(el) + Vector3.UP * (sin(el) + .22 / ds)).normalized()
+	var an := _rumo + orb.x + tras; var dq := Vector3(-sin(an), 0, -cos(an)); var ld := dq.cross(Vector3.UP); var foco := Vector3(t.origin.x, _y + 1.02, t.origin.z); var ds: float = DIST[modo] * perto * float(c.d.get("camara", 1.0)) + sp * .010 + _recuo; var el := .13 - orb.y; var dir := (-dq * cos(el) + Vector3.UP * (sin(el) + .22 / ds)).normalized()
 	var h := get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(foco, foco + dir * (ds + .3), 2)); var ate: float = maxf(foco.distance_to(h.position) - .3, .9) if h else ds; _livre = ate if ate < _livre else minf(move_toward(_livre, ate, dt * 4), ate); ds = minf(ds, _livre)
 	var pos := foco + dir * ds; pos.y = maxf(pos.y, p.mundo.altura(pos.x, pos.z) + .35); global_position = pos; var mira := foco + dq * 1.6 + Vector3(0, .12, 0) + ld * (_olha if tras == 0.0 else 0.0); look_at(mira); rotate_object_local(Vector3.BACK, _rola); translate_object_local(tr); fov = p.d.fov + _abre

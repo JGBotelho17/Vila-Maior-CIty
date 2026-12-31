@@ -9,10 +9,10 @@ func por_local(m: Dictionary) -> void:
 	aba = abas[0]; ver_cor = -1; tipo_p = 0
 var p; var pag: Dictionary = {}; var inicio := true; var atual := "raiz"; var coluna: VBoxContainer; var sub: Label; var antes := ""; var conversa := ""      # pagina aberta por uma missao: ao sair volta-se ao jogo
 
-var lado: FichaCarro; var creditos_l: Label
+var lado: FichaCarro; var estado: FichaPausa; var creditos_l: Label
 func preparar(principal) -> void:
-	p = principal; theme = Tema.criar(); set_anchors_and_offsets_preset(PRESET_FULL_RECT); var g := GradientTexture2D.new(); g.gradient = Gradient.new(); g.gradient.colors = PackedColorArray([Color(.02, .028, .036, .93), Color(.02, .028, .036, .80), Color(.02, .028, .036, 0)]); g.gradient.offsets = PackedFloat32Array([0, .30, .62]); fundo = TextureRect.new(); fundo.texture = g; fundo.set_anchors_and_offsets_preset(PRESET_FULL_RECT); fundo.stretch_mode = TextureRect.STRETCH_SCALE; fundo.expand_mode = TextureRect.EXPAND_IGNORE_SIZE; add_child(fundo); escuro = ColorRect.new(); escuro.color = Color(.02, .028, .036, .62); escuro.set_anchors_and_offsets_preset(PRESET_FULL_RECT); add_child(escuro)
-	lado = FichaCarro.new(); lado.set_anchors_and_offsets_preset(PRESET_FULL_RECT); add_child(lado)
+	p = principal; theme = Tema.criar(); set_anchors_and_offsets_preset(PRESET_FULL_RECT); var g := GradientTexture2D.new(); g.gradient = Gradient.new(); g.gradient.colors = PackedColorArray([Color(Tema.NOITE, .95), Color(.16, .05, .20, .80), Color(.42, .10, .30, 0)]); g.gradient.offsets = PackedFloat32Array([0, .30, .62]); fundo = TextureRect.new(); fundo.texture = g; fundo.set_anchors_and_offsets_preset(PRESET_FULL_RECT); fundo.stretch_mode = TextureRect.STRETCH_SCALE; fundo.expand_mode = TextureRect.EXPAND_IGNORE_SIZE; add_child(fundo); escuro = ColorRect.new(); escuro.color = Color(Tema.NOITE, .68); escuro.set_anchors_and_offsets_preset(PRESET_FULL_RECT); add_child(escuro)
+	lado = FichaCarro.new(); lado.set_anchors_and_offsets_preset(PRESET_FULL_RECT); add_child(lado); estado = FichaPausa.new(); estado.p = p; estado.set_anchors_and_offsets_preset(PRESET_FULL_RECT); add_child(estado)
 	coluna = VBoxContainer.new(); coluna.position = Vector2(96, 64); coluna.custom_minimum_size.x = 540; coluna.add_theme_constant_override("separation", 10); add_child(coluna); get_window().title = "Vila Maior City"
 	creditos_l = Tema.rot("Mapa © colaboradores do OpenStreetMap · Autores e licenças em Créditos", 13, false, Color(.85, .88, .9, .8)); creditos_l.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT; add_child(creditos_l); creditos_l.set_anchors_preset(PRESET_BOTTOM_WIDE); creditos_l.offset_left = 700; creditos_l.offset_right = -20; creditos_l.offset_top = -34; creditos_l.offset_bottom = -12
 var fundo: TextureRect; var escuro: ColorRect      # escuro: so nas paginas largas, de muito texto
@@ -21,10 +21,10 @@ func preparar_pausa() -> void: inicio = false; conversa = ""; mostrar("raiz")
 ## o menu desliza enquanto aparece (a: 0 a 1)
 func entrar(a: float) -> void: coluna.position.x = 96 - 44 * (1 - a) * (1 - a)
 func mostrar(q: String) -> void:
-	atual = q; lado.visible = q == "garagem"; creditos_l.visible = q == "raiz"; escuro.visible = q in ["def", "controlos", "creditos"]
+	atual = q; lado.visible = q == "garagem"; estado.por(q); creditos_l.visible = q == "raiz"; escuro.visible = q in ["def", "controlos", "creditos"]
 	for c in coluna.get_children(): coluna.remove_child(c); c.queue_free()
-	var raiz := q == "raiz"; coluna.add_child(Tema.rot("Vila Maior City" if raiz else TITULOS[q], 78 if raiz else 44, true)); coluna.add_child(Tema.rot(("Santa Maria da Feira" if inicio else "Em pausa") if raiz else {novo = "Escolhe o espaço onde este jogo vai ficar guardado", carregar = "Escolhe o jogo que queres continuar", guardar = "Escolhe o espaço onde queres guardar", def = "As mudanças ficam logo guardadas", controlos = "Teclado e rato", creditos = "Quem fez as peças que este jogo usa", encontro = "Tens " + Trabalhos.eur(p.trab.dinheiro), mario = "Tens " + Trabalhos.eur(p.trab.dinheiro)}.get(q, ""), 20, false, Tema.SUAVE)); var e := Control.new(); e.custom_minimum_size.y = 34 if raiz else 12; coluna.add_child(e)
-	e.draw.connect(func(): e.draw_rect(Rect2(0, 6, 64, 4), Tema.REALCE)); call("_" + q)
+	var raiz := q == "raiz"; coluna.add_child(Tema.titulo("VILA MAIOR CITY" if raiz else TITULOS[q], 76 if raiz else 46)); coluna.add_child(Tema.rot(("Santa Maria da Feira" if inicio else "Em pausa") if raiz else {novo = "Escolhe o espaço onde este jogo vai ficar guardado", carregar = "Escolhe o jogo que queres continuar", guardar = "Escolhe o espaço onde queres guardar", def = "As mudanças ficam logo guardadas", controlos = "Teclado e rato", creditos = "Quem fez as peças que este jogo usa", encontro = "Tens " + Trabalhos.eur(p.trab.dinheiro), mario = "Tens " + Trabalhos.eur(p.trab.dinheiro)}.get(q, ""), 20, false, Tema.SUAVE)); var e := Control.new(); e.custom_minimum_size.y = 34 if raiz else 12; coluna.add_child(e)
+	call("_" + q)
 	var bs := coluna.find_children("*", "Button", true, false).filter(func(c): return not c.disabled); var um := bs.filter(func(c): return c.toggle_mode and c.button_pressed); if um.is_empty(): um = bs.filter(func(c): return c is Cartao and c.escolhido)      # o foco comeca no separador aberto, se houver
 	if bs.size(): (um[0] if um.size() else bs[0]).grab_focus()
 const TITULOS := {novo = "Novo jogo", carregar = "Carregar jogo", guardar = "Guardar jogo", def = "Definições", garagem = "Garagem", controlos = "Controlos", creditos = "Créditos", encontro = "Encontro no Hollywood", mario = "Mário das Casas"}
@@ -37,7 +37,6 @@ func voltar() -> bool:
 func _bt(t: String, f: Callable, s := 23) -> Button: var b := Button.new(); b.text = t; b.alignment = HORIZONTAL_ALIGNMENT_LEFT; b.add_theme_font_size_override("font_size", s); b.pressed.connect(f); coluna.add_child(b); return b
 func _ct(pai: Control, n: String, s: String, e: String, f: Callable, alt := 0.0) -> Cartao:
 	var b := Cartao.new(n, s, e, alt); b.pressed.connect(f); pai.add_child(b)
-	if atual == "raiz": b.tam = 25
 	return b
 func _voltar() -> void: var b := _bt("Voltar", voltar, 20); b.size_flags_horizontal = SIZE_SHRINK_BEGIN; b.custom_minimum_size.x = 180; b.alignment = HORIZONTAL_ALIGNMENT_CENTER
 
@@ -45,13 +44,13 @@ func _raiz() -> void:
 	if inicio:
 		var ult := -1; var quando := 0
 		for i in ESPACOS: var j := p.ler_espaco(i + 1) as Dictionary; if j.size() and int(j.get("quando", 1)) > quando: quando = int(j.get("quando", 1)); ult = i + 1
-		if ult > 0: _ct(coluna, "Continuar", _resumo(p.ler_espaco(ult)), "", func(): p.carregar(ult), 96).destaque()
-		var n := _ct(coluna, "Novo jogo", "", "", func(): mostrar("novo"), 60); if ult < 0: n.destaque()
-		_ct(coluna, "Carregar jogo", "", "", func(): mostrar("carregar"), 60).disabled = ult < 0
-	else: _ct(coluna, "Continuar", "Voltar à estrada", "Esc", p.jogar, 96).destaque(); _ct(coluna, "Mapa", "", "M", func(): p.abrir_mapa(true), 60); _ct(coluna, "Guardar jogo", "", "", func(): mostrar("guardar"), 60); _ct(coluna, "Carregar jogo", "", "", func(): mostrar("carregar"), 60)
-	_ct(coluna, "Definições", "", "", func(): mostrar("def"), 60); _ct(coluna, "Controlos", "", "", func(): mostrar("controlos"), 60); _ct(coluna, "Créditos", "", "", func(): mostrar("creditos"), 60)
-	if not inicio: _ct(coluna, "Menu inicial", "", "", func(): p.gravar(); p.para_inicio(), 60)
-	_ct(coluna, "Sair para o Windows", "", "", func(): p.gravar(); get_tree().quit(), 60)
+		if ult > 0: _ct(coluna, "Continuar", _resumo(p.ler_espaco(ult)), "", func(): p.carregar(ult), 88).linha("continuar")
+		_ct(coluna, "Novo jogo", "", "", func(): mostrar("novo"), 62).linha("novo")
+		_ct(coluna, "Carregar jogo", "", "", func(): mostrar("carregar"), 62).linha("carregar").disabled = ult < 0
+	else: _ct(coluna, "Continuar", "Voltar à estrada", "", p.jogar, 88).linha("continuar"); _ct(coluna, "Mapa", "", "", func(): p.abrir_mapa(true), 62).linha("mapa"); _ct(coluna, "Guardar jogo", "", "", func(): mostrar("guardar"), 62).linha("guardar"); _ct(coluna, "Carregar jogo", "", "", func(): mostrar("carregar"), 62).linha("carregar")
+	_ct(coluna, "Definições", "", "", func(): mostrar("def"), 62).linha("def"); _ct(coluna, "Controlos", "", "", func(): mostrar("controlos"), 62).linha("controlos"); _ct(coluna, "Créditos", "", "", func(): mostrar("creditos"), 62).linha("creditos")
+	if not inicio: _ct(coluna, "Menu inicial", "", "", func(): p.gravar(); p.para_inicio(), 62).linha("inicio")
+	_ct(coluna, "Sair para o Windows", "", "", func(): p.gravar(); get_tree().quit(), 62).linha("sair")
 func _texto(t: String, s := 19, c := Color(.95, .97, .98)) -> void: var l := Tema.rot(t, s, false, c); l.autowrap_mode = TextServer.AUTOWRAP_WORD; l.custom_minimum_size.x = 540; coluna.add_child(l)
 ## donos dos carros parados no Hollywood: escolhe-se a aposta e carrega-se em quem se quer desafiar
 var aposta := 0; var modo := -1      # modo escolhido; -1 e o da noite
@@ -105,7 +104,7 @@ func _guardar() -> void:
 func _controlos() -> void:
 	var h := HBoxContainer.new(); h.add_theme_constant_override("separation", 56); coluna.add_child(h)
 	for gr in [[["Ao volante", [["W A S D ou setas", "Conduzir"], ["Espaço", "Travão de mão, para iniciar o drift"], ["W + S parado", "Queimar pneu; larga o S para arrancar"], ["E e Q", "Subir e descer mudança"], ["G", "Caixa automática ou manual"], ["K", "Ligar e desligar o controlo de tração"], ["N", "Nitro, se o tiveres montado"], ["R", "Repor o carro na estrada"]]], ["Ver em volta", [["C", "Mudar de câmara"], ["V ou rato", "Olhar para trás ou em redor"]]]],
-		[["O carro", [["L", "Luzes"], [", e .", "Piscas"], ["H", "Quatro piscas"], ["B", "Buzina"], ["I", "Ligar e desligar o motor"]]], ["O jogo", [["F", "Aceitar, abastecer, entrar ou sair do carro no Jardim Bar"], ["M", "Mapa"], ["Esc", "Pausa"], ["T", "Avançar uma hora"], ["F3", "Mostrar o desempenho"], ["F5", "Gravação rápida"]]]]]:
+		[["O carro", [["L", "Luzes"], [", e .", "Piscas"], ["H", "Quatro piscas"], ["B", "Buzina"], ["I", "Ligar e desligar o motor"], ["P", "Abrir e fechar a capota (Honda S2000)"], ["F", "Deitar fumo preto (Golf IV)"]]], ["O jogo", [["F", "Aceitar, abastecer, entrar ou sair do carro no Jardim Bar"], ["M", "Mapa"], ["Esc", "Pausa"], ["T", "Avançar uma hora"], ["F3", "Mostrar o desempenho"], ["F5", "Gravação rápida"]]]]]:
 		var v := VBoxContainer.new(); v.add_theme_constant_override("separation", 7); h.add_child(v)
 		for x in gr:
 			v.add_child(Tema.rot(x[0], 20, true, Tema.REALCE))
@@ -113,13 +112,13 @@ func _controlos() -> void:
 				var l := HBoxContainer.new(); l.add_theme_constant_override("separation", 16); v.add_child(l); var cx := PanelContainer.new(); cx.custom_minimum_size.x = 176; cx.add_theme_stylebox_override("panel", _tecla()); var t := Tema.rot(k[0], 16, true); t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; cx.add_child(t); l.add_child(cx); l.add_child(Tema.rot(k[1], 18))
 			var e := Control.new(); e.custom_minimum_size.y = 10; v.add_child(e)
 	_texto("Na caixa automática, o Shift também liga o nitro.", 16, Tema.SUAVE); _voltar()
-static func _tecla() -> StyleBoxFlat: var b := Tema.caixa(Color(1, 1, 1, .10), 7, 5); b.border_color = Color(1, 1, 1, .22); b.border_width_bottom = 3; return b
+static func _tecla() -> StyleBoxFlat: var b := Tema.caixa(Color(.86, .74, 1, .13), 4, 5); b.border_color = Color(1, 1, 1, .22); b.border_width_bottom = 3; return b
 
 ## quem fez o que: obrigatorio pelas licencas CC BY e ODbL. O inventario completo esta em docs/LICENCAS.md
 const CREDITOS := [
 	["Mapa", "© colaboradores do OpenStreetMap (ODbL) · Overture Maps · Microsoft ML Buildings (ODbL) · OpenAddresses e INE (CC BY 4.0) · ESA WorldCover (CC BY 4.0) · Copernicus DEM GLO-30, © DLR e Airbus, fornecido pela União Europeia e pela ESA · Ortofotos 2021 da Direção-Geral do Território, usadas só para medir. Mapa recortado, alisado e completado para o jogo; os dados continuam sob ODbL (openstreetmap.org/copyright)."],
-	["Carros", "A 180 e A 45: Lexyc16 (CC BY-NC 4.0) · Leon: BloxBloger (CC BY-NC 4.0) · Skyline R34: Blue3D (CC BY 4.0) · Delta: TARANTULA (CC BY 4.0) · M2: Manuel Contento (CC BY 4.0) · S2000: mc010699 (CC BY 4.0) · Mini: cenobyte (CC BY 4.0) · Polo: a partir do modelo de Starchy (CC BY-NC 4.0) · Estrela: “Car Concept”, Khronos e Unity Fan (CC BY 4.0). Modelos do Sketchfab e do Khronos glTF Sample Assets, todos alterados para o jogo. Os outros carros foram feitos de raiz para o jogo."],
-	["Sons", "Motor V8: Nate Lee, “2008 BMW M3 E92 S65 Exhaust Sound Recordings”, archive.org (CC BY 4.0), alterado · Pneus: SSE Library, USC e Sunset Editorial (CC0) · Embates: Kenney e outros (CC0) · Arranque e travão de mão: OpenGameArt (CC0) · Pássaros, grilos e vento: felix.blume, Freesound (CC0). Os outros sons foram gerados para o jogo."],
+	["Carros", "A180, A45 e Supra: Lexyc16 (CC BY-NC 4.0) · Leon: BloxBloger (CC BY-NC 4.0) · Skyline R34: Blue3D (CC BY 4.0) · Moto KTM: Motocross 3D (CC BY 4.0) · Delta: TARANTULA (CC BY 4.0) · M2: Manuel Contento (CC BY 4.0) · S2000: mc010699 (CC BY 4.0) · Mini: cenobyte (CC BY 4.0) · Polo: a partir do modelo de Starchy (CC BY-NC 4.0). Modelos do Sketchfab, todos alterados para o jogo. Os outros carros foram feitos de raiz para o jogo."],
+	["Sons", "Motor do Golf IV: gravado para o jogo no carro verdadeiro · Pneus: SSE Library, USC e Sunset Editorial (CC0) · Embates: Kenney e outros (CC0) · Arranque e travão de mão: OpenGameArt (CC0) · Pássaros, grilos e vento: felix.blume, Freesound (CC0). Os outros sons foram gerados para o jogo."],
 	["Plantas, texturas e letra", "Poly Haven e ambientCG (CC0) · Letra dos ecrãs: Barlow, The Barlow Project Authors (SIL OFL 1.1) · Letra das placas: Liberation Sans (SIL OFL 1.1)."],
 	["Motor do jogo", "Godot Engine 4.8, © Juan Linietsky, Ariel Manzur e colaboradores do Godot (licença MIT, godotengine.org/license)."],
 	["Nota", "Este jogo não é comercial: não pode ser vendido nem usado para ganhar dinheiro. As marcas pertencem aos seus donos, que não têm ligação ao projeto."]]
@@ -132,7 +131,7 @@ func _creditos() -> void:
 var aba_d := "graficos"
 const ABAS_D := [["graficos", "Gráficos"], ["conducao", "Condução"], ["som", "Som"]]
 func _linha(t: String, ex: String, c: Control) -> void:
-	var cx := PanelContainer.new(); cx.add_theme_stylebox_override("panel", Tema.caixa(Color(1, 1, 1, .05), 8, 10)); cx.custom_minimum_size.x = 1080; coluna.add_child(cx); var h := HBoxContainer.new(); h.add_theme_constant_override("separation", 24); cx.add_child(h); var v := VBoxContainer.new(); v.add_theme_constant_override("separation", 0); v.size_flags_horizontal = SIZE_EXPAND_FILL; v.alignment = BoxContainer.ALIGNMENT_CENTER; h.add_child(v)
+	var cx := PanelContainer.new(); cx.add_theme_stylebox_override("panel", Tema.caixa(Color(.80, .66, 1, .075), 4, 10)); cx.custom_minimum_size.x = 1080; coluna.add_child(cx); var h := HBoxContainer.new(); h.add_theme_constant_override("separation", 24); cx.add_child(h); var v := VBoxContainer.new(); v.add_theme_constant_override("separation", 0); v.size_flags_horizontal = SIZE_EXPAND_FILL; v.alignment = BoxContainer.ALIGNMENT_CENTER; h.add_child(v)
 	v.add_child(Tema.rot(t, 20, true)); var l := Tema.rot(ex, 16, false, Tema.SUAVE); l.autowrap_mode = TextServer.AUTOWRAP_WORD; v.add_child(l); c.size_flags_vertical = SIZE_SHRINK_CENTER; h.add_child(c)
 func _botoes(t: String, ex: String, its: Array, qual: int, f: Callable) -> void:
 	var h := HBoxContainer.new(); h.add_theme_constant_override("separation", 6); var g := ButtonGroup.new()
@@ -151,15 +150,16 @@ func _def() -> void:
 	var pc := func(x): return "%d%%" % roundi(x * 100)
 	match aba_d:
 		"graficos":
-			_escolha("Qualidade", "Sombras, reflexos, erva e distância a que se vê. Mais alta pede mais à placa gráfica.", "qualidade", ["Baixa", "Média", "Alta", "Ultra"])
+			_escolha("Qualidade", "Sombras, reflexos, erva e distância a que se vê. Cada nível tira FPS; a Ultra é só para placas muito fortes.", "qualidade", ["Baixa", "Média", "Alta", "Ultra"])
 			_escolha("Fluidez com FSR 2", "Desenha a imagem mais pequena e aumenta-a. O jogo fica mais fluido e um pouco menos nítido.", "escala", ["Desligado", "Qualidade", "Rápido"])
 			_liga("Ajuste automático", "Baixa a qualidade sozinho quando o jogo fica lento. Desliga-se quando escolhes tu a qualidade.", "ajuste")
 			_liga("Sincronizar com o ecrã (VSync)", "Evita cortes na imagem quando a câmara roda depressa.", "vsync")
+			_liga("Ritmo certo", "Em ecrãs rápidos limita os FPS a metade ou a um terço do ecrã, para a imagem andar sempre ao mesmo passo.", "ritmo")
 			_regua("Campo de visão", "Mais alto mostra mais estrada dos lados e dá mais sensação de velocidade.", "fov", 45.0, 90.0, 1.0, func(x): return "%d°" % int(x))
-			_regua("Movimento da câmara", "Quanto a câmara abana e se inclina com o carro. A zero fica quieta.", "abano", 0.0, 1.5, .1, pc)
 			_regua("Sensibilidade da câmara", "Quanto a câmara roda quando mexes o rato. Não muda nada no comando.", "rato", .2, 3.0, .1, pc)
 			if OS.has_feature("windows") or p.teste != null: _botoes("DirectX 12", "A forma mais segura de usar a placa gráfica. Desligado usa o Vulkan, que já fez a imagem parar. Muda quando reabrires o jogo.", ["Desligado", "Ligado"], int(CaixaNegra.tem_dx12()), func(i): p.dizer("Fecha e abre o jogo para mudar" if CaixaNegra.usar_dx12(i == 1) else "Não consegui gravar na pasta do jogo"))
 		"conducao":
+			_regua("Movimento da câmara", "Quanto a câmara abana e se inclina com o carro. A zero fica quieta.", "abano", 0.0, 1.5, .1, pc)
 			_escolha("Ajudas à condução", "Completas seguram o carro. Desportivas deixam derrapar e amparam. Desligadas, é tudo contigo.", "ajuda", ["Completas", "Desportivas", "Desligadas"])
 			_liga("Caixa automática", "O carro muda sozinho. Desligada, usas E e Q. Também muda com a tecla G.", "auto")
 			_liga("ABS", "Não deixa as rodas bloquear a travar, para poderes virar ao mesmo tempo.", "abs")
@@ -173,7 +173,11 @@ func _def() -> void:
 			_regua("O teu carro", "Motor, pneus, travões e buzina.", "vol_carro", 0.0, 1.0, .05, pc)
 			_regua("Rua e trânsito", "Os outros carros, os pássaros, o vento e o sino.", "vol_rua", 0.0, 1.0, .05, pc)
 	_voltar()
-func _aba(pai: Control, t: String, sim: bool, f: Callable) -> Button: var b := Button.new(); b.text = t; b.toggle_mode = true; b.button_pressed = sim; b.pressed.connect(f); pai.add_child(b); return b
+## separador: so letras, com um traco por baixo do que esta aberto
+func _aba(pai: Control, t: String, sim: bool, f: Callable) -> Button:
+	var b := Button.new(); for e in [["normal", Color(1, 1, 1, .16), 2], ["hover", Color.WHITE, 2], ["pressed", Tema.REALCE, 4], ["hover_pressed", Tema.REALCE, 4]]: var x := Tema.caixa(Color(.80, .66, 1, .10 if e[2] == 4 else 0.0), 0, 11); x.border_color = e[1]; x.border_width_bottom = e[2]; b.add_theme_stylebox_override(e[0], x)
+	for e in ["font_pressed_color", "font_hover_pressed_color"]: b.add_theme_color_override(e, Color.WHITE)
+	b.add_theme_color_override("font_color", Tema.SUAVE); b.text = t; b.toggle_mode = true; b.button_pressed = sim; b.pressed.connect(f); pai.add_child(b); return b
 
 # ------------------------------------------------------------------ garagem: o carro escolhido aparece ao vivo atras do menu
 var mira := ""      # melhoria apontada: a ficha mostra o que ela muda
@@ -187,14 +191,15 @@ func _garagem() -> void:
 			var rol := ScrollContainer.new(); rol.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED; rol.follow_focus = true; coluna.add_child(rol); var lis := VBoxContainer.new(); lis.size_flags_horizontal = SIZE_EXPAND_FILL; lis.add_theme_constant_override("separation", 8); rol.add_child(lis); var escolhido: Button      # a lista rola: o botao de comprar fica sempre no ecra
 			for c in Garagem.CARROS:
 				var tenho := g.meus.has(c.id)
-				if (not tenho) if aba == "carros" else local.size() and not c.id in local.f.carros: continue
+				if not tenho and c.get("achado", false): continue      # nao esta a venda
+				if (not tenho) if aba == "carros" else local.size() and not c.id in local.f.carros and not (local.f.get("id") == "st_canedo" and c.id in g.fora): continue
 				var r := Garagem.resumo_de(c.id, g.meus.get(c.id, {})); var b := _ct(lis, c.n, "%.0f cv · tração %s" % [r.cv, r.tracao], "em uso" if c.id == antes else "na garagem" if tenho and aba == "carros" else "já é teu" if tenho else _preco(c.preco, c.nivel), func(): _ver_carro(c.id), 70); b.size_flags_horizontal = SIZE_EXPAND_FILL
 				if tenho: b.etq_cor = Tema.REALCE if c.id == antes else FichaCarro.VERDE
 				else: _cor_preco(b, c.preco, c.nivel)
 				if c.id == g.atual: b.escolhido = true; escolhido = b
 			rol.custom_minimum_size = Vector2(540, minf(lis.get_child_count() * 78.0, 620)); _mostrar_escolhido.call_deferred(rol, escolhido)
 			if aba == "carros" and local.size(): _texto("Os carros novos compram-se nos stands. As peças montam-se nas oficinas.", 15, Tema.SUAVE)
-			if not meu: _compra("Comprar por " + Trabalhos.eur(f.preco), func(): _comprar(g.atual), g.pode_carro(f, di))
+			if not meu: _compra("Comprar por " + Trabalhos.eur(f.preco) if f.preco > 0 else "Comprar de graça", func(): _comprar(g.atual), g.pode_carro(f, di))
 		"melhorias":
 			var i := 0
 			for m in Garagem.MELHORIAS:
@@ -242,12 +247,12 @@ func _ficha() -> void:
 		var n := m.duplicate(); n[mira] = int(m[mira]) + 1; var d := Garagem.resumo_de(g.atual, n); var igual := FichaCarro.BARRAS.all(func(b): return FichaCarro._valor(b, r[b[0]]) == FichaCarro._valor(b, d[b[0]])); var no: String = Garagem.MELHORIAS.filter(func(x): return x[0] == mira)[0][1]
 		lado.por(f.n, l, "Com %s no nível %d:" % [no.to_lower(), n[mira]] if not igual else {nitro = "O nitro só dá força enquanto carregas no N, por isso não muda estas barras.", detetor = "O detetor avisa dos radares e não muda o andamento do carro."}.get(mira, "Esta melhoria sente-se nas curvas e nas travagens longas mais do que nestas barras."), r, d)
 	else: lado.por("", "", "", {})      # cor, jantes e pecas so mudam o aspeto: sem ficha, ve-se o carro todo
-func _preco(x: int, niv := 1) -> String: return Trabalhos.eur(x) if p.gar.nivel() >= niv else "nível %d · %s" % [niv, Trabalhos.eur(x)]
+func _preco(x: int, niv := 1) -> String: return "grátis" if x == 0 else Trabalhos.eur(x) if p.gar.nivel() >= niv else "nível %d · %s" % [niv, Trabalhos.eur(x)]
 func _cor_preco(b: Cartao, x: int, niv: int) -> void: b.etq_cor = Tema.SUAVE if p.gar.nivel() < niv else Color(1, .6, .45) if x > p.trab.dinheiro else Color.WHITE
 func _grelha() -> GridContainer: var g := GridContainer.new(); g.columns = 2; g.add_theme_constant_override("h_separation", 8); g.add_theme_constant_override("v_separation", 8); coluna.add_child(g); return g
-## botao laranja de pagar, com o motivo por baixo quando nao da
+## botao cheio de pagar, com o motivo por baixo quando nao da
 func _compra(t: String, f: Callable, pode: bool) -> void: _ct(coluna, t, "", "", f, 58).destaque().disabled = not pode; if p.gar.razao != "" and not pode: coluna.add_child(Tema.rot(p.gar.razao, 16, false, Color(1, .6, .45)))
-## tipos de peca a venda no sitio onde se esta: os vidros so no Larvao, o resto no Alto da Fonte
+## tipos de peca a venda no sitio onde se esta: os vidros no Larvao e na Rua de Caracas, o resto na Rua de Caracas e em Lobao
 func _tipos() -> Array:
 	var faz: Array = local.get("f", {}).get("faz", []); return range(Pecas.TIPOS.size()).filter(func(i): return local.is_empty() or faz.is_empty() or (("vidros" in faz) if Pecas.TIPOS[i].id == "vidros" else "pecas" in faz))
 ## a cor escolhida ve-se logo no carro, mas so fica depois de paga

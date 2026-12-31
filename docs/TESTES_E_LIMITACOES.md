@@ -1,21 +1,144 @@
-# Testes e limitações, versão 0.26 (27/12/2026)
+# Testes e limitações, versão 0.40.1 (31/12/2026)
+## 0.40.1: 0.40 com a pausa no Jardim Bar e as teclas arrumadas
+- Junta o pedido 7 (Jardim Bar) à 0.40. O mapa é o da 0.40.
+- Sair do carro fecha o telemóvel: aberto, prendia as setas e o A do comando, que a pé também se usam.
+- A pé, o condutor e o piloto da moto deixam de se ver sentados. Os avisos mostram o botão do comando quando é ele que está a ser usado; na esplanada, RB anda mais depressa.
+- A tecla F faz sempre uma só coisa, por esta ordem: sair do carro no Jardim Bar (parado, a menos de 30 m), aceitar o que houver, deitar fumo no Golf IV.
+- Teste novo `teclas`: carrega nas teclas e nos botões com eventos iguais aos verdadeiros e confirma que cada um só muda uma coisa, no carro, com o telemóvel aberto, nos resultados e a pé.
+- Por ver: um comando verdadeiro, e o desempenho numa placa gráfica. As missões não foram testadas, a pedido do dono do projeto.
+
+# Versão 0.40 (30/12/2026)
 ## Executado, em Linux, sem placa gráfica
 | Carro | 0-100 km/h | Velocidade aos 45 s | 100-0 com ABS | Lateral |
 |---|---|---|---|---|
-| A 180 W176 | 10,1 s | 186 km/h | 40,6 m | 1,00 g |
+| Mercedes A180 1.5 dCi | 10,6 s | 181 km/h | 40,3 m | 0,96 g |
 | Renault Clio 1.2 16V | 13,2 s | 160 km/h | 41,2 m | 0,95 g |
 | Seat Leon FR 2.0 TDI | 7,7 s | 221 km/h | 39,1 m | 1,03 g |
-| Vale Turbo 4 | 5,6 s | 269 km/h | 37,8 m | 1,05 g |
-| Vale Deriva | 6,0 s | 248 km/h | 38,6 m | 1,01 g |
-| A 45 AMG W176 | 4,9 s | 285 km/h | 36,6 m | 1,09 g |
+| Mercedes A45 AMG | 4,9 s | 285 km/h | 36,6 m | 1,09 g |
 | BMW M2 | 4,8 s | 274 km/h | 35,0 m | 1,07 g |
-| Nissan Skyline GT-R R34 | 5,8 s | 252 km/h | 36,9 m | 1,06 g |
-| Estrela GT | 4,8 s | 295 km/h | 35,0 m | 1,14 g |
+| Nissan Skyline GT-R R34 | 5,43 s | 258 km/h | 36,7 m | 1,03 g |
+| Toyota Supra Mk4 | 5,83 s | 267 km/h | 36,3 m | 1,04 g |
+| Volkswagen Golf IV PD150 | 7,42 s | 222 km/h | 39,3 m | 0,97 g |
+| Volkswagen Golf 3 GT TDI | 9,22 s | 191 km/h | 40,6 m | 0,95 g |
+| Fiat Grande Punto 1.3 Multijet | 12,16 s | 164 km/h | 41,1 m | 0,94 g |
 | Lancia Delta Rali | 5,0 s | 211 km/h | 39,3 m | 0,95 g |
-| Estrela Corsa | 4,3 s | 321 km/h | 31,9 m | 1,23 g |
+| KTM 450 EXC (moto) | 4,2 s | 152 km/h | 33,2 m | deita-se até 46° |
+| Famel XF-17 Super (moto) | não chega lá | 88 km/h | 38,5 m | deita-se até 43° |
+
+## Condutor dentro dos carros (refeito para a 0.40)
+- O condutor passou a ser o piloto da Famel sentado: blusão castanho, calças de ganga e luvas, com um capacete integral de corrida só dele: preto e carbono, com risca vermelha, viseira fumada espelhada, entradas de ar com rede, borrachas e forro. No S2000 de capota aberta vê-se inteiro, por fora.
+- Os braços têm ombro, cotovelo, pulso e dedos: cada mão agarra o aro e vai com ele, larga quando o braço chega ao fim e volta a agarrar, uma de cada vez. A de dentro mete as mudanças. O corpo cede nas curvas e nas travagens, a cabeça vira-se para a curva.
+- O volante estava inclinado ao contrário em todos os carros, com o topo para o condutor. Corrigido.
+- Câmara de dentro: veem-se as mãos, os braços até acima do cotovelo e as pernas, em todos os carros. Nos carros fechados, por fora, não se vê ninguém: os vidros são escuros. No S2000 a câmara olha um pouco mais para baixo, para se verem as mãos.
+- Peso: cerca de 27 000 triângulos (9700 na câmara de dentro, 12 300 no capacete) e quatro imagens: a roupa (1024x1024) e a cor (2048x1024), o relevo e o brilho (1024x512) do capacete; o modelo tem 1,4 MB. Na memória da placa as imagens do capacete ocupam 2,3 MB e a da roupa 0,7 MB (tamanho comprimido, com reduções). Na mesma imagem com e sem ele, no S2000: mais 1,1 % de triângulos e 3 chamadas de desenho por dentro, 2,7 % e 9 chamadas na câmara normal, até 5,4 % com a câmara encostada; 0,06 ms por imagem no processador, medido com a máquina ocupada. Por fora, nos carros fechados, não custa nada.
+- Trânsito e rivais não têm condutor. No Canidio e no S2000 o aro tapa parte dos mostradores.
+- Testado em Linux, sem placa gráfica: `condutor` em 17 carros (157 verificações), `condutor custo`, `capota`, `pecas`, `montagem` (falhou uma vez por tempo com a máquina cheia, passou três vezes sozinho), os rápidos, `visual`, `camara`, `canidio`, `fumo` e `gravacao_036`; imagens da câmara de dentro de todos os carros durante o trabalho e, na versão final, do S2000, Leon, Série 1, Mini e Canidio. Com ecrã e `AQUECE=1`, `condutor preparado`: quando o condutor aparece, a placa não tem de preparar malhas, superfícies nem desenhos; só houve uma afinação a mais, que o Godot faz em segundo plano. **FPS por medir numa placa gráfica, e por experimentar por uma pessoa.**
+
+## Piloto das motas com movimento
+- O piloto deixou de estar sempre na mesma posição: inclina-se para a frente a acelerar e a alta velocidade, segura-se atrás a travar, entra com o corpo e o joelho na curva, põe-se de pé em terra e nos saltos e amortece ao cair. Parado, respira, mexe o peso e olha em volta.
+- Na primeira pessoa a vista acompanha parte desse movimento.
+- Testado em Linux, sem placa gráfica: `mota pista modelo jogo` com as duas motos. **FPS por medir numa placa gráfica.** Mais 2 MB por mota.
+
+## Novo na 0.39: travar e curvar com as motos
+- Travar a fundo a mais de 41 km/h, a direito, levanta a roda de trás (égua): até 29° na KTM a 100 km/h e 24° na Famel a 82. Pousa ao aliviar o travão ou quase a parar, e nunca capota. Em terra, a virar ou devagar não levanta.
+- Com égua, a KTM para dos 100 km/h em 38,7 m; a travar a 85 % não levanta e para em 34,3 m.
+- Travar a meio da curva passou a travar a sério: a moto endireita-se um pouco e abre a trajetória. Deita-se mais depressa devagar e mais pesada a alta velocidade.
+- Com um muro ou um carro à frente e já sem distância para parar, a roda de trás pousa antes de bater.
+- Pancadas contra muros com a KTM: 0 vezes torta em 1585 lançamentos. As falhas que `mota muros` dava de vez em quando em "fica de pe depois de bater" eram do teste, que avaliava a moto ao fim de 2,5 s, às vezes ainda no ar ou a escorregar de um muro. Agora espera que ela pare. A Famel ainda pode ficar presa depois de bater, e "nunca atravessa o chao" pode falhar por poucos centímetros no talude em (60, -215).
+- Testado em Linux, sem placa gráfica: `mota pista mundo jogo` com as duas motos e `mota achado`. **Por experimentar por uma pessoa, com teclado e com comando.**
+
+## Bateria completa da 0.40 (30/12, em Linux, sem placa gráfica, com o mapa da 0.38, que não mudou)
+- 143 testes, com as missões. Passaram 141 à primeira, com o condutor refeito e a correção das paragens.
+- `estadio`: o A180 roça no portão ao sair, como nas anteriores.
+- `missoes fuga`: um condutor automático lento, que nunca para, pode andar mais de 5 minutos sem despistar a GNR nem ser apanhado. Falha quase sempre: na 0.40 em 2 de 2 e, com o código da 0.38 na mesma máquina, também em 2 de 2. Não é novo da 0.40; o que decide o fim das perseguições não mudou desde a 0.28.
+
+## Bateria completa da 0.39 (30/12, em Linux, sem placa gráfica, com o mapa da 0.38, que não mudou)
+- 143 testes, com as missões. Passaram 140 à primeira.
+- `estadio` (A180 roça no portão ao sair) e `missoes dealer_gnr` (o condutor automático não despista a GNR em 8 tentativas) já vinham de trás.
+- `missoes fuga`: uma de quatro perseguições não acabou nos 5 minutos do teste. Repetido, passou.
+- Depois da bateria entrou só uma mudança no teste das motas; `mota mundo` e `mota muros` foram repetidos e passaram.
+- **Por medir numa placa gráfica:** FPS e paragens com o condutor nos carros e o piloto novo das motas.
+
+## Bateria completa da 0.38 (30/12, em Linux, sem placa gráfica, no mapa final)
+- 137 testes diferentes, com as missões. Passaram 134 à primeira. Os 27 que não dependem do mapa correram enquanto ele era gerado; os que mexem com motos foram repetidos depois de juntar o som novo da Famel.
+- `missoes mario`: o jogo estava certo (7 lugares) e o teste contava só uma moto, quando agora há duas. Corrigido o teste e repetido: passa.
+- `estadio`: só com o A180, o piloto automático roça no portão ao sair. Já vinha da 0.37.
+- `missoes dealer_gnr`: o condutor automático não despistou a GNR em 8 tentativas. Já vinha da 0.36; pode ser difícil de mais também para o jogador: **por experimentar por uma pessoa.**
+- `mota mundo xf17` e `mota muros` variam de corrida para corrida: a mota pode ficar presa depois de bater.
+- Peso do mapa, em 22 vistas das ruas mudadas face à 0.37: quase igual, com uma diferença máxima de 2 %. Uma 23.ª, no Fontenário, deu mais 10 %, mas foi tirada logo a seguir a outra ali perto e não serve para comparar. **FPS por medir numa placa gráfica.**
+
+## Resolvido depois da 0.39 de ensaio: encravava em primeiras aberturas
+- Medido no PC do dono do projeto (RTX 4060 portátil, DirectX 12), com o jogo normal e o carro parado: na primeira abertura parava 50 a 200 ms, até cerca de uma vez em cada dois segundos, e deixava de parar ao reabrir. Paragens por primeira abertura, em 3,5 minutos: 0.37 3 (uma corrida); 0.38 19 e 42; 0.39 0, 67, 73, 76 e 83. Ao reabrir, 0 em 6 aberturas.
+- Não é o rádio, o trânsito, as sombras, o FSR, os mostradores, o disco nem a placa. Nas paragens trabalham 8 a 13 fios do motor ao mesmo tempo.
+- **Correção:** `threaded_cull_minimum_instances=65536` em `project.godot`. A procura do que está à vista, em cada imagem, passa a ser feita num só fio em vez de repartida por todos. Primeiras aberturas da 0.39, em 80 s: 0 paragens em 5 com a definição; 2, 4 e 26 em 3 sem ela, alternadas. A mediana ficou igual (8,3 ms).
+- A conduzir 1,1 km com 11 carros de trânsito, no mesmo PC, duas vezes cada: média de 7,0 ms por imagem com e sem a definição; pior imagem 21 e 22 ms com ela, 23 e 25 ms sem ela. Os picos que restam vêm de montar árvores e adereços. Zonas mais pesadas por medir.
+- Versão 0.40 final (56ac1e1), no mesmo PC: 5 primeiras aberturas, nenhuma paragem e pior imagem de 31,5 ms durante a medição. Uma delas com o S2000 aberto e a KTM. A conduzir com trânsito: média de 7,1 ms, pior 28 ms. O menu demora 31 a 38 s na primeira abertura. Trocar de carro não entrou nesta medição; numa corrida em que alguém jogou houve paragens de 70 a 90 ms nas trocas.
+- Não se viu por dentro do motor porque é que os fios se prendem, nem porque só na primeira abertura; a correção apoia-se na comparação. Só foi vista neste PC.
+- Fica o aviso no jogo e no registo se voltarem 8 paragens destas num minuto. A primeira abertura continua a demorar mais de 30 s até ao menu.
+- Para medir outra vez: `tools/medir`.
+
+## Novo na 0.38: ruas pequenas e pormenores
+- **O mapa mudou:** é preciso gerá-lo, e correr o `--import`.
+- Casas, muros, vedações e taludes nas ruas do Marco, Pinhal, Corredoura, Moutais, Doutor Carlos Alberto Almeida, Seara, Relva d'Além, Loural, Fajouco e Redonda, no Travessão do Pinhal e nas travessas de Lobel e do Tojal. Piso de terra na Doutor Carlos Alberto Almeida e na Travessa do Loural de Cima; cubos na Ponte de Carro e na Travessa das Devesas.
+- Palmeiras, placa de boas-vindas a Canedo e escadas do Parque das Capelas (`tools/ruas_pequenas.py`, `dados/medidas/vistas_pequenas.json`).
+- Corrige a nota da 0.37: a entrada da Quinta Dona Aurora já existia, os dois troços de muro em falta no Fontenário são essa entrada, e a casa velha da Rua da Cruz tem mesmo telhado.
+- Visto no Street View e nos vídeos do dono do projeto, só como referência: nenhuma imagem foi copiada nem guardada no repositório. Cada rua foi vista em poucos pontos. Estimado: alturas e o sítio exato de cada muro, talude e palmeira (pode falhar uns metros).
+
+## Novo na 0.38: rádio sem emissoras
+- As 13 emissoras saíram do jogo, porque nenhuma deu autorização escrita. O rádio continua lá: só toca as que cada um juntar em `radios.txt`. Sem nenhuma, a tecla O explica como as juntar.
+- Testado em Linux, sem placa gráfica, com o mapa da 0.37: `radio`, `jogo` e `ecras`. Não precisa de gerar o mapa.
+
+## Novo na 0.38: chapa de matrícula portuguesa
+- Todos os carros com chapa levam a portuguesa, à frente e atrás: faixa azul com as 12 estrelas e o P, fundo branco, moldura preta e pontos entre os grupos (12·AA·34). O telemóvel mostra a mesma antes de guardar. As matrículas já gravadas ficam iguais, só muda o desenho. Não precisa de gerar o mapa, mas precisa do `--import`.
+- Desenhada de raiz (`tools/build_matricula.py`), com a letra Barlow, que é parecida com a verdadeira mas não é a mesma. Os carros do trânsito e da GNR não mudaram.
+- Visto com imagem, em Linux e sem placa gráfica, nos 16 modelos, à frente e atrás, e no telemóvel em 1920x1080 e em 1280x720.
+
+## Novo na 0.38: Famel XF-17 Super
+- Moto nova, desenhada de raiz a partir de fotografias do dono do projeto, que não estão no repositório. Está no cais da Rua da Ribeirinha; chega-se lá, aceita-se e sai-se a conduzi-la. Não se compra nem aparece nos stands. Precisa de `--import`.
+- Testado em Linux, sem placa gráfica: `mota modelo pista mundo jogo` com a Famel e `modelo pista` com a KTM, `mota achado`, `garagem`, `canidio`, `ficha`, `ecras`, `fluxo`, `locais`, `som` (com a Famel), `gravacao_antiga` e `gravacao_036`.
+- `mota muros` varia de corrida para corrida e falha às vezes nas duas motos, e também com a KTM sem estas mudanças: fica uma ou duas vezes presa em 40 pancadas. A Famel ficava mais (9 em quatro corridas); com a ajuda dos pés ficou 4.
+- **Som:** sintetizado e só medido, ninguém o ouviu ainda. A subir 30 % arranca, mas devagar: são 6 cavalos.
+
+## Bateria completa da 0.37 (30/12, em Linux, sem placa gráfica, no mapa final)
+- 129 testes, com as missões: 125 passaram à primeira. Um dos quatro que falharam (`faixas 1 4`) era um erro novo, no Fontenário: corrigido, o mapa foi gerado outra vez e repetiram-se nele os 12 testes que mais dependem do mapa, todos com sucesso. **Os outros não foram repetidos depois dessa correção.**
+- `choques`: nenhuma pancada má em 80, mas o piloto do teste falhou 8 alvos (aceita 7).
+- `estadio`: só com o A180, o piloto automático roça no portão ao sair, a baixa velocidade.
+- `missoes dealer_gnr`: o condutor automático não conseguiu despistar a GNR em 8 tentativas. Contadas 12 fugas em cada versão (`missoes dealer_fugas`), não escapou nenhuma vez nem na 0.36 nem na 0.37. Pode querer dizer que a fuga é difícil de mais também para o jogador: **por experimentar por uma pessoa.**
+- Gravações antigas (`gravacao_036`): um jogo gravado com o código da 0.36, com os quatro carros que saem, abre com o dinheiro, os carros, as melhorias, a matrícula, a gasolina e o sítio certos, e não paga duas vezes.
+- **Só se vê num PC com placa gráfica:** FPS e soluços, DirectX 12 e Vulkan, os sons novos dos motores e o arranque em Windows.
+
+## Novo na 0.37: verde à volta do mapa
+- O preto à volta do mapa, no ecrã do mapa e no mapa pequeno, deu lugar ao relevo, às matas e ao Douro verdadeiros (`tools/volta.py`, `jogo/codigo/volta.gd`). As ruas que saem do mapa apagam-se em 1 km (140 m no mapa pequeno). É só desenho: o GPS e o mundo não o conhecem.
+- **Precisa de `mapa_volta.png` e `volta.json`.** Saem de `build_map.py`; num mapa já feito, basta `python tools/volta.py mapas/vila_maior.json` (meio minuto) e `--import`. Sem eles fica o fundo escuro de antes.
+- Testado em Linux, com o mapa da 0.34: `ecras`, `jogo`, `guia`, `fluxo`, `saltar` e `volta`, e imagens do ecrã do mapa. **Por ver:** com o mapa gerado de novo, numa placa gráfica a sério, e a chamada no fim do `build_map.py`. Memória de vídeo: mais 12,6 MB.
+
+## Novo na 0.37: carros
+- Novos: Golf IV PD150 (200 cv, gasóleo), Golf 3 GT TDI, Grande Punto 1.3 Multijet e Toyota Supra. Saem Vale Turbo 4, Vale Deriva, Estrela GT e Estrela Corsa. São agora 17 carros e uma moto, e os índices CARRO= mudaram: ver `docs/notas/carros.md`.
+- Jogos gravados: Turbo 4 passa a Golf 3 e Estrela GT a Supra, com melhorias e cor, e devolve-se a diferença de preço; Deriva e Corsa são pagos de volta com as melhorias. Testado no `garagem`, com uma gravação simulada.
+- Testes novos: `capota` (S2000, tecla P) e `fumo` (fumo preto do Golf IV).
+- Bateria completa com o mapa 0.34: 105 de 110. `locais`, `canedo` e `lombas` falham igual sem estas mudanças, neste mapa. `montagem` passou do tempo com o computador ocupado; sem estas mudanças e com ele livre passa. `estadio` falha só com o A180: o piloto automático roça ao sair pelo portão, a 11 km/h; passa com o Clio e os dois Golf.
+- Condução nos sete carros mexidos (`fisica visual arranque balanco solta viragem tracao nitro choques`): só falha `choques`, em cinco carros, e o código sem estas mudanças falha igual nesses lugares da lista. No Punto e nos dois Golf não houve pancadas más, mas o piloto do teste falhou 8 ou 9 dos 80 alvos (aceita 7). Com o R34 e o S2000, a 220 km/h e nos dois sítios já conhecidos, o carro batido sobe 3 a 5 m.
+- Missões: `missoes` passa em 60 pontos e falha em um ("primeira garagem ganha"), porque o teste não contava com o lugar da mota. `missoes` dealer_a, dealer_b, dealer_falhar, dealer_gravar, dealer_lista, garagens, matricula e telemovel passam. `dealer_gnr` não foi repetido aqui.
+- Imagens vistas dentro do jogo, desenhadas sem placa gráfica: os quatro carros, o S2000 aberto e o fumo. Não foi medido o ritmo de imagens no PC do dono, e ninguém ouviu os sons novos: foram só medidos.
+
+## Novo na 0.37: ainda encrava ligeiramente
+- Lido no registo da 0.36 do PC do dono do projeto (RTX 4060 portátil, 2560x1440, 240 Hz, VSync desligado): as imagens mais demoradas (30 a 150 ms) ficaram quase todas presas em "desenhar a imagem", também com o carro parado. A espera pelo som já não aparece entre as causas.
+- Na mesma noite a 0.26 andou aos mesmos 130 FPS no mesmo sítio, quando a 0.35 fazia cerca de 165 uma hora antes: nessa altura o PC estava mais lento com qualquer versão. A causa **não está provada**; suspeita: a placa sem folga e dividida com outro programa.
+- O limite de ritmo passa a valer também com o VSync desligado (120 FPS num ecrã de 240 Hz), com a opção "Ritmo certo" nas Definições. O registo passa a dizer a hora de cada paragem acima de 25 ms e quanto dela foi do processador e da placa.
+- 30/12, com o VSync ligado na 0.36: sentiu menos FPS e já não sentiu o jogo a prender. O registo mostra que, nesse dia, a qualidade passou de Baixa para Ultra e depois Alta. No centro: cerca de 130 FPS em Baixa na véspera; mediana de 57 (41 a 92) em Ultra. Em Alta, no campo de Canedo, perto de 80, com o limite.
+- O limite saltava entre 80 e nenhum quando os FPS desciam um pouco. Agora mantém-se e sobe um degrau se a placa tiver folga em 10 s seguidos. A conta está testada; no PC dele não.
+- 30/12, em Média: na Rua do Larvão ficou nos 80 FPS certos. É o limite, não a rua: na Rua da Boavista desceu por momentos a 96, a 0.36 baixou o limite de 120 para 80 e não o voltou a subir. O registo da 0.36 não diz quanto a placa demora, por isso não se sabe se a rua aguenta sempre 120.
+- Agora o limite só desce abaixo de 80 % do que está posto (96 num limite de 120), sobe ao fim de 10 s com folga e, sem ela, experimenta subir ao fim de 60 s; se tiver de descer outra vez, espera o dobro. Testado com os FPS desse registo e com zonas pesadas simuladas (`engasgos`), em Linux e sem placa gráfica. O registo passa a dizer o limite e os ms da placa.
+- Em Ultra e Alta, entrar numa zona nova ainda demora 10 a 35 ms numa imagem ("montar zona" e "arvores"). Causa por apurar: o registo passa a separar árvores ao longe, postes e sombras.
+- "Movimento da câmara" passou para a página da condução, porque a dos gráficos já não cabia no ecrã.
+
+## Novo na 0.37: menus novos
+- Carregamento, menu inicial, pausa, definições, garagem e lojas com cores novas. A pausa mostra hora, rua, dinheiro, nível e estado do carro. O mostrador, o telemóvel e o mapa só mudam da cor laranja para o cor-de-rosa.
+- Testado em Linux, sem placa gráfica, com o mapa da 0.34: `ecras fluxo garagem ficha gravacao_antiga jogo guia pausa radio`, `mota modelo jogo`, `missoes telemovel` e `missoes telemovel_peso`. Passaram.
+- Peso, medido nos menus sem o mundo 3D, antes e depois: +1 a 2 MB de memória da placa e, na pausa, 171 chamadas de desenho em vez de 90. A conduzir os menus estão escondidos. FPS no PC dele por medir.
 
 ## Depois da 0.26: operação stop
-- **Por testar:** compila, mas não tem teste automático nem foi vista com imagem.
+- Teste `operacao`: a abordagem do princípio ao fim e a fuga. Vista com imagem em Windows, numa RTX 3060 Ti. Falta experimentá-la a jogar, de mota e com o comando.
 
 ## Depois da 0.26: finos no Jardim Bar
 - Além do expresso, pede-se um fino (2 €, oito goles) com E. O copo volta à mesa depois de cada gole. Podem estar os dois na mesa, e a senhora recolhe os vazios quando se pede outro.
@@ -40,6 +163,192 @@
 - BMW 118d: traseira refeita (farolins, tampa, para-choques, matrícula e escape) a partir de fotografias da Wikimedia, só vistas. Medidas tiradas a olho.
 - Portagens de Gião e Canedo (A32) e de Sandim (A41): Via Verde sem parar e vias de pagamento com barreira. Real, pela fotografia aérea e pelos dados abertos: sítio, cinco vias, sentidos e tamanho da cobertura. Aproximado: alturas, cores, letreiros, cabinas e preço (1 €). Substitui a decisão antiga de não ter cancelas; em provas e fugas ficam abertas.
 - Testes novos: `autoestradas`, `autoestrada_a_fundo` e `portagens`. Bateria completa com tudo junto, em Linux, sem placa gráfica e sem as missões: 70 de 71 sem falhas. Falhou `choques`, por acaso como antes (2 de 80 carros batidos subiram demais), e passou nas duas repetições. FPS junto às praças por medir numa placa gráfica a sério.
+
+## Novo na 0.37: Agras, Quintã, Fontenário, Serrão e Marzido
+- **O mapa mudou:** é preciso gerá-lo.
+- Visto em dois vídeos do dono do projeto, só como referência: cores e pisos de casas, muros de pedra, de blocos e de reboco, linha tracejada no Fontenário e na Quintã, taludes de terra. As imagens dos vídeos não estão no repositório.
+- Estimado: alturas e o sítio exato de cada muro (pode falhar uns metros). Faltam dois troços de muro no Fontenário, a casa da entrada da Quinta Dona Aurora, as escadas do Parque das Capelas e as palmeiras.
+- Peso, nas mesmas 29 vistas, no mapa completo e sem placa gráfica: igual ao de antes (diferença abaixo de 1 %). **FPS por medir numa placa gráfica.**
+- `tools/rua_fontenario.py`, `dados/medidas/vistas_fontenario.json` e muros em `vistas.json`. O gerador só pinta linhas em ruas com 5,4 m ou mais; `linha_estreita` abre a exceção para o Fontenário (5,2 m). Alargar a rua punha o canto de uma casa dentro da faixa.
+
+## Novo na 0.37: Rua da Cruz e estrada da outra ponte da A32
+- **O mapa mudou:** é preciso gerá-lo.
+- Visto num vídeo do dono do projeto, só como referência: guardas azuis da ponte, passeios, setas da curva, vedações, pavilhão verde, casa velha de pedra, muros de blocos e de betão, cores e pisos de casas. As imagens do vídeo não estão no repositório.
+- Estimado: alturas e o sítio exato de cada coisa (pode falhar uns metros). A casa de pedra é uma ruína no vídeo e no jogo está inteira. Faltam a placa de boas-vindas a Canedo e as palmeiras. As casas do lado direito, perto da Rua do Lobel, ficaram como estavam, por não se perceber no vídeo qual é qual.
+- Peso, nas mesmas 20 vistas, no mapa completo e sem placa gráfica: até 5 % mais triângulos junto à ponte e 2 % na vista mais pesada. **FPS por medir numa placa gráfica.**
+- Testes, em Linux, sem placa gráfica, no mapa completo e já com o limite de FPS por degraus: 34 escolhidos entre os que dependem do mapa e os rápidos, todos passaram. A bateria completa e as missões não foram corridas.
+
+## Novo na 0.37: Rua do Lobel e Rua de Cedofeita
+- **O mapa mudou:** é preciso gerá-lo.
+- Visto nos vídeos do dono do projeto, só como referência: guardas azuis da ponte sobre a A32, guardas metálicas, taludes, setas, linhas, eucaliptos à beira da estrada, abrigo de autocarro, cores de casas e muros. As imagens dos vídeos não estão no repositório.
+- Estimado: alturas e o sítio exato de cada guarda, talude, árvore e mudança de muro (pode falhar uns metros). Junto à curva a seguir à mata, o mapa tem casas dos dois lados onde o vídeo mostra árvores; ficaram como estavam.
+- Peso, nas mesmas vistas, no mapa completo e sem placa gráfica: até 5 % mais triângulos na mata nova do que antes desta mudança; a vista mais pesada das duas ruas ficou igual (3,28 milhões). **FPS por medir numa placa gráfica.**
+- Testes, em Linux, sem placa gráfica, no mapa completo: 33 escolhidos entre os que dependem do mapa e os rápidos, todos passaram. A bateria completa e as missões não foram corridas.
+
+## Novo na 0.37: Rua da Fonte Fria, Avenida do Padrão e Rua Doutor Ferreira Pinto
+- **O mapa mudou:** é preciso gerá-lo.
+- Visto nos vídeos do dono do projeto, só como referência: cores, telhas e pisos de casas, muros, redes, postes, palmeiras, ciprestes, setas da curva, passeios, passadeiras, candeeiros de aço e prédios. As imagens dos vídeos não estão no repositório.
+- Estimado: alturas e o sítio exato de cada poste, árvore, passadeira e mudança de muro (pode falhar uns metros). Os prédios da Rua Doutor Ferreira Pinto têm a altura certa, mas não as varandas redondas.
+- Peso, nas mesmas vistas, em mapa de ensaio e sem placa gráfica: até 1,5 % mais triângulos do que na 0.36 e até 22 chamadas de desenho a mais. **FPS por medir numa placa gráfica.**
+- Testes, em Linux, sem placa gráfica, no mapa completo: 32 escolhidos entre os que dependem do mapa e os rápidos, todos passaram. A bateria completa e as missões não foram corridas.
+
+## Novo na 0.36: Rua do Larvão a partir do vídeo
+- **O mapa mudou:** é preciso gerá-lo.
+- Visto no vídeo do dono do projeto, só como referência: cores e forma das casas, muros, portões, redes, mata, postes, linhas e remendos do alcatrão. As imagens do vídeo não estão no repositório.
+- Estimado: alturas, sítio exato de cada poste, árvore e mudança de muro (pode falhar uns metros). O muro em ruína do início está simplificado: sem hera, sem portão verde e sem o recorte do topo.
+- Em todo o mapa, nas ruas de casas com menos de 8,6 m, os candeeiros de aço passaram a postes de betão com cabos. Fora da Rua do Larvão o sítio dos postes continua a ser inventado.
+- Peso, nas mesmas oito vistas da rua, em mapa de ensaio e sem placa gráfica: de 2 a 18 % mais triângulos do que na 0.35 e 4 a 8 % mais chamadas de desenho. A vista mais pesada passou de 2,63 para 2,67 milhões. **FPS por medir numa placa gráfica.**
+- Campo de jogos de Guisande corrigido com o que se vê no Google Maps: o campo fica abaixo do portão e desce-se até lá pelo lado; bancada e balneários no sítio, em amarelo e preto; redes, muros, clareira e portão de trás. Saíram as riscas brancas a dobrar. As alturas são a olho.
+- Canedo: o Estádio das Valadas foi refeito, com a bancada coberta azul e amarela, bar e balneários, muros, redes, abrigos e iluminação. O portão está aberto e entra-se de carro até ao relvado. O campo de treinos ao lado tem agora muro de betão, rede alta e a sua entrada.
+- Lombas da Rua de São Tiago: 12 a 15 cm, maiores do que as reais, a pedido do dono do projeto. A 50 km/h sentem-se cerca de 70 % mais.
+- Lombas mais marcadas (depois da 0.37): 20 a 22 cm no total e forma abaulada. No A 180, a 20 km/h a pancada passa de 0,06 para 0,36 g, a 30 de 0,11 para 0,38 e a 50 de 0,28 para 0,40. `lombas` passa em Linux, sem placa gráfica, com A 180, Corsa, 118d, M2 e a KTM, dos 20 aos 80 km/h, sem estragos. Por experimentar no Windows.
+- Placa da Rua de Gassamar, 651: a imagem não está no repositório, por mostrar uma pessoa, e as versões 0.30 a 0.35 feitas a partir dele saíram com a placa só com letras. Para a versão ficar igual à oficial, põe `placa_casas.png` em `jogo/texturas/` antes de exportar.
+- Testes, em Linux, sem placa gráfica e sem as missões: 105 de 108 passaram à primeira. `montagem` falhou por o computador estar a correr vários testes ao mesmo tempo e passou sozinho. `canedo` apanhou um muro a tapar a entrada do estádio, que foi corrigido e obrigou a gerar o mapa outra vez. `emendas 5 1 15` tocava no canto do campo de Guisande, e o percurso do teste foi afastado uns 60 cm. No mapa final repetiram-se 34 testes, com esses três, e passaram todos; os outros não foram repetidos. O jogo exportado para Windows abriu em Linux pelo ficheiro de dados, mas **não foi aberto em Windows**.
+
+## Novo na 0.36: soluços ao conduzir
+O dono do projeto sentiu soluços constantes no PC dele, com 174 FPS de média. Medido em Linux, sem placa gráfica, a conduzir 60 s com trânsito:
+- A imagem ficava à espera da mistura do som, cerca de 5 ms de cada vez e várias vezes por segundo (até 10 ms). Todos os sons do carro eram misturados, mesmo os calados. Agora esses param.
+- Os muros e casas da rua seguinte entravam de uma vez: 8 a 21 ms. Agora entram aos bocados, perto de 1,5 ms por imagem, e as árvores também.
+- Pior imagem: de 23,7 para 9,5 ms. 99 % das imagens: de 6,6 para 5,0 ms.
+- Ritmo do ecrã: num ecrã de 180 Hz ou mais, com sincronização ligada e sem chegar a esse ritmo, o jogo passa para metade ou um terço dele. A conta está testada; o efeito num ecrã a sério **não** foi visto.
+- **Por confirmar** no PC do dono do projeto: se os soluços desapareceram. O registo passa a dizer qual foi a pior imagem e porquê.
+
+## Novo na 0.35: desenho mais leve
+- Não precisa de gerar o mapa. Mais de metade dos triângulos de cada imagem era desenhada para as sombras do sol, até quatro vezes por objeto. Mudou em `mundo.gd`:
+  - as árvores fazem sombra com uma malha simples, cerca de um terço dos triângulos (`_arvore_sombra`); a árvore que se vê é a mesma;
+  - o terreno faz sombra com uma malha mais grossa, 25 cm abaixo;
+  - alcatrão, terra, paralelo, passeios, relva e água deixam de fazer sombra; marcas e tampas só se desenham até 450 m e lancis até 300 m.
+- O sol deixou de ter tamanho (`light_angular_distance` a 0): as sombras usam um filtro mais barato e ficam sem grão. O céu, a neblina e a luz são refeitos umas dez vezes por segundo, e não em todas as imagens.
+- **Peso contra a 0.34**, nos dois sentidos da rua, milhões de triângulos e chamadas de desenho (Linux, sem placa gráfica, raio de 1400 m):
+
+| Sítio | Antes | Agora |
+|---|---|---|
+| Mata da N223, Porto Carvoeiro | 5,97 / 348 e 6,61 / 533 | 3,27 / 296 e 3,30 / 439 |
+| Mata da Variante à EN 222 | 6,44 / 531 e 6,46 / 662 | 3,43 / 429 e 3,49 / 558 |
+| Canedo | 4,08 / 829 e 3,45 / 717 | 2,50 / 713 e 2,11 / 631 |
+| Vila Maior, centro | 2,88 / 1056 e 3,30 / 1189 | 1,97 / 893 e 2,25 / 1013 |
+| Avenida do Padrão | 3,35 / 1362 e 2,77 / 936 | 2,51 / 1155 e 1,95 / 817 |
+| Gaêta | 3,40 / 651 e 3,73 / 879 | 1,93 / 525 e 2,40 / 800 |
+| Guisande | 2,78 / 756 e 1,54 / 268 | 1,82 / 654 e 1,09 / 249 |
+
+- Memória do computador, memória gráfica, tempo a abrir e tempo de montar uma rua: iguais dentro da variação. **FPS por medir numa placa gráfica.**
+- Imagens comparadas lado a lado em sete vistas, de manhã, ao meio-dia, ao fim da tarde e de noite: as sombras das copas mudam ligeiramente de recorte, o resto é igual.
+- Testes em Linux: 105, todos menos as missões. 104 passaram à primeira; `mota mundo` falhou uma vez (41 de 42 na tecla de repor) e passou nas duas repetições. `engasgos` anda à volta do limite de 20 ms aqui, antes e agora (19,8 a 21,6 ms).
+- Teste novo, com ecrã: `desenho`, que conta quanto pesa cada parte da imagem (sombras, casas, chão, árvores, terreno) em sete sítios.
+
+## Novo na 0.35: Travessa do Larvão
+- **O mapa mudou:** precisa dos ZIP da 0.35 ou de ser gerado.
+- Real, medido na fotografia aérea de 2021: contornos dos telhados, muros, entrada dos carros e largura da travessa. Visto nas fotografias do dono do projeto: a frente da casa 74, a casa térrea, a garagem, a arrecadação, o muro com lanças, o mato e as cores dos vizinhos. O portão 48 e a rede verde em frente seguem a descrição de um vídeo dele.
+- Estimado: alturas, medidas dos vãos, as traseiras, o lado norte e parte do lado sul da casa.
+- O terreno estava três metros acima da rua neste sítio e foi corrigido.
+- Teste novo: `larvao`, que percorre a travessa nos dois sentidos e bate no muro e no portão. Passou em Linux, sem placa gráfica.
+- Com tudo junto e no mapa final, em Linux, sem placa gráfica e sem as missões: 106 de 108 testes passaram à primeira. `visitar` falhou no sítio da oficina da Rua de Caracas, que foi mudado uns metros, e `montagem` por o computador estar a correr quatro testes ao mesmo tempo; os dois passaram depois. FPS por medir no PC do dono do projeto.
+
+## Novo na 0.35: lombas, oficinas e bombas de Gião
+- Duas lombas em pedra clara na Rua de São Tiago, em Lobão, junto ao 2010 e ao 1764, com 7 a 9 cm. Posição medida na fotografia aérea, altura estimada. Teste: `lombas`.
+- A oficina do Alto da Fonte passou para o fim da Rua de Caracas, com nome novo, e há uma oficina nova na Rua Principal, 1575, em Lobão. Contornos medidos na fotografia aérea, alturas estimadas.
+- BP de Gião: abastece-se junto às bombas, agora com mangueiras; na antiga lavagem há pneus e jantes.
+- Os carros gastam 15% menos combustível.
+- Testado em Linux, sem placa gráfica, por isso sem medir FPS.
+
+## Novo na 0.35: rádio, à experiência
+- Emissoras de internet em direto no carro. O jogo não traz nem grava som: liga-se à emissora. As emissoras saíram depois da 0.37 (ver no topo).
+- Entrou num só commit de junção, para se poder tirar sem mexer no resto. Teste: `radio`, com som gerado, sem internet.
+- Por ver: em Windows, com as emissoras a sério.
+
+## Novo na 0.35: matrículas no telemóvel
+- Aplicação Matrícula: 1 a 8 letras ou números, com ou sem pontos quando são 6. Grátis, uma por carro, à frente e atrás, e fica gravada. Não precisa de gerar o mapa.
+- Não dá na mota, no Estrela GT nem no Estrela Corsa, que não têm chapa no modelo, nem num carro emprestado. A aplicação diz porquê.
+- Testado, em Linux, sem placa gráfica: teclado, comando e rato simulados, gravar e carregar, jogos antigos, todos os carros (`missoes matricula`). Visto com imagem no A 180, à frente e atrás, e no telemóvel em 1920x1080 e em 1280x720.
+
+## Novo na 0.34: Guisande
+- **O mapa mudou:** precisa dos ZIP da 0.34 ou de ser gerado. O quadrado de 7168 m e o centro ficam onde estavam; Guisande entra por uma faixa colada a sul, de 768 x 256 m.
+- Ruas novas: Rua do Viso, Rua do Guisande Futebol Clube e Rua Américo Pinto Santos, esta em terra, à volta do campo. A Rua do Reguengo e a Rua do Senhor do Bomfim ligam à Rua do Viso, que acaba numa barreira no limite do mapa.
+- Feito à mão em `tools/guisande.py`: Campo de Jogos "Oliveira e Santos" (campo em terra, muros, portão aberto, bancada, balneários, redes, abrigos e postes de luz) e a Capelinha do Senhor do Bonfim. As casas estão em `dados/medidas/vistas_guisande.json`.
+- O GPS leva ao portão pelo alcatrão. A volta em terra faz-se de carro, mas fica fora do GPS e do trânsito, como os outros caminhos de terra.
+- Aproximado, feito a olho: alturas, degraus, portas, abrigos, árvores e a altura do campo em relação às ruas. A guarda do pontão da Rua do Viso foi encurtada junto ao entroncamento, porque apertava a curva.
+- Dois percursos novos em `emendas`; no de terra não se avalia o GPS.
+- As casas de Gaêta e de Porto Carvoeiro que não foram vistas no local têm aspeto sorteado e podem ter mudado de cor ou de muro em relação à 0.33. As ruas e os sítios feitos à mão ficaram iguais.
+- **Testes (Linux, sem placa gráfica):** a primeira volta parou a meio, com 50 testes sem falhas; apanhou a capelinha a entrar 90 cm na faixa da Rua do Reguengo, que foi corrigida. No mapa final correram os 72 que faltavam ou dependem do mapa: 71 sem falhas à primeira. `choques` falhou por acaso, como antes (1 de 80 carros batidos), e passou repetido. `emendas` passa nos dois sentidos, sem quedas; a pior pancada em Guisande é de 0,37 g.
+- As missões correram: 59 verificações certas e 2 falhas, iguais no mapa e no código da 0.33 (`primeira garagem ganha` e `com as tres cabem todos`). Parece ser o teste, que não conta com o lugar que a moto traz desde a 0.30; fica por acertar.
+- **Peso contra a 0.33:** memória ao abrir 512 MB (eram 508 MB); montar uma rua 0,16 ms de mediana (eram 0,13 ms). O tempo de abertura é igual dentro da variação. Falta medir os FPS numa placa gráfica.
+
+## Novo na 0.33: Porto Carvoeiro
+- **O mapa mudou:** precisa dos ZIP da 0.33 ou de ser gerado. O quadrado de 7168 m e o centro ficam onde estavam; esta zona entra por duas faixas coladas a norte.
+- Do Mosteirô (Rua Professor Sousa Alves e N223, a Rua do Rio Douro) desce-se até ao largo, ao cais e à marina. Também entra a Rua de Carvoeiro, por cima da aldeia.
+- Feito à mão em `tools/porto_carvoeiro.py`: largo e ruas em calçada, cais, pontão com passadiços, barcos, capela de São Lourenço, vielas e muros de pedra. As casas da aldeia estão em `dados/medidas/vistas_porto.json`.
+- Quem cai ao Douro volta à última rua onde passou. O rio continua pintado no relevo distante.
+- Aproximado: medidas do cais e da marina (são mais novos do que os dados abertos e foram feitos a olho), a planta da casa branca do largo, alturas, larguras e barcos. Os últimos 185 m da descida foram baixados para chegar ao nível da água, porque o modelo de relevo deixava o largo uns 6 m alto demais.
+- Teste novo `porto` (desce ao cais, dá a volta, sobe e cai ao rio) e mais dois percursos em `emendas`.
+- **Testes (Linux, sem placa gráfica, mapa completo da 0.33):** `testar.py completo` deu 92 de 97 à primeira. Dois pontos de visita ficavam em ruas muito inclinadas e o lugar da oficina da Rua da Fontanheira deixou de ser plano (o terreno ao lado do antigo limite passou a ser o real): foram mudados e passaram. `choques` e `montagem` passaram repetidos sozinhos, sem outros testes a correr ao mesmo tempo. As missões não foram corridas neste mapa.
+- **Peso contra a 0.32:** abre em 3,2 s (eram 3,6 s); memória 701 a 716 MB (eram 675 a 696 MB); montar uma rua 1,5 ms (igual). Em Vila Maior e Gaêta desenha-se o mesmo. Junto ao antigo limite norte desenha-se cerca de 40% mais (3,2 e 4,3 milhões de triângulos), porque dantes não havia nada para lá. O pior sítio novo é a mata da N223, com 8,1 milhões; o pior medido na 0.32 é a mata da Variante à EN 222, com 7,0. Falta medir os FPS numa placa gráfica.
+
+## Novo na 0.32: Gaêta
+- **O mapa mudou:** precisa dos ZIP da 0.32 ou de ser gerado. O quadrado de 7168 m e o centro ficam onde estavam; Gaêta entra por uma faixa colada a poente (ver `tools/faixas.py`).
+- Trajeto novo: Tabuaça, Rua Nossa Senhora da Livração, Rua da Castanheira, Agrela de Baixo, Rua da Gaêta. Liga também, pela ponte, à Rua do Monte-Meão e a Vila Maior.
+- Feito à mão em `tools/gaeta.py`: casa em castelo da Travessa da Agrela de Baixo, muro comprido em blocos com ameias, ponte de pedra, rio Uíma junto à ponte e moinhos. Casas e muros das ruas em `dados/medidas/vistas_gaeta.json`.
+- Aproximado: alturas dos edifícios, larguras das ruas na faixa (não há medidas da fotografia fora do quadrado), a forma do arco da ponte por baixo (não se vê da rua) e a largura e o nível do rio. O rio só tem água perto da ponte.
+- Teste novo `emendas`: segue o caminho do GPS nos dois sentidos, a 25 e a 90 km/h.
+- **Testado em Linux, sem placa gráfica**, no mapa final: bateria completa sem as missões, 88 de 88 sem falhas. `emendas`: os dois percursos chegam ao fim nos dois sentidos, sem quedas, com o GPS sempre ligado; a pior pancada é de 0,34 g.
+- Peso, em relação à 0.30: abre em 3,6 s em vez de 3,2 s e gasta 680 MB em vez de 656 MB (a 0.31 já está incluída). Mais 22 a 30 MB de memória gráfica. Triângulos a olhar para a faixa: 1,34 para 1,84 milhões junto ao castelo e 4,38 para 4,79 milhões na Rua do Monte-Meão; no centro de Vila Maior é igual. FPS por medir numa placa a sério. As missões não foram corridas neste mapa.
+
+## Novo na 0.31: ligação Cavadinhas–Mosteiro, em Sandim
+- **Precisa do mapa da 0.31.** Com um mapa anterior falha o teste `ligacao`.
+- Os 330 m que faltavam entre a Rua Cavadinhas e a Rua do Mosteiro ficam fora do quadrado do mapa, até 97 m para lá do limite. Entraram numa faixa colada de 256 x 512 m (`tools/faixas.py`). O quadrado não cresceu nem mudou de sítio.
+- A Rua do Mosteiro para poente e a Vereda de Mourilhe acabam numa barreira logo a seguir ao cruzamento e não entram no GPS nem no trânsito. A Rua de São Brás continua fechada onde estava.
+- Real: traçado, nomes, plantas da maioria das casas e, visto no Street View de agosto de 2020 (só para ver, nada foi copiado), pisos, cores, muros e portões de 12 casas à face da rua. Estimado: larguras, alturas, telhados, árvores, inclinação fina e a planta da casa do nº 333, que faltava nos dados. As casas mais afastadas têm aspeto sorteado. Falta o espigueiro junto ao cruzamento.
+- Percorrida com condutor automático nos dois sentidos, a 20 e a 70 km/h: chega ao fim, 0,03 g na emenda, 0,28 g no pior ponto (o cruzamento), sem bater, sem cair e sem o aviso de limite do mapa. O GPS dá 761 m.
+- O resto do mapa: as fachadas são iguais em todos os blocos antigos. Mudaram alturas em 0,4 % do terreno (mais de 1 cm), na metade poente, quase tudo nas ruas que acabam no limite poente; junto ao limite chega a 2,4 m. Num ou noutro bloco há um pedaço de muro ou uma árvore a mais ou a menos.
+- Bateria completa, em Linux, sem placa gráfica e sem as missões: 77 de 80 à primeira. `choques` e `montagem` passaram na repetição (falham às vezes com o computador ocupado ou por acaso). `mota pista` não contava com faixas no mapa; o teste foi corrigido e passou.
+- Antes e depois: na Rua Cavadinhas a olhar para a faixa, 2,70 para 3,63 milhões de triângulos, porque antes não havia lá nada; na Rua do Mosteiro igual. Mais 3 MB de memória gráfica. FPS por medir numa placa gráfica a sério.
+- Teste novo: `ligacao`.
+
+## Novo na 0.30: moto
+- O mapa não mudou: serve o da 0.28. Os jogos gravados antes abrem na mesma e ganham a moto, com o lugar dela na garagem. Não se compra.
+- **Causa da roda a abanar:** o modelo original vinha encostado ao descanso, 3,5° deitado e com o guiador torto; as rodas rodavam em volta de um eixo errado e o piso fugia 4 cm para os lados em cada volta. Agora: menos de 1 mm.
+- **Causa da má condução:** a moto usava a suspensão de quatro apoios do carro e a inclinação era só desenhada. Tem agora física própria, com duas rodas, em `mota_fisica.gd`. A dos carros não mudou: os mesmos testes, antes e depois, dão os mesmos números em três carros (as diferenças de centésimos aparecem também entre duas corridas da versão antiga).
+- Testado, em Linux, sem placa gráfica, com condutor automático: parada, a 7, 28 e 136 km/h sem tremer; curvas de 14 a 118 km/h, com a inclinação que a física pede; ziguezague, travagem a fundo a direito e em curva, lombas, terra, subida de 30 %, queda de 12 m, cavalinho; três percursos nas ruas; rampa da casa 37 a descer, dar a volta e subir; 164 lançamentos contra muros e casas, de 29 a 101 km/h: ficou sempre de pé e nunca atravessou o chão. Ficou presa num deles, e a tecla R resolveu.
+- Com todas as melhorias da oficina montadas também passa a pista e os muros.
+- Teclado e comando testados com teclas simuladas, não com um comando verdadeiro. Luzes, painel e câmaras vistos em imagens.
+- Testes novos: `mota modelo pista mundo jogo`; `mota filme` guarda imagens de uma volta.
+- Bateria completa: 75 testes. Falhou `choques` (1 carro batido em 80, com o A 180, como antes) e `montagem`, por o computador estar ocupado; esse passou na repetição. Outros seis contavam só carros e foram adaptados à moto; num deles havia um erro a sério, ver jantes na garagem com a moto, já corrigido. Repetidos, passaram; de `locais`, só as partes ligadas à lista de carros.
+- Custo de desenhar, no mesmo sítio e sem placa gráfica: 1,14 s por imagem com a moto, 1,09 a 1,16 com o Civic e 1,18 com o Leon; 3,30 milhões de triângulos contra 3,07 e 3,25; mais 2 MB de memória de vídeo. Arranque (5 s) e memória (cerca de 660 MB) iguais aos da 0.29.
+- Por ver: FPS numa placa gráfica a sério, o som ouvido por uma pessoa e um comando verdadeiro. O desenho dos danos no painel ainda é o de um carro, e o crédito do modelo ainda não está no ecrã Créditos: os dois ficheiros estão a ser mexidos no pedido 7.
+
+## Novo na 0.29: telemóvel e entregas do dealer
+- O mapa não mudou: serve o da 0.28. Os jogos gravados antes continuam a abrir.
+- Telemóvel (Tab, ou B no comando): ecrã inicial, Dealer, Trabalhos, Missões, Corridas, Locais, VilaGram, Fotografias, Banco, Contactos, Mensagens, Mapa e Câmara. O jogo não para. Parte do código da 0.26.7, com desenho novo.
+- Entregas do dealer: rápida, ronda, quente e volta grande. Recolha em quatro sítios fora das casas, um a quatro clientes, GPS, tempo, confiança de 0 a 6 e risco de a GNR aparecer. Personagens inventadas.
+- Testado, em Linux, sem placa gráfica: as quatro entregas conduzidas do princípio ao fim pelo condutor automático, com a GNR desligada (nas mais compridas foi reposto na estrada uma ou duas vezes, por não saber fazer algumas manobras); à parte, a encomenda quente com a GNR, apanhado e a fugir a conduzir. Também falhar por tempo, desistir, desistir durante a fuga (a GNR continua atrás), gravar e carregar antes da recolha, a meio e durante a fuga.
+- Teclado e comando testados com teclas simuladas, não com um comando verdadeiro. Imagens vistas em 1920x1080, 2560x1440 e numa janela de 1280x720.
+- Bateria completa, missões antigas e novas: 86 de 88 à primeira. Falharam `choques` (2 carros em 80, como antes) e `transito 60`, por ficar no limite dos 2,5 m; este passou nas três repetições, e também na 0.28, onde dá 2,5 a 2,6 m.
+- Antes e depois, sem desenhar: 1,2 ms por quadro nas duas versões, arranque de 5 segundos nas duas e mais 6 MB de memória (528 para 534). Com o telemóvel aberto não custa mais do que fechado. FPS por medir numa placa gráfica a sério.
+- Ficou de fora: mudar a matrícula pelo telemóvel e comprar nos pontos de recolha, que existiam na 0.26.7. A tecla Tab está no LEIA-ME mas ainda não no menu Controlos, porque esse ficheiro está a ser mexido noutro pedido.
+
+## Novo na 0.28: Canedo
+- **Precisa do mapa da 0.28.** Com o da 0.27 falha o teste `canedo`.
+- Posto da GNR na Rua Principal, novo: edifício, escada, vedação verde, portão aberto, letreiro, bandeira, pátio e quatro carros da GNR parados. É só cenário. O pátio desce a 15 % para qualquer carro conseguir voltar a subir.
+- Escola refeita: cores, janelas, claraboias, portões, vedação, campos com linhas e cestos, bancos, abrigo de autocarro ondulado, estacionamento com carros e canteiro. Duas passadeiras novas, vistas na fotografia aérea.
+- Capelas da Senhora da Piedade, de Santa Ana, da Senhora das Dores e mortuária, e a igreja de Canedo, refeitas com a forma de cada uma. A de Santa Luzia levou alpendre branco, sineta e muro de suporte com guarda.
+- Arredores: seis prédios, 16 casas e 10 muros acertados pelo que se vê na rua, com os largos à frente dos prédios abertos.
+- Seis sítios novos na lista do mapa.
+- Real, visto no Google Maps e no Street View (só para ver, nada foi copiado): sítios, formas e cores. Aproximado: medidas, alturas, interiores, número de carros e nomes das lojas, que são genéricos.
+- Teste novo: `canedo`, que conduz nos dois sentidos à frente de cada sítio e entra e sai do pátio da GNR. Ao virar para a igreja, o condutor de teste roça na berma da rua estreita (estrago de 0,001). Já acontecia no mapa da 0.27.
+- Bateria completa no mapa final, em Linux, sem placa gráfica: 71 de 72 à primeira, e as nove partes das missões passaram. Falhou `choques`: em três corridas com o mapa da 0.28 passou uma, e com o da 0.27 falhou nas duas. Os piores casos são batidas a 220 km/h em Sandim e na zona de (1457, 530), longe do que mudou. Fica por corrigir.
+- Antes e depois, nas mesmas 13 vistas: até 4 % mais triângulos na maioria, 8 % numa vista da escola e 6 a 10 % junto ao posto da GNR; chamadas de desenho até 4 % na maioria e 16 % na vista da rua junto ao posto; 1 a 3 MB a mais de memória gráfica; a mesma memória do computador; arranque de 4,7 para 5,1 segundos, em média de três vezes. FPS por medir numa placa gráfica a sério.
+- Por fazer: o resto das ruas de Canedo ainda tem casas sorteadas.
+
+## Novo na 0.27: autoestradas, sítios de Vila Maior e casa 37
+- **Precisa do mapa da 0.27.** O da 0.26 ainda tem as estradas retiradas.
+- Autoestradas A32 e A41: separador central, guardas dos dois lados e nos ramos, e 18 placas de pré-aviso e de saída. Saíram 22,3 km de estrada: os troços para lá dos nós de Sandim e de Gião/Louredo, as ruas sem ligação e as pontas que passavam do limite do mapa. Cada ponta acaba numa barreira. Os troços retirados não estão em `estradas.json`, que é o que o GPS, o trânsito, as corridas e as missões leem.
+- Onde a autoestrada seguinte foi cortada, o painel é amarelo e diz que está cortada. Foi uma escolha, não existe na realidade.
+- Sítios: saíram as Bombas de Vila Maior. O Café Papillon, a Saniluz e o pré foram refeitos, e entraram o Bar dos Costinhas (Gião) e as duas lojas Sieta (Canedo).
+- Casa 37 da Rua do Marzido refeita, com rampa e pátio. O carro mais baixo entra, desce, dá a volta em três manobras e sobe sem tocar.
+- Real, visto no Google Maps, no Street View e nas fotografias do dono: sítios, formas, cores e letreiros. Aproximado: medidas, alturas, interiores e número de lugares.
+- Testes novos: `locais marzido` e `tools/confere_cortes.py`. O teste `autoestradas` passou a medir só a largura que continua onde a estrada estreita.
+- Carro raro: com menos estradas havia um dia em 30 sem esta missão. Passou a tentar mais sorteios.
+- Bateria completa e missões no mapa final, em Linux, sem placa gráfica: 71 de 73 sem falhas à primeira. Falharam `choques`, por acaso como antes (1 de 80 carros batidos subiu demais), e o dia sem carro raro, em `missoes`. Os dois passaram na repetição, `missoes` só na parte `lista`, que é a que falhou.
+- Antes e depois, nas mesmas oito vistas: entre -2% e +6% de triângulos, entre 0% e +8% de chamadas de desenho, 10 a 14 MB a mais de memória gráfica (cerca de 1%), a mesma memória do computador e o mesmo tempo de arranque. FPS por medir numa placa gráfica a sério.
 
 ## Novo na 0.26: alterações do colega e DirectX 12
 - Alterações do colega: Mini Cooper D e Volkswagen Polo 1.4 TDI, câmara que regressa pelo caminho mais curto e com sensibilidade regulável, armazém de Gião com 12 lugares, casas em Praino e São João, cafés e estádio de Lobão, e mapa gerado de novo.

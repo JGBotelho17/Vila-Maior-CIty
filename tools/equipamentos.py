@@ -24,12 +24,12 @@ def _desporto(m):
     d = m.locais.centro.bairros.desporto; return d if d.feito(m) else None
 def campos(m):
     """Campos da fonte de dados, menos os que estao feitos a mao."""
-    return [g for g, p in m.luse if p.get('class') == 'pitch' and g.geom_type == 'Polygon' and 150 < g.area < 12000 and m.AREA.buffer(-8).contains(g) and not (ativo(m) and (g.intersects(TAPETE) or _desporto(m) and g.intersects(_desporto(m).RINGUE)))]
+    return [g for g, p in m.luse if p.get('class') == 'pitch' and g.geom_type == 'Polygon' and 150 < g.area < 12000 and m.AREA.buffer(-8).contains(g) and not (ativo(m) and (g.intersects(TAPETE) or _desporto(m) and g.intersects(_desporto(m).RINGUE) or m.locais.centro.bairros.estadio_canedo.campo_a_mao(m, g)))]
 def limpo(): return shapely.union_all([TAPETE.buffer(.7), CEMITERIO.buffer(.7), BORRACHA])
 def relevo(m):
     """Os campos sao planos: assenta o terreno num plano, com taludes suaves e sem mexer nas estradas."""
     for g in [q for q in campos(m) if q.area > 400] + ([TAPETE] if ativo(m) else []):
-        x0, z0, x1, z1 = g.buffer(14).bounds; s = np.s_[int((z0 + m.HALF) // m.G):int((z1 + m.HALF) // m.G) + 2, int((x0 + m.HALF) // m.G):int((x1 + m.HALF) // m.G) + 2]; X, Z, H = m.X[s], m.Z[s], m.H[s]
+        x0, z0, x1, z1 = g.buffer(14).bounds; s = np.s_[int((z0 - m.Z0) // m.G):int((z1 - m.Z0) // m.G) + 2, int((x0 - m.X0) // m.G):int((x1 - m.X0) // m.G) + 2]; X, Z, H = m.X[s], m.Z[s], m.H[s]
         d = shapely.distance(g, shapely.points(X, Z)); i = d < .5
         if i.sum() < 20: continue
         A = np.c_[X[i], Z[i], np.ones(i.sum())]; k, *_ = np.linalg.lstsq(A - [*A.mean(0)[:2], 0], H[i], rcond=None); k[:2] *= min(1, .012 / (np.hypot(*k[:2]) + 1e-9)); plano = (X - A[:, 0].mean()) * k[0] + (Z - A[:, 1].mean()) * k[1] + k[2]
@@ -117,6 +117,7 @@ def exteriores(m):
         if ativo(m) and g.intersects(m.locais.centro.bairros.estadio_lobao.RELVADO): n += 1; continue       # feito a mao
         if math.dist(c[0], c[1]) < math.dist(c[1], c[2]): c = np.roll(c, -1, 0)
         L, W = math.dist(c[0], c[1]), math.dist(c[1], c[2]); s = g.difference(_loc(m.BU, g).buffer(.3)).difference(_loc(m.RALL, g).buffer(.5)); m.OCUPADO.append(g)
+        if ativo(m) and m.locais.centro.bairros.estadio_canedo.so_relva(m, g): continue
         f = cores.get('%.0f|%.0f' % (g.centroid.x, g.centroid.y), (0, 9, 0))
         if g.area / r.area < .8 or not 1.2 < L / W < 2.6 or f[1] < f[0] + 4: continue       # so os relvados e sinteticos; os de terra ficam com o chao medido
         pequeno = L < 50; _pinta(m, s, (.22, .36, .28) if pequeno else RELVADO, .04); k = 1.2 if pequeno else 3.; u, v = (c[1] - c[0]) / L, (c[2] - c[1]) / W; _campo(m, [c[0] + (u + v) * k, c[1] + (v - u) * k, c[2] - (u + v) * k, c[3] + (u - v) * k], balizas=perto(g)); n += 1

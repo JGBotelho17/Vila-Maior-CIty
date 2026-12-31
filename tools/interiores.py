@@ -134,8 +134,8 @@ def porta(s, w, cintura, xc, y0, y1, ponto='costura', painel='interior_tecido', 
     if ponto: costura([(s * (w - .0985), y, cintura - .062) for y in (y0 + .04, y1 - .04)], ponto)
 def retrovisor(c):
     K.caixa(c + Vector((0, .014, 0)), (.25, .026, .068), 'interior_escuro', .013); K.tubo([c + Vector((0, .02, .02)), c + Vector((0, .07, .075))], .008, 'interior_escuro', 8); K.caixa(c, (.226, .002, .056), 'espelho', 0)
-def cintos(w, z):
-    for s in (-1, 1): K.caixa((s * w, -.28, z), (.012, .05, .34), 'interior_escuro', .002, K.rot(4, -s * 18)); K.caixa((s * (w - .055), -.28, z + .16), (.03, .035, .05), 'interior_escuro', .008)
+def cintos(w, z, y=-.28):
+    for s in (-1, 1): K.caixa((s * w, y, z), (.012, .05, .34), 'interior_escuro', .002, K.rot(4, -s * 18)); K.caixa((s * (w - .055), y, z + .16), (.03, .035, .05), 'interior_escuro', .008)
 def tablier(sec, m='interior_macio', baixo='interior_escuro', corte=5):
     """sec = [(x, [(y, z) de cima para baixo])]; os primeiros 'corte' pontos sao a parte macia."""
     K.loft([[(x, y, z) for y, z in p[:corte + 1]] for x, p in sec], m, 2); K.loft([[(x, y, z) for y, z in p[corte:]] for x, p in sec], baixo, 2)
@@ -318,9 +318,9 @@ def punto(ext, inn, _v):
     guarda = list(K.NOVOS); K.NOVOS.clear(); K.torno((0, -.037, 0), [(.002, .036), (-.002, .035), (-.002, .024), (.0, .023)], 'interior_aluminio', None, 36); K.torno((0, -.037, 0), [(-.001, .0235), (-.0015, .0005)], 'emblema', None, 28); K.texto('FIAT', (0, -.0390, 0), .012, 'cromado', None, .001); m = K.grupo('volante_emblema', v); K.NOVOS.extend(guarda)      # o emblema roda com o volante
     retrovisor(Vector((0, .36, 1.285))); K.caixa((0, .26, 1.395), (.30, .10, .014), 'interior_teto', .005, K.rot(-20)); [K.caixa((s * .36, .215, 1.402), (.36, .14, .014), 'interior_teto', .007, K.rot(-20)) for s in (-1, 1)]
 # ------------------------------------------------------------------ VW Golf IV R32: painel alto, consola de aluminio com radio e climatizador, bancos desportivos em pele
-def golf(ext, inn, _v):
+def golf(ext, inn, _v, espelho=(0, .275, 1.240)):
     K.COR.update(interior_escuro=((.026, .027, .029), 0, .68), interior_macio=((.045, .046, .049), 0, .75), interior_prata=((.42, .43, .44), .15, .38))
-    x = -.37; C = 'costura_clara' if K.NOME == 'R32' else 'costura'; forro(ext, -1.95, .96, .86, centros=(-1.5, -1.0, -.55, -.1, .15), beira=.028, furos=14, pretos=('preto', 'preto_brilhante', 'pintura', 'junta', 'junta_b', 'plastico'))
+    x = -.37; C = 'costura'; forro(ext, -1.95, .96, .86, centros=(-1.5, -1.0, -.55, -.1, .15), beira=.028, furos=14, pretos=('preto', 'preto_brilhante', 'borracha', 'borracha_b', 'pintura', 'junta', 'junta_b', 'plastico'))
     p = lambda a, dz=0: [(.86 - a, .930 + dz), (.80 - a * .5, .950 + dz), (.66 + a, .966 + dz), (.560 + a, .954 + dz), (.520 + a, .915), (.512 + a, .84), (.526 + a, .77), (.560, .69), (.62, .57), (.70, .42)]
     tablier([(q, p(a, z)) for q, a, z in ((-.800, .08, -.03), (-.68, .03, -.01), (-.40, .01, 0), (-.14, .0, 0), (.12, .0, 0), (.32, .015, 0), (.66, .035, -.01), (.800, .09, -.03))], 'interior_macio', 'interior_escuro', 5)
     K.loft([[(x + q * k, y, z0 + (h - z0) * math.sin(math.pi * (q + .215) / .43) ** .40) for q in [-.215 + i * .43 / 14 for i in range(15)]] for y, k, h, z0 in ((.80, 1, 1.0, .93), (.64, 1.0, 1.052, .93), (.495, .98, 1.056, .885), (.488, .95, 1.045, .88), (.60, .93, 1.034, .865))], 'interior_macio', 1)
@@ -340,18 +340,51 @@ def golf(ext, inn, _v):
     rodizio((-.690, .540, .805), .024, 'interior_escuro', R); K.torno((-.690, .541, .805), [(.0, .031), (-.003, .030), (-.003, .0245)], 'interior_aluminio', R, 28, frente=True)
     K.caixa((.43, .565, .715), (.46, .010, .150), 'interior_macio', .014, K.rot(20)); K.caixa((.43, .548, .770), (.10, .014, .022), 'interior_escuro', .006, K.rot(20)); K.caixa((.43, .522, .835), (.48, .003, .004), 'escape_dentro', 0, K.rot(6)); K.texto('AIRBAG', (.62, .534, .880), .009, 'interior_escuro', K.rot(14), .0006)
     for s in (-1, 1):
-        porta(s, .842, .925, .790, -.20, .72, C, 'interior_escuro', 'interior_aluminio', None, 'interior_macio'); porta(s, .838, .930, .780, -1.02, -.26, C, 'interior_escuro', 'interior_aluminio', None, 'interior_macio'); K.caixa((s * .770, -.23, .62), (.05, .10, .56), 'interior_macio', .02); K.caixa((s * .758, -1.42, .68), (.05, .84, .50), 'interior_macio', .03)
-    for q in (x, .37): banco(q, -.22, .51, .54, 'pele' if K.NOME == 'R32' else 'interior_tecido', 'pele', C, True, .02, 17); K.texto(K.NOME, (q, -.505, 1.02), .026, 'interior_aluminio', K.rot(-17), .003, .25)
-    banco_tras(-1.10, .52, 1.24, 'pele' if K.NOME == 'R32' else 'interior_tecido', 'pele', 22); K.caixa((0, .86, .915), (1.10, .12, .01), 'interior_escuro', 0); K.caixa((0, -.1, .28), (1.58, 2.3, .02), 'interior_escuro', .004); K.caixa((0, -1.68, .93), (1.24, .46, .02), 'interior_escuro', .008); pedais(x, .72, .39); cintos(.745, 1.08)
+        porta(s, .842, .925, .790, -.46, .72, C, 'interior_escuro', 'interior_aluminio', None, 'interior_macio'); K.caixa((s * .800, -.80, .66), (.05, .60, .52), 'interior_macio', .03); K.caixa((s * .770, -.495, .62), (.05, .07, .56), 'interior_macio', .02);      # tres portas: painel fixo atras
+        K.caixa((s * .752, -1.36, .66), (.05, .66, .46), 'interior_macio', .03)
+    for q in (x, .37): banco(q, -.22, .51, .54, 'interior_tecido', 'pele', C, True, .02, 17); K.texto(K.NOME, (q, -.505, 1.02), .026, 'interior_aluminio', K.rot(-17), .003, .25)
+    banco_tras(-1.10, .52, 1.24, 'interior_tecido', 'pele', 22); K.caixa((0, .86, .915), (1.10, .12, .01), 'interior_escuro', 0); K.caixa((0, -.1, .28), (1.58, 2.3, .02), 'interior_escuro', .004); K.caixa((0, -1.60, .93), (1.18, .36, .02), 'interior_escuro', .008); pedais(x, .72, .39); cintos(.695, 1.06, -.46)
     volante(inn, (x, .355, .850), -23, .186, False, ((12, 1), (168, 1), (270, 1)), 'pele', C, None, '', .070, .0175); hastes((x, .355, .850), -23); v = bpy.data.objects['volante']
     guarda = list(K.NOVOS); K.NOVOS.clear(); K.torno((0, -.037, 0), [(.002, .033), (-.002, .033), (-.004, .031), (-.002, .028)], 'cromado', None, 36); K.torno((0, -.037, 0), [(-.001, .029), (-.0015, .0005)], 'emblema', None, 28)
     for P in ([(-.36, .74), (0, .10), (.36, .74)], [(-.76, .30), (-.38, -.70), (0, .0), (.38, -.70), (.76, .30)]): K.tubo([(a * .033, -.0385, b * .033) for a, b in P], .0024, 'cromado', 6)
     K.caixa((0, -.016, -.128), (.040, .008, .020), 'interior_aluminio', .003); K.texto(K.NOME, (0, -.0205, -.128), .010, 'interior_escuro', None, .0008, .25); K.grupo('volante_emblema', v); K.NOVOS.extend(guarda)
-    retrovisor(Vector((0, .36, 1.270))); K.caixa((0, .13, 1.362), (.24, .10, .014), 'interior_teto', .005, K.rot(-10)); [K.caixa((s * .36, .10, 1.352), (.36, .13, .012), 'interior_teto', .006, K.rot(-8)) for s in (-1, 1)]
+    retrovisor(Vector(espelho)); K.caixa((0, .13, 1.355), (.24, .10, .014), 'interior_teto', .005, K.rot(-10)); [K.caixa((s * .36, .10, 1.352), (.36, .13, .012), 'interior_teto', .006, K.rot(-8)) for s in (-1, 1)]
+# ------------------------------------------------------------------ Golf 3 e Grande Punto: usam o habitaculo do Golf IV e do Punto, encaixado na carrocaria deles
+def _encaixar(faz, ext, inn, dx=(0, 0, 0), ex=1.0, tras=1.0, espelho=None, cinto=None, **kf):
+    """Faz o forro a medida desta carrocaria e muda de sitio o resto do habitaculo: dx desloca, ex estreita, tras encurta o que fica atras dos bancos da frente."""
+    global forro, retrovisor, cintos; velho = forro; vr, vc = retrovisor, cintos; velho(ext, **kf); fica = set(K.NOVOS); forro = lambda *a, **k: None
+    if espelho: retrovisor = lambda c: vr(Vector(espelho))
+    if cinto: cintos = lambda w, z, y=0: vc(*cinto)
+    try: faz(ext, inn, [])
+    finally: forro, retrovisor, cintos = velho, vr, vc
+    M = Matrix.Translation(dx) @ Matrix.Diagonal((ex, 1, 1, 1))
+    for o in K.NOVOS:
+        if o in fica: continue
+        for q in o.data.vertices:
+            if tras != 1 and q.co.y < -.6 and o.type == 'MESH': q.co.y = -.6 + (q.co.y + .6) * tras
+        o.data.transform(M)
+    v = bpy.data.objects['volante']; v.location = M @ v.location
+def golf3(ext, inn, _v): _encaixar(golf, ext, inn, (0, -.055, -.012), .95, .88, (0, .235, 1.222), y0=-1.86, y1=.94, z0=.86, centros=(-1.45, -1.0, -.55, -.1, .15), beira=.028, furos=14, pretos=('preto', 'preto_brilhante', 'borracha', 'borracha_b', 'pintura', 'junta', 'junta_b', 'plastico'))
+def gpunto(ext, inn, _v): _encaixar(punto, ext, inn, (0, -.055, .040), .97, 1.0, (0, .33, 1.245), (.650, 1.08, -.38), y0=-1.74, y1=1.02, z0=.93, centros=(-1.05, -.45, .05), beira=.022, pretos=('preto', 'preto_brilhante', 'borracha', 'borracha_b', 'pintura', 'junta', 'junta_b', 'plastico'))
+def supra(ext, inn, _v):      # painel virado para o condutor, como o do R34, passado para volante a esquerda; os textos voltam a ler-se direitos
+    tx = K.texto; T = []
+    def texto(t, *a, **k): r = tx({'GT-R': 'SUPRA'}.get(t, t), *a, **k); T.append(K.NOVOS[-1]); return r
+    global volante; vo = volante; volante = lambda *a: vo(*a[:9], '', *a[10:])
+    K.texto = texto; limpar_dentro(ext, .84, -1.75, .95, .25, .87, ('preto_brilhante',)); limpar_dentro(ext, .84, .10, .95, .25, 1.03, ('preto_brilhante',)); limpar_dentro(ext, .60, -1.30, .10, .25, 1.13, ('preto_brilhante',))
+    try: _encaixar(r34, ext, inn, (0, -.02, -.045), .93, .72, (0, .04, 1.148), (.68, .94, -.38), y0=-1.70, y1=.76, z0=.86, centros=(-.9, -.4, .0))
+    finally: K.texto = tx; volante = vo
+    v = bpy.data.objects['volante']; E = Matrix.Diagonal((-1, 1, 1, 1)); v.location.x *= -1
+    for o in K.NOVOS + [q for q in v.children_recursive if q.type == 'MESH' and q not in K.NOVOS]:
+        if o.type != 'MESH' or not o.data.vertices: continue
+        o.data.transform(E); o.data.flip_normals()
+        if o in T: c = sum((q.co for q in o.data.vertices), Vector()) / len(o.data.vertices); o.data.transform(Matrix.Translation((2 * c.x, 0, 0)) @ E); o.data.flip_normals()
+    for o in K.NOVOS:      # o retrovisor avanca com o para-brisas, que no Supra comeca mais a frente: sem isto o condutor nao o via
+        P = [q.co for q in o.data.vertices] if o.type == 'MESH' else []
+        if P and all(abs(q.x) < .15 and -.03 < q.y < .13 and 1.05 < q.z < 1.20 for q in P): o.data.transform(Matrix.Translation((0, .150, -.045))); print('retrovisor avanca', len(P))
 # ------------------------------------------------------------------ Volkswagen Polo 9N3: quatro saidas de ar redondas, radio e climatizacao simples, interior de tecido
 def polo(ext, inn, _v):
     K.COR.update(interior_escuro=((.026, .027, .029), 0, .68), interior_macio=((.045, .046, .049), 0, .75), interior_prata=((.42, .43, .44), .15, .38))
-    x = -.35; C = 'costura_clara'; forro(ext, -1.80, 1.02, .90, centros=(-1.4, -1.0, -.55, -.1, .15), beira=.028, furos=14, pretos=('preto', 'preto_brilhante', 'pintura', 'junta', 'junta_b', 'plastico'))
+    x = -.35; C = 'costura_clara'; forro(ext, -1.80, 1.02, .90, centros=(-1.4, -1.0, -.55, -.1, .15), beira=.028, furos=14, pretos=('preto', 'preto_brilhante', 'borracha', 'borracha_b', 'pintura', 'junta', 'junta_b', 'plastico'))
     p = lambda a, dz=0: [(.90 - a, .960 + dz), (.82 - a * .5, .975 + dz), (.66 + a, .985 + dz), (.560 + a, .970 + dz), (.520 + a, .930), (.512 + a, .85), (.526 + a, .78), (.560, .70), (.62, .58), (.70, .42)]
     tablier([(q, p(a, z)) for q, a, z in ((-.755, .08, -.03), (-.64, .03, -.01), (-.38, .01, 0), (-.13, .0, 0), (.12, .0, 0), (.32, .015, 0), (.62, .035, -.01), (.755, .09, -.03))], 'interior_macio', 'interior_escuro', 5)
     K.loft([[(x + q * k, y, z0 + (h - z0) * math.sin(math.pi * (q + .200) / .40) ** .40) for q in [-.200 + i * .40 / 14 for i in range(15)]] for y, k, h, z0 in ((.80, 1, 1.015, .945), (.64, 1.0, 1.062, .945), (.495, .98, 1.066, .895), (.488, .95, 1.055, .89), (.60, .93, 1.044, .875))], 'interior_macio', 1)
@@ -418,7 +451,7 @@ def s2000(ext, inn, velhas):
     pedais(x, .42, .37); hastes((x, -.066, .775)); cintos(.62, .92); retrovisor(Vector((0, -.03, 1.095)))
 # ------------------------------------------------------------------ Opel Corsa A: painel baixo e direito, tudo em plastico cinzento, volante de dois raios e bancos em tecido
 def corsaa(ext, inn, _v):
-    x = -.33; K.COR.update(interior_escuro=((.028, .029, .031), 0, .72), interior_macio=((.052, .053, .056), 0, .74), interior_tecido=((.085, .090, .100), 0, .95), interior_claro=((.150, .155, .165), 0, .95)); forro(ext, -1.52, .74, .80, centros=(-1.05, -.75, -.4, -.05, .12), beira=.026, furos=14, pretos=('preto', 'preto_brilhante', 'pintura', 'junta', 'junta_b', 'plastico'))
+    x = -.33; K.COR.update(interior_escuro=((.028, .029, .031), 0, .72), interior_macio=((.052, .053, .056), 0, .74), interior_tecido=((.085, .090, .100), 0, .95), interior_claro=((.150, .155, .165), 0, .95)); forro(ext, -1.52, .74, .80, centros=(-1.05, -.75, -.4, -.05, .12), beira=.026, furos=14, pretos=('preto', 'preto_brilhante', 'borracha', 'borracha_b', 'pintura', 'junta', 'junta_b', 'plastico'))
     p = lambda a, dz=0: [(.775, .872), (.62, .885 + dz), (.46 + a, .888 + dz), (.375 + a, .874 + dz), (.350 + a, .845), (.345 + a, .790), (.365 + a, .735), (.40, .67), (.46, .56), (.54, .40)]
     tablier([(q, p(a, z)) for q, a, z in ((-.690, .05, -.025), (-.60, .015, -.008), (-.35, .0, 0), (-.13, .0, 0), (.10, .0, 0), (.30, .0, 0), (.58, .015, -.008), (.690, .05, -.025))], 'interior_macio', 'interior_escuro', 5)
     # caixa do quadrante, direita e com pala
@@ -483,7 +516,7 @@ def corsaa(ext, inn, _v):
 # ------------------------------------------------------------------ BMW 118d (E87): tablier inclinado sobre as saidas de ar, friso de aluminio, dois comandos redondos no climatizador
 def serie1(ext, inn, _v):
     K.COR.update(interior_escuro=((.026, .027, .029), 0, .68), interior_macio=((.045, .046, .049), 0, .75), tecido_banco=((.085, .088, .095), 0, .95), alcatifa=((.030, .031, .033), 0, 1.0), azul_i=((.010, .13, .48), .1, .3), branco_i=((.80, .81, .82), .1, .3))
-    x = -.37; forro(ext, -1.98, .82, .93, centros=(-1.5, -1.0, -.55, -.1, .12), beira=.028, furos=14, pretos=('preto', 'preto_brilhante', 'pintura', 'junta', 'junta_b', 'plastico'))
+    x = -.37; forro(ext, -1.98, .82, .93, centros=(-1.5, -1.0, -.55, -.1, .12), beira=.028, furos=14, pretos=('preto', 'preto_brilhante', 'borracha', 'borracha_b', 'pintura', 'junta', 'junta_b', 'plastico'))
     p = lambda a, dz=0: [(.80 - a, .955 + dz), (.74 - a * .5, .985 + dz), (.62 + a, 1.002 + dz), (.545 + a, .992 + dz), (.500 + a, .952), (.490 + a, .885), (.505 + a, .800), (.545, .71), (.62, .58), (.70, .42)]
     tablier([(q, p(a, z)) for q, a, z in ((-.810, .08, -.03), (-.68, .03, -.01), (-.40, .01, 0), (-.14, .0, 0), (.12, .0, 0), (.32, .015, 0), (.66, .040, -.01), (.810, .09, -.03))], 'interior_macio', 'interior_escuro', 5)
     K.loft([[(x + q * k, y, z0 + (h - z0) * math.sin(math.pi * (q + .205) / .41) ** .38) for q in [-.205 + i * .41 / 14 for i in range(15)]] for y, k, h, z0 in ((.76, 1, 1.02, .96), (.62, 1.0, 1.066, .965), (.480, .98, 1.072, .925), (.474, .95, 1.062, .92), (.57, .93, 1.050, .905))], 'interior_macio', 1); sum(q.normal.z * q.area for q in K.NOVOS[-1].data.polygons if q.center.z > 1.0 and q.center.y > .49) < 0 and K.virar(K.NOVOS[-1])

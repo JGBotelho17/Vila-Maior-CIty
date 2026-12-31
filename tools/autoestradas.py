@@ -73,14 +73,14 @@ def perfil(m, roads, hv, cruz):
     m.log('autoestradas: perfil refeito em %d pontos, media %.2f m, p99 %.2f m, maximo %.2f m; %d encostos, %d cruzamentos segurados, %d por resolver' % (n, np.abs(dif).mean(), np.percentile(np.abs(dif), 99), np.abs(dif).max(), enc, len(extra), mau))
 
 def relevo(m):
-    H, G, HF, N = m.H, m.G, m.HALF, m.N; R = _mw(m.roads)
+    H, G, HF = m.H, m.G, m.HALF; R = _mw(m.roads)
     if not R: return
     pontas = []; donos = C.defaultdict(set)
     for r in m.roads:
         for v in r.v: donos[int(v)].add(r.cls)
     for i in {int(v) for r in R for v in r.v}:
         if donos[i] - {'motorway', 'service', 'track', 'unknown'}: pontas.append(m.allp[i])
-    num = np.zeros((N, N)); den = np.zeros((N, N)); perto = np.full((N, N), 1e9); dono = np.zeros((N, N)); lo = np.full((N, N), 1e9); hi = np.full((N, N), -1e9); teto = np.full((N, N), 1e9)
+    num = np.zeros((m.NZ, m.NX)); den = np.zeros((m.NZ, m.NX)); perto = np.full((m.NZ, m.NX), 1e9); dono = np.zeros((m.NZ, m.NX)); lo = np.full((m.NZ, m.NX), 1e9); hi = np.full((m.NZ, m.NX), -1e9); teto = np.full((m.NZ, m.NX), 1e9)
     for r in R:
         s = np.arange(0, r.L + .25, .5); s = s[s <= r.L]; x, z = _em(r, s); y = np.interp(s, r.t, r.h); tx, tz, dy = (np.gradient(q, s) for q in (x, z, y)); l = np.hypot(tx, tz) + 1e-9; tx, tz, dy = tx / l, tz / l, dy / l; hw = r.w / 2
         if np.abs(np.r_[x, z]).min() > HF: continue
@@ -91,9 +91,9 @@ def relevo(m):
             j = i
             while j + 1 < n and r.deck[j + 1]: j += 1
             a, b = r.t[max(i - 1, 0)], r.t[min(j + 1, n - 1)]; ini, fim = (0. if i == 0 else a), (r.L if j == n - 1 else b); so |= (s >= ini + (0 if i == 0 else 2.6)) & (s <= fim - (0 if j == n - 1 else 2.6)); i = j + 1      # a terra so desce longe da ponta, senao o carro sentia a cova
-        kd = cKDTree(np.c_[x, z]); i0, i1 = (int(np.clip((q + HF) / G, 0, N - 1)) for q in (z.min() - 14, z.max() + 14)); j0, j1 = (int(np.clip((q + HF) / G, 0, N - 1)) for q in (x.min() - 14, x.max() + 14))
+        kd = cKDTree(np.c_[x, z]); i0, i1 = (int(np.clip((q - m.Z0) / G, 0, m.NZ - 1)) for q in (z.min() - 14, z.max() + 14)); j0, j1 = (int(np.clip((q - m.X0) / G, 0, m.NX - 1)) for q in (x.min() - 14, x.max() + 14))
         if i1 <= i0 or j1 <= j0: continue
-        I, J = np.mgrid[i0:i1 + 1, j0:j1 + 1]; I, J = I.ravel(), J.ravel(); P = np.c_[J * G - HF, I * G - HF]; d, k = kd.query(P, distance_upper_bound=hw + BORDA + 1); q = np.isfinite(d); I, J, P, d, k = I[q], J[q], P[q], d[q], k[q]
+        I, J = np.mgrid[i0:i1 + 1, j0:j1 + 1]; I, J = I.ravel(), J.ravel(); P = np.c_[J * G + m.X0, I * G + m.Z0]; d, k = kd.query(P, distance_upper_bound=hw + BORDA + 1); q = np.isfinite(d); I, J, P, d, k = I[q], J[q], P[q], d[q], k[q]
         e = P - np.c_[x[k], z[k]]; ao = e[:, 0] * tx[k] + e[:, 1] * tz[k]; la = np.abs(e[:, 0] * tz[k] - e[:, 1] * tx[k]); q = (np.abs(ao) < 3) & (la < hw + BORDA); I, J, k, ao, la = I[q], J[q], k[q], ao[q], la[q]
         yy = y[k] + dy[k] * ao; t = so[k]
         np.minimum.at(teto, (I[t], J[t]), yy[t] - .6)
@@ -104,7 +104,7 @@ def relevo(m):
     vizinhas = shapely.union_all([l.buffer(r.w / 2 + 1.5, quad_segs=2) for r in m.roads if r.cls != 'motorway' and not any('motorway' in donos[int(v)] for v in r.v) for l in r.gp if l.length > 0]); viz = m.na_grelha(vizinhas); fora = m.ndimage.distance_transform_edt(~viz) * G
     tem &= ~(viz & (np.abs(alvo - H) > .3) & ((perto > 0) | (np.abs(alvo - H) > 2))); delta = np.where(tem, alvo - H, 0)
     if pontas:       # nas rotundas e ruas onde os acessos acabam, manda o cruzamento
-        q = np.nonzero(tem); d = cKDTree(np.array(pontas)).query(np.c_[q[1] * G - HF, q[0] * G - HF])[0]; a = np.clip((d - 5) / 14, 0, 1); delta[q] *= a * a * (3 - 2 * a)
+        q = np.nonzero(tem); d = cKDTree(np.array(pontas)).query(np.c_[q[1] * G + m.X0, q[0] * G + m.Z0])[0]; a = np.clip((d - 5) / 14, 0, 1); delta[q] *= a * a * (3 - 2 * a)
     nd = m.ndimage; dist, ii = nd.distance_transform_edt(~tem, return_indices=True); dist *= G; u = np.clip(1 - dist / TALUDE, 0, 1); u = u * u * (3 - 2 * u)
     sob = teto < 1e8; dt = nd.distance_transform_edt(~sob) * G; u *= np.where(tem, 1, np.clip(fora / 5, 0, 1) * np.clip(dt / 4, 0, 1)); dH = delta[tuple(ii)] * u; H += dH; q = sob & ~tem; H[q] = np.minimum(H[q], teto[q])
     ab = np.abs(delta[tem]); m.STATS['autoestradas_terreno_max_m'] = round(float(ab.max()), 2); m.log('autoestradas: terreno acertado em %d pontos, media %.3f m, p99 %.2f m, maximo %.2f m' % (tem.sum(), ab.mean(), np.percentile(ab, 99), ab.max()))

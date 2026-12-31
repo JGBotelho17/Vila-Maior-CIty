@@ -10,7 +10,7 @@ var sons := {}
 func preparar(principal) -> void:
 	p = principal; Som.canais()
 	for n in ["amb_passaros", "amb_grilos", "amb_vento", "amb_longe"]:
-		var a := AudioStreamPlayer.new(); a.stream = Som.laco(n); a.bus = "Rua"; a.volume_db = -80; add_child(a); a.play(randf() * 20); leito[n] = a; g[n] = 0.0
+		var a := AudioStreamPlayer.new(); a.stream = Som.laco(n); a.bus = "Rua"; a.volume_db = -80; add_child(a); a.play(randf() * 20); Som.lacos[a] = 0; leito[n] = a; g[n] = 0.0
 	sons = {gasolina = [Som.laco("civil_gasolina"), 2000.0], gasoleo = [Som.laco("civil_gasoleo"), 1700.0], rival = [Som.laco("motor_i4s_4500_ac"), 4500.0], rolar = Som.laco("rolar_asfalto")}
 	for i in CANAIS: var z := Voz.new(); z.m = _fonte(5.0, 130.0); z.r = _fonte(3.2, 90.0); z.r.stream = sons.rolar; viz.append(z)
 	sino = _fonte(55.0, 1300.0); sino.stream = load("res://sons/sino.wav"); sino.max_polyphony = 4; sino.attenuation_filter_cutoff_hz = 3500
@@ -19,7 +19,10 @@ func preparar(principal) -> void:
 func _fonte(tam: float, longe: float) -> AudioStreamPlayer3D:
 	var a := AudioStreamPlayer3D.new(); a.unit_size = tam; a.max_distance = longe; a.max_db = 0; a.bus = "Rua"; a.attenuation_filter_cutoff_hz = 6000; a.attenuation_filter_db = -18; a.panning_strength = .9; a.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF; add_child(a); return a
 
-func _process(dt: float) -> void: CaixaNegra.fase = "som da rua"; AudioServer.lock(); _tudo(dt); AudioServer.unlock(); CaixaNegra.fase = "resto da imagem"      # ver Som.actualizar
+var _junta := 0.0
+func _process(dt: float) -> void:
+	_junta += dt; if _junta < .03: return      # 30 vezes por segundo: ver Som.CADA
+	CaixaNegra.fase = "espera pelo som"; AudioServer.lock(); CaixaNegra.fase = "som da rua"; _tudo(_junta); AudioServer.unlock(); _junta = 0; CaixaNegra.fase = "resto da imagem"      # ver Som.actualizar
 func _tudo(dt: float) -> void:
 	if p == null or p.carro == null: return
 	var o: Vector3 = p.carro.global_position; t -= dt; t_viz -= dt

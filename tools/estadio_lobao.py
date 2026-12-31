@@ -43,7 +43,7 @@ def edificios(m, bld): pass
 def relevo(m):
     """O passeio a volta do muro fica a altura da estrada ao lado, sem ondas."""
     if not feito(m): return
-    C = _contorno(m); x0, z0, x1, z1 = C.buffer(7).bounds; s = np.s_[int((z0 + m.HALF) // m.G):int((z1 + m.HALF) // m.G) + 2, int((x0 + m.HALF) // m.G):int((x1 + m.HALF) // m.G) + 2]; q = shapely.points(m.X[s], m.Z[s]); via = m.RALL.intersection(C.buffer(16)); d = shapely.distance(via, q); i = (d > 0) & (d < 5.5) & (shapely.distance(C, q) < 4.5) & ~shapely.contains(C.buffer(-2.5), q); H = m.H.copy()
+    C = _contorno(m); x0, z0, x1, z1 = C.buffer(7).bounds; s = np.s_[int((z0 - m.Z0) // m.G):int((z1 - m.Z0) // m.G) + 2, int((x0 - m.X0) // m.G):int((x1 - m.X0) // m.G) + 2]; q = shapely.points(m.X[s], m.Z[s]); via = m.RALL.intersection(C.buffer(16)); d = shapely.distance(via, q); i = (d > 0) & (d < 5.5) & (shapely.distance(C, q) < 4.5) & ~shapely.contains(C.buffer(-2.5), q); H = m.H.copy()
     p = shapely.get_coordinates(shapely.shortest_line(via.buffer(-.4), q[i])).reshape(-1, 2, 2)[:, 0]; h = m.H[s]; h[i] = m.bil(H, p[:, 0], p[:, 1]); m.H[s] = h
 def casa(m, g, qual): pass
 def relvados(m): return [RELVADO, FAIXA] if feito(m) else []
@@ -54,7 +54,7 @@ def _patio(u): return Y0 - .7 * np.clip((13 - np.asarray(u, float)) / 18, 0, 1)
 def _terreno(m, C):
     """Assenta o interior no nivel do campo. So aqui, depois de feitos os passeios: a rua fica varios metros acima ou abaixo do campo e a malha do terreno, de 2 m, nao faz um degrau.
     Debaixo do passeio o terreno pode descer, porque o passeio e uma malha propria; as quadriculas que tocam no alcatrao nao mudam."""
-    x0, z0, x1, z1 = C.buffer(8).bounds; i0, i1, j0, j1 = int((z0 + m.HALF) // m.G), int((z1 + m.HALF) // m.G) + 2, int((x0 + m.HALF) // m.G), int((x1 + m.HALF) // m.G) + 2; s = np.s_[i0:i1, j0:j1]; x, z, h = m.X[s], m.Z[s], m.H[s].copy(); G = m.G
+    x0, z0, x1, z1 = C.buffer(8).bounds; i0, i1, j0, j1 = int((z0 - m.Z0) // m.G), int((z1 - m.Z0) // m.G) + 2, int((x0 - m.X0) // m.G), int((x1 - m.X0) // m.G) + 2; s = np.s_[i0:i1, j0:j1]; x, z, h = m.X[s], m.Z[s], m.H[s].copy(); G = m.G
     cel = shapely.box(x[:-1, :-1], z[:-1, :-1], x[:-1, :-1] + G, z[:-1, :-1] + G); via = m.RALL.intersection(shapely.box(x0 - 9, z0 - 9, x1 + 9, z1 + 9)).buffer(.15); perto = C.buffer(3.4)
     def nos(q): o = np.zeros(h.shape, bool); o[:-1, :-1] |= q; o[1:, :-1] |= q; o[:-1, 1:] |= q; o[1:, 1:] |= q; return o
     fixo = nos(shapely.intersects(via, cel)); fora = nos(~shapely.contains(C, cel)); q = np.stack([x - O[0], z - O[1]], -1); u, v = q @ T, q @ E
@@ -63,7 +63,7 @@ def _terreno(m, C):
 
 def _chao(m, p):
     """Altura do terreno tal como o jogo o desenha, em triangulos (Mundo.altura): entre a rua e o campo difere mais de um metro da media dos quatro cantos."""
-    p = np.asarray(p, float).reshape(-1, 2); u, v = (p[:, 0] + m.HALF) / m.G, (p[:, 1] + m.HALF) / m.G; j, i = u.astype(int), v.astype(int); u, v = u - j, v - i; a, b, c, d = m.H[i, j], m.H[i, j + 1], m.H[i + 1, j], m.H[i + 1, j + 1]
+    p = np.asarray(p, float).reshape(-1, 2); u, v = (p[:, 0] - m.X0) / m.G, (p[:, 1] - m.Z0) / m.G; j, i = u.astype(int), v.astype(int); u, v = u - j, v - i; a, b, c, d = m.H[i, j], m.H[i, j + 1], m.H[i + 1, j], m.H[i + 1, j + 1]
     return np.where(u + v <= 1, a + (b - a) * u + (c - a) * v, d + (c - d) * (1 - u) + (b - d) * (1 - v))
 def _muro_v(m, u): return min(float(UV(p)[1]) for p in np.array(LineString([P(u, -20), P(u, 0)]).intersection(_contorno(m)).coords))       # face de fora do muro poente
 def _tira(m, a, b): return float(_chao(m, [P(u, v) for u in np.arange(a[0], b[0] + .01, .15) for v in np.arange(a[1], b[1] + .01, .15)]).max())       # terreno mais alto num retangulo
